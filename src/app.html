@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Grand Forge</title>
+<style>
+:root{--bg:#0c0c0e;--panel:#151518;--card:#1e1e22;--card2:#26262b;--accent:#e11d48;--accent2:#be123c;--text:#f4f4f5;--muted:#a1a1aa;--dim:#71717a;--ok:#10b981;--bad:#ef4444;--myth:#8b5cf6;--bdr:#33333a;--gold:#fbbf24;--ora:#f97316}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* nav */
+nav{background:var(--panel);padding:0 16px;min-height:58px;display:flex;align-items:center;gap:14px;border-bottom:2px solid var(--accent);flex-shrink:0;flex-wrap:wrap}
+.brand{font-family:Georgia,serif;font-size:1.25rem;letter-spacing:2px;white-space:nowrap}.brand span{color:var(--accent)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{background:transparent;border:1px solid var(--bdr);color:var(--muted);padding:6px 12px;border-radius:999px;cursor:pointer;font-size:.8rem;font-weight:600;transition:.15s}
+.tab:hover{color:var(--text);border-color:#52525b}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.navr{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select{background:#000;color:var(--text);border:1px solid var(--bdr);border-radius:6px;padding:6px 8px;font-size:.78rem}
+.nb{background:var(--card);border:1px solid var(--bdr);color:var(--text);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:.78rem;font-weight:600}
+.nb:hover{border-color:var(--gold);color:var(--gold)}
+/* layout */
+main{display:flex;flex:1;overflow:hidden}
+.lp{width:370px;min-width:370px;background:var(--panel);border-right:1px solid var(--bdr);display:flex;flex-direction:column;overflow:hidden}
+.lps{overflow-y:auto;flex:1;padding:12px}
+.rp{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.ts{overflow:auto;flex:1;padding:16px 18px}
+/* stage track */
+.track{display:flex;gap:4px;padding:10px 12px;border-bottom:1px solid var(--bdr);overflow-x:auto;flex-shrink:0}
+.sd{min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--card);border:2px solid #45454d;display:flex;align-items:center;justify-content:center;font-size:.66rem;color:var(--dim);flex-shrink:0;font-weight:700;transition:.25s}
+.sd.ev{border-radius:5px;border-style:dashed}
+.sd.ac{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 10px var(--accent)}
+.sd.dn{background:#065f46;border-color:var(--ok);color:#d1fae5}
+.sd.dn.bd{background:#7f1d1d;border-color:var(--bad);color:#fecaca}
+/* cards */
+.cd{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:12px;margin-bottom:10px}
+.ch{font-size:.68rem;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mt{background:#000;border:1px solid var(--bdr);border-radius:8px;padding:8px 10px}
+.mt .l{font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:var(--dim);font-weight:700}
+.mt .v{font-family:ui-monospace,monospace;font-size:1.45rem;font-weight:800;transition:transform .2s}
+.mt .s{font-size:.68rem;color:var(--muted)}
+.bar{height:6px;background:#27272a;border-radius:3px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:3px;transition:width .3s,background .3s}
+.pips{display:flex;gap:5px;margin-top:5px}
+.pip{width:14px;height:14px;border-radius:50%;border:2px solid var(--gold);background:var(--gold);box-shadow:0 0 6px rgba(251,191,36,.5)}
+.pip.u{background:transparent;box-shadow:none;border-color:#52525b}
+/* essences */
+.er{display:flex;align-items:center;gap:7px;font-size:.74rem;margin-bottom:4px}
+.er .n{width:62px;font-weight:600}
+.er .t{flex:1;height:8px;background:#27272a;border-radius:4px;position:relative;overflow:hidden}
+.er .t i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .3s}
+.er .t b{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.25)}
+.er .c{width:42px;text-align:right;font-family:ui-monospace,monospace;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;font-size:.68rem;font-weight:700;border:1px solid;white-space:nowrap;margin:1px 2px 1px 0}
+.warn{font-size:.72rem;padding:5px 8px;border-radius:6px;margin-top:6px}
+.warn.d{background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.3);color:#fdba74}
+.warn.p{background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.4);color:#d8b4fe}
+.empty{font-size:.76rem;color:var(--dim);font-style:italic}
+/* controls */
+.b{background:#3f3f46;color:#fff;border:1px solid #52525b;padding:9px;border-radius:7px;cursor:pointer;transition:.15s;font-size:.84rem;font-weight:600;width:100%}
+.b:hover:not(:disabled){background:#52525b}
+.b:disabled{opacity:.4;cursor:not-allowed}
+.b.pr{background:var(--accent);border-color:var(--accent)}.b.pr:hover:not(:disabled){background:var(--accent2)}
+.b.gd{background:var(--gold);border-color:var(--gold);color:#000}.b.gd:hover:not(:disabled){background:#f59e0b}
+.b.gh{background:transparent;color:var(--muted);font-size:.74rem;padding:6px}
+.b.sm{font-size:.74rem;padding:6px}
+.row{display:flex;gap:6px;margin-bottom:8px;align-items:stretch}
+.row>*{flex:1}
+.seg{display:flex;border:1px solid var(--bdr);border-radius:7px;overflow:hidden;margin-bottom:8px}
+.seg button{flex:1;background:#000;color:var(--muted);border:none;padding:7px 4px;font-size:.72rem;font-weight:700;cursor:pointer;border-right:1px solid var(--bdr)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--card2);color:var(--text)}
+.seg button.on.c{color:#93c5fd}.seg button.on.r{color:#fca5a5}
+.fl{font-size:.64rem;text-transform:uppercase;letter-spacing:1px;color:var(--dim);font-weight:700;margin-bottom:3px}
+input[type=number],input[type=text]{width:100%;padding:8px;background:#000;color:#fff;border:1px solid #3f3f46;border-radius:7px;font-family:ui-monospace,monospace;font-size:1rem;text-align:center}
+input:focus{border-color:var(--accent);outline:none}
+.hint{font-size:.72rem;color:var(--muted);line-height:1.45;margin-bottom:8px}
+.sel{background:#000;border:1px solid var(--bdr);border-radius:8px;padding:9px 10px;margin-bottom:8px}
+.sel .nm{font-weight:700;font-size:.95rem}
+.sel .sb{font-size:.72rem;color:var(--muted);margin-top:2px}
+.pv{font-family:ui-monospace,monospace;font-size:.78rem;background:#000;border:1px dashed #3f3f46;border-radius:7px;padding:7px 9px;margin-bottom:8px;color:var(--muted)}
+.pv b{color:var(--text)}
+.oc{border-radius:8px;padding:10px 12px;margin-bottom:8px;border:1px solid}
+.oc .ot{font-size:.66rem;text-transform:uppercase;letter-spacing:1.2px;font-weight:800}
+.oc .oe{font-size:.9rem;margin-top:3px;line-height:1.4}
+.oc .om{font-size:.7rem;margin-top:5px;opacity:.75;font-family:ui-monospace,monospace}
+.cat{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.cat button{flex:1;min-width:90px;background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.35);color:#fde68a;border-radius:7px;padding:6px 4px;font-size:.7rem;font-weight:700;cursor:pointer}
+.cat button.on{background:rgba(251,191,36,.25);border-color:var(--gold)}
+.cat button:disabled{opacity:.35;cursor:not-allowed}
+.man{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:6px}
+.man button{font-size:.66rem;padding:5px 2px}
+details summary{cursor:pointer;font-size:.72rem;color:var(--dim);margin-top:4px}
+/* log */
+.lc{background:#000;border:1px solid #27272a;border-radius:7px;max-height:200px;overflow-y:auto;padding:7px;font-family:ui-monospace,monospace;font-size:.72rem}
+.le{margin-bottom:4px;border-bottom:1px solid #18181b;padding-bottom:3px;color:#8b8b94}
+.le.go{color:#34d399}.le.bd{color:#f87171}.le.my{color:#c4b5fd;font-weight:700}.le.au{color:#fcd34d}
+/* tables */
+.sh{max-width:1300px;margin:0 auto 12px}
+.sh h2{margin:0;font-family:Georgia,serif;font-weight:400;font-size:1.5rem;letter-spacing:1px}
+.sh p{margin:4px 0 0;color:var(--muted);font-size:.85rem;line-height:1.5}
+.tw{max-width:1300px;margin:0 auto 22px;overflow-x:auto;border:1px solid var(--bdr);border-radius:10px}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th{background:#111114;color:var(--muted);padding:8px;text-align:left;font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--bdr);position:sticky;top:0;white-space:nowrap}
+td{padding:8px;border-bottom:1px solid #2a2a30;font-size:.79rem;vertical-align:top;line-height:1.35}
+tbody tr:last-child td{border-bottom:none}
+tr.ck{cursor:pointer}tr.ck:hover td{background:#2a2a31}
+tr.ar td{background:rgba(16,185,129,.12)}tr.ar td:first-child{box-shadow:inset 4px 0 0 var(--ok);font-weight:700;color:#6ee7b7}
+tr.hit td{background:rgba(251,191,36,.12)}tr.hit td:first-child{box-shadow:inset 4px 0 0 var(--gold);font-weight:700;color:#fde68a}
+tr.rng td{background:rgba(139,92,246,.08)}
+td.oh{outline:2px solid var(--gold);outline-offset:-2px;background:rgba(251,191,36,.12)!important}
+td.nm{font-weight:700;white-space:nowrap}
+.cn{color:#fca5a5}.cf{color:#fecaca}.cb{color:#d1fae5}.cg{color:#a7f3d0}.cl{color:#c4b5fd}.cm{color:#fde68a}
+.sy{color:#fcd34d}.rk{color:#fdba74}
+.fmv{font-family:ui-monospace,monospace;font-weight:700}
+/* modals */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.86);backdrop-filter:blur(6px);z-index:100;display:none;justify-content:center;align-items:center;padding:16px}
+.ov.vi{display:flex}
+.mo{background:#111113;width:100%;max-width:1000px;max-height:94vh;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--bdr);animation:cr .5s cubic-bezier(.16,1,.3,1)}
+@keyframes cr{from{transform:translateY(40px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.mh{padding:14px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px}
+.mh h3{margin:0;font-family:Georgia,serif;font-weight:400;font-size:1.25rem;flex:1}
+.mx{background:none;border:1px solid var(--bdr);color:var(--muted);border-radius:6px;padding:4px 10px;cursor:pointer}
+.mb{overflow-y:auto;padding:16px 18px;flex:1}
+/* result */
+.ih{padding:28px 24px 22px;text-align:center;position:relative}
+.it{font-family:Georgia,serif;font-size:2.3rem;margin:0;letter-spacing:3px}
+.iin{font-size:1.05rem;color:rgba(255,255,255,.85);letter-spacing:2px;margin-top:6px;font-family:Georgia,serif;font-style:italic}
+.isub{font-size:.75rem;color:rgba(255,255,255,.6);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.is{position:absolute;top:12px;right:14px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);padding:4px 10px;border-radius:8px;font-family:ui-monospace,monospace;font-size:.78rem;color:rgba(255,255,255,.85)}
+.ist{position:absolute;top:12px;left:14px}
+.ibd{display:flex;flex:1;overflow:hidden}
+.il{padding:18px 20px;overflow-y:auto;flex:3;border-right:1px solid var(--bdr)}
+.ir{padding:18px 20px;overflow-y:auto;flex:2;background:#0c0c0e;min-width:230px}
+.idb{background:rgba(251,191,36,.04);border:1px solid rgba(251,191,36,.12);border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:.86rem;line-height:1.6;color:#d4d4d8}
+.idb p{margin:0 0 4px}
+.stl{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;margin:18px 0 8px;display:flex;align-items:center;gap:7px}
+.stl:first-child{margin-top:0}
+.stl::after{content:'';flex:1;height:1px;background:currentColor;opacity:.2}
+.ei{padding:7px 11px;margin-bottom:4px;border-radius:6px;font-size:.84rem;line-height:1.4;display:flex;justify-content:space-between;gap:8px;animation:fs .3s ease both;border-left:3px solid}
+@keyframes fs{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.ei small{display:block;font-size:.66rem;margin-top:2px;opacity:.65;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.pb{flex-shrink:0;align-self:flex-start;font-family:ui-monospace,monospace;font-size:.62rem;font-weight:800;padding:2px 6px;border-radius:4px;border:1px solid;white-space:nowrap}
+.e-b{background:rgba(16,185,129,.06);border-color:var(--ok);color:#d1fae5}
+.e-d{background:rgba(239,68,68,.06);border-color:var(--bad);color:#fecaca}
+.e-s{background:rgba(251,191,36,.06);border-color:var(--gold);color:#fef3c7}
+.e-r{background:rgba(249,115,22,.06);border-color:var(--ora);color:#fed7aa}
+.e-p{background:rgba(139,92,246,.08);border-color:var(--myth);color:#ede9fe}
+.hl{list-style:none;padding:0;margin:0;font-size:.76rem}
+.hl li{padding:5px 0;border-bottom:1px solid #1f1f23}
+.hl .hs{color:var(--dim);font-weight:700;font-size:.64rem;text-transform:uppercase;letter-spacing:.5px;display:block}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ok);color:#000;font-weight:700;padding:8px 16px;border-radius:8px;z-index:200;font-size:.82rem;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.vi{opacity:1}
+/* codex */
+.ctabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.cx h4{margin:16px 0 6px;font-size:.95rem;color:var(--gold)}
+.cx p,.cx li{font-size:.85rem;line-height:1.6;color:#d4d4d8}
+.cx code{background:#000;padding:1px 5px;border-radius:4px;font-size:.8rem;color:#fde68a}
+.cx table td,.cx table th{font-size:.76rem}
+.ae{border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:var(--card)}
+.ae .at{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ae pre{white-space:pre-wrap;font-size:.74rem;background:#000;padding:10px;border-radius:6px;margin:8px 0 0;max-height:340px;overflow:auto;color:#d4d4d8}
+@media(max-width:900px){body{overflow:auto;height:auto}main{flex-direction:column;overflow:visible}.lp{width:100%;min-width:0;border-right:none;order:2}.lps{overflow:visible}.rp{order:1;max-height:60vh}.ibd{flex-direction:column;overflow:auto}.il,.ir{overflow:visible}.it{font-size:1.6rem}.navr{margin-left:0}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">THE GRAND <span>FORGE</span></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="navr">
+    <label style="font-size:.72rem;color:var(--muted)">Campaign
+      <select id="tierSel" onchange="setTier(this.value)">
+        <option value="0">Apprentice (DC I)</option>
+        <option value="1">Journeyman (DC II)</option>
+        <option value="2">Master (DC III)</option>
+      </select>
+    </label>
+    <button class="nb" onclick="openCodex()">Codex</button>
+    <button class="nb" onclick="openArmory()">Armory <span id="armN"></span></button>
+  </div>
+</nav>
+<main>
+  <div class="lp">
+    <div class="track" id="track"></div>
+    <div class="lps">
+      <div class="cd">
+        <div class="meters">
+          <div class="mt"><div class="l" id="fpL">Forge Points</div><div class="v" id="fpV">0</div><div class="s" id="fpS">+ bonuses at awakening</div></div>
+          <div class="mt"><div class="l">Instability</div><div class="v" id="inV">0</div><div class="s" id="inS">Serene</div><div class="bar"><i id="inB"></i></div></div>
+        </div>
+        <div class="mt" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">
+          <div><div class="l">Reagents</div><div class="s">Unspent reagents add +1 at awakening</div></div>
+          <div class="pips" id="pips"></div>
+        </div>
+      </div>
+      <div class="cd"><div class="ch">Essence Resonance <span style="font-weight:400;text-transform:none;letter-spacing:0">marks at 3 / 5 / 7</span></div><div id="essP"></div></div>
+      <div class="cd" id="act"></div>
+      <div class="cd"><div class="ch">Forge Log</div><div class="lc" id="log"></div></div>
+    </div>
+  </div>
+  <div class="rp"><div class="ts" id="tbl"></div></div>
+</main>
+
+<div class="ov" id="resO"><div class="mo" id="resM" style="max-width:1020px"></div></div>
+<div class="ov" id="cdxO"><div class="mo"><div class="mh"><h3>The Forgemaster's Codex</h3><button class="mx" onclick="closeO('cdxO')">Close</button></div><div class="mb cx" id="cdxB"></div></div></div>
+<div class="ov" id="armO"><div class="mo" style="max-width:820px"><div class="mh"><h3>The Armory</h3><button class="nb" onclick="exportArmory()">Export JSON</button><button class="mx" onclick="closeO('armO')">Close</button></div><div class="mb" id="armB"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var DATA=/*__FORGE_DATA__*/null;
+
+/* =====================================================================
+   RULES CONSTANTS
+   ===================================================================== */
+var ESS={
+ flame:{n:'Flame',g:'✹',c:'#f97316',opp:'frost',
+  ab:['+1d4 fire damage once per turn on a hit or damaging spell.','Resistance to fire. 1/short rest: wreathe yourself in flame for 1 minute (creatures that hit you in melee take 1d6 fire).','Immunity to fire. Cast Fireball (DC 15) 1/long rest.'],
+  pre:['Emberwrought','Cinderborn','Pyre-Kissed'],suf:'of the Last Ember',mood:'Impatient and proud. It hums hotter when you hesitate and wants every fight finished quickly.'},
+ frost:{n:'Frost',g:'❄',c:'#38bdf8',opp:'flame',
+  ab:['+1d4 cold damage once per turn; the target loses 5 ft of speed until your next turn.','Resistance to cold. 1/short rest: a creature you hit makes a DC 14 Str save or is restrained until the end of its next turn.','Immunity to cold. Cast Cone of Cold (DC 15) 1/long rest.'],
+  pre:['Rimebound','Glacier-Forged','Hoarfrost'],suf:'of the Still Winter',mood:'Patient and cold. It goes quiet and heavy when you act in anger.'},
+ radiant:{n:'Radiant',g:'☀',c:'#facc15',opp:'shadow',
+  ab:['Sheds bright light 10 ft at will. +1d4 radiant against undead and fiends.','Resistance to necrotic. Cast Cure Wounds (2nd level) 1/long rest.','Cast Sunbeam (DC 15) 1/long rest. Allies within 10 ft gain +1 to saving throws.'],
+  pre:['Dawnforged','Sunsworn','Haloed'],suf:'of the First Light',mood:'Earnest and protective. It warms when you shield the weak and dims when you lie.'},
+ shadow:{n:'Shadow',g:'☾',c:'#a78bfa',opp:'radiant',
+  ab:['Darkvision 60 ft (or +30 ft if you already have it).','1/short rest, as a bonus action: become invisible while in dim light or darkness until you attack or enter bright light.','Teleport up to 60 ft between areas of dim light or darkness as a bonus action, 3/long rest. Resistance to necrotic.'],
+  pre:['Duskwoven','Nightglass','Gloam-Tempered'],suf:'of the Long Night',mood:'Secretive and hungry. It whispers names you never told it.'},
+ life:{n:'Life',g:'✿',c:'#4ade80',opp:'void',
+  ab:['When you spend Hit Dice to heal, regain +2 HP per die.','Resistance to poison. Cast Lesser Restoration 1/long rest.','Regain 5 HP at the start of each of your turns while above 0 HP. 1/long rest: drop to 1 HP instead of 0.'],
+  pre:['Verdant','Rootsung','Wildgrown'],suf:'of the Green Heart',mood:'Gentle and stubborn. It slowly heals scratches on itself and dislikes needless killing.'},
+ void:{n:'Void',g:'◉',c:'#818cf8',opp:'life',
+  ab:['+1d4 force damage once per turn on a hit or damaging spell.','Cast Misty Step 1/short rest.','Resistance to force. Cast Dimension Door 1/long rest. Your attacks ignore half cover.'],
+  pre:['Hollowforged','Starless','Abyss-Etched'],suf:'of the Quiet Between',mood:'Distant and curious. It sometimes is not quite where you left it.'},
+ storm:{n:'Storm',g:'ϟ',c:'#22d3ee',opp:'stone',
+  ab:['+1d4 lightning or thunder damage once per turn.','Resistance to lightning and thunder. Cast Thunderwave (DC 14) 1/short rest.','Cast Call Lightning (DC 15) 1/long rest. 1/long rest: gain a 30 ft flying speed for 1 minute.'],
+  pre:['Thunderwrought','Galeborn','Skyforged'],suf:'of the Breaking Sky',mood:'Restless and loud. It crackles when it is bored and loves open skies.'},
+ stone:{n:'Stone',g:'◆',c:'#d6a36b',opp:'storm',
+  ab:['Advantage on saves and checks against being knocked prone or moved against your will.','Resistance to nonmagical bludgeoning. +1 AC while you have not moved this turn.','Immunity to petrification. Damage Threshold 5. Cast Erupting Earth (DC 15) 1/long rest.'],
+  pre:['Deepstone','Mountain-Born','Bedrock'],suf:'of the Unmoving Root',mood:'Slow and unshakeable. It hates being rushed and loves holding a line.'},
+ aether:{n:'Aether',g:'✦',c:'#e879f9',opp:'iron',
+  ab:['+1 to spell save DC and spell attacks (or +1 to the save DC of this item\'s effects).','Cast Counterspell (3rd level) 1/long rest.','Advantage on saves against spells. 1/long rest: regain one spent spell slot of 5th level or lower (or one daily use of this item).'],
+  pre:['Runeborn','Starwoven','Spellbound'],suf:'of Many Stars',mood:'Brilliant and vain. It critiques your spellwork and quotes dead archmages.'},
+ iron:{n:'Iron',g:'⚒',c:'#94a3b8',opp:'aether',
+  ab:['Cannot be disarmed against your will and never rusts or dulls.','+1 AC. 1/short rest: turn a critical hit against you into a normal hit.','Cannot be suppressed by Dispel Magic or antimagic. +1 to all attack rolls.'],
+  pre:['Anvil-True','Ironsworn','Hammer-Blessed'],suf:'of the Honest Anvil',mood:'Plain-spoken and loyal. It distrusts magic and respects good maintenance.'}
+};
+var ESS_ORDER=['flame','frost','radiant','shadow','life','void','storm','stone','aether','iron'];
+var PARADOX={
+ 'flame|frost':{n:'Thermal Shock',e:'On a critical hit, deal an extra 2d8 damage and the target makes a DC 15 Con save or is stunned until the end of its next turn.'},
+ 'radiant|shadow':{n:'Eclipse',e:'1/long rest: create a 20 ft sphere of eclipse for 1 minute. You see normally inside; enemies inside have disadvantage on attacks and allies have advantage on Stealth.'},
+ 'life|void':{n:'Ouroboros',e:'When a creature dies within 30 ft of you, regain 1d8 HP and your next hit deals +1d8 force damage.'},
+ 'stone|storm':{n:'Tectonic Tempest',e:'1/long rest, for 1 minute: your speed doubles, you cannot be knocked prone, and your hits push targets 10 ft and deal +1d6 thunder.'},
+ 'aether|iron':{n:'Clockwork Arcanum',e:'Effects from this item cannot be counterspelled or dispelled. 1/long rest: turn a failed attack roll, check or save into a success.'}
+};
+var QUIRKS=['Hums audibly within 30 ft of active magic.','Always warm to the touch; sheds dim light when you are angry.','Whispers in a dead language at midnight.','Flickers translucent for a moment whenever you roll a natural 1.','Small loose metal objects drift toward it.','Leaves faint scorch or frost marks wherever it rests overnight.','On a natural 1 with it, you take 1d6 force damage.','Refuses to be sheathed or stowed in silence; it rattles until spoken to.'];
+var OUT={
+ nat1:{l:'Natural 1',fp:-3,cls:'cn',col:'#ef4444',bad:true,pb:'300% DEBUFF'},
+ fail:{l:'Failure',fp:-2,cls:'cf',col:'#f87171',bad:true,pb:'100% DEBUFF'},
+ basic:{l:'Basic Success',fp:1,cls:'cb',col:'#34d399',pb:'100% BUFF'},
+ great:{l:'Great Success',fp:2,cls:'cg',col:'#10b981',pb:'200% BUFF'},
+ legendary:{l:'Legendary',fp:3,cls:'cl',col:'#8b5cf6',pb:'400% BUFF'},
+ nat20:{l:'Natural 20',fp:5,cls:'cm',col:'#fbbf24',pb:'600% MYTHIC'}
+};
+var OUT_KEYS=['nat1','fail','basic','great','legendary','nat20'];
+var APPROACH={careful:{l:'Careful',mod:-2,inst:-1,d:'-2 to the roll, -1 Instability. A natural 1 counts as a plain failure, and failures cost only -1.'},standard:{l:'Standard',mod:0,inst:0,d:'No modifiers.'},reckless:{l:'Reckless',mod:2,inst:2,d:'+2 to the roll, +2 Instability.'}};
+var STATES=[{max:4,n:'Serene',c:'#10b981',d:'+2 to the Awakening roll.'},{max:9,n:'Tempered',c:'#a1a1aa',d:'No effect.'},{max:14,n:'Volatile',c:'#f97316',d:'Gains a Volatile Quirk. Awakening natural 1 shatters the item; natural 20 adds +5.'},{max:999,n:'Critical',c:'#ef4444',d:'As Volatile, and a random surge of ±1d10 is added to the Awakening.'}];
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+var S,SH=[],UI={approach:'standard',qs:false};
+function fresh(fk){return{forge:fk,tier:S?S.tier:0,si:0,fp:0,inst:0,cat:3,picks:{},res:{},hist:[],mod:S?S.mod:0,done:null}}
+function F(){return DATA[S.forge]}
+function stages(){return F().stages}
+function cur(){return stages()[S.si]}
+function stageById(id){return stages().find(function(s){return s.id===id})}
+function save(){SH.push(JSON.stringify(S))}
+function undo(){if(!SH.length)return;S=JSON.parse(SH.pop());UI.qs=false;lg('Undo','bd');render()}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function d(n){return 1+Math.floor(Math.random()*n)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+
+/* =====================================================================
+   ENGINE
+   ===================================================================== */
+function resolveCheck(nat,total,dc,approach){
+  if(nat===1)return approach==='careful'?'fail':'nat1';
+  if(nat===20)return'nat20';
+  if(total<dc)return'fail';
+  if(total>=dc+10)return'legendary';
+  if(total>=dc+5)return'great';
+  return'basic';
+}
+function fpFor(outcome,approach){var v=OUT[outcome].fp;if(approach==='careful'&&outcome==='fail')v=-1;return v}
+// Difficulty heat uses the technique's base (tier I) DC so it measures how
+// demanding the technique is, not how high-level the campaign is.
+function hardness(row){var b=row.dcs[0];return b>=18?2:b>=15?1:0}
+function instFor(outcome,row,approach){
+  var v=APPROACH[approach].inst+hardness(row);
+  if(outcome==='fail')v+=1;
+  if(outcome==='nat1')v+=3;
+  return v;
+}
+function eventPenalty(){return Math.floor(S.inst/4)}
+function stateFor(inst){for(var i=0;i<STATES.length;i++)if(inst<=STATES[i].max)return STATES[i];return STATES[3]}
+function addInst(v){S.inst=Math.max(0,S.inst+v)}
+
+// Every material / method chosen so far, with how it turned out.
+function selections(){
+  var out=[];
+  stages().forEach(function(st){
+    if(st.kind!=='material'&&st.kind!=='method')return;
+    var p=S.picks[st.id];if(p==null)return;
+    var row=st.rows[p];var r=S.res[st.id];
+    out.push({st:st,row:row,outcome:st.kind==='material'?'material':(r?r.outcome:null)});
+  });
+  return out;
+}
+
+function essenceCounts(){
+  var c={};ESS_ORDER.forEach(function(e){c[e]=0});
+  selections().forEach(function(s){
+    var w=0;
+    if(s.outcome==='material')w=2;
+    else if(s.outcome==='nat20')w=2;
+    else if(s.outcome&&!OUT[s.outcome].bad)w=1;
+    s.row.ess.forEach(function(e){c[e]+=w});
+  });
+  return c;
+}
+function resTier(n){return n>=7?3:n>=5?2:n>=3?1:0}
+
+function analyzeEss(){
+  var c=essenceCounts(),res=[],par=[],dis=[],dom=null;
+  var mat=selections().filter(function(s){return s.outcome==='material'})[0];
+  ESS_ORDER.forEach(function(e){if(resTier(c[e]))res.push({e:e,n:c[e],t:resTier(c[e])})});
+  res.sort(function(a,b){
+    if(b.n!==a.n)return b.n-a.n;
+    var am=mat&&mat.row.ess.indexOf(a.e)>=0?1:0,bm=mat&&mat.row.ess.indexOf(b.e)>=0?1:0;return bm-am});
+  if(res.length)dom=res[0];
+  Object.keys(PARADOX).forEach(function(k){
+    var p=k.split('|'),a=c[p[0]],b=c[p[1]];
+    if(a>=3&&b>=3)par.push({k:k,a:p[0],b:p[1]});
+    else if(a>=2&&b>=2)dis.push({a:p[0],b:p[1]});
+  });
+  var bonus=dom?[0,1,2,4][dom.t]:0;
+  var instAdd=par.length*3+dis.length*2;
+  return{c:c,res:res,dom:dom,par:par,dis:dis,bonus:bonus,instAdd:instAdd};
+}
+
+/* ---- synergy / risk conditions ---- */
+var STOP={the:1,and:1,uses:1,use:1,any:1,with:1,'is':1};
+function stageFromWord(w){
+  w=w.toLowerCase();
+  if(w==='mat'||w==='material')return'material';
+  var hit=null;
+  stages().forEach(function(s){
+    if(hit||(s.kind!=='method'&&s.kind!=='material'))return;
+    var sn=s.name.toLowerCase();
+    if(w.length>=4&&(sn.indexOf(w.slice(0,Math.min(5,w.length)))===0||w.indexOf(sn.slice(0,5))===0))hit=s.id;
+  });
+  return hit;
+}
+function parseCond(text){
+  if(!text)return null;
+  var ci=text.indexOf(':');
+  if(ci<0)return{cond:null,eff:text};
+  var c=text.slice(0,ci).trim().replace(/^if\s+/i,''),eff=text.slice(ci+1).trim(),stage=null,target=c,m;
+  if((m=c.match(/^(.+?)\s+uses\s+(.+)$/i))){stage=stageFromWord(m[1].split(/\s+/)[0]);target=m[2]}
+  else if((m=c.match(/^(mat(?:erial)?)(?:\s+is)?\s+(.+)$/i))){stage='material';target=m[2]}
+  else{var w=c.split(/\s+/);if(w.length>1){var sg=stageFromWord(w[0]);if(sg){stage=sg;target=w.slice(1).join(' ')}}}
+  target=target.replace(/^is\s+/i,'');
+  return{cond:c,stage:stage,target:target,eff:eff};
+}
+function wordMatch(w,kw){return kw===w||(w.length>=3&&kw.indexOf(w)===0)||(kw.length>=4&&w.indexOf(kw)===0)}
+function targetMatches(target,kws){
+  var ws=target.toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).map(function(w){return w.replace(/'s$/,'').replace(/'/g,'')}).filter(function(w){return w.length>=3&&!STOP[w]});
+  if(!ws.length)return false;
+  return ws.every(function(w){return kws.some(function(k){return wordMatch(w,k)})});
+}
+function condMet(pc,self,sels){
+  var others=sels.filter(function(s){return s!==self});
+  var pool=pc.stage?others.filter(function(s){return s.st.id===pc.stage}):others;
+  var hit=pool.find(function(s){return targetMatches(pc.target,s.row.kw)});
+  if(!hit&&pc.stage)hit=others.find(function(s){return targetMatches(pc.target,s.row.kw)});
+  return hit||null;
+}
+function analyzeLinks(){
+  var sels=selections(),syn=[],risk=[];
+  sels.forEach(function(s){
+    var ok=s.outcome==='material'||(s.outcome&&!OUT[s.outcome].bad);
+    var high=s.outcome==='legendary'||s.outcome==='nat20';
+    var failed=s.outcome==='fail'||s.outcome==='nat1';
+    var ps=parseCond(s.row.syn),pr=parseCond(s.row.risk);
+    if(ps){
+      if(ps.cond===null){if(high)syn.push({src:s.row.name,why:'Mastered technique',eff:ps.eff})}
+      else if(ok){var h=condMet(ps,s,sels);if(h)syn.push({src:s.row.name,why:s.row.name+' + '+h.row.name,eff:ps.eff})}
+    }
+    if(pr){
+      if(pr.cond===null){if(failed)risk.push({src:s.row.name,why:'Botched technique',eff:pr.eff})}
+      else{var h2=condMet(pr,s,sels);if(h2)risk.push({src:s.row.name,why:s.row.name+' + '+h2.row.name,eff:pr.eff})}
+    }
+  });
+  return{syn:syn,risk:risk};
+}
+
+/* =====================================================================
+   ACTIONS
+   ===================================================================== */
+function setForge(k){
+  if(S&&S.forge===k)return;
+  if(S&&S.si>0&&!S.done&&!confirm('Abandon the current forging and switch?'))return;
+  S=fresh(k);SH=[];UI={approach:'standard',qs:false};
+  document.getElementById('log').innerHTML='';
+  lg('The '+F().title+' forge is lit.','au');render();
+}
+function setTier(v){S.tier=+v;render()}
+function newForge(){var k=S.forge;S=null;SH=[];closeO('resO');S=fresh(k);S.forge=k;document.getElementById('log').innerHTML='';lg('The '+F().title+' forge is relit.','au');render()}
+
+function pick(idx){
+  var st=cur();if(st.kind!=='material'&&st.kind!=='method')return;
+  if(S.res[st.id])return;
+  save();S.picks[st.id]=idx;
+  if(st.kind==='material'){lg('Material: '+st.rows[idx].name,'go')}
+  render();
+}
+function rollMaterial(){var st=cur();var n=d(20);var idx=st.rows.findIndex(function(r){return r.roll===n});if(idx<0)idx=n-1;lg('Rolled d20 for material: '+n);pick(idx)}
+function confirmMaterial(){
+  var st=cur(),row=st.rows[S.picks[st.id]];save();
+  S.hist.push({s:'Material',r:row.name+' ('+row.ess.map(function(e){return ESS[e].n}).join('/')+')',t:'n'});
+  S.si++;render();
+}
+
+function strike(nat,manual){
+  var st=cur(),row=st.rows[S.picks[st.id]],dc=row.dcs[S.tier],ap=UI.approach;
+  var mod=parseInt(document.getElementById('modI')?document.getElementById('modI').value:S.mod,10)||0;
+  var qs=UI.qs&&S.cat>0;
+  var total=nat+mod+APPROACH[ap].mod+(qs?3:0);
+  var oc=manual||resolveCheck(nat,total,dc,ap);
+  save();
+  S.mod=mod;
+  if(qs){S.cat--;lg('Reagent spent: Quicksilver (+3)','au')}
+  var fp=fpFor(oc,ap),ins=instFor(oc,row,ap);
+  S.fp+=fp;addInst(ins);
+  S.res[st.id]={outcome:oc,nat:manual?null:nat,total:manual?null:total,dc:dc,mod:mod,ap:ap,qs:qs,fp:fp,inst:ins,eff:row.out[oc]};
+  UI.qs=false;
+  lg(st.name+': '+OUT[oc].l+(manual?' (set manually)':' ['+total+' vs DC '+dc+']')+' → '+(row.out[oc]||'-')+' ('+(fp>=0?'+':'')+fp+')',OUT[oc].bad?'bd':(oc==='nat20'?'my':'go'));
+  S.hist.push({s:st.name+' — '+row.name,r:OUT[oc].l+': '+(row.out[oc]||'-'),t:OUT[oc].bad?'bd':(oc==='nat20'?'my':'go')});
+  bump('fpV');render();
+}
+function strikeFromInput(){
+  var v=parseInt(document.getElementById('natI').value,10);
+  if(!(v>=1&&v<=20)){toast('Enter the natural d20 (1-20)',true);return}
+  strike(v);
+}
+function rollStrike(){animRoll('natI',20,function(n){strike(n)})}
+
+function applyEvent(nat,isReroll){
+  var st=cur(),pen=eventPenalty(),eff=clamp(nat-pen,1,10);
+  var row=st.rows.find(function(r){return r.roll===eff})||st.rows[eff-1];
+  if(!isReroll)save();
+  if(isReroll){var old=S.res[st.id];S.fp-=old.fm;S.inst-=old.inst;S.hist.pop()}
+  var ins=row.fm<0?1:0;
+  if(st.chaos&&row.fm>=4)ins-=2;
+  S.fp+=row.fm;addInst(ins);
+  S.res[st.id]={nat:nat,eff:eff,pen:pen,fm:row.fm,inst:ins,row:row};
+  var t=row.fm>0?'go':(row.fm<0?'bd':'n');
+  lg(st.name+' ['+nat+(pen?' -'+pen+' = '+eff:'')+']: '+row.name+(row.eff?' — '+row.eff:'')+' ('+(row.fm>=0?'+':'')+row.fm+')',st.chaos?(row.fm>0?'my':'bd'):t);
+  S.hist.push({s:st.name,r:'['+eff+'] '+row.name+(row.eff?': '+row.eff:''),t:t});
+  bump('fpV');render();
+}
+function eventFromInput(){var v=parseInt(document.getElementById('evI').value,10);if(!(v>=1&&v<=10)){toast('Enter a d10 (1-10)',true);return}applyEvent(v)}
+function rollEvent(){animRoll('evI',10,function(n){applyEvent(n)})}
+function fateEmber(){
+  if(S.cat<1)return;save();S.cat--;lg('Reagent spent: Fate Ember (reroll)','au');
+  var n=d(10);applyEvent(n,true);
+}
+function temperSalt(){if(S.cat<1||S.inst<=0)return;save();S.cat--;var b=S.inst;addInst(-3);lg('Reagent spent: Tempering Salt (Instability '+b+' → '+S.inst+')','au');render()}
+function next(){save();S.si++;UI.approach='standard';UI.qs=false;render()}
+
+/* =====================================================================
+   AWAKENING
+   ===================================================================== */
+function seedRand(seed){var h=2166136261;for(var i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}return function(){h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%100000)/100000}}
+function awaken(nat){
+  var f=F(),an=analyzeEss(),lk=analyzeLinks();
+  var instFinal=S.inst+an.instAdd,state=stateFor(instFinal);
+  var unspent=S.cat,serene=state.n==='Serene'?2:0;
+  var rnd=seedRand(JSON.stringify(S.hist)+nat);
+  var surge=0,extra=0,shattered=false,quirk=null;
+  if(state.n==='Volatile'||state.n==='Critical'){
+    quirk=QUIRKS[Math.floor(rnd()*QUIRKS.length)];
+    if(nat===1)shattered=true;
+    if(nat===20)extra=5;
+  }
+  if(state.n==='Critical'){surge=(1+Math.floor(rnd()*10))*(rnd()<.5?-1:1)}
+  var total=S.fp+an.bonus+unspent+serene+extra+surge+nat;
+  var tier=null;
+  if(shattered)tier=f.awaken[0];
+  else{tier=f.awaken.find(function(t){return total>=t.min&&total<=t.max});if(!tier)tier=total<f.awaken[0].min?f.awaken[0]:f.awaken[f.awaken.length-1]}
+  var tIdx=f.awaken.indexOf(tier),tFrac=tIdx/(f.awaken.length-1);
+  // name
+  var mat=selections()[0].row;
+  var matShort=mat.name.replace(/\s*\(.*\)$/,'').replace(/\s+(Staff|Rod)$/,'');
+  var noun=f.nouns[Math.floor(rnd()*f.nouns.length)];
+  var name;
+  if(tIdx<=1)name=(shattered?'Shattered ':'Ruined ')+matShort+' '+noun;
+  else{
+    var pre=an.dom?ESS[an.dom.e].pre[Math.floor(rnd()*3)]+' ':'';
+    var suf='';
+    if(an.par.length)suf=' of the '+PARADOX[an.par[0].k].n;
+    else if(an.res[1])suf=' '+ESS[an.res[1].e].suf;
+    else if(an.dom&&an.dom.t>=2)suf=' '+ESS[an.dom.e].suf;
+    name=pre+matShort+' '+noun+suf;
+  }
+  var sentient=/sentien|soul/i.test(tier.props+' '+tier.tier)||(an.dom&&an.dom.t===3);
+  S.done={nat:nat,total:total,tier:tier,tIdx:tIdx,tFrac:tFrac,name:name,an:an,lk:lk,instFinal:instFinal,state:state.n,unspent:unspent,serene:serene,surge:surge,extra:extra,shattered:shattered,quirk:quirk,
+    mood:sentient&&an.dom?ESS[an.dom.e].mood:null,date:new Date().toISOString()};
+  lg('AWAKENING: d20 '+nat+' → total '+total+' → '+tier.tier+(shattered?' (SHATTERED)':''),'my');
+  showResult();render();
+}
+function awakenFromInput(){var v=parseInt(document.getElementById('awI').value,10);if(!(v>=1&&v<=20)){toast('Enter the natural d20 (1-20)',true);return}save();awaken(v)}
+function rollAwaken(){animRoll('awI',20,function(n){save();awaken(n)})}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+function render(){
+  renderTabs();renderTrack();renderMeters();renderEss();renderAct();renderTable();
+  document.getElementById('tierSel').value=S.tier;
+  document.getElementById('armN').textContent=armory().length?'('+armory().length+')':'';
+}
+function renderTabs(){
+  var h='';Object.keys(DATA).forEach(function(k){h+='<button class="tab'+(S.forge===k?' on':'')+'" onclick="setForge(\''+k+'\')">'+DATA[k].icon+' '+esc(DATA[k].title)+'</button>'});
+  document.getElementById('tabs').innerHTML=h;
+}
+function renderTrack(){
+  var h='',n=0;stages().forEach(function(s,i){
+    var ev=s.kind==='event';if(!ev)n++;
+    var cls='sd'+(ev?' ev':'')+(i===S.si&&!S.done?' ac':'')+((i<S.si||S.done)?' dn':'');
+    var r=S.res[s.id];if(r&&((r.outcome&&OUT[r.outcome].bad)||(r.fm!=null&&r.fm<0)))cls+=' bd';
+    h+='<div class="'+cls+'" title="'+esc(s.name)+'">'+(ev?(s.chaos?'✵':'⚡'):(s.kind==='awaken'?'★':n))+'</div>';
+  });
+  document.getElementById('track').innerHTML=h;
+}
+function renderMeters(){
+  document.getElementById('fpL').textContent=F().points;
+  document.getElementById('fpV').textContent=S.fp;
+  document.getElementById('fpV').style.color=S.fp<0?'#f87171':(S.fp>0?'#34d399':'');
+  var an=analyzeEss(),st=stateFor(S.inst);
+  document.getElementById('fpS').textContent=an.bonus?'+'+an.bonus+' resonance at awakening':'Base score before the d20';
+  document.getElementById('inV').textContent=S.inst;
+  document.getElementById('inV').style.color=st.c;
+  var ev=eventPenalty();
+  document.getElementById('inS').textContent=st.n+(ev?' · events -'+ev:'');
+  var b=document.getElementById('inB');b.style.width=clamp(S.inst/14*100,3,100)+'%';b.style.background=st.c;
+  var p='';for(var i=0;i<3;i++)p+='<div class="pip'+(i<S.cat?'':' u')+'"></div>';
+  document.getElementById('pips').innerHTML=p;
+}
+function chip(e){var x=ESS[e];return'<span class="chip" style="color:'+x.c+';border-color:'+x.c+'55;background:'+x.c+'14">'+x.g+' '+x.n+'</span>'}
+function renderEss(){
+  var an=analyzeEss(),h='',max=Math.max(8,Math.max.apply(null,ESS_ORDER.map(function(e){return an.c[e]})));
+  var any=false;
+  ESS_ORDER.forEach(function(e){
+    var n=an.c[e];if(!n)return;any=true;var x=ESS[e],t=resTier(n);
+    h+='<div class="er"><span class="n" style="color:'+x.c+'">'+x.g+' '+x.n+'</span><span class="t"><i style="width:'+(n/max*100)+'%;background:'+x.c+'"></i>'+[3,5,7].map(function(m){return'<b style="left:'+(m/max*100)+'%"></b>'}).join('')+'</span><span class="c">'+n+(t?' '+['','I','II','III'][t]:'')+'</span></div>';
+  });
+  if(!any)h='<div class="empty">Choose a material. Each material and successful technique adds its essences here.</div>';
+  an.par.forEach(function(p){h+='<div class="warn p">☯ Paradox: <b>'+PARADOX[p.k].n+'</b> ('+ESS[p.a].n+' + '+ESS[p.b].n+'). Grants a unique power, +3 Instability at awakening.</div>'});
+  an.dis.forEach(function(p){h+='<div class="warn d">⚠ Discord: '+ESS[p.a].n+' vs '+ESS[p.b].n+' (+2 Instability at awakening). Push both to 3 for a Paradox.</div>'});
+  if(an.dom)h+='<div class="hint" style="margin:6px 0 0">Dominant: '+chip(an.dom.e)+' tier '+['','I','II','III'][an.dom.t]+' → +'+an.bonus+' at awakening</div>';
+  document.getElementById('essP').innerHTML=h;
+}
+function ub(){return SH.length?'<button class="b gh" onclick="undo()">↶ Undo last step</button>':''}
+function catBar(opts){
+  var h='<div class="fl">Reagents ('+S.cat+' left)</div><div class="cat">';
+  if(opts.qs)h+='<button class="'+(UI.qs?'on':'')+'" '+(S.cat<1?'disabled':'')+' onclick="UI.qs=!UI.qs;renderAct()" title="+3 to this check">⚗ Quicksilver +3</button>';
+  if(opts.salt)h+='<button '+(S.cat<1||S.inst<1?'disabled':'')+' onclick="temperSalt()" title="-3 Instability">❄ Tempering Salt</button>';
+  if(opts.ember)h+='<button '+(S.cat<1?'disabled':'')+' onclick="fateEmber()" title="Reroll this event">♨ Fate Ember</button>';
+  return h+'</div>';
+}
+function renderAct(){
+  var st=cur(),el=document.getElementById('act'),h='';
+  if(S.done){
+    h='<div class="ch">Forging complete</div><div class="hint">'+esc(S.done.name)+' — '+esc(S.done.tier.tier)+'</div><div class="row"><button class="b gd" onclick="showResult()">View Item</button><button class="b pr" onclick="newForge()">Forge Again</button></div>'+ub();
+    el.innerHTML=h;return;
+  }
+  h+='<div class="ch">'+esc(st.name)+' <span style="color:var(--dim)">Step '+(S.si+1)+' / '+stages().length+'</span></div>';
+  if(st.kind==='material'){
+    var p=S.picks[st.id];
+    if(p!=null){var r=st.rows[p];h+='<div class="sel"><div class="nm">'+esc(r.name)+'</div><div class="sb">'+r.ess.map(chip).join('')+'</div><div class="sb" style="margin-top:5px">'+esc(r.passive)+'</div></div>'}
+    else h+='<div class="hint">Pick a material from the table, or let fate choose.</div>';
+    h+='<div class="row"><button class="b" onclick="rollMaterial()">⚄ Roll d20</button>'+(p!=null?'<button class="b pr" onclick="confirmMaterial()">Begin Forging →</button>':'')+'</div>';
+  }else if(st.kind==='method'){
+    var r0=S.res[st.id],pi=S.picks[st.id];
+    if(r0){
+      var row=st.rows[pi],o=OUT[r0.outcome];
+      h+='<div class="oc" style="border-color:'+o.col+';background:'+o.col+'14"><div class="ot" style="color:'+o.col+'">'+o.l+' · '+o.pb+'</div><div class="oe">'+esc(r0.eff||'No effect')+'</div><div class="om">'+(r0.nat!=null?'d20 '+r0.nat+' '+(r0.mod>=0?'+':'')+r0.mod+(APPROACH[r0.ap].mod?' '+(APPROACH[r0.ap].mod>0?'+':'')+APPROACH[r0.ap].mod+' '+r0.ap:'')+(r0.qs?' +3 qs':'')+' = '+r0.total+' vs DC '+r0.dc:'Set manually')+' · '+(r0.fp>=0?'+':'')+r0.fp+' pts · '+(r0.inst>=0?'+':'')+r0.inst+' instab.</div></div>';
+      h+=(o.bad?'':'<div class="hint">'+row.ess.map(chip).join('')+' essence infused.</div>')+'<button class="b pr" onclick="next()">Continue →</button>'+ub();
+    }else if(pi==null){
+      h+='<div class="hint">Choose a technique from the table. Higher DCs pay the same but add Instability; the essences you pick shape the item\'s Resonance.</div>'+ub();
+    }else{
+      var row2=st.rows[pi],dc=row2.dcs[S.tier];
+      h+='<div class="sel"><div class="nm">'+esc(row2.name)+'</div><div class="sb">'+esc(row2.check)+' · DC <b style="color:var(--text)">'+dc+'</b> '+row2.ess.map(chip).join('')+'</div></div>';
+      h+='<div class="fl">Approach</div><div class="seg">'+['careful','standard','reckless'].map(function(a){return'<button class="'+(UI.approach===a?'on ':'')+(a==='careful'?'c':a==='reckless'?'r':'')+'" onclick="UI.approach=\''+a+'\';renderAct()">'+APPROACH[a].l+'</button>'}).join('')+'</div>';
+      h+='<div class="hint" style="margin-top:-4px">'+APPROACH[UI.approach].d+'</div>';
+      h+=catBar({qs:true,salt:true});
+      h+='<div class="row"><div><div class="fl">Natural d20</div><input type="number" id="natI" min="1" max="20" placeholder="1-20" oninput="prev()"></div><div><div class="fl">Modifier</div><input type="number" id="modI" value="'+S.mod+'" oninput="prev()"></div></div>';
+      h+='<div class="pv" id="pv"></div>';
+      h+='<div class="row"><button class="b" onclick="rollStrike()">⚄ Roll for me</button><button class="b pr" onclick="strikeFromInput()">Strike!</button></div>';
+      h+='<details><summary>Set outcome manually</summary><div class="man">'+OUT_KEYS.map(function(k){return'<button class="b sm" style="border-color:'+OUT[k].col+'" onclick="strike(0,\''+k+'\')">'+OUT[k].l+'</button>'}).join('')+'</div></details>'+ub();
+    }
+  }else if(st.kind==='event'){
+    var r1=S.res[st.id];
+    if(r1){
+      var col=r1.fm>0?'#10b981':(r1.fm<0?'#ef4444':'#a1a1aa');
+      h+='<div class="oc" style="border-color:'+col+';background:'+col+'14"><div class="ot" style="color:'+col+'">['+r1.eff+'] '+esc(r1.row.name)+'</div><div class="oe">'+esc(r1.row.eff||'No further effect.')+'</div><div class="om">d10 '+r1.nat+(r1.pen?' -'+r1.pen+' instability':'')+' · '+(r1.fm>=0?'+':'')+r1.fm+' pts'+(r1.inst?' · '+(r1.inst>0?'+':'')+r1.inst+' instab.':'')+'</div></div>';
+      h+=catBar({ember:true,salt:true})+'<button class="b pr" onclick="next()">Continue →</button>'+ub();
+    }else{
+      var pen=eventPenalty();
+      h+='<div class="hint">'+(st.chaos?'The forge itself answers. ':'The '+esc(st.parent)+' stage settles. ')+'Roll d10 on <b>'+esc(st.title)+'</b>.'+(pen?' <span style="color:#fdba74">Instability lowers this roll by '+pen+'.</span>':'')+'</div>';
+      h+=catBar({salt:true});
+      h+='<input type="number" id="evI" min="1" max="10" placeholder="d10 (1-10)"><div class="row" style="margin-top:8px"><button class="b" onclick="rollEvent()">⚄ Roll for me</button><button class="b pr" onclick="eventFromInput()">Apply</button></div>'+ub();
+    }
+  }else if(st.kind==='awaken'){
+    var an=analyzeEss(),fi=S.inst+an.instAdd,sst=stateFor(fi);
+    h+='<div class="pv">'+F().points+' <b>'+S.fp+'</b><br>Resonance bonus <b>+'+an.bonus+'</b><br>Unspent reagents <b>+'+S.cat+'</b><br>Instability <b>'+S.inst+(an.instAdd?' +'+an.instAdd+' discord':'')+' = '+fi+'</b> → <b style="color:'+sst.c+'">'+sst.n+'</b><br><span style="font-size:.7rem">'+sst.d+'</span><br>Base before d20: <b style="color:var(--gold)">'+(S.fp+an.bonus+S.cat+(sst.n==='Serene'?2:0))+'</b></div>';
+    h+=catBar({salt:true});
+    h+='<input type="number" id="awI" min="1" max="20" placeholder="Natural d20 (1-20)"><div class="row" style="margin-top:8px"><button class="b" onclick="rollAwaken()">⚄ Roll for me</button><button class="b gd" onclick="awakenFromInput()">AWAKEN</button></div>'+ub();
+  }
+  el.innerHTML=h;
+  if(st.kind==='method'&&!S.res[st.id]&&S.picks[st.id]!=null)prev();
+}
+function prev(){
+  var el=document.getElementById('pv');if(!el)return;
+  var st=cur(),row=st.rows[S.picks[st.id]],dc=row.dcs[S.tier];
+  var nat=parseInt(document.getElementById('natI').value,10),mod=parseInt(document.getElementById('modI').value,10)||0;
+  var adj=mod+APPROACH[UI.approach].mod+(UI.qs?3:0);
+  var th='Need <b>'+(dc-adj)+'+</b> basic · <b>'+(dc+5-adj)+'+</b> great · <b>'+(dc+10-adj)+'+</b> legendary';
+  if(nat>=1&&nat<=20){var oc=resolveCheck(nat,nat+adj,dc,UI.approach);th+='<br>'+nat+' '+(adj>=0?'+':'')+adj+' = <b>'+(nat+adj)+'</b> → <b class="'+OUT[oc].cls+'">'+OUT[oc].l+'</b>'}
+  el.innerHTML=th;
+}
+function renderTable(){
+  var st=cur(),el=document.getElementById('tbl'),h='';
+  var desc={material:'Every forge begins with a material. Its essences count double toward Resonance.',method:'Pick a technique, then roll its check. Beat the DC for Basic, by 5 for Great, by 10 for Legendary. Natural 1s and 20s are extreme.',event:'Something happens while the work cools. Roll a d10; high Instability drags the roll down.',awaken:'Your total decides the item\'s tier. The highlighted band is where a d20 can land from here.'};
+  if(S.done){st=stages()[stages().length-1]}
+  h+='<div class="sh"><h2>'+esc(st.title||st.name)+'</h2><p>'+desc[st.kind]+'</p></div>';
+  if(st.kind==='material'){
+    var p=S.picks[st.id],syncol=st.rows.some(function(r){return r.syn});
+    h+='<div class="tw"><table><thead><tr><th>d20</th><th>Material</th><th>Essence</th><th>Passive</th>'+(syncol?'<th>Synergy</th><th>Risk</th>':'<th>Lore</th>')+'</tr></thead><tbody>';
+    st.rows.forEach(function(r,i){
+      h+='<tr class="ck'+(p===i?' ar':'')+'" onclick="pick('+i+')"><td>'+r.roll+'</td><td class="nm">'+esc(r.name)+'</td><td>'+r.ess.map(chip).join('')+'</td><td>'+esc(r.passive)+'</td>'+(syncol?'<td class="sy">'+esc(r.syn)+'</td><td class="rk">'+esc(r.risk)+'</td>':'<td style="color:var(--dim)">'+esc(r.lore)+'</td>')+'</tr>';
+    });
+    h+='</tbody></table></div>';
+  }else if(st.kind==='method'){
+    var pi=S.picks[st.id],rr=S.res[st.id];
+    h+='<div class="tw"><table><thead><tr><th>Method</th><th>Check</th><th>DC</th><th>Essence</th>'+OUT_KEYS.map(function(k){return'<th class="'+OUT[k].cls+'">'+OUT[k].l.replace(' Success','')+' <span style="opacity:.6">'+(OUT[k].fp>0?'+':'')+OUT[k].fp+'</span></th>'}).join('')+'<th>Synergy</th><th>Risk</th></tr></thead><tbody>';
+    st.rows.forEach(function(r,i){
+      var dc=r.dcs[S.tier],hd=hardness(r),hard=hd?'+'+hd:'';
+      h+='<tr class="'+(rr?'':'ck')+(pi===i?' ar':'')+'"'+(rr?'':' onclick="pick('+i+')"')+'><td class="nm">'+esc(r.name)+'</td><td style="white-space:nowrap">'+esc(r.check)+'</td><td class="fmv">'+dc+(hard?' <span style="color:#fdba74;font-size:.66rem" title="Instability from difficulty">⚠'+hard+'</span>':'')+'</td><td>'+r.ess.map(chip).join('')+'</td>';
+      OUT_KEYS.forEach(function(k){h+='<td class="'+OUT[k].cls+(rr&&pi===i&&rr.outcome===k?' oh':'')+'">'+esc(r.out[k])+'</td>'});
+      h+='<td class="sy">'+esc(r.syn)+'</td><td class="rk">'+esc(r.risk)+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+  }else if(st.kind==='event'){
+    var re=S.res[st.id],pen=eventPenalty();
+    h+='<div class="tw"><table><thead><tr><th>d10</th><th>Event</th><th>Effect</th><th>Points</th></tr></thead><tbody>';
+    st.rows.forEach(function(r){
+      var hit=re&&re.eff===r.roll;
+      h+='<tr class="'+(hit?'hit':'')+'"><td>'+r.roll+(pen&&!re&&r.roll<=10-pen?'':'')+'</td><td class="nm">'+esc(r.name)+'</td><td>'+esc(r.eff)+'</td><td class="fmv" style="color:'+(r.fm>0?'#34d399':r.fm<0?'#f87171':'#71717a')+'">'+(r.fm>0?'+':'')+r.fm+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+    if(pen&&!re)h+='<div class="sh"><p style="color:#fdba74">At Instability '+S.inst+', rolls are reduced by '+pen+' (results '+(11-pen)+'-10 are out of reach without luck).</p></div>';
+  }else if(st.kind==='awaken'){
+    var an=analyzeEss(),fi=S.inst+an.instAdd,ss=stateFor(fi);
+    var base=S.fp+an.bonus+S.cat+(ss.n==='Serene'?2:0),lo=base+1,hi=base+20;
+    h+='<div class="tw"><table><thead><tr><th>Score</th><th>Tier</th><th>Properties</th></tr></thead><tbody>';
+    F().awaken.forEach(function(t){
+      var inR=!S.done&&t.max>=lo&&t.min<=hi,hit=S.done&&S.done.tier===t;
+      var rng=t.min<=-999?'< '+(t.max+1):t.max>=999?t.min+'+':t.min+'–'+t.max;
+      h+='<tr class="'+(hit?'hit':inR?'rng':'')+'"><td class="fmv">'+rng+'</td><td class="nm">'+esc(t.tier)+'</td><td>'+esc(t.props)+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+  }
+  el.innerHTML=h;
+}
+
+/* =====================================================================
+   RESULT
+   ===================================================================== */
+function tierStyle(fr,shattered){
+  if(shattered||fr<0.12)return{bg:'linear-gradient(135deg,#450a0a,#1c1917)',c:'#ef4444',b:'#7f1d1d'};
+  var pal=[[0.25,'#3f3f46','#18181b','#d4d4d8','#52525b'],[0.4,'#064e3b','#111827','#34d399','#059669'],[0.55,'#1e3a5f','#0f172a','#60a5fa','#2563eb'],[0.7,'#4c1d95','#1a0a3e','#c4b5fd','#7c3aed'],[0.85,'#78350f','#1c1917','#fbbf24','#d97706'],[2,'#b45309','#4c1d95','#fff7d6','#fbbf24']];
+  for(var i=0;i<pal.length;i++)if(fr<=pal[i][0])return{bg:'linear-gradient(135deg,'+pal[i][1]+','+pal[i][2]+')',c:pal[i][3],b:pal[i][4]};
+}
+function collect(){
+  var buffs=[],debuffs=[];
+  stages().forEach(function(st){
+    var r=S.res[st.id];if(!r)return;
+    if(st.kind==='method'){
+      var row=st.rows[S.picks[st.id]],o=OUT[r.outcome];
+      if(!r.eff)return;
+      (o.bad?debuffs:buffs).push({eff:r.eff,src:st.name+' — '+row.name+' ('+o.l+')',pb:o.pb,col:o.col});
+    }else if(st.kind==='event'){
+      if(r.fm===0)return;
+      var txt=r.row.name+(r.row.eff?': '+r.row.eff:'');
+      (r.fm>0?buffs:debuffs).push({eff:txt,src:st.name,pb:(r.fm>0?'+':'')+r.fm,col:r.fm>0?'#10b981':'#ef4444'});
+    }
+  });
+  return{buffs:buffs,debuffs:debuffs};
+}
+function ei(cls,eff,src,pb,i){return'<div class="ei '+cls+'" style="animation-delay:'+(i*0.05)+'s"><div>'+esc(eff)+'<small>'+esc(src)+'</small></div>'+(pb?'<span class="pb">'+esc(pb)+'</span>':'')+'</div>'}
+function showResult(){
+  var D=S.done;if(!D)return;
+  var f=F(),ts=tierStyle(D.tFrac,D.shattered),col=collect(),mat=selections()[0].row;
+  var h='<div class="ih" style="background:'+ts.bg+'"><span class="ist chip" style="color:'+stateFor(D.instFinal).c+';border-color:currentColor;background:rgba(0,0,0,.4)">'+D.state+'</span><div class="is">'+scoreLine(D)+'</div>';
+  h+='<h1 class="it" style="color:'+ts.c+';text-shadow:0 0 30px '+ts.c+'66">'+esc(D.tier.tier.toUpperCase())+'</h1><div class="iin">'+esc(D.name)+'</div><div class="isub">'+esc(f.title)+(D.tIdx>2?' · Requires Attunement':'')+'</div></div>';
+  h+='<div class="ibd"><div class="il">';
+  h+='<div class="idb"><p><b>'+esc(mat.name)+'.</b> '+esc(mat.passive)+'</p><p><b>'+esc(D.tier.tier)+'.</b> '+esc(D.tier.props)+'</p>'+(D.mood?'<p style="font-style:italic;color:#e9d5ff">Temperament: '+esc(D.mood)+'</p>':'')+'</div>';
+  if(D.an.res.length||D.an.par.length){
+    h+='<div class="stl" style="color:#e879f9">✦ Resonance</div>';
+    D.an.res.forEach(function(r,i){
+      var x=ESS[r.e],tx=[];for(var t=0;t<r.t;t++)tx.push(x.ab[t]);
+      h+='<div class="ei e-p" style="border-color:'+x.c+';animation-delay:'+(i*0.05)+'s"><div>'+tx.map(esc).join('<br>')+'<small style="color:'+x.c+'">'+x.g+' '+x.n+' '+['','I','II','III'][r.t]+' ('+r.n+' essence)'+(D.an.dom===r||(D.an.dom&&D.an.dom.e===r.e)?' · dominant':'')+'</small></div></div>';
+    });
+    D.an.par.forEach(function(p,i){h+=ei('e-p','<'+PARADOX[p.k].n+'> '+PARADOX[p.k].e,'Paradox — '+ESS[p.a].n+' + '+ESS[p.b].n,'PARADOX',i)});
+  }
+  h+='<div class="stl" style="color:var(--ok)">◆ Enchantments</div>';
+  h+=col.buffs.length?col.buffs.map(function(b,i){return ei('e-b',b.eff,b.src,b.pb,i)}).join(''):'<div class="empty">No enchantments took hold.</div>';
+  h+='<div class="stl" style="color:var(--bad)">◇ Drawbacks</div>';
+  h+=col.debuffs.length?col.debuffs.map(function(b,i){return ei('e-d',b.eff,b.src,b.pb,i)}).join(''):'<div class="empty">Flawless construction.</div>';
+  h+='<div class="stl" style="color:var(--gold)">★ Synergies</div>';
+  h+=D.lk.syn.length?D.lk.syn.map(function(s,i){return ei('e-s',s.eff,s.why,'SYNERGY',i)}).join(''):'<div class="empty">No synergies triggered.</div>';
+  h+='<div class="stl" style="color:var(--ora)">⚠ Risks</div>';
+  h+=D.lk.risk.length?D.lk.risk.map(function(s,i){return ei('e-r',s.eff,s.why,'RISK',i)}).join(''):'<div class="empty">No risks triggered.</div>';
+  if(D.quirk)h+='<div class="stl" style="color:#fb923c">☢ Volatile Quirk</div>'+ei('e-r',D.quirk,'Instability '+D.instFinal,'QUIRK',0);
+  h+='</div><div class="ir"><div class="stl" style="color:var(--muted)">Forge Record</div><ul class="hl">'+S.hist.map(function(x){return'<li><span class="hs">'+esc(x.s)+'</span><span class="'+(x.t==='go'?'cb':x.t==='bd'?'cf':x.t==='my'?'cm':'')+'">'+esc(x.r)+'</span></li>'}).join('')+'</ul>';
+  h+='<div class="acts"><button class="b" onclick="copyMd()">Copy stat block</button><button class="b" onclick="saveArmory()">Save to Armory</button><button class="b" onclick="closeO(\'resO\')">Close</button><button class="b pr" onclick="newForge()">Forge Again</button></div></div></div>';
+  var m=document.getElementById('resM');m.innerHTML=h;m.style.borderColor=ts.b;m.style.boxShadow='0 0 60px '+ts.b+'44';
+  document.getElementById('resO').classList.add('vi');
+}
+function scoreLine(D){
+  var p=[S.fp+' pts'];if(D.an.bonus)p.push('+'+D.an.bonus+' res');if(D.unspent)p.push('+'+D.unspent+' reag');if(D.serene)p.push('+2 serene');if(D.extra)p.push('+5 volatile');if(D.surge)p.push((D.surge>0?'+':'')+D.surge+' surge');p.push('d20 '+D.nat);
+  return p.join(' ')+' = '+D.total;
+}
+function toMd(){
+  var D=S.done,f=F(),col=collect(),mat=selections()[0].row,L=[];
+  L.push('## '+D.name);
+  L.push('*'+f.title+', '+D.tier.tier+(D.tIdx>2?' (requires attunement)':'')+'*');
+  L.push('');
+  L.push('**Score:** '+scoreLine(D)+'  ');
+  L.push('**Forge state:** '+D.state+' (Instability '+D.instFinal+')');
+  L.push('');
+  L.push('**'+mat.name+'.** '+mat.passive);
+  L.push('**'+D.tier.tier+'.** '+D.tier.props);
+  if(D.mood)L.push('*Temperament:* '+D.mood);
+  if(D.an.res.length||D.an.par.length){L.push('','### Resonance');D.an.res.forEach(function(r){var x=ESS[r.e];for(var t=0;t<r.t;t++)L.push('- **'+x.n+' '+['I','II','III'][t]+'.** '+x.ab[t])});D.an.par.forEach(function(p){L.push('- **Paradox: '+PARADOX[p.k].n+'.** '+PARADOX[p.k].e)})}
+  if(col.buffs.length){L.push('','### Enchantments');col.buffs.forEach(function(b){L.push('- '+b.eff+' _('+b.src+')_')})}
+  if(col.debuffs.length){L.push('','### Drawbacks');col.debuffs.forEach(function(b){L.push('- '+b.eff+' _('+b.src+')_')})}
+  if(D.lk.syn.length){L.push('','### Synergies');D.lk.syn.forEach(function(s){L.push('- '+s.eff+' _('+s.why+')_')})}
+  if(D.lk.risk.length){L.push('','### Risks');D.lk.risk.forEach(function(s){L.push('- '+s.eff+' _('+s.why+')_')})}
+  if(D.quirk)L.push('','**Volatile quirk:** '+D.quirk);
+  L.push('','### Forge record');S.hist.forEach(function(x){L.push('- '+x.s+': '+x.r)});
+  return L.join('\n');
+}
+function copyMd(){var t=toMd();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Stat block copied')},function(){prompt('Copy the stat block:',t)})}
+
+/* =====================================================================
+   ARMORY (localStorage)
+   ===================================================================== */
+var AK='grandforge.armory.v1';
+function armory(){try{return JSON.parse(localStorage.getItem(AK)||'[]')}catch(e){return[]}}
+function saveArmory(){
+  var a=armory(),D=S.done;
+  if(a.some(function(x){return x.date===D.date})){toast('Already in the Armory');return}
+  a.unshift({name:D.name,tier:D.tier.tier,forge:F().title,total:D.total,date:D.date,md:toMd()});
+  try{localStorage.setItem(AK,JSON.stringify(a));toast('Saved to the Armory');render()}catch(e){toast('Could not save (storage blocked)',true)}
+}
+function openArmory(){
+  var a=armory(),h='';
+  if(!a.length)h='<div class="empty">Nothing saved yet. Forge an item and press "Save to Armory".</div>';
+  a.forEach(function(x,i){h+='<div class="ae"><div class="at"><div><b>'+esc(x.name)+'</b><div style="font-size:.74rem;color:var(--muted)">'+esc(x.forge)+' · '+esc(x.tier)+' · score '+x.total+' · '+new Date(x.date).toLocaleDateString()+'</div></div><div style="display:flex;gap:5px"><button class="nb" onclick="armView('+i+')">View</button><button class="nb" onclick="armCopy('+i+')">Copy</button><button class="nb" onclick="armDel('+i+')">Delete</button></div></div><pre id="arm'+i+'" style="display:none">'+esc(x.md)+'</pre></div>'});
+  document.getElementById('armB').innerHTML=h;document.getElementById('armO').classList.add('vi');
+}
+function armView(i){var e=document.getElementById('arm'+i);e.style.display=e.style.display==='none'?'block':'none'}
+function armCopy(i){var t=armory()[i].md;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied')},function(){prompt('Copy:',t)})}
+function armDel(i){if(!confirm('Delete this item from the Armory?'))return;var a=armory();a.splice(i,1);localStorage.setItem(AK,JSON.stringify(a));openArmory();render()}
+function exportArmory(){var b=new Blob([JSON.stringify(armory(),null,2)],{type:'application/json'});var u=URL.createObjectURL(b);var l=document.createElement('a');l.href=u;l.download='grand-forge-armory.json';l.click();setTimeout(function(){URL.revokeObjectURL(u)},1000)}
+
+/* =====================================================================
+   CODEX
+   ===================================================================== */
+var CX='rules';
+function openCodex(tab){if(tab)CX=tab;renderCodex();document.getElementById('cdxO').classList.add('vi')}
+function renderCodex(){
+  var tabs=[['rules','How it works'],['ess','Essences'],['tables','Tables'],['tiers','Awakening']];
+  var h='<div class="ctabs">'+tabs.map(function(t){return'<button class="tab'+(CX===t[0]?' on':'')+'" onclick="CX=\''+t[0]+'\';renderCodex()">'+t[1]+'</button>'}).join('')+'</div>';
+  if(CX==='rules'){
+    h+='<h4>The loop</h4><p>Choose a <b>Material</b>, then work through each technique stage. For every technique, pick a method, choose an <b>Approach</b>, and roll its check. After most stages an <b>event</b> d10 is rolled, then a <b>Chaos</b> roll, then the d20 <b>Awakening</b>. Your points plus bonuses plus the d20 pick the item\'s tier.</p>';
+    h+='<h4>Checks resolve themselves</h4><p>Enter the natural d20 and your modifier (or press Roll). The forge compares the total with the DC for your Campaign tier:</p><table><thead><tr><th>Result</th><th>Condition</th><th>Points</th></tr></thead><tbody>'+OUT_KEYS.map(function(k){var c={nat1:'Natural 1',fail:'Total below DC',basic:'Meets DC',great:'DC + 5',legendary:'DC + 10',nat20:'Natural 20'}[k];return'<tr><td class="'+OUT[k].cls+'">'+OUT[k].l+'</td><td>'+c+'</td><td class="fmv">'+(OUT[k].fp>0?'+':'')+OUT[k].fp+'</td></tr>'}).join('')+'</tbody></table><p>Prefer the old way? "Set outcome manually" under the roll box picks the result directly.</p>';
+    h+='<h4>Approach</h4><ul>'+Object.keys(APPROACH).map(function(k){return'<li><b>'+APPROACH[k].l+':</b> '+APPROACH[k].d+'</li>'}).join('')+'</ul>';
+    h+='<h4>Instability</h4><p>Heat that builds up in the work. It rises from Reckless work, demanding techniques (base DC 15+ adds 1, 18+ adds 2; marked \u26A0 in the tables), failures (+1), natural 1s (+3), bad events (+1) and essence Discord. Every 4 points lowers your event rolls by 1. At awakening its level sets the forge state:</p><ul>'+STATES.map(function(s,i){return'<li><b style="color:'+s.c+'">'+s.n+'</b> ('+(i?STATES[i-1].max+1:0)+(s.max<999?'–'+s.max:'+')+'): '+s.d+'</li>'}).join('')+'</ul>';
+    h+='<h4>Reagents</h4><p>You get three per forging, shared between:</p><ul><li><b>Quicksilver:</b> +3 to one technique check.</li><li><b>Tempering Salt:</b> -3 Instability, any time.</li><li><b>Fate Ember:</b> reroll an event or Chaos result.</li></ul><p>Each reagent still unspent at awakening adds +1, so saving them is a real choice.</p>';
+    h+='<h4>Essences and Resonance</h4><p>Every material and method carries one or two of ten <b>Essences</b>. The material adds 2 of each of its essences. A successful technique adds 1 (2 on a natural 20); a failed one adds nothing. Any essence reaching 3 / 5 / 7 unlocks Resonance tier I / II / III powers. The <b>dominant</b> essence also adds +1 / +2 / +4 at awakening.</p>';
+    h+='<p>Essences come in opposed pairs. If both sides reach 2, that is <b>Discord</b> (+2 Instability). If both reach 3, the clash becomes a <b>Paradox</b>: a unique power at the cost of +3 Instability.</p>';
+    h+='<h4>Synergies and Risks</h4><p>A synergy or risk written as <code>Condition: Effect</code> fires when the condition names a material, method or essence in your build (for example <code>Mat Ash</code>, <code>If Quench uses Water Trough</code>, <code>Wood</code>, <code>Heating Fire</code>). A technique\'s synergy only fires if that technique succeeded. Risks fire either way. Entries with no condition fire on a Legendary or natural 20 (synergy) or on a failure or natural 1 (risk).</p>';
+    h+='<h4>Naming</h4><p>Items are named from their dominant essence, material and secondary resonance or paradox, such as <i>Rimebound Mithral Aegis of the Breaking Sky</i>. Sentient tiers and Resonance III items also gain a temperament.</p>';
+  }else if(CX==='ess'){
+    h+='<table><thead><tr><th>Essence</th><th>Opposes</th><th>I (3+)</th><th>II (5+)</th><th>III (7+)</th></tr></thead><tbody>'+ESS_ORDER.map(function(e){var x=ESS[e];return'<tr><td>'+chip(e)+'</td><td>'+chip(x.opp)+'</td><td>'+esc(x.ab[0])+'</td><td>'+esc(x.ab[1])+'</td><td>'+esc(x.ab[2])+'</td></tr>'}).join('')+'</tbody></table>';
+    h+='<h4>Paradoxes</h4><table><thead><tr><th>Pair</th><th>Paradox</th><th>Power</th></tr></thead><tbody>'+Object.keys(PARADOX).map(function(k){var p=k.split('|');return'<tr><td>'+chip(p[0])+chip(p[1])+'</td><td class="nm">'+PARADOX[k].n+'</td><td>'+esc(PARADOX[k].e)+'</td></tr>'}).join('')+'</tbody></table>';
+    h+='<h4>Volatile quirks (d8)</h4><ol>'+QUIRKS.map(function(q){return'<li>'+esc(q)+'</li>'}).join('')+'</ol>';
+  }else if(CX==='tables'){
+    h+='<input type="text" id="cxq" placeholder="Search every forge: method, effect, essence..." oninput="renderCxTables()" style="text-align:left;margin-bottom:10px"><div id="cxt"></div>';
+  }else if(CX==='tiers'){
+    Object.keys(DATA).forEach(function(k){h+='<h4>'+DATA[k].icon+' '+esc(DATA[k].title)+'</h4><table><tbody>'+DATA[k].awaken.map(function(t){var rng=t.min<=-999?'< '+(t.max+1):t.max>=999?t.min+'+':t.min+'–'+t.max;return'<tr><td class="fmv" style="width:80px">'+rng+'</td><td class="nm">'+esc(t.tier)+'</td><td>'+esc(t.props)+'</td></tr>'}).join('')+'</tbody></table>'});
+  }
+  document.getElementById('cdxB').innerHTML=h;
+  if(CX==='tables')renderCxTables();
+}
+function renderCxTables(){
+  var q=(document.getElementById('cxq').value||'').toLowerCase().trim(),h='',n=0;
+  Object.keys(DATA).forEach(function(k){
+    var f=DATA[k];
+    f.stages.forEach(function(st){
+      if(st.kind!=='method'&&st.kind!=='material')return;
+      var rows=st.rows.filter(function(r){if(!q)return true;var s=(r.name+' '+r.ess.join(' ')+' '+(r.passive||'')+' '+(r.out?OUT_KEYS.map(function(o){return r.out[o]}).join(' '):'')+' '+r.syn+' '+r.risk).toLowerCase();return s.indexOf(q)>=0});
+      if(!rows.length)return;n+=rows.length;
+      h+='<h4>'+f.icon+' '+esc(f.title)+' — '+esc(st.name)+'</h4><table><tbody>';
+      rows.forEach(function(r){
+        h+='<tr><td class="nm" style="width:150px">'+esc(r.name)+'<div>'+r.ess.map(chip).join('')+'</div></td><td>'+(r.out?'<span class="cb">'+esc(r.out.basic)+'</span> · <span class="cg">'+esc(r.out.great)+'</span> · <span class="cl">'+esc(r.out.legendary)+'</span> · <span class="cm">'+esc(r.out.nat20)+'</span><div class="cf" style="font-size:.72rem">Fail: '+esc(r.out.fail)+' · Nat 1: '+esc(r.out.nat1)+'</div>':esc(r.passive))+(r.syn?'<div class="sy" style="font-size:.72rem">★ '+esc(r.syn)+'</div>':'')+(r.risk?'<div class="rk" style="font-size:.72rem">⚠ '+esc(r.risk)+'</div>':'')+'</td></tr>';
+      });
+      h+='</tbody></table>';
+    });
+  });
+  document.getElementById('cxt').innerHTML=(q?'<p style="color:var(--muted)">'+n+' matches</p>':'')+h;
+}
+
+/* =====================================================================
+   UTIL
+   ===================================================================== */
+function closeO(id){document.getElementById(id).classList.remove('vi')}
+function lg(m,t){var d=document.createElement('div');d.className='le'+(t?' '+t:'');d.textContent='> '+m;var l=document.getElementById('log');l.insertBefore(d,l.firstChild)}
+function bump(id){var e=document.getElementById(id);e.style.transform='scale(1.25)';setTimeout(function(){e.style.transform=''},200)}
+var tT;function toast(m,bad){var t=document.getElementById('toast');t.textContent=m;t.style.background=bad?'#ef4444':'#10b981';t.style.color=bad?'#fff':'#000';t.classList.add('vi');clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('vi')},1800)}
+var rolling=false;
+function animRoll(id,sides,cb){
+  if(rolling)return;rolling=true;var el=document.getElementById(id),n=0,final=d(sides);
+  var iv=setInterval(function(){el.value=d(sides);if(++n>8){clearInterval(iv);el.value=final;rolling=false;cb(final)}},45);
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){['resO','cdxO','armO'].forEach(closeO)}
+  if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type==='number'){
+    if(e.target.id==='natI'||e.target.id==='modI')strikeFromInput();
+    else if(e.target.id==='evI')eventFromInput();
+    else if(e.target.id==='awI')awakenFromInput();
+  }
+});
+['resO','cdxO','armO'].forEach(function(id){document.getElementById(id).addEventListener('click',function(e){if(e.target.id===id)closeO(id)})});
+S=null;S=fresh('weapon');lg('The Weapon forge is lit.','au');render();
+</script>
+</body>
+</html>

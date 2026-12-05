@@ -1,0 +1,231 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ranged Weapon Forge</title>
+<style>
+:root{--bg:#0f0f11;--panel:#18181b;--card:#27272a;--accent:#e11d48;--text:#f4f4f5;--muted:#a1a1aa;--ok:#10b981;--bad:#ef4444;--myth:#8b5cf6;--bdr:#3f3f46;--gold:#fbbf24;--ora:#f97316}
+*{box-sizing:border-box;outline:none}body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+nav{background:var(--panel);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--accent);flex-shrink:0;z-index:20}
+.brand{font-family:Georgia,serif;font-size:1.3rem;letter-spacing:1px}.brand span{color:var(--accent)}
+main{display:flex;flex:1;overflow:hidden}
+.tp{width:340px;min-width:340px;background:var(--panel);border-right:1px solid var(--bdr);display:flex;flex-direction:column;z-index:10;box-shadow:4px 0 15px rgba(0,0,0,.5)}
+.rp{flex:1;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.sn{display:flex;gap:7px;padding:12px;background:var(--bg);overflow-x:auto;border-bottom:1px solid var(--bdr)}
+.sd{width:26px;height:26px;border-radius:50%;background:#27272a;border:2px solid #52525b;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#71717a;flex-shrink:0;transition:.3s}
+.sd.ac{background:var(--accent);color:#fff;border-color:var(--accent);transform:scale(1.1);box-shadow:0 0 10px var(--accent)}
+.sd.dn{background:var(--ok);color:#fff;border-color:var(--ok)}.sd.ev{border-radius:4px;border-style:dashed}
+.ca{padding:16px;overflow-y:auto;flex:1}
+.cd{background:var(--card);padding:14px;border-radius:8px;margin-bottom:12px;border:1px solid var(--bdr)}
+.sr{display:flex;justify-content:space-between;align-items:center;font-size:1.15rem;font-weight:700;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--bdr)}
+.fm{background:var(--accent);color:#fff;padding:2px 12px;border-radius:6px;font-family:monospace;font-size:1.3rem;box-shadow:0 0 10px rgba(225,29,72,.4);transition:transform .2s}
+.bg{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.b{background:#3f3f46;color:#fff;border:1px solid #52525b;padding:9px;border-radius:6px;cursor:pointer;transition:.2s;font-size:.85rem;font-weight:600;width:100%}
+.b:hover{background:#52525b;transform:translateY(-1px)}.b:active{transform:translateY(0)}
+.b.pr{background:var(--accent);border-color:var(--accent);margin-top:8px}.b.pr:hover{background:#be123c}
+.b.un{background:#44403c;border-color:#57534e;color:#a8a29e;margin-bottom:8px;font-size:.78rem;padding:7px;text-align:center}.b.un:hover{background:#57534e;color:#fff}
+.b.ob{text-align:center;padding:11px 4px;font-size:.78rem;width:auto}
+.b.ob.bd{border-color:var(--bad);color:#fecaca}.b.ob.go{border-color:var(--ok);color:#d1fae5}
+.b.ob.lg{border-color:var(--myth);color:#e9d5ff;grid-column:span 2}
+input[type=number]{width:100%;padding:9px;margin-bottom:8px;background:#000;color:#fff;border:1px solid #444;border-radius:6px;font-family:monospace;font-size:1rem;text-align:center}
+input[type=number]:focus{border-color:var(--accent)}
+.lc{background:#000;border:1px solid #333;border-radius:6px;height:180px;overflow-y:auto;padding:8px;font-family:monospace;font-size:.78rem}
+.le{margin-bottom:5px;border-bottom:1px solid #222;padding-bottom:3px;color:#888}
+.le.go{color:var(--ok)}.le.bd{color:var(--bad)}.le.my{color:var(--myth);font-weight:700}
+.ts{overflow-y:auto;flex:1;padding:16px}
+.rs{margin-bottom:24px;max-width:1100px;margin-left:auto;margin-right:auto}
+.rt{font-size:1.1rem;margin-bottom:8px;color:var(--muted);border-left:4px solid var(--accent);padding-left:10px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:8px;overflow:hidden;border:1px solid var(--bdr)}
+th{background:#18181b;color:var(--muted);padding:9px;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--bdr)}
+td{padding:9px;border-bottom:1px solid #3f3f46;font-size:.82rem;vertical-align:middle;line-height:1.3}
+tr:last-child td{border-bottom:none}tr{cursor:pointer;transition:background .1s}tr:hover{background:#3f3f46}
+tr.ar{background:rgba(16,185,129,.15);border-left:4px solid var(--ok)}tr.ar td:first-child{font-weight:700;color:var(--ok)}
+tr.nc{cursor:default}tr.nc:hover{background:transparent}
+#ro{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);z-index:100;display:flex;justify-content:center;align-items:center;opacity:0;pointer-events:none;transition:opacity .5s}
+#ro.vi{opacity:1;pointer-events:all}
+.ic{background:#111113;width:94%;max-width:960px;max-height:92vh;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;animation:cr .6s cubic-bezier(.16,1,.3,1);box-shadow:0 0 80px rgba(0,0,0,.7)}
+@keyframes cr{from{transform:translateY(60px) scale(.95);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.ih{padding:30px 28px 24px;text-align:center;position:relative}
+.ih::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent)}
+.it{font-family:Georgia,serif;font-size:2.4rem;margin:0;letter-spacing:3px;text-shadow:0 2px 20px rgba(0,0,0,.6)}
+.iin{font-size:1.05rem;color:rgba(255,255,255,.75);letter-spacing:3px;text-transform:uppercase;margin-top:5px;font-weight:300}
+.is{position:absolute;top:16px;right:18px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);padding:5px 12px;border-radius:8px;font-family:monospace;font-size:.9rem;color:rgba(255,255,255,.8);backdrop-filter:blur(4px)}
+.ibd{display:flex;flex:1;overflow:hidden}
+.il{padding:22px;overflow-y:auto;flex:3;border-right:1px solid var(--bdr);background:#131315}
+.ir{padding:22px;overflow-y:auto;flex:2;background:#0f0f11;min-width:210px}
+.il::-webkit-scrollbar,.ir::-webkit-scrollbar{width:5px}.il::-webkit-scrollbar-track,.ir::-webkit-scrollbar-track{background:transparent}.il::-webkit-scrollbar-thumb,.ir::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+.idb{background:rgba(251,191,36,.04);border:1px solid rgba(251,191,36,.1);border-radius:8px;padding:16px 18px;margin-bottom:20px}
+.itl{font-style:italic;color:var(--muted);font-size:.88rem;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.06)}
+.ia{font-size:.78rem;color:#71717a;margin-bottom:8px;display:block}
+.idt{font-size:.88rem;line-height:1.7;color:#c4c4cc}.idt p{margin:0 0 5px 0}
+.ptg{display:inline-block;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);padding:1px 7px;border-radius:4px;font-size:.78rem;margin-right:4px;color:#d4d4d8}
+.stl{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;margin-top:20px;display:flex;align-items:center;gap:7px}
+.stl:first-child{margin-top:0}.stl::after{content:'';flex:1;height:1px}
+.stl.gn{color:var(--ok)}.stl.gn::after{background:rgba(16,185,129,.2)}
+.stl.rd{color:var(--bad)}.stl.rd::after{background:rgba(239,68,68,.2)}
+.stl.gl{color:var(--gold)}.stl.gl::after{background:rgba(251,191,36,.2)}
+.stl.or{color:var(--ora)}.stl.or::after{background:rgba(249,115,22,.2)}
+.stl.mu{color:var(--muted)}.stl.mu::after{background:var(--bdr)}
+.ei{padding:8px 12px;margin-bottom:4px;border-radius:5px;font-size:.85rem;line-height:1.4;animation:fs .3s ease both;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+@keyframes fs{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.ei .es{display:block;font-size:.7rem;margin-top:2px;opacity:.6;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.ei .et{flex:1}
+.ei .pb{flex-shrink:0;font-family:monospace;font-size:.68rem;font-weight:800;padding:2px 7px;border-radius:4px;letter-spacing:.5px;white-space:nowrap}
+.pb-100d{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
+.pb-300d{background:rgba(239,68,68,.25);color:#f87171;border:1px solid rgba(239,68,68,.5);text-shadow:0 0 6px rgba(239,68,68,.4)}
+.pb-100b{background:rgba(16,185,129,.12);color:#6ee7b7;border:1px solid rgba(16,185,129,.3)}
+.pb-200b{background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(16,185,129,.4)}
+.pb-400b{background:rgba(139,92,246,.18);color:#c4b5fd;border:1px solid rgba(139,92,246,.4)}
+.pb-600b{background:rgba(251,191,36,.2);color:#fde68a;border:1px solid rgba(251,191,36,.5);text-shadow:0 0 8px rgba(251,191,36,.3);animation:gp 2s ease infinite}
+@keyframes gp{0%,100%{box-shadow:0 0 4px rgba(251,191,36,.2)}50%{box-shadow:0 0 12px rgba(251,191,36,.5)}}
+.pb-sy{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.3)}
+.pb-rk{background:rgba(249,115,22,.12);color:#fdba74;border:1px solid rgba(249,115,22,.3)}
+.bi{background:rgba(16,185,129,.06);border-left:3px solid var(--ok);color:#d1fae5}.bi .es{color:#6ee7b7}
+.di{background:rgba(239,68,68,.06);border-left:3px solid var(--bad);color:#fecaca}.di .es{color:#fca5a5}
+.sy{background:rgba(251,191,36,.06);border-left:3px solid var(--gold);color:#fef3c7}.sy .es{color:#fcd34d}
+.rk{background:rgba(249,115,22,.06);border-left:3px solid var(--ora);color:#fed7aa}.rk .es{color:#fdba74}
+.en{font-size:.8rem;font-style:italic;color:#52525b;padding:5px 0}
+.hl{list-style:none;padding:0;margin:0;font-size:.8rem}
+.hl li{padding:6px 0;border-bottom:1px solid #27272a;display:flex;flex-direction:column;gap:2px}
+.hs{color:#71717a;font-weight:600;font-size:.7rem;text-transform:uppercase;letter-spacing:.5px}
+.hr{color:#a1a1aa;line-height:1.3}.hr.go{color:#6ee7b7}.hr.bd{color:#fca5a5}.hr.my{color:#c4b5fd}
+.br{background:var(--text);color:var(--bg);border:none;padding:13px;font-weight:700;cursor:pointer;font-size:.92rem;border-radius:8px;transition:.2s;margin-top:18px;width:100%}.br:hover{background:#fff;transform:translateY(-1px)}
+.gl{position:absolute;bottom:12px;left:18px}
+.gl a{color:rgba(255,255,255,.4);font-size:.75rem;text-decoration:none;border:1px solid rgba(255,255,255,.1);padding:3px 10px;border-radius:4px;transition:.2s}
+.gl a:hover{color:var(--gold);border-color:var(--gold)}
+@media(max-width:900px){main{flex-direction:column}.tp{width:100%;height:40%;border-right:none;border-bottom:1px solid var(--bdr);order:2}.rp{height:60%;order:1}.ibd{flex-direction:column}.il,.ir{height:50%}.it{font-size:1.7rem}.iin{font-size:.9rem}}
+</style>
+</head>
+<body>
+<nav><div class="brand">RANGED <span>FORGE</span></div><div style="font-size:.82rem;color:var(--muted)">v2.0 Synergy Engine</div></nav>
+<main>
+<div class="tp"><div class="sn" id="sN"></div><div class="ca"><div class="cd"><div class="sr"><span style="font-size:.82rem;text-transform:uppercase;color:var(--muted)">Forge Points</span><span id="fmD" class="fm">0</span></div><div id="aC"></div></div><div class="cd" style="flex:1;display:flex;flex-direction:column;min-height:180px"><div style="font-size:.7rem;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:6px">Forge Log</div><div id="lB" class="lc"></div></div></div></div>
+<div class="rp"><div id="tC" class="ts"></div></div>
+</main>
+<div id="ro"><div class="ic" id="iC"><div class="ih" id="iH"><div class="is" id="fSD">0</div><h1 class="it" id="fTN">Unknown</h1><div class="iin" id="fIN">Ranged Weapon</div><div class="gl"><a href="glossary.html">Open Glossary</a></div></div><div class="ibd"><div class="il"><div class="idb"><div class="itl" id="iTL">Ranged Weapon, Unknown</div><span class="ia" id="iAT"></span><div class="idt" id="iDT"></div></div><div class="stl gn">&#9670; Enchantments</div><div id="bL"></div><div class="stl rd">&#9671; Drawbacks</div><div id="dL"></div><div class="stl gl">&#9733; Synergies Activated</div><div id="sL"></div><div class="stl or">&#9888; Risks Triggered</div><div id="rL"></div></div><div class="ir"><div class="stl mu">Forge Record</div><ul class="hl" id="hL"></ul><button class="br" onclick="location.reload()">Forge New Weapon</button></div></div></div></div>
+<script>
+var PT={nat1:{pct:300,label:'300% DEBUFF',cls:'pb-300d'},fail:{pct:100,label:'100% DEBUFF',cls:'pb-100d'},basic:{pct:100,label:'100% BUFF',cls:'pb-100b'},great:{pct:200,label:'200% BUFF',cls:'pb-200b'},legendary:{pct:400,label:'400% BUFF',cls:'pb-400b'},nat20:{pct:600,label:'600% MYTHIC',cls:'pb-600b'},synergy:{pct:0,label:'SYNERGY',cls:'pb-sy'},risk:{pct:0,label:'RISK',cls:'pb-rk'}};
+function ptForFm(fm){if(fm<=-3)return PT.nat1;if(fm<=-1)return PT.fail;if(fm===0)return null;if(fm===1)return PT.basic;if(fm===2)return PT.great;if(fm<=4)return PT.legendary;return PT.nat20}
+var T={
+1:{name:"1. Material Selection",h:["Roll","Material","Base","Synergy","Risk"],r:[
+["1","Yew Wood","+1 Damage","If Shaping uses Steam Bend: Adv Init","If Heating uses Forge Heat: Heavy (Disadv Stealth)"],
+["2","Ashen Branch","+1d4 Fire","If Fletching uses Coal Dust: +1d6 Fire","If Shaping uses Water Trough: Brittle (Breaks on 1)"],
+["3","Darkwood","No Str Req. +5ft Speed","If Core uses Spirit String: Finesse","If Shaping uses Heavy Lamination: Str Req 13"],
+["4","Ironwood","+1 AC while wielding","If Fletching uses Bone Vanes: +1d8 Slash","If Heating uses Steam Bend: Range -20ft"],
+["5","Steel (Crossbow)","+1 Dmg. Loading","If Engraving uses Repeater: Load BA","If Shaping uses Delicate Carve: Breaks on Crit"],
+["6","Bone (Sling)","+1d6 Bludgeon","If Fletching uses Giant Knuckle: Range 30/120","If Engraving uses Heavy Rune: Speed -10ft"],
+["7","Worldsap","Regrows string 1/rest","If Shaping uses Soul Fold: +1d4 Pierce","If Heating uses Fire: No regen"],
+["8","Frostpine","+1d4 Cold","If Fletching uses Ice Shards: +1d6 Cold","If Heating uses Steam: No Cold dmg"],
+["9","Storm Bamboo","+1d6 Lightning. Loud","If Shaping uses Flexible Cut: Range +20ft","If Core uses Gut String: 1d4 Lgt on draw"],
+["10","Dragon Bone","+2 Dmg. Intimidating","If Shaping uses Laminating: +1d6 Elem","If Heating uses Water: Range -20ft"],
+["11","Ethereal Glass","Invisible Arrows","If Shaping uses Phase Cut: Misty Step BA","If Shaping uses Hammer: Vuln Force"],
+["12","Void Timber","Ignore Resist Force","If Heating uses Vacuum: Resist Force","If Engraving uses Light: Disadv Perc Light"],
+["13","Giant\u2019s Bane","+1d4 vs Large+","If Shaping uses Heavy Draw: +1d8 vs Large","If Core uses Silk String: Disadv Atk"],
+["14","Sunwood","+1d4 Radiant","If Fletching uses Gold Leaf: +1d8 Radiant","If Heating uses Necrotic: Attract Undead"],
+["15","Nebulite","+1 Spell Save DC","If Engraving uses True Sight: See Inv 60ft","If Fletching uses Feather: Disadv Stealth"],
+["16","Astral Silk","String can't be sundered","If Fletching uses Arrow Hope: Return hand","If Heating uses Fire: -1d4 Dmg"],
+["17","Star Metal","+1 Atk. Crits blind","If Engraving uses Runed Scope: Crit 19-20","If Shaping uses Carve: Disadv Conc"],
+["18","Worldroot","Enchant double dur","If Core uses Spirit String: Telepathy","If Heating uses Fire: Vuln Fire"],
+["19","Shadowthorn","Invis until release","If Fletching uses Shadow Feath: Invis 1/day","If Engraving uses Light: No Stealth"],
+["20","Forgeheart","+1d8 Force. Range +30","If Heating uses Song: +1 All Stats","If Heating uses Void: -2 Dmg Rolls"]]},
+2:{name:"2. Heating Methods",h:["Method","Save","DC","Nat 1","Fail","Basic","Great","Legendary","Nat 20","Synergy","Risk"],r:[
+["Steam Bend","Con","12/15/18","Disadv Init. Range -20","Range -10","+5 Range","+10 Range","+20 Range","Range x1.5. Adv Init. 1d4 Fire Atk","Mat is Yew: +2 Dmg","Mat is Ironwood: Range -20"],
+["Forge Heat","Con","14/17/20","Vuln Fire. Disadv Atk","Brittle. Break 1","+1 Dmg","+1d4 Fire","+2 Dmg. +1d6 Fire","+3 Dmg. Haste 1/t","Mat is Steel: +1 AC","Mat is Wood: Breaks on 1"],
+["Cold Quench","Int","15/18/21","Vuln Cold. Spd -10","No Cold dmg","+1d2 Cold","+1d4 Cold","+1d6 Cold. Slow","+2d6 Cold. Restrain. Cone Cold","Mat is Frostpine: +1d8 Cold","Mat is Glass: Shatters"],
+["Alch Soak","Int","16/19/22","Vuln Acid. 1d4/t","1d4 Acid","+1 Spell DC","+1 DC. +1 AC","+1d8 Force. Absorb 1st","+2 AC. Imm Force. Counterspell","Engrave Glyph: +2 AC","Shaping Hammer: Explosion"],
+["Necro Pit","Wis","16/19/22","Exhaust 1. MaxHP -10","Lose 5 HP","+1d2 Necro","+1d4 Necro","Life Steal 1d6. Vuln Rad","Life Steal 2d6. Wither","Core Demon: +1d6 Necro","Core Angel: No Heal"],
+["Void Furnace","Con","18/21/24","Vuln Force. Rand Tele","1d4 Force","+1 Stealth","Resist Force","Imm Force. Tele Miss","Fly. Banish 1/d","Mat is Void: Ignore Resist","Core Angel: Lose Holy"],
+["Solar","Dex","15/18/21","Blind 1. Vuln Necro","1d4 Fire","+1d4 Fire","+1d6 Fire. Light 20","+2d6 Fire. Sunlight","+3d6 Fire. Sunbeam","Mat is Sunwood: +1d8 Rad","Mat is Shadow: Burn wood"],
+["Shadow Oil","Cha","14/17/20","Possessed. Atks you","1d4 Psychic","Adv Stealth","+1d6 Necro. Invis","Shadow Walk 1/d","Ethereal. Pass Wall. +2d8","Mat is Void: See Invis","Mat is Sunwood: No Necro"],
+["Arcane Flux","Int","17/20/23","Wild Surge. Disadv Magic","1d6 Force","+1d6 Force","+1d8 Force","+2d8 Force. Counterspell","Mat is Nebulite: +2 AC","Shaping Hammer: Shatter"],
+["Acid Bath","Con","13/16/19","Vuln Acid. Dissolve Armor","-1 Dmg","+1d4 Acid","+1d6 Acid. Corrode","+1d8 Acid. Vuln","Mat is Bone: +2d8 Acid","Heating Steam: No Acid"]]},
+"2.1":{name:"2b. Furnace Smoke Event (d10)",h:["Roll","Event","Effect","FM"],r:[["1","Wet Log","Range -30ft. Prone","-2"],["2","Spark Burn","1d4 Fire. -1 Dex","-2"],["3","Soot Eyes","Disadv Perception","-1"],["4","Scorched","Disadv Stealth","-1"],["5","Uneven Heat","Disadv Dmg","0"],["6","Perfect Burn","Adv Next Check","+1"],["7","Ember Glow","+1 AC","+1"],["8","Elemental Infused","+1d6 Elemental","+2"],["9","Phoenix Flame","Imm Fire. +1d6 Fire","+3"],["10","Primordial Spark","+3 AC. +3 Dmg. Haste","+5"]]},
+3:{name:"3. Shaping Methods",h:["Method","Save","DC","Nat 1","Fail","Basic","Great","Legendary","Nat 20","Synergy","Risk"],r:[
+["Rough Carve","Str","12/15/18","Vuln Slash. Scar -1 Cha","No Dmg Bonus","+1 Dmg","+1 Dmg. +5 Range","+2 Dmg. Finesse","+3 Dmg. Reach. Vorpal 19-20","Mat Ash: Crit 19-20","Core Silk: Breaks 1"],
+["Steam Tillering","Dex","14/17/20","Disadv Atk. Range -20","Disadv Long Range","+5 Range","+10 Range","+20 Range. Seeking","Range x2. Fly 20","Heating Steam: +1 AC","Heating Fire: Range -30"],
+["Laminating","Int","13/16/19","Vuln Thunder. -2 AC","Glue weak. -1 AC","+2 Dmg","+2 Dmg. +1 AC","+3 Dmg. Indestruct","+4 Dmg. +2 AC. Siege","Mat Dragon: +1d6 Elem","Heating Water: Splits"],
+["Stock Carve","Wis","14/17/20","Disadv Sleight. -1 Dex","Grip rough","No Str Req","+1 AC","Dex to AC. +5 Spd","+2 AC. Evasion. Freedom","Engrave Ward: +2 AC","Mat Steel: Spd -10"],
+["Soul Fold","Wis","15/18/21","No Prof. 1d4 Psy/t","1d4 Psy","+1d2 Psy","+1d4 Psy. Stun Crit","+2d8 Psy. Stun DC15","Mat Living: +2 Regen","Core Demon: 1d4 Psy hit"],
+["Heavy Draw","Str","14/17/20","Exhaust 1. Spd -10","Disadv Init","+1 Dmg","+1d6 Dmg","+2 Dmg. Heavy. +1d10 Lg","+3 Dmg. Garg Slayer. Volley","Mat Giant: +1d8 Bludg","Core Silk: Breaks Crit"],
+["Delicate Carve","Dex","16/19/22","Brittle. Breaks Crit","Range -10","Adv Stealth","+5 Range. Invis","+10 Range. Ethereal","+20 Range. Blink 1/t","Mat Ethereal: Incorp","Mat Steel: Shatters"],
+["Phase Cut","Int","18/21/24","Rand Tele. Stun","Vuln Force","+1d2 Force","+1d4 Force. +5 Reach","+1d6 Force. Tele Miss","+2d8 Force. Tele 30. Banish","Mat Void: +1d8 Force","Mat Iron: Breaks Crit"],
+["Compound Curve","Int","15/18/21","Broken Limb. -2 AC","Disadv Atk","+1 Dmg","+1 Dmg. +5 Range","+2 Dmg. Crit 19-20","+3 Dmg. Vorpal 19-20. Siege","Mat Steel: +2 AC","Mat Wood: Breaks"],
+["Spirit Graft","Wis","19/22/25","Possessed. Atks You","-1d4 Psy","+1d2 Psy","+1d4 Psy. +5 Spd","+1d6 Psy. Invis 1/t","+2d8 Psy. Dominate 1/d","Mat Living: +2 Regen","Core Demon: 1d4 Psy"]]},
+"3.1":{name:"3b. Workbench Snap Event (d10)",h:["Roll","Event","Effect","FM"],r:[["1","Split Limb","-2 Dmg. Disadv Atk","-2"],["2","Splinter","1d4 Pierce. -1 Dex","-2"],["3","Glue Fail","-2 Dmg. -1 AC","-1"],["4","Heavy Stock","Speed -10 ft","-1"],["5","Loose Grip","Disadv Athletics","0"],["6","Perfect Balance","+1 Attack","+1"],["7","Smooth Wood","+1 Stealth","+1"],["8","Reinforced","+1 AC. +1 Dmg","+2"],["9","Titan's Draw","+2 Dmg. +20 Range","+3"],["10","God's Hand","+3 Atk. +3 AC","+4"]]},
+4:{name:"4. Fletching Methods",h:["Method","Save","DC","Nat 1","Fail","Basic","Great","Legendary","Nat 20","Synergy","Risk"],r:[
+["Feather Fletch","Dex","12/15/18","Bald. Range -30","Disadv Long","+5 Range","Adv Stealth","+10 Range. Invis","+20 Range. Ethereal. PassWall","Shaping Fold: +1d4 Pierce","Heating Fire: Loud"],
+["Bone Vanes","Int","14/17/20","Hand slice. Disadv","1d4 Pierce Load","+1 Dmg","+1d6 Dmg","+1d8 Dmg. Brutal","+2d8 Dmg. Vorpal 19-20","Mat is Bone: +2 Dmg","Heating Steam: Range -10"],
+["Gut String","Con","12/15/18","Tangle. Disadv","Loose. -1 Dmg","+1 Dmg","+1 Dmg. +5 Range","+2 Dmg. Brutal","+3 Dmg. Vorpal. Load BA","Mat Giant: +1d4 Bludg","Fletch Bone: Breaks Crit"],
+["Ice Fletch","Int","16/19/22","Frostbite. Vuln Fire","Melt. No Cold","+1d4 Cold","+1d6 Cold","Target Slow. +1d6","Target Restrain. +2d8. Cone","Mat Frostpine: +1d8 Cold","Heating Fire: Destroy"],
+["Coal Dust","Con","14/17/20","Burned. 1d4 Fire/t","Smoky. Disadv Perc","+1d4 Fire","+1d6 Fire","+1d8 Fire. Light 20","+2d8 Fire. Fireball. Imm Fire","Mat Ash: +1d6 Fire","Mat Frostpine: Melt"],
+["Gold Leaf","Int","15/18/21","Blinded Glare. -1 Perc","Dazzled. -1 Perc","+1d4 Rad","+1d6 Rad","+1d8 Rad. Light 30","+2d8 Rad. Sunbeam. Imm Necro","Mat Sunwood: +1d8 Rad","Mat Shadow: No Rad"],
+["Shadow Feathers","Dex","16/19/22","Consumed. 1d4 Necro/t","Dim Light","Adv Stealth","+1d6 Necro. Invis","+1d8 Necro. Darkvision","+2d8 Necro. Shadow Walk","Mat Shadow: +1d8 Necro","Mat Sunwood: Burns"],
+["Astral Silk","Wis","18/21/24","Sundered. Range -20","Frayed","Adv Init","Misty Step 1/d","Fly 20. Ethereal","Fly. Ethereal. Tele 60","Mat Astral: Misty At-Will","Mat Iron: Breaks"],
+["Steel Tip","Str","12/15/18","Jammed. Disadv Load","Disadv Load","+1d6 Pierce","+1d8 Pierce","+2d8 Pierce. Brutal","+3d8 Pierce. Vorpal 19-20","Mat Iron: +2d8 Pierce","Mat Glass: Breaks"],
+["Wind Walker","Dex","18/21/24","Fly 10. -10 Range","Range -10","+10 Range","+20 Range. Invis","+40 Range. Pass Trace","Range x2. Fly. Seeker","Mat Astral: Misty Step","Mat Steel: Spd -10"]]},
+"4.1":{name:"4b. Wind Gust Event (d10)",h:["Roll","Event","Effect","FM"],r:[["1","Broken String","-1 Dmg. Restring","-2"],["2","Wet Feathers","Range -30ft","-2"],["3","Crooked Nock","Disadv Attack","-1"],["4","Loose Feathers","Loud. No Stealth","-1"],["5","Twisted Limb","-1d4 Dmg","0"],["6","True Flight","+10 Range","+1"],["7","Silent Flight","Adv Stealth","+1"],["8","Powerful Draw","+1d6 Dmg","+2"],["9","Gale Force","Range +50. Push 10","+3"],["10","The Spark","+5 AC. Infinity Ammo","+5"]]},
+5:{name:"5. Engraving Methods",h:["Method","Save","DC","Nat 1","Fail","Basic","Great","Legendary","Nat 20","Synergy","Risk"],r:[
+["Simple Sight","Wis","12/15/18","Blind 1. Glare","Misaligned. -1 Perc","+1 Perc","+5 Range","+10 Range. See Inv 10","+30 Range. See Inv 60. True","Fletch Bone: +1d4 Dmg","Mat Glass: Disadv Perc Light"],
+["Long Scope","Int","14/17/20","Disadv Atk. -10","Fog. -10","Adv Perc","Range +30","Range +60. Eagle Eye","Range +150. +2d10 >60","Mat Nebulite: Darkvis","Shaping Rough: Shakes"],
+["Rune Precision","Int","16/19/22","1d6 Force Self. -1 AC","Fizzles","+1 Atk","+1 Atk. +1d6 Force","+3 Atk. Homing. +2d8","Core Gem: +1d8 Force","Heating Water: Rust. Disadv"],
+["Warding Sigil","Wis","15/18/21","Enemy +1 AC. -1 AC","Scratched","+1 AC","+2 AC","+3 AC. Magic Resist","+4 AC. Spell Immunity 1/t","Shaping Hammer: Dents rune","Shaping Hammer: Lose AC"],
+["Runed Scope","Int","18/21/24","Disadv Perc. Blind","Foggy","+1 Perc","See Inv 30","See Inv 60. True 30","True 60. Detect Magic","Mat Star: Crit 19-20","Mat Glass: Shatters"],
+["Repeater Gear","Tinker","14/17/20","Jam. Load Act","Slow","Load BA","Load Free","Load Free. +1 Atk","Load Free. +2 Atk. Haste 1/t","Mat Steel: Reliable","Mat Wood: Breaks"],
+["Heavy Rune","Str","13/16/19","Heavy. Spd -10","Bulky","+1 Dmg","+1d4 Force. +10 Range","+1d8 Force. +20 Range","+2d8 Force. +30 Range. Garg Slayer","Mat Giant: +1d8 Bludg","Mat Dark: Spd -10"],
+["True Sight Glyph","Wis","20/23/26","Curse. -1 Wis","Dim","See Inv 10","See Inv 30. Darkvis","True 30. Ethereal","True 60. Divine Sight 1/d","Mat Sunwood: +1d8 Rad","Mat Shadow: Blind"],
+["Hunter's Mark","Wis","13/16/19","Hunted. Disadv","Distracted","+1 Dmg","+1d6 Dmg","+2d6 Dmg. True 10","+3d6 Dmg. True 60. Seeker","Fletch Bone: +2d8 Dmg","Core Demon: Frightened"],
+["Pain Glyph","Cha","16/19/22","Self Pain. 1d6 Psy","-1 Cha","+1d4 Necro","+1d6 Necro. Frighten","+1d8 Necro. Fright Aura","Fletch Shadow: +2d8 Necro","Mat Sunwood: Burn"]]},
+"5.1":{name:"5b. Optical Glitch Event (d10)",h:["Roll","Event","Effect","FM"],r:[["1","Cracked Lens","-2 Atk. -20 Range","-2"],["2","Foggy Sight","Disadv Perception","-2"],["3","Loose Screw","Shakes. Disadv Atk","-1"],["4","Blinding Glare","Sunlight blind","-1"],["5","Inverted","Confusion 1 min","0"],["6","Clear View","Adv Perception","+1"],["7","True Sight","See Invisible 30","+2"],["8","Magic Missile","MM (1d4) 3/day","+2"],["9","The Weave","Immunity 1 spell","+3"],["10","Master Scope","+3 Atk. +3 Dmg. Seeker","+5"]]},
+6:{name:"6. Core Methods",h:["Method","Save","DC","Nat 1","Fail","Basic","Great","Legendary","Nat 20","Synergy","Risk"],r:[
+["Wooden Nock","Wis","12/15/18","Loud. -1 Perc","Rough","+1 Dmg","+1 Dmg. +5 Range","+2 Dmg. Crit 19-20","+3 Dmg. Vorpal 19-20. Range x1.5","Mat Yew: +1d4 Pierce","Heating Fire: -1d4 Dmg"],
+["Gem Nock","Int","16/19/22","Shattered. No Magic","Cloudy","Persuade Adv","Absorb 1st 1/d","Absorb 3rd 1/d. +1 AC","Absorb 9th 1/d. +3 AC. Spell Eater","Engrave Simple: +1 AC","Shaping Hammer: Shatter"],
+["Spirit String","Wis","20/23/26","Possessed. Atks you","Silent","Sees","Sentient. Int 12","Sees Inv. +10 HP","Sentient. Int 18. Telepathy. Life Bond","Engrave Soul: Telepathy","Engrave God: -1 AC"],
+["Demon Gut","Cha","18/21/24","Corrupts. 1d6 Necro/t","Hungry","Intim Adv","+1 AC. Hellish Rebuke","+1d8 Necro. Fireball 1/d","+2d8 Necro. Fear Aura. Fire Imm","Fletch Blood: Command 1/d","Engrave God: Lvl Drain"],
+["Angel Feather","Wis","17/20/23","Smite. 2d8 Rad","Rejected","Cure Wounds 1/d","Guiding Bolt 1/d. +1 AC","Fly 1/d. Mass Heal 1/mo","Fly. Imm Necro/Rad. Aura +2","Mat Sunwood: +1d8 Rad","Mat Shadow: Dmg/t"],
+["Giant Knuckle","Str","14/17/20","Crush. -1 Str","Loose","+1d6 Bludg","+1d8 Bludg. +20 Range","Giant Slayer. +1d10 vs Lg","Garg Slayer. +2d10 vs Lg. Siege","Mat Giant: +1d8 Bludg","Mat Glass: Breaks"],
+["Clockwork","Int","15/18/21","Jam. Disadv Atk","Tick","+1 Perc","Adv Perc. Haste 1/d","True Sight. Haste 1/SR. +1 AC","Haste Always. True. +2 AC","Mat Steel: +1 AC","Mat Wood: Rusts"],
+["Essence Bind","Int","18/21/24","Mana Leak. Wild Surge","Unstable","+1 AC","Random Cantrip","Wild Magic +5. +1 AC","Wild Magic +10. +2 AC. Wish 1/yr","Mat Void: +1d8 Force","Mat Iron: Breaks"],
+["Crystal Heart","Int","17/20/23","Shatter. No Magic","Cracked","+1 Spell DC","+2 Spell DC","+3 Spell DC. Absorb 1st 1/d","+4 Spell DC. Absorb 9th 1/d. Counter","Mat Nebulite: +2 AC","Shaping Hammer: Shatter"],
+["Fey Strand","Cha","18/21/24","Fey Curse. -1 Wis","Unraveled","Charm 1/d","Dominate 1/d. +1 AC","Wish 1/yr. +3 AC. Fey Touched","Fletch Shadow: +2d8 Necro","Mat Iron: -1 AC"]]},
+"6.1":{name:"6b. Core Instability Event (d10)",h:["Roll","Event","Effect","FM"],r:[["1","Molten Tragedy","4d6 Fire. Dex -1d4","-2"],["2","Void Cough","Black String. Exhaust 1","-2"],["3","Rusted Mantis","Rust string. -1 AC","-1"],["4","Whispering Madness","Frightened","-1"],["5","The Sneeze","+1 AC","0"],["6","Gremlin Tea","Instant Success","0"],["7","Blood Sacrifice","Life Steal 1d4","+1"],["8","Elemental Vomit","+1 AC. +1d6 Elem","+2"],["9","Astral Alignment","Translucent. +2 AC","+3"],["10","Ascension","Artifact. +3 AC","+5"]]},
+7:{name:"7. Chaos Event",h:["Roll","Event","Effect","FM"],r:[["1","Molten Tragedy","4d6 Fire. Dex -1d4","-2"],["2","Void Cough","Black String. Exhaust 1","-2"],["3","Rusted Mantis","Rust string. -1 AC","-1"],["4","Whispering Madness","Frightened","-1"],["5","The Sneeze","+1 AC","0"],["6","Gremlin Tea","Instant Success","0"],["7","Blood Sacrifice","Life Steal 1d4","+1"],["8","Elemental Vomit","+1 AC. +1d6 Elem","+2"],["9","Astral Alignment","Translucent. +2 AC","+3"],["10","Ascension","Artifact. +3 AC","+5"]]},
+8:{name:"8. Awakening Table",h:["Score","Tier","Type"],r:[["0\u20132","Molten Slag","Catastrophe. Melts/shatters."],["3\u20135","Broken Scrap","Failure. Useless."],["6\u20138","Mundane Craft","Common. Standard."],["9\u201311","Soldier\u2019s Kit","Quality. +1 Dmg."],["12\u201314","Enchanted","Uncommon. +1 Atk/Dmg."],["15\u201317","Elemental","Rare. +1 Weapon. +1d6 Elem."],["18\u201320","Sniper","Rare. +2 Weapon. +1d8/t."],["21\u201323","Spellbow","Very Rare. +2 Weapon. Cast 1st."],["24\u201326","Hero's Longbow","Very Rare. +2 Weapon. +1 Stats."],["27\u201329","Legendary","Legendary. +3 Weapon. +2d6 crit."],["30\u201332","Soul Bow","Legendary. Sentient."],["33\u201335","Avatar","Legendary. Haste 1/SR."],["36\u201338","World Breaker","Artifact. Crit 18-20."],["39\u201341","Divine Judgement","Artifact. Guiding Bolt."],["42\u201344","Reality Weaver","Artifact. Time Stop."],["45\u201349","Demigod","Mythic. Reroll 1s."],["50\u201354","Titan Slayer","Artifact. Vorpal 18-20."],["55\u201359","Star Hunter","Mythic. +5 Weapon."],["60+","Cosmic","Mythic. Ethereal. Infinity."]]}
+};
+var ST=[{id:1,name:"Material"},{id:2,name:"Heating"},{id:"2.1",name:"Event"},{id:3,name:"Shaping"},{id:"3.1",name:"Event"},{id:4,name:"Fletching"},{id:"4.1",name:"Event"},{id:5,name:"Engraving"},{id:"5.1",name:"Event"},{id:6,name:"Core"},{id:"6.1",name:"Event"},{id:7,name:"Chaos"},{id:8,name:"Awaken"}];
+var S={si:0,fm:0,sel:{},res:{},hist:[]};
+var SH=[];
+function init(){rNav();rTab();rCtrl()}
+function save(){SH.push(JSON.parse(JSON.stringify(S)))}
+function undo(){if(!SH.length)return;S=SH.pop();lg("UNDO","bd");rNav();rTab();rCtrl()}
+function rNav(){var el=document.getElementById('sN');el.innerHTML='';ST.forEach(function(s,i){var d=document.createElement('div');d.className='sd'+(String(s.id).indexOf('.')>=0?' ev':'');if(i===S.si)d.classList.add('ac');if(i<S.si)d.classList.add('dn');d.innerText=Number.isInteger(s.id)?s.id:'\u26A1';d.title=s.name;el.appendChild(d)})}
+function rTab(){var el=document.getElementById('tC');el.innerHTML='';var cid=ST[S.si].id;var show=[];var mid=Math.floor(parseFloat(cid));if(T[mid])show.push(mid);if(String(cid).indexOf('.')>=0)show.push(cid);var curMain=Math.floor(parseFloat(cid));show.forEach(function(tid){var t=T[tid];if(!t)return;var sec=document.createElement('div');sec.className='rs';sec.innerHTML='<div class="rt">'+t.name+'</div>';var h='<table><thead><tr>';t.h.forEach(function(x){h+='<th>'+x+'</th>'});h+='</tr></thead><tbody>';var isEv=String(tid).indexOf('.')>=0;var tableMainId=Math.floor(parseFloat(tid));var isLocked=tableMainId<curMain;t.r.forEach(function(row,idx){var sel=false;if(tid===1)sel=S.sel[1]===row[1];else if(!isEv)sel=S.sel[tid]===row[0];var nc=(isEv||isLocked)?' nc':'';var clickable=(isEv||isLocked)?'':' onclick="selR('+JSON.stringify(tid)+','+idx+')"';h+='<tr class="'+(sel?'ar':'')+nc+'"'+clickable+'>';row.forEach(function(c){h+='<td>'+c+'</td>'});h+='</tr>'});h+='</tbody></table>';sec.innerHTML+=h;el.appendChild(sec)})}
+function rCtrl(){var el=document.getElementById('aC');el.innerHTML='';var cur=ST[S.si];var isEv=String(cur.id).indexOf('.')>=0;var ub=SH.length?'<button class="b un" onclick="undo()">Undo Last Step</button>':'';if(cur.id===1){el.innerHTML=S.sel[1]?ub+'<button class="b pr" onclick="nxt()">Proceed to Heating</button>':ub+'<div style="text-align:center;font-size:.82rem;color:var(--muted)">Select a Material from the table.</div>'}else if([2,3,4,5,6].indexOf(Math.floor(cur.id))>=0){if(isEv){if(S.sel[cur.id]){el.innerHTML=ub+'<button class="b pr" onclick="nxt()">Next Stage</button>'}else{el.innerHTML=ub+'<div style="font-size:.82rem;font-weight:700;margin-bottom:6px">Roll d10 for '+ST[S.si-1].name+' Event</div><input type="number" id="evR" min="1" max="10" placeholder="1-10"><button class="b pr" onclick="subEv()">Apply Event</button>'}}else{var sel=S.sel[Math.floor(cur.id)];if(sel){var tb=T[Math.floor(cur.id)];var row=tb.r.find(function(r){return r[0]===sel});el.innerHTML=ub+'<div style="text-align:center;font-size:.82rem;color:var(--muted);margin-bottom:6px">Roll Check for<br><strong style="color:var(--text)">'+sel+'</strong><br><span style="font-size:.72rem">('+(row?row[1]:'')+')</span></div><div class="bg"><button class="b ob bd" onclick="rS(-5,\'nat1\',3)">Nat 1<br><span style="font-size:.65rem;opacity:.7">300% DEBUFF</span></button><button class="b ob bd" onclick="rS(-2,\'fail\',4)">Fail<br><span style="font-size:.65rem;opacity:.7">100% DEBUFF</span></button><button class="b ob" onclick="rS(1,\'basic\',5)">Basic<br><span style="font-size:.65rem;opacity:.7">100% BUFF</span></button><button class="b ob go" onclick="rS(2,\'great\',6)">Great<br><span style="font-size:.65rem;opacity:.7">200% BUFF</span></button><button class="b ob go" onclick="rS(3,\'legendary\',7)">Legendary<br><span style="font-size:.65rem;opacity:.7">400% BUFF</span></button><button class="b ob lg" onclick="rS(5,\'nat20\',8)">Nat 20<br><span style="font-size:.65rem;opacity:.7">600% MYTHIC</span></button></div>'}else{el.innerHTML=ub+'<div style="text-align:center;font-size:.82rem;color:var(--muted)">Select a Method from the table.</div>'}}}else if(cur.id===7){if(S.sel[7]){el.innerHTML=ub+'<button class="b pr" onclick="nxt()">Final Awakening</button>'}else{el.innerHTML=ub+'<div style="font-size:.82rem;font-weight:700;margin-bottom:6px">Roll d10 Chaos Event</div><input type="number" id="chR" min="1" max="10" placeholder="1-10"><button class="b pr" onclick="subCh()">Apply Chaos</button>'}}else if(cur.id===8){el.innerHTML=ub+'<div style="text-align:center;margin-bottom:6px"><div style="font-size:.82rem;color:var(--muted)">Current Forge Points</div><div style="font-weight:700;font-size:1.4rem;color:var(--ok)">'+S.fm+'</div></div><div style="font-size:.82rem;font-weight:700;margin-bottom:6px">Roll d20 for Awakening</div><input type="number" id="awR" min="1" max="20" placeholder="1-20"><button class="b pr" style="background:var(--gold);color:#000;border:none" onclick="fin()">FORGE WEAPON</button>'}}
+function uFm(a){S.fm+=a;var el=document.getElementById('fmD');el.innerText=S.fm;el.style.transform="scale(1.3)";setTimeout(function(){el.style.transform="scale(1)"},200)}
+function lg(m,tp){var d=document.createElement('div');d.className='le'+(tp==='go'?' go':(tp==='bd'?' bd':(tp==='my'?' my':'')));d.innerText='> '+m;document.getElementById('lB').prepend(d)}
+function selR(tid,idx){var tableMainId=Math.floor(parseFloat(tid));var curMain=Math.floor(parseFloat(ST[S.si].id));if(tableMainId<curMain)return;save();var tb=T[tid];var row=tb.r[idx];if(tid===1){S.sel[1]=row[1];S.res[1]={cat:'property',eff:row[2],fm:0,src:row[1],sn:'Material',pt:null};lg('Material: '+row[1],'go');S.hist.push({s:'Material',r:row[1],t:'n'})}else if(String(tid).indexOf('.')<0){S.sel[tid]=row[0];lg('Method: '+row[0],'n');S.hist.push({s:T[tid].name,r:row[0],t:'n'})}rTab();rCtrl()}
+function subEv(){var v=document.getElementById('evR').value;var r=parseInt(v);if(!r||r<1||r>10)return alert("Enter 1-10");save();var tid=ST[S.si].id;var row=T[tid].r[r-1];S.sel[tid]=r;var fm=parseInt(row[3]);var eff=row[2];var pt=ptForFm(fm);var cat=pt?(fm<0?'debuff':'buff'):'neutral';S.res[tid]={cat:cat,eff:eff,fm:fm,src:row[1],sn:ST[S.si].name,pt:pt};uFm(fm);lg('Event ['+r+']: '+eff+(fm>=0?' +':' ')+fm+' FM',fm>0?'go':(fm<0?'bd':'n'));S.hist.push({s:ST[S.si].name,r:'['+r+'] '+row[1]+': '+eff,t:fm>0?'go':(fm<0?'bd':'n')});nxt()}
+function subCh(){var v=document.getElementById('chR').value;var r=parseInt(v);if(!r||r<1||r>10)return alert("Enter 1-10");save();var row=T[7].r[r-1];var fm=parseInt(row[3]);var eff=row[2];var pt=ptForFm(fm);S.sel[7]=r;S.res[7]={cat:fm>0?'buff':'debuff',eff:eff,fm:fm,src:row[1],sn:'Chaos Event',pt:pt};uFm(fm);lg('CHAOS ['+r+']: '+eff+(fm>=0?' +':' ')+fm+' FM',fm>0?'my':'bd');S.hist.push({s:'Chaos Event',r:'['+r+'] '+row[1]+': '+eff,t:fm>0?'my':'bd'});nxt()}
+function rS(fm,tp,ci){save();uFm(fm);var sid=Math.floor(ST[S.si].id);var meth=S.sel[sid];var tb=T[sid];var row=tb.r.find(function(r){return r[0]===meth});var eff=row?row[ci]:"Unknown";var cat=(tp==='nat1'||tp==='fail')?'debuff':'buff';var tl={nat1:'Natural 1',fail:'Failure',basic:'Basic Success',great:'Great Success',legendary:'Legendary',nat20:'Natural 20'};S.res[sid]={cat:cat,eff:eff,fm:fm,src:meth+' \u2014 '+tl[tp],sn:tb.name,pt:PT[tp]};lg(tp.toUpperCase()+': '+eff+(fm>=0?' +':' ')+fm+' FM',fm>0?'go':'bd');S.hist.push({s:tb.name,r:tl[tp]+': '+eff,t:fm>0?'go':'bd'});nxt()}
+function nxt(){S.si++;rNav();rTab();rCtrl()}
+function parseCond(text){if(!text||text.indexOf(':')<0)return null;var parts=text.split(':');var cond=parts[0].trim().toLowerCase();var eff=parts.slice(1).join(':').trim();var ts=null;var kw="";if(cond.indexOf('mat')>=0||cond.indexOf('material')>=0){ts=1;kw='mat'}else if(cond.indexOf('heat')>=0){ts=2;kw='heat'}else if(cond.indexOf('shape')>=0){ts=3;kw='shape'}else if(cond.indexOf('fletch')>=0){ts=4;kw='fletch'}else if(cond.indexOf('engrav')>=0){ts=5;kw='engrav'}else if(cond.indexOf('core')>=0){ts=6;kw='core'}var tn="";var keys=[" uses "," is "," in "];for(var i=0;i<keys.length;i++){if(cond.indexOf(keys[i])>=0){tn=cond.split(keys[i])[1].trim();break}}if(!tn&&kw){var idx=cond.indexOf(kw);if(idx>=0)tn=cond.substring(idx+kw.length).trim()}if(!ts||!tn)return null;return{ts:ts,tn:tn,eff:eff}}
+function checkInt(pi){if(!pi)return false;var sv=S.sel[pi.ts];if(!sv)return false;return sv.toLowerCase().indexOf(pi.tn.toLowerCase())>=0||pi.tn.toLowerCase().indexOf(sv.toLowerCase())>=0}
+function analyze(){var syns=[],risks=[];for(var i=1;i<=6;i++){var tb=T[i];var sel=S.sel[i];if(!tb||!sel)continue;var row;if(i===1)row=tb.r.find(function(r){return r[1]===sel});else row=tb.r.find(function(r){return r[0]===sel});if(!row)continue;var sc=(i===1)?3:9;var rc=(i===1)?4:10;var sn=(i===1)?row[1]:row[0];if(row[sc]&&row[sc]!=="-"){var p=parseCond(row[sc]);if(p&&checkInt(p))syns.push({src:sn,stg:tb.name,cond:row[sc].split(':')[0].trim(),eff:p.eff})}if(row[rc]&&row[rc]!=="-"){var p2=parseCond(row[rc]);if(p2&&checkInt(p2))risks.push({src:sn,stg:tb.name,cond:row[rc].split(':')[0].trim(),eff:p2.eff})}}return{syns:syns,risks:risks}}
+function tSt(tier){var m={'Molten Slag':{bg:'linear-gradient(135deg,#450a0a,#1c1917)',c:'#ef4444',b:'#7f1d1d'},'Broken Scrap':{bg:'linear-gradient(135deg,#44403c,#1c1917)',c:'#a8a29e',b:'#57534e'},'Mundane Craft':{bg:'linear-gradient(135deg,#3f3f46,#18181b)',c:'#d4d4d8',b:'#52525b'},"Soldier\u2019s Kit":{bg:'linear-gradient(135deg,#064e3b,#1c1917)',c:'#34d399',b:'#059669'},'Enchanted':{bg:'linear-gradient(135deg,#1e3a5f,#0f172a)',c:'#60a5fa',b:'#2563eb'},'Elemental':{bg:'linear-gradient(135deg,#312e81,#0f0f2e)',c:'#818cf8',b:'#4f46e5'},'Sniper':{bg:'linear-gradient(135deg,#4c1d95,#1a0a3e)',c:'#a78bfa',b:'#7c3aed'},'Spellbow':{bg:'linear-gradient(135deg,#6d28d9,#2e1065)',c:'#c4b5fd',b:'#8b5cf6'},"Hero's Longbow":{bg:'linear-gradient(135deg,#78350f,#1c1917)',c:'#fbbf24',b:'#d97706'},'Legendary':{bg:'linear-gradient(135deg,#6d28d9,#2e1065)',c:'#c4b5fd',b:'#8b5cf6'},'Soul Bow':{bg:'linear-gradient(135deg,#164e63,#0c1524)',c:'#22d3ee',b:'#0891b2'},'Avatar':{bg:'linear-gradient(135deg,#92400e,#1c1917)',c:'#fbbf24',b:'#f59e0b'},'World Breaker':{bg:'linear-gradient(135deg,#7f1d1d,#1c0a0a)',c:'#f87171',b:'#dc2626'},'Divine Judgement':{bg:'linear-gradient(135deg,#854d0e,#1c1917)',c:'#fef08a',b:'#eab308'},'Reality Weaver':{bg:'linear-gradient(135deg,#701a75,#1a0a1e)',c:'#e879f9',b:'#c026d3'},'Demigod':{bg:'linear-gradient(135deg,#fbbf24,#7c3aed 50%,#fbbf24)',c:'#fff',b:'#fbbf24'},'Titan Slayer':{bg:'linear-gradient(135deg,#7f1d1d,#854d0e 50%,#7f1d1d)',c:'#fde68a',b:'#f59e0b'},'Star Hunter':{bg:'linear-gradient(135deg,#fbbf24,#0f172a)',c:'#fef08a',b:'#fbbf24'},'Cosmic':{bg:'linear-gradient(135deg,#fbbf24,#7c3aed 30%,#0f172a 60%,#fbbf24)',c:'#fff',b:'#fbbf24'}};return m[tier]||{bg:'linear-gradient(90deg,#e11d48,#7f1d1d)',c:'#fff',b:'#e11d48'}}
+function mkPb(pt){if(!pt)return'';return'<span class="pb '+pt.cls+'">'+pt.label+'</span>'}
+function mkEi(item,cssCls){var d=document.createElement('div');d.className='ei '+cssCls;d.innerHTML='<div class="et">'+item.eff+'<span class="es">'+item.src+'</span></div>'+mkPb(item.pt);return d}
+function fin(){var v=document.getElementById('awR').value;var r=parseInt(v);if(isNaN(r)||r<1||r>20)return alert("Roll a d20 (1-20).");var total=S.fm+r;lg('AWAKENING: '+r+' + '+S.fm+' = '+total,'my');var td={tier:"Unknown",type:"Unknown"};for(var i=0;i<T[8].r.length;i++){var rt=T[8].r[i][0];var normalized=rt.replace(/\u2013/g,'-').replace(/\u2019/g,"'");var nums=normalized.match(/\d+/g);if(normalized.indexOf('+')>=0&&normalized.indexOf('-')<0){if(total>=parseInt(nums[0])){td={tier:T[8].r[i][1],type:T[8].r[i][2]};break}}else if(nums&&nums.length>=2){if(total>=parseInt(nums[0])&&total<=parseInt(nums[1])){td={tier:T[8].r[i][1],type:T[8].r[i][2]};break}}}
+var an=analyze();var ts=tSt(td.tier);var mat=S.sel[1]||"Unknown";var heat=S.sel[2]||"";var iname=mat+(heat?' '+heat:'')+' Ranged';
+document.getElementById('iH').style.background=ts.bg;document.getElementById('iC').style.border='2px solid '+ts.b;document.getElementById('iC').style.boxShadow='0 0 60px '+ts.b+'33';var te=document.getElementById('fTN');te.innerText=td.tier.toUpperCase();te.style.color=ts.c;te.style.textShadow='0 0 30px '+ts.c+'66';document.getElementById('fIN').innerText=iname;document.getElementById('fSD').innerText=S.fm+' + '+r+' = '+total;document.getElementById('iTL').innerText='Ranged Weapon ('+iname.replace(/ Ranged$/,'')+'), '+td.tier;var lowTiers=['Molten Slag','Broken Scrap','Mundane Craft'];document.getElementById('iAT').innerText=lowTiers.indexOf(td.tier)>=0?'':'(Requires Attunement)';
+var de=document.getElementById('iDT');var dh='';var mr=S.res[1];if(mr&&mr.eff)dh+='<p><span class="ptg">'+S.sel[1]+'</span> '+mr.eff+'</p>';if(td.type)dh+='<p>'+td.type+'</p>';de.innerHTML=dh||'<p>A weapon forged through the ages.</p>';
+var buffs=[],debuffs=[];[2,3,4,5,6].forEach(function(sid){var res=S.res[sid];if(!res)return;if(res.cat==='buff')buffs.push(res);else if(res.cat==='debuff')debuffs.push(res)});["2.1","3.1","4.1","5.1","6.1"].forEach(function(sid){var res=S.res[sid];if(!res)return;if(res.cat==='buff')buffs.push({eff:res.eff,src:res.sn+' \u2014 '+res.src,pt:res.pt});else if(res.cat==='debuff')debuffs.push({eff:res.eff,src:res.sn+' \u2014 '+res.src,pt:res.pt})});var cr=S.res[7];if(cr){(cr.cat==='buff'?buffs:debuffs).push({eff:cr.eff,src:'Chaos \u2014 '+cr.src,pt:cr.pt})}
+var bl=document.getElementById('bL');if(!buffs.length)bl.innerHTML='<div class="en">No enchantments were imbued.</div>';else{bl.innerHTML='';buffs.forEach(function(b,i){var el=mkEi(b,'bi');el.style.animationDelay=i*0.06+'s';bl.appendChild(el)})}
+var dl=document.getElementById('dL');if(!debuffs.length)dl.innerHTML='<div class="en">Flawless construction. No drawbacks.</div>';else{dl.innerHTML='';debuffs.forEach(function(d,i){var el=mkEi(d,'di');el.style.animationDelay=i*0.06+'s';dl.appendChild(el)})}
+var sl=document.getElementById('sL');if(!an.syns.length)sl.innerHTML='<div class="en">No synergies triggered.</div>';else{sl.innerHTML='';an.syns.forEach(function(s,i){var el=mkEi({eff:s.eff,src:s.cond,pt:PT.synergy},'sy');el.style.animationDelay=i*0.08+'s';sl.appendChild(el)})}
+var rl=document.getElementById('rL');if(!an.risks.length)rl.innerHTML='<div class="en">No risks triggered.</div>';else{rl.innerHTML='';an.risks.forEach(function(r,i){var el=mkEi({eff:r.eff,src:r.cond,pt:PT.risk},'rk');el.style.animationDelay=i*0.08+'s';rl.appendChild(el)})}
+var hl=document.getElementById('hL');hl.innerHTML=S.hist.map(function(h){return'<li><span class="hs">'+h.s+'</span><span class="hr '+h.t+'">'+h.r+'</span></li>'}).join('');
+document.getElementById('ro').classList.add('vi')}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>

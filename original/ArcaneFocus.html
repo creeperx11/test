@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcane Focus Forge</title>
+<style>
+:root{--bg:#0f0f11;--panel:#18181b;--card:#27272a;--accent:#e11d48;--text:#f4f4f5;--muted:#a1a1aa;--ok:#10b981;--bad:#ef4444;--myth:#8b5cf6;--bdr:#3f3f46;--gold:#fbbf24;--ora:#f97316}
+*{box-sizing:border-box;outline:none}body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+nav{background:var(--panel);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--accent);flex-shrink:0;z-index:20}
+.brand{font-family:Georgia,serif;font-size:1.3rem;letter-spacing:1px}.brand span{color:var(--accent)}
+main{display:flex;flex:1;overflow:hidden}
+.tp{width:340px;min-width:340px;background:var(--panel);border-right:1px solid var(--bdr);display:flex;flex-direction:column;z-index:10;box-shadow:4px 0 15px rgba(0,0,0,.5)}
+.rp{flex:1;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.sn{display:flex;gap:7px;padding:12px;background:var(--bg);overflow-x:auto;border-bottom:1px solid var(--bdr)}
+.sd{width:26px;height:26px;border-radius:50%;background:#27272a;border:2px solid #52525b;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#71717a;flex-shrink:0;transition:.3s}
+.sd.ac{background:var(--accent);color:#fff;border-color:var(--accent);transform:scale(1.1);box-shadow:0 0 10px var(--accent)}
+.sd.dn{background:var(--ok);color:#fff;border-color:var(--ok)}.sd.ev{border-radius:4px;border-style:dashed}
+.ca{padding:16px;overflow-y:auto;flex:1}
+.cd{background:var(--card);padding:14px;border-radius:8px;margin-bottom:12px;border:1px solid var(--bdr)}
+.sr{display:flex;justify-content:space-between;align-items:center;font-size:1.15rem;font-weight:700;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--bdr)}
+.fm{background:var(--accent);color:#fff;padding:2px 12px;border-radius:6px;font-family:monospace;font-size:1.3rem;box-shadow:0 0 10px rgba(225,29,72,.4);transition:transform .2s}
+.bg{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.b{background:#3f3f46;color:#fff;border:1px solid #52525b;padding:9px;border-radius:6px;cursor:pointer;transition:.2s;font-size:.85rem;font-weight:600;width:100%}
+.b:hover{background:#52525b;transform:translateY(-1px)}.b:active{transform:translateY(0)}
+.b.pr{background:var(--accent);border-color:var(--accent);margin-top:8px}.b.pr:hover{background:#be123c}
+.b.un{background:#44403c;border-color:#57534e;color:#a8a29e;margin-bottom:8px;font-size:.78rem;padding:7px;text-align:center}.b.un:hover{background:#57534e;color:#fff}
+.b.ob{text-align:center;padding:11px 4px;font-size:.78rem;width:auto}
+.b.ob.bd{border-color:var(--bad);color:#fecaca}.b.ob.go{border-color:var(--ok);color:#d1fae5}
+.b.ob.lg{border-color:var(--myth);color:#e9d5ff;grid-column:span 2}
+input[type=number]{width:100%;padding:9px;margin-bottom:8px;background:#000;color:#fff;border:1px solid #444;border-radius:6px;font-family:monospace;font-size:1rem;text-align:center}
+input[type=number]:focus{border-color:var(--accent)}
+.lc{background:#000;border:1px solid #333;border-radius:6px;height:180px;overflow-y:auto;padding:8px;font-family:monospace;font-size:.78rem}
+.le{margin-bottom:5px;border-bottom:1px solid #222;padding-bottom:3px;color:#888}
+.le.go{color:var(--ok)}.le.bd{color:var(--bad)}.le.my{color:var(--myth);font-weight:700}
+.ts{overflow-y:auto;flex:1;padding:16px}
+.rs{margin-bottom:24px;max-width:1200px;margin-left:auto;margin-right:auto}
+.rt{font-size:1.1rem;margin-bottom:8px;color:var(--muted);border-left:4px solid var(--accent);padding-left:10px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:8px;overflow:hidden;border:1px solid var(--bdr)}
+th{background:#18181b;color:var(--muted);padding:9px;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--bdr)}
+td{padding:9px;border-bottom:1px solid #3f3f46;font-size:.82rem;vertical-align:middle;line-height:1.3}
+tr:last-child td{border-bottom:none}tr{cursor:pointer;transition:background .1s}tr:hover{background:#3f3f46}
+tr.ar{background:rgba(16,185,129,.15);border-left:4px solid var(--ok)}tr.ar td:first-child{font-weight:700;color:var(--ok)}
+tr.nc{cursor:default}tr.nc:hover{background:transparent}
+#ro{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);z-index:100;display:flex;justify-content:center;align-items:center;opacity:0;pointer-events:none;transition:opacity .5s}
+#ro.vi{opacity:1;pointer-events:all}
+.ic{background:#111113;width:94%;max-width:960px;max-height:92vh;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;animation:cr .6s cubic-bezier(.16,1,.3,1);box-shadow:0 0 80px rgba(0,0,0,.7)}
+@keyframes cr{from{transform:translateY(60px) scale(.95);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.ih{padding:30px 28px 24px;text-align:center;position:relative}
+.ih::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent)}
+.it{font-family:Georgia,serif;font-size:2.4rem;margin:0;letter-spacing:3px;text-shadow:0 2px 20px rgba(0,0,0,.6)}
+.iin{font-size:1.05rem;color:rgba(255,255,255,.75);letter-spacing:3px;text-transform:uppercase;margin-top:5px;font-weight:300}
+.is{position:absolute;top:16px;right:18px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);padding:5px 12px;border-radius:8px;font-family:monospace;font-size:.9rem;color:rgba(255,255,255,.8);backdrop-filter:blur(4px)}
+.ibd{display:flex;flex:1;overflow:hidden}
+.il{padding:22px;overflow-y:auto;flex:3;border-right:1px solid var(--bdr);background:#131315}
+.ir{padding:22px;overflow-y:auto;flex:2;background:#0f0f11;min-width:210px}
+.il::-webkit-scrollbar,.ir::-webkit-scrollbar{width:5px}.il::-webkit-scrollbar-track,.ir::-webkit-scrollbar-track{background:transparent}.il::-webkit-scrollbar-thumb,.ir::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+.idb{background:rgba(251,191,36,.04);border:1px solid rgba(251,191,36,.1);border-radius:8px;padding:16px 18px;margin-bottom:20px}
+.itl{font-style:italic;color:var(--muted);font-size:.88rem;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.06)}
+.ia{font-size:.78rem;color:#71717a;margin-bottom:8px;display:block}
+.idt{font-size:.88rem;line-height:1.7;color:#c4c4cc}.idt p{margin:0 0 5px 0}
+.ptg{display:inline-block;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);padding:1px 7px;border-radius:4px;font-size:.78rem;margin-right:4px;color:#d4d4d8}
+.stl{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;margin-top:20px;display:flex;align-items:center;gap:7px}
+.stl:first-child{margin-top:0}.stl::after{content:'';flex:1;height:1px}
+.stl.gn{color:var(--ok)}.stl.gn::after{background:rgba(16,185,129,.2)}
+.stl.rd{color:var(--bad)}.stl.rd::after{background:rgba(239,68,68,.2)}
+.stl.gl{color:var(--gold)}.stl.gl::after{background:rgba(251,191,36,.2)}
+.stl.or{color:var(--ora)}.stl.or::after{background:rgba(249,115,22,.2)}
+.stl.mu{color:var(--muted)}.stl.mu::after{background:var(--bdr)}
+.ei{padding:8px 12px;margin-bottom:4px;border-radius:5px;font-size:.85rem;line-height:1.4;animation:fs .3s ease both;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+@keyframes fs{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.ei .es{display:block;font-size:.7rem;margin-top:2px;opacity:.6;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.ei .et{flex:1}
+.ei .pb{flex-shrink:0;font-family:monospace;font-size:.68rem;font-weight:800;padding:2px 7px;border-radius:4px;letter-spacing:.5px;white-space:nowrap}
+.pb-100d{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
+.pb-300d{background:rgba(239,68,68,.25);color:#f87171;border:1px solid rgba(239,68,68,.5);text-shadow:0 0 6px rgba(239,68,68,.4)}
+.pb-100b{background:rgba(16,185,129,.12);color:#6ee7b7;border:1px solid rgba(16,185,129,.3)}
+.pb-200b{background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(16,185,129,.4)}
+.pb-400b{background:rgba(139,92,246,.18);color:#c4b5fd;border:1px solid rgba(139,92,246,.4)}
+.pb-600b{background:rgba(251,191,36,.2);color:#fde68a;border:1px solid rgba(251,191,36,.5);text-shadow:0 0 8px rgba(251,191,36,.3);animation:gp 2s ease infinite}
+@keyframes gp{0%,100%{box-shadow:0 0 4px rgba(251,191,36,.2)}50%{box-shadow:0 0 12px rgba(251,191,36,.5)}}
+.pb-sy{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.3)}
+.pb-rk{background:rgba(249,115,22,.12);color:#fdba74;border:1px solid rgba(249,115,22,.3)}
+.bi{background:rgba(16,185,129,.06);border-left:3px solid var(--ok);color:#d1fae5}.bi .es{color:#6ee7b7}
+.di{background:rgba(239,68,68,.06);border-left:3px solid var(--bad);color:#fecaca}.di .es{color:#fca5a5}
+.sy{background:rgba(251,191,36,.06);border-left:3px solid var(--gold);color:#fef3c7}.sy .es{color:#fcd34d}
+.rk{background:rgba(249,115,22,.06);border-left:3px solid var(--ora);color:#fed7aa}.rk .es{color:#fdba74}
+.en{font-size:.8rem;font-style:italic;color:#52525b;padding:5px 0}
+.hl{list-style:none;padding:0;margin:0;font-size:.8rem}
+.hl li{padding:6px 0;border-bottom:1px solid #27272a;display:flex;flex-direction:column;gap:2px}
+.hs{color:#71717a;font-weight:600;font-size:.7rem;text-transform:uppercase;letter-spacing:.5px}
+.hr{color:#a1a1aa;line-height:1.3}.hr.go{color:#6ee7b7}.hr.bd{color:#fca5a5}.hr.my{color:#c4b5fd}
+.br{background:var(--text);color:var(--bg);border:none;padding:13px;font-weight:700;cursor:pointer;font-size:.92rem;border-radius:8px;transition:.2s;margin-top:18px;width:100%}.br:hover{background:#fff;transform:translateY(-1px)}
+.gl{position:absolute;bottom:12px;left:18px}
+.gl a{color:rgba(255,255,255,.4);font-size:.75rem;text-decoration:none;border:1px solid rgba(255,255,255,.1);padding:3px 10px;border-radius:4px;transition:.2s}
+.gl a:hover{color:var(--gold);border-color:var(--gold)}
+@media(max-width:900px){main{flex-direction:column}.tp{width:100%;height:40%;border-right:none;border-bottom:1px solid var(--bdr);order:2}.rp{height:60%;order:1}.ibd{flex-direction:column}.il,.ir{height:50%}.it{font-size:1.7rem}.iin{font-size:.9rem}}
+</style>
+</head>
+<body>
+<nav><div class="brand">ARCANE FOCUS <span>FORGE</span></div><div style="font-size:.82rem;color:var(--muted)">v3.0</div></nav>
+<main>
+<div class="tp"><div class="sn" id="sN"></div><div class="ca"><div class="cd"><div class="sr"><span style="font-size:.82rem;text-transform:uppercase;color:var(--muted)">Arcane Flux</span><span id="fmD" class="fm">0</span></div><div id="aC"></div></div><div class="cd" style="flex:1;display:flex;flex-direction:column;min-height:180px"><div style="font-size:.7rem;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:6px">Forge Log</div><div id="lB" class="lc"></div></div></div></div>
+<div class="rp"><div id="tC" class="ts"></div></div>
+</main>
+<div id="ro"><div class="ic" id="iC"><div class="ih" id="iH"><div class="is" id="fSD">0</div><h1 class="it" id="fTN">Unknown</h1><div class="iin" id="fIN">Arcane Focus</div><div class="gl"><a href="glossary.html">Open Codex</a></div></div><div class="ibd"><div class="il"><div class="idb"><div class="itl" id="iTL">Arcane Focus, Unknown</div><span class="ia" id="iAT"></span><div class="idt" id="iDT"></div></div><div class="stl gn">&#9670; Enchantments</div><div id="bL"></div><div class="stl rd">&#9671; Drawbacks</div><div id="dL"></div><div class="stl gl">&#9733; Synergies Activated</div><div id="sL"></div><div class="stl or">&#9888; Risks Triggered</div><div id="rL"></div></div><div class="ir"><div class="stl mu">Forge Record</div><ul class="hl" id="hL"></ul><button class="br" onclick="location.reload()">Forge New Focus</button></div></div></div></div>
+<script>
+var PT={nat1:{pct:300,label:'300% DEBUFF',cls:'pb-300d'},fail:{pct:100,label:'100% DEBUFF',cls:'pb-100d'},basic:{pct:100,label:'100% BUFF',cls:'pb-100b'},great:{pct:200,label:'200% BUFF',cls:'pb-200b'},legendary:{pct:400,label:'400% BUFF',cls:'pb-400b'},nat20:{pct:600,label:'600% MYTHIC',cls:'pb-600b'},synergy:{pct:0,label:'SYNERGY',cls:'pb-sy'},risk:{pct:0,label:'RISK',cls:'pb-rk'}};
+function ptForAf(af){if(af<=-3)return PT.nat1;if(af<=-1)return PT.fail;if(af===0)return null;if(af===1)return PT.basic;if(af<=2)return PT.great;if(af<=3)return PT.legendary;return PT.nat20}
+var T={
+1:{name:"1. Base Material (d20)",h:["Roll","Material","Passive","Synergy","Flaw"],r:[
+["1","Oak Staff","+1 Temp HP/Spell Cast","Nature's Guard","Combustion"],
+["2","Iron Rod","+1 AC vs Spells","Magnetic Pulse","Rust"],
+["3","Crystal Geode","Light Cantrip (No Slot)","Prismatic","Shatter"],
+["4","Dragon Bone","Intimidate Adv","Draconic Soul","Calcination"],
+["5","Yggdrasil Root","Adv Con Saves","Rooted","Wither"],
+["6","Obsidian Shard","+1d4 Force Dmg (1/SR)","Glass Cannon","Brittle"],
+["7","Ethereal Glass","Misty Step (1/Day)","Phase Shift","Anchor"],
+["8","Star Metal","+1 Spell DC","Starlight","Corrosion"],
+["9","Giant's Bone","Adv Str/Ath Checks","Titan's Grip","Fragile"],
+["10","Beholder Eye","See Invisibility (10m)","Anti-Magic","Paranoia"],
+["11","Pure Mithral","No Somatic Comp","Fluid Motion","Resonance"],
+["12","Crystalized Mana","Regain 1st Slot/Short Rest","Mana Font","Burnout"],
+["13","Void Stone","Levitate 1ft","Gravity Well","Hunger"],
+["14","Phoenix Feather","Fire Resistance","Rebirth","Cinder"],
+["15","Titan's Heart","Thunder Cantrip","Titan's Blood","Heavy"],
+["16","Lich's Phylactery","Necrotic Cantrip","Soul Eater","Cursed"],
+["17","Astral Diamond","Crit on 19-20 (Spells)","Diamond Hard","Blind"],
+["18","Elemental Core","Resist 1 Element","Elemental Soul","Instability"],
+["19","Time Sand","Initiative +5","Time Trick","Stasis"],
+["20","Simulacrum Dust","Mage Armor (Self)","Mirror","Melting"]]},
+"1.1":{name:"1b. Material Instability (d10)",h:["Roll","Effect","AF"],r:[
+["1","Mana Leak: Lose 1 Max HP permanently.","-2"],
+["2","Brittle: Vulnerable to Bludgeoning.","-1"],
+["3","Static: Disadv on Stealth.","-1"],
+["4","Dull: No aesthetic value.","0"],
+["5","Stable: No effect.","0"],
+["6","Pure: +1 HP to all heals.","1"],
+["7","Resonant: +5ft Spell Range.","1"],
+["8","Glowing: Light (30ft).","2"],
+["9","Blessed: Adv on Con Saves.","3"],
+["10","Singularity: +1 Spell Slot (Highest).","5"]]},
+2:{name:"2. Shaping Methods",h:["Method","Check","DC","Fail","Nat 1","Basic","Great","Legendary","Mythic","Synergy","Flaw"],r:[
+["Rune Carving","Int (Arcana)","13","+1 Slot Cost","Explosion (2d6)","+1 DC","+2 DC, +1d4 Dmg","+3 DC, Ignore Counterspell","Cast Twice (Bonus Act)","Wood: Indestructible","Glass: Shatters on Crit"],
+["Spirit Whittling","Wis (Nature)","14","Dead Wood (No Magic)","Angry Spirit (Atk You)","Life Domain","Regen 5/Turn","Immune Poison/Disease","Regen 10/Turn, Tree Stride","Oak: +2 AC","Fire: Vulnerable Fire"],
+["Sonic Tuning","Con (Perf)","15","Deafened","Burst (1d10 Thunder)","Thunder Cantrip","Deafen Enemies (1 rnd)","Silence Aura (10ft)","Thunder Clap (Stun)","Crystal: Prismatic","Void: Disadv Conc"],
+["Molten Molding","Str (Athl)","12","Bloated (Heavy)","Burned (1d6 Fire)","+1 Fire Dmg","Fire Resistance","Immunity Fire","Fire Aura (1d6)","Metal: AC +2","Wood: Destroyed"],
+["Laser Cutting","Dex (Tinkers)","16","Scorched (-1 Dmg)","Sliced (Bleeding)","+1 Atk","Adv on Atk","Auto Crit on 19-20","Disintegrate (1/Month)","Diamond: Crit 18-20","Water: Shorted"],
+["Gold Inlay","Int (Invest)","15","Tarnished","Greed (Charmed by Gold)","+1 Value","Charm Person (1/Day)","Suggestion (1/Day)","Mass Suggestion (1/Week)","Iron: Magnetism","Acid: Corroded"],
+["Gem Setting","Dex (Jewel)","17","Loose Stone","Shattered (No Magic)","Light Cantrip","Daylight (1/Day)","Color Spray (3/Day)","Prismatic Spray (1/Day)","Crystal: Bonus Action","Fire: Melted"],
+["Bone Sculpting","Wis (Med)","18","Weak (-1 Str)","Cursed (Disadv All)","Necro Cantrip","Life Steal 1d4","Finger of Death (1/Month)","Lichdom (Undead)","Bone: +1 Necro Dmg","Holy: Turned"],
+["Divine Etching","Wis (Religion)","15","Blasphemy (Rad Dmg)","Smite (Rad Dmg)","Sacred Flame","+1d8 Radiant","Holy Aura (10ft)","Avatar (Immune Necro/Rad, Mass Heal)","Angel: +2 AC","Demon: Smited"],
+["Shadow Weaving","Dex (Stealth)","14","Lost in Shadows (Blind)","Consumed (Necro Dmg)","Darkvision","Invisibility (1/Day)","Shadow Walk (At-Will)","Lord of Shadows (Invis 3/day, DV 120)","Void: +2 AC","Light: Burned"]]},
+"2.1":{name:"2b. Shaping Mishaps (d10)",h:["Roll","Effect","AF"],r:[
+["1","Unravel: -2 AC.","-2"],
+["2","Sharp: Caster takes 1d4 pierce.","-1"],
+["3","Unbalanced: Disadv Athl.","-1"],
+["4","Ugly: Disadv Persuasion.","0"],
+["5","Standard: No effect.","0"],
+["6","Solid: +1 AC.","1"],
+["7","Balanced: +5 Speed.","1"],
+["8","Perfect: +2 AC.","3"],
+["9","Flawless: +1 AC, +1 DC.","4"],
+["10","Masterwork: +2 AC, +2 DC.","5"]]},
+3:{name:"3. Lattice Methods",h:["Method","Check","DC","Fail","Nat 1","Basic","Great","Legendary","Mythic","Synergy","Flaw"],r:[
+["Copper Wire","Dex (Tinkers)","12","Shorted (No Magic)","Fried (2d6 Lightning)","Shock Grasp","Lightning Lure (At-Will)","Chain Lightning (1/Day)","Lightning Loop (Free Cast)","Iron: Immune Lightning","Water: Conductive"],
+["Runes of Power","Int (History)","14","Faded","Wrong (Random Target)","+1 Duration","Concentration Adv","No Concentration Req","Double Duration","Rune: +2 Slot","Chaos: Wild Surge"],
+["Hollow Chambers","Int (Arcana)","16","Cracked","Imploded (Force Dmg)","+10 Range","Reach +5ft","Ignore Cover","Infinite Range (Line)","Core: Echo Chamber","Sonic: Shattered"],
+["Living Vines","Wis (Nature)","13","Withered","Thorns (1d4/turn)","Entangle (1/Day)","Speak with Plants","Plant Growth (At-Will)","Groot Protocol (Auto-Heal)","Root: Grapple +5","Fire: Burned"],
+["Crystal Lens","Int (Invest)","15","Cloudy","Blinded (Caster)","True Strike","See Invisibility","Truesight (60ft)","True Seeing (At-Will)","Quartz: Laser Beam","Laser: Reflected"],
+["Demon Chains","Cha (Intim)","18","Burned","Bound (Restrained)","Fire Bolt","Hellish Rebuke (1/Day)","Fire Shield (At-Will)","Inferno (Immunity Fire)","Blood: Life Steal","Holy: Smited"],
+["Feather Weave","Dex (Sleight)","14","Molting","Bald (No Stealth)","Feather Fall","Levitate (1/Day)","Fly (At-Will)","Angel Wings (Perm Fly)","Angel: Radiant +1d8","Earth: Weighed Down"],
+["Astral Strings","Wis (Rel)","19","Cut","Lost (No Teleport)","Blink (1/Day)","Misty Step (3/Day)","Teleport (At-Will)","Phase Shift (Ethereal)","Ethereal: Incorporeal","Fire: Burned Strings"],
+["Liquid Core","Con (Surv)","13","Leaked (Vuln Acid)","Spilled (Speed 0)","Shapechange (1/Day)","+1 Con","Adaptation (Change Resist 1/turn)","Ooze Form (Acid Immune, Squeeze)","Water: Aquatic Mastery","Fire: Evaporated"],
+["Invisible Threads","Dex (Stealth)","16","Tangled (Restrained)","Strangled (Speed 0)","+1 Sleight","Mage Hand (At-Will)","Telekinesis (1/Day)","Puppet Master (Dominate 1/Week)","Ethereal: Incorporeal","Sonic: Snapped"]]},
+"3.1":{name:"3b. Circuitry Glitches (d10)",h:["Roll","Effect","AF"],r:[
+["1","Overload: 2d6 Lightning.","-2"],
+["2","Drain: -1 Spell Slot.","-1"],
+["3","Humming: Disadv Stealth.","-1"],
+["4","Static: Hair stands up.","0"],
+["5","Hum: No effect.","0"],
+["6","Buzz: +1 Lightning Dmg.","1"],
+["7","Charged: +1d4 Lightning.","2"],
+["8","Super: +2 DC.","3"],
+["9","Overclocked: +2 DC, +1 Slot.","4"],
+["10","Perfected: +3 DC, +2 Slots.","5"]]},
+4:{name:"4. Core Infusion",h:["Method","Check","DC","Fail","Nat 1","Basic","Great","Legendary","Mythic","Synergy","Flaw"],r:[
+["Water Essence","Wis (Nat)","12","Diluted","Drowned (Speed 0)","Create/Destroy Water","Water Breathing","Tidal Wave (1/Week)","Control Water (At-Will)","Root: Aquatic Mastery","Fire: Evaporated"],
+["Dragon Blood","Cha (Intim)","17","Sickened","Burning (2d6/turn)","Fire Bolt","Burning Hands (3/Day)","Fire Immunity","Draconic Shape (Dragon Form)","Bone: Breath Weapon","Holy: Smited"],
+["Demon Ichor","Con (Surv)","16","Corrupt","Possessed (Attacks Allies)","Thaumaturgy","Hellish Rebuke","Fireball (1/Day)","Inferno (Resist Fire/Necro)","Chain: Hellfire","Moon: Banished"],
+["Angel Tears","Wis (Rel)","15","Salty","Weeping (Blinded)","Light","Cure Wounds (1/Day)","Healing Spirit (At-Will)","Mass Heal (1/Week)","Mithral: Radiant Staff","Blood: Vampiric"],
+["Void Energy","Int (Arc)","19","Hungry","Consumed (1d10 Necro)","Ray of Frost","Dissonant Whispers","Black Tentacles (1/Day)","Black Hole (1/Month)","Stone: Gravity Well","Light: Banished"],
+["Starlight","Dex (Acro)","14","Dim","Blinded (Caster)","Dancing Lights","Faerie Fire (1/Day)","Sunbeam (1/Day)","Sunburst (1/Month)","Metal: Sun Metal","Void: Snuffed Out"],
+["Fey Dust","Cha (Perf)","13","Sneeze","Sleep (Unconscious)","Vicious Mockery","Charm Person (1/Day)","Dominate Beast (1/Day)","Feywild Charm (Perm Charm)","Wood: Druidcraft","Iron: Rusts"],
+["Thunder Stone","Str (Athl)","15","Cracked","Deafened (Perm)","Shocking Grasp","Thunderwave (1/Day)","Call Lightning (1/Day)","Storm King (Control Weather)","Copper: Lightning Loop","Water: Shorted"],
+["Quick Silver","Dex (Sleight)","15","Slippery","Poisoned (Mercury)","+10 Speed","Haste (1/Day)","Reflexes (Uncanny Dodge)","Speed of Light (Init+10, 2 Turns R1)","Metal: Lightning Immunity","Cold: Solidified"],
+["Dust of Ages","Int (History)","18","Forgotten","Aged (Speed Halved)","+1 History","Dispel Magic (1/Day)","Antimagic Cone (1/Day)","Time Stop (1/Month)","Time: Temp HP","Fey: Jinxed"]]},
+"4.1":{name:"4b. Core Reactions (d10)",h:["Roll","Effect","AF"],r:[
+["1","Backlash: 3d6 Dmg type.","-2"],
+["2","Leak: Vuln to Type.","-1"],
+["3","Fumes: Poisoned.","-1"],
+["4","Sputter: -1 DC.","0"],
+["5","Idle: No effect.","0"],
+["6","Warm: +1d4 Dmg Type.","1"],
+["7","Hot: +2 Dmg Type.","2"],
+["8","Burning: Resist Type.","3"],
+["9","Blazing: Immune Type.","4"],
+["10","Supernova: Immune Type +3 DC.","5"]]},
+5:{name:"5. Polish & Sealing",h:["Method","Check","DC","Fail","Nat 1","Basic","Great","Legendary","Mythic","Synergy","Flaw"],r:[
+["Standard Oil","Dex (Sleight)","10","Sticky","Greasy (Drop)","Shiny","Water Resistant","Waterproof","Indestructible","Wood: +2 AC","Fire: Flammable"],
+["Void Oil","Int (Arc)","16","Absorb (Lose HP)","Void Touched (Necro Vuln)","Matte","Invisibility (1/Day)","Etherealness (1/Day)","Ghost Form (Perm Invis)","Glass: Phase Shift","Holy: Banished"],
+["Moonlight Bath","Wis (Rel)","14","Faded","Cursed (Disadv Saves)","Glow","Moonbeam (1/Day)","Lunar Veil (Invis Night)","Moon Gate (Teleport)","Ethereal: Misty Step","Fire: Extinguished"],
+["Blood Oath","Cha (Intim)","18","Weak (Str -2)","Bound (Speed 0)","Red Color","Vampiric Touch (1/Day)","Life Drain (1/Day)","The Count (Life Steal +Crit)","Blood: Blood Puppet","Holy: Smited"],
+["Chrono Oil","Int (Hist)","19","Rusty","Aged (Speed Halved)","Fast (Init +5)","Haste (1/Day)","Time Stop (1/Month)","Time Weaver (Two Turns)","Time: Temp HP","Fire: Burned"],
+["Holy Water","Wis (Rel)","12","Corrupt","Sin (Disadv Cha)","Blessed","Sacred Flame (1/Day)","Aura of Life (10ft)","Avatar (Immune Necro/Rad)","Angel: +2 AC","Demon: Smited"],
+["Dragon Scale","Con (Surv)","15","Peeling","Allergy (Poisoned)","Scaly","AC +1","AC +2 (Nat)","Dragon Hide (AC +3 +Immune)","Dragon: Breath Weapon","Acid: Dissolved"],
+["Mind Flayer","Int (Arc)","18","Slippery","Mind Flayer (Stunned)","Brainy","Detect Thoughts","Calm Emotions","Elder Brain (Mind Blast)","Void: Psionic","Holy: Muted"],
+["Iron Plate","Str (Athl)","12","Dented","Crushed (Str Save Fail)","AC +1","AC +2","AC +3","Impenetrable (Dmg Thresh 5)","Metal: Sun Metal","Acid: Corroded"],
+["Gem Dust","Int (Invest)","17","Dull","Blinded (Refraction)","Light","Color Spray (1/Day)","Prismatic Spray (1/Day)","Rainbow (All 5 Resist)","Crystal: Laser Beam","Dark: Absorbed"]]},
+"5.1":{name:"5b. Sealing Effects (d10)",h:["Roll","Effect","AF"],r:[
+["1","Cracked: -2 AC.","-2"],
+["2","Rough: Disadv Stealth.","-1"],
+["3","Dull: -1 Atk.","-1"],
+["4","Normal: No effect.","0"],
+["5","Polished: +1 AC.","1"],
+["6","Glossy: +2 AC.","2"],
+["7","Enchanted: +1 DC.","2"],
+["8","Blessed: +2 AC, +1 DC.","3"],
+["9","Divine: +3 AC.","4"],
+["10","Artifact: +3 AC, +2 DC.","5"]]},
+6:{name:"6. Awakening Table",h:["Score","Rarity","Properties"],r:[
+["0-2","Ruined","Crumbles. Caster takes 4d6 Psychic."],
+["3-5","Broken","Non-magical. -1 Atk."],
+["6-8","Common","+1 Spell DC. 1 Cantrip (no slot)."],
+["9-11","Uncommon","+1 Spell DC & Atk. 1 Utility (1st) 1/Day."],
+["12-14","Rare","+2 Spell DC. Resist 1 Element."],
+["15-17","Rare+","+2 Spell DC & Atk. 1 Utility (3rd) 1/Day."],
+["18-20","Very Rare","+3 Spell DC. Regain 1 Slot/Short Rest."],
+["21-23","Very Rare+","+3 Spell DC & Atk. Magic Resistance."],
+["24-26","Legendary","+3 Spell DC. +1 Stat (Max 20)."],
+["27-29","Legendary+","+4 Spell DC. Immunity 1 School."],
+["30-32","Artifact","+4 Spell DC. 1 Daily Spell (7th)."],
+["33-35","Artifact","+4 Spell DC. Spell Mastery (3)."],
+["36-38","Artifact","+5 Spell DC. Wish (1/Month)."],
+["39-41","Artifact","+5 Spell DC. Alter Reality."],
+["42+","Divinity","+5 Spell DC. Godhood."]]}
+};
+
+var MAT_TAGS={
+"1":["Wood","Oak"],"2":["Iron","Metal"],"3":["Crystal","Quartz"],"4":["Bone","Dragon"],
+"5":["Root","Wood"],"6":["Glass","Obsidian"],"7":["Ethereal","Glass"],"8":["Metal","Star"],
+"9":["Bone","Giant"],"10":["Eye","Arcane"],"11":["Mithral"],"12":["Mana","Platinum"],
+"13":["Void","Stone"],"14":["Feather","Fire","Phoenix"],"15":["Titan","Adamantine"],
+"16":["Lich","Soul","Blood"],"17":["Diamond","Laser"],"18":["Elemental","Core"],
+"19":["Time","Chrono"],"20":["Simulacrum","Mirror","Ice"]
+};
+
+var ST=[{id:1,name:"Material"},{id:"1.1",name:"Event"},{id:2,name:"Shape"},{id:"2.1",name:"Event"},{id:3,name:"Lattice"},{id:"3.1",name:"Event"},{id:4,name:"Infuse"},{id:"4.1",name:"Event"},{id:5,name:"Polish"},{id:"5.1",name:"Event"},{id:6,name:"Awaken"}];
+var S={si:0,fm:0,sel:{},res:{},hist:[]};
+var SH=[];
+
+function init(){rNav();rTab();rCtrl()}
+function save(){SH.push(JSON.parse(JSON.stringify(S)))}
+function undo(){if(!SH.length)return;S=SH.pop();lg("UNDO","bd");rNav();rTab();rCtrl()}
+
+function rNav(){var el=document.getElementById('sN');el.innerHTML='';ST.forEach(function(s,i){var d=document.createElement('div');d.className='sd'+(String(s.id).indexOf('.')>=0?' ev':'');if(i===S.si)d.classList.add('ac');if(i<S.si)d.classList.add('dn');d.innerText=Number.isInteger(s.id)?s.id:'\u26A1';d.title=s.name;el.appendChild(d)})}
+
+function rTab(){var el=document.getElementById('tC');el.innerHTML='';var cid=ST[S.si].id;var show=[];var mid=Math.floor(parseFloat(cid));if(T[mid])show.push(mid);if(String(cid).indexOf('.')>=0)show.push(cid);show.forEach(function(tid){var t=T[tid];if(!t)return;var sec=document.createElement('div');sec.className='rs';sec.innerHTML='<div class="rt">'+t.name+'</div>';var h='<table><thead><tr>';t.h.forEach(function(x){h+='<th>'+x+'</th>'});h+='</tr></thead><tbody>';var isEv=String(tid).indexOf('.')>=0;t.r.forEach(function(row,idx){var sel=false;if(tid===1)sel=S.sel[1]===row[0];else if(!isEv)sel=S.sel[tid]===row[0];var nc=isEv?' nc':'';h+='<tr class="'+(sel?'ar':'')+nc+'"'+(isEv?'':' onclick="selR('+JSON.stringify(tid)+','+idx+')"')+'>';row.forEach(function(c){h+='<td>'+c+'</td>'});h+='</tr>'});h+='</tbody></table>';sec.innerHTML+=h;el.appendChild(sec)})}
+
+function rCtrl(){var el=document.getElementById('aC');el.innerHTML='';var cur=ST[S.si];var isEv=String(cur.id).indexOf('.')>=0;var ub=SH.length?'<button class="b un" onclick="undo()">Undo Last Step</button>':'';if(cur.id===1){el.innerHTML=S.sel[1]?ub+'<button class="b pr" onclick="nxt()">Check Stability \u2192</button>':ub+'<div style="text-align:center;font-size:.82rem;color:var(--muted)">Select a Material from the table.</div>'}else if(isEv){if(S.res[cur.id]){el.innerHTML=ub+'<button class="b pr" onclick="nxt()">Next Stage \u2192</button>'}else{el.innerHTML=ub+'<div style="font-size:.82rem;font-weight:700;margin-bottom:6px">Roll d10 for '+ST[S.si-1].name+' Event</div><input type="number" id="evR" min="1" max="10" placeholder="1-10"><button class="b pr" onclick="subEv()">Apply Event</button>'}}else if([2,3,4,5].indexOf(cur.id)>=0){var sel=S.sel[cur.id];if(sel){var tb=T[cur.id];var row=tb.r.find(function(r){return r[0]===sel});el.innerHTML=ub+'<div style="text-align:center;font-size:.82rem;color:var(--muted);margin-bottom:6px">Roll Check for<br><strong style="color:var(--text)">'+sel+'</strong><br><span style="font-size:.72rem">('+(row?row[1]:'')+' DC '+(row?row[2]:'')+' )</span></div><div class="bg"><button class="b ob bd" onclick="rS(-3,\'nat1\',4)">Nat 1<br><span style="font-size:.65rem;opacity:.7">300% DEBUFF</span></button><button class="b ob bd" onclick="rS(-2,\'fail\',3)">Fail<br><span style="font-size:.65rem;opacity:.7">100% DEBUFF</span></button><button class="b ob" onclick="rS(1,\'basic\',5)">Basic<br><span style="font-size:.65rem;opacity:.7">100% BUFF</span></button><button class="b ob go" onclick="rS(2,\'great\',6)">Great<br><span style="font-size:.65rem;opacity:.7">200% BUFF</span></button><button class="b ob go" onclick="rS(3,\'legendary\',7)">Legendary<br><span style="font-size:.65rem;opacity:.7">400% BUFF</span></button><button class="b ob lg" onclick="rS(5,\'nat20\',8)">Nat 20<br><span style="font-size:.65rem;opacity:.7">600% MYTHIC</span></button></div>'}else{el.innerHTML=ub+'<div style="text-align:center;font-size:.82rem;color:var(--muted)">Select a Method from the table.</div>'}}else if(cur.id===6){el.innerHTML=ub+'<div style="text-align:center;margin-bottom:6px"><div style="font-size:.82rem;color:var(--muted)">Current Arcane Flux</div><div style="font-weight:700;font-size:1.4rem;color:var(--ok)">'+S.fm+'</div></div><div style="font-size:.82rem;font-weight:700;margin-bottom:6px">Roll d20 for Awakening</div><input type="number" id="awR" min="1" max="20" placeholder="1-20"><button class="b pr" style="background:var(--gold);color:#000;border:none" onclick="fin()">AWAKEN FOCUS</button>'}}
+
+function uFm(a){S.fm+=a;var el=document.getElementById('fmD');el.innerText=S.fm;el.style.transform="scale(1.3)";setTimeout(function(){el.style.transform="scale(1)"},200)}
+function lg(m,tp){var d=document.createElement('div');d.className='le'+(tp==='go'?' go':(tp==='bd'?' bd':(tp==='my'?' my':'')));d.innerText='> '+m;document.getElementById('lB').prepend(d)}
+
+function selR(tid,idx){save();var tb=T[tid];var row=tb.r[idx];if(tid===1){S.sel[1]=row[0];S.res[1]={cat:'property',eff:row[2],fm:0,src:row[1],sn:'Material',pt:null};lg('Material: '+row[1],'go');S.hist.push({s:'Material',r:row[1],t:'n'})}else if(String(tid).indexOf('.')<0){S.sel[tid]=row[0];lg('Method: '+row[0],'n');S.hist.push({s:T[tid].name,r:row[0],t:'n'})}rTab();rCtrl()}
+
+function subEv(){var v=document.getElementById('evR').value;var r=parseInt(v);if(!r||r<1||r>10)return alert("Enter 1-10");save();var tid=ST[S.si].id;var row=T[tid].r[r-1];S.sel[tid]=r;var fm=parseInt(row[2]);var eff=row[1];var pt=ptForAf(fm);var cat=fm>0?'buff':(fm<0?'debuff':'neutral');S.res[tid]={cat:cat,eff:eff,fm:fm,src:'['+r+'] '+eff.split(':')[0].replace(/\./,''),sn:ST[S.si].name,pt:pt};uFm(fm);lg('Event ['+r+']: '+eff+(fm>=0?' +':' ')+fm+' AF',fm>0?'go':(fm<0?'bd':'n'));S.hist.push({s:ST[S.si].name,r:'['+r+'] '+eff,t:fm>0?'go':(fm<0?'bd':'n')});nxt()}
+
+function rS(fm,tp,ci){save();uFm(fm);var sid=ST[S.si].id;var meth=S.sel[sid];var tb=T[sid];var row=tb.r.find(function(r){return r[0]===meth});var eff=row?row[ci]:"Unknown";var cat=(tp==='nat1'||tp==='fail')?'debuff':'buff';var tl={nat1:'Natural 1',fail:'Failure',basic:'Basic Success',great:'Great Success',legendary:'Legendary',nat20:'Natural 20'};S.res[sid]={cat:cat,eff:eff,fm:fm,src:meth+' \u2014 '+tl[tp],sn:tb.name,pt:PT[tp]};lg(tp.toUpperCase()+': '+eff+(fm>=0?' +':' ')+fm+' AF',fm>0?'go':'bd');S.hist.push({s:tb.name,r:tl[tp]+': '+eff,t:fm>0?'go':'bd'});nxt()}
+
+function nxt(){S.si++;rNav();rTab();rCtrl()}
+
+function analyze(){var syns=[],risks=[];var matSel=S.sel[1];if(!matSel)return{syns:syns,risks:risks};var tags=MAT_TAGS[matSel]||[];[2,3,4,5].forEach(function(sid){var tb=T[sid];var sel=S.sel[sid];if(!tb||!sel)return;var row=tb.r.find(function(r){return r[0]===sel});if(!row)return;var sn=row[0];var scIdx=9;var rcIdx=10;if(row[scIdx]&&row[scIdx]!=="-"){var synStr=row[scIdx];var condParts=synStr.split(':');var cond=condParts[0].trim();var eff=condParts.slice(1).join(':').trim();var matched=false;for(var i=0;i<tags.length;i++){if(cond.toLowerCase().indexOf(tags[i].toLowerCase())>=0){matched=true;break}}if(matched)syns.push({src:cond,stg:tb.name,cond:cond,eff:eff})}if(row[rcIdx]&&row[rcIdx]!=="-"){var flawStr=row[rcIdx];var condParts2=flawStr.split(':');var cond2=condParts2[0].trim();var eff2=condParts2.slice(1).join(':').trim();var matched2=false;for(var j=0;j<tags.length;j++){if(cond2.toLowerCase().indexOf(tags[j].toLowerCase())>=0){matched2=true;break}}if(matched2)risks.push({src:cond2,stg:tb.name,cond:cond2,eff:eff2})}});return{syns:syns,risks:risks}}
+
+function tSt(tier){var m={'Ruined':{bg:'linear-gradient(135deg,#450a0a,#1c1917)',c:'#ef4444',b:'#7f1d1d'},'Broken':{bg:'linear-gradient(135deg,#44403c,#1c1917)',c:'#a8a29e',b:'#57534e'},'Common':{bg:'linear-gradient(135deg,#3f3f46,#18181b)',c:'#d4d4d8',b:'#52525b'},'Uncommon':{bg:'linear-gradient(135deg,#064e3b,#1c1917)',c:'#34d399',b:'#059669'},'Rare':{bg:'linear-gradient(135deg,#1e3a5f,#0f172a)',c:'#60a5fa',b:'#2563eb'},'Rare+':{bg:'linear-gradient(135deg,#312e81,#0f0f2e)',c:'#818cf8',b:'#4f46e5'},'Very Rare':{bg:'linear-gradient(135deg,#4c1d95,#1a0a3e)',c:'#a78bfa',b:'#7c3aed'},'Very Rare+':{bg:'linear-gradient(135deg,#6d28d9,#2e1065)',c:'#c4b5fd',b:'#8b5cf6'},'Legendary':{bg:'linear-gradient(135deg,#6d28d9,#2e1065)',c:'#c4b5fd',b:'#8b5cf6'},'Legendary+':{bg:'linear-gradient(135deg,#78350f,#1c1917)',c:'#fbbf24',b:'#d97706'},'Artifact':{bg:'linear-gradient(135deg,#78350f,#1c1917)',c:'#fbbf24',b:'#d97706'},'Divinity':{bg:'linear-gradient(135deg,#fbbf24,#7c3aed 50%,#fbbf24)',c:'#fff',b:'#fbbf24'}};return m[tier]||{bg:'linear-gradient(90deg,#e11d48,#7f1d1d)',c:'#fff',b:'#e11d48'}}
+
+function mkPb(pt){if(!pt)return'';return'<span class="pb '+pt.cls+'">'+pt.label+'</span>'}
+function mkEi(item,cssCls){var d=document.createElement('div');d.className='ei '+cssCls;d.innerHTML='<div class="et">'+item.eff+'<span class="es">'+item.src+'</span></div>'+mkPb(item.pt);return d}
+
+function fin(){var v=document.getElementById('awR').value;var r=parseInt(v);if(isNaN(r)||r<1||r>20)return alert("Roll a d20 (1-20).");var total=S.fm+r;lg('AWAKENING: '+r+' + '+S.fm+' = '+total,'my');var td={tier:"Unknown",type:"Unknown"};for(var i=0;i<T[6].r.length;i++){var rt=T[6].r[i][0];if(rt.indexOf('+')>=0){if(total>=parseInt(rt)){td={tier:T[6].r[i][1],type:T[6].r[i][2]};break}}else{var nums=rt.match(/\d+/g);if(nums&&nums.length>=2){if(total>=parseInt(nums[0])&&total<=parseInt(nums[1])){td={tier:T[6].r[i][1],type:T[6].r[i][2]};break}}}}
+var an=analyze();var ts=tSt(td.tier);var matRow=T[1].r.find(function(rw){return rw[0]===S.sel[1]});var matName=matRow?matRow[1].replace(" Staff","").replace(" Rod","").replace(" Shard","").replace(" Geode","").replace(" Core","").replace(" Feather","").replace(" Heart","").replace(" Phylactery","").replace(" Diamond","").replace(" Sand","").replace(" Dust","").replace(" Bone","").replace(" Eye","").replace(" Mithral","Mithral").replace(" Metal","Metal").replace(" Stone","Stone"):"Unknown";var shapeName=S.sel[2]||"Arcane";var iname=shapeName+' of '+matName;
+document.getElementById('iH').style.background=ts.bg;document.getElementById('iC').style.border='2px solid '+ts.b;document.getElementById('iC').style.boxShadow='0 0 60px '+ts.b+'33';var te=document.getElementById('fTN');te.innerText=td.tier.toUpperCase();te.style.color=ts.c;te.style.textShadow='0 0 30px '+ts.c+'66';document.getElementById('fIN').innerText=iname+' \u2014 Arcane Focus';document.getElementById('fSD').innerText=S.fm+' + '+r+' = '+total;document.getElementById('iTL').innerText='Arcane Focus ('+iname+'), '+td.tier;document.getElementById('iAT').innerText=['Ruined','Broken','Common'].indexOf(td.tier)>=0?'':'(Requires Attunement)';
+var de=document.getElementById('iDT');var dh='';var mr=S.res[1];if(mr&&mr.eff)dh+='<p><span class="ptg">'+(matRow?matRow[1]:'')+'</span> '+mr.eff+'</p>';if(td.type)dh+='<p>'+td.type+'</p>';de.innerHTML=dh||'<p>An arcane focus forged through mystical rites.</p>';
+var buffs=[],debuffs=[];[2,3,4,5].forEach(function(sid){var res=S.res[sid];if(!res)return;if(res.cat==='buff')buffs.push(res);else if(res.cat==='debuff')debuffs.push(res)});["1.1","2.1","3.1","4.1","5.1"].forEach(function(sid){var res=S.res[sid];if(!res)return;if(res.cat==='buff')buffs.push({eff:res.eff,src:res.sn+' \u2014 '+res.src,pt:res.pt});else if(res.cat==='debuff')debuffs.push({eff:res.eff,src:res.sn+' \u2014 '+res.src,pt:res.pt})});
+var bl=document.getElementById('bL');if(!buffs.length)bl.innerHTML='<div class="en">No enchantments were imbued.</div>';else{bl.innerHTML='';buffs.forEach(function(b,i){var el=mkEi(b,'bi');el.style.animationDelay=i*0.06+'s';bl.appendChild(el)})}
+var dl=document.getElementById('dL');if(!debuffs.length)dl.innerHTML='<div class="en">Flawless construction. No drawbacks.</div>';else{dl.innerHTML='';debuffs.forEach(function(d,i){var el=mkEi(d,'di');el.style.animationDelay=i*0.06+'s';dl.appendChild(el)})}
+var sl=document.getElementById('sL');if(!an.syns.length)sl.innerHTML='<div class="en">No synergies triggered.</div>';else{sl.innerHTML='';an.syns.forEach(function(s,i){var el=mkEi({eff:s.eff,src:s.cond,pt:PT.synergy},'sy');el.style.animationDelay=i*0.08+'s';sl.appendChild(el)})}
+var rl=document.getElementById('rL');if(!an.risks.length)rl.innerHTML='<div class="en">No risks triggered.</div>';else{rl.innerHTML='';an.risks.forEach(function(r,i){var el=mkEi({eff:r.eff,src:r.cond,pt:PT.risk},'rk');el.style.animationDelay=i*0.08+'s';rl.appendChild(el)})}
+var hl=document.getElementById('hL');hl.innerHTML=S.hist.map(function(h){return'<li><span class="hs">'+h.s+'</span><span class="hr '+h.t+'">'+h.r+'</span></li>'}).join('');document.getElementById('ro').classList.add('vi')}
+
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>

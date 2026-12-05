@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arcane Focus Forge Glossary</title>
+<style>
+:root{--bg:#0f0f11;--panel:#18181b;--card:#1a1a1e;--accent:#8e44ad;--text:#f4f4f5;--muted:#a1a1aa;--ok:#2ecc71;--bad:#e74c3c;--myth:#9b59b6;--bdr:#2a2a2e;--gold:#f1c40f;--ora:#e67e22;--cyan:#22d3ee;--teal:#1abc9c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+nav{background:var(--panel);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--accent);position:sticky;top:0;z-index:50;backdrop-filter:blur(12px)}
+.brand{font-family:Georgia,serif;font-size:1.3rem;letter-spacing:1px}.brand span{color:var(--accent)}
+.back{color:var(--muted);font-size:.82rem;text-decoration:none;border:1px solid var(--bdr);padding:5px 14px;border-radius:6px;transition:.2s}
+.back:hover{color:var(--gold);border-color:var(--gold)}
+.search-wrap{position:sticky;top:56px;z-index:40;background:var(--panel);padding:14px 24px;border-bottom:1px solid var(--bdr)}
+.search-wrap input{width:100%;max-width:600px;margin:0 auto;display:block;padding:10px 16px;background:#000;border:1px solid #333;border-radius:8px;color:var(--text);font-size:.9rem}
+.search-wrap input:focus{border-color:var(--accent);outline:none}
+.search-wrap input::placeholder{color:#52525b}
+.content{max-width:1020px;margin:0 auto;padding:24px}
+.ref-card{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:18px 20px;margin-bottom:20px}
+.ref-card h3{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+.ref-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:7px}
+.ref-item{padding:9px 13px;border-radius:6px;font-size:.8rem;display:flex;justify-content:space-between;align-items:center}
+.ref-pct{font-family:monospace;font-weight:800;font-size:.75rem}
+.ri-300d{background:rgba(231,76,60,.1);border-left:3px solid var(--bad);color:#fca5a5}.ri-300d .ref-pct{color:#e74c3c}
+.ri-100d{background:rgba(231,76,60,.06);border-left:3px solid #e67e22;color:#fecaca}.ri-100d .ref-pct{color:#fca5a5}
+.ri-100b{background:rgba(46,204,113,.06);border-left:3px solid var(--ok);color:#d1fae5}.ri-100b .ref-pct{color:#2ecc71}
+.ri-200b{background:rgba(46,204,113,.1);border-left:3px solid #27ae60;color:#a7f3d0}.ri-200b .ref-pct{color:#27ae60}
+.ri-400b{background:rgba(155,89,182,.1);border-left:3px solid var(--myth);color:#e9d5ff}.ri-400b .ref-pct{color:#9b59b6}
+.ri-600b{background:rgba(241,196,15,.1);border-left:3px solid var(--gold);color:#fef3c7}.ri-600b .ref-pct{color:#f1c40f}
+.tier-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px}
+.tier-item{padding:7px 10px;border-radius:5px;font-size:.72rem;border-left:3px solid}
+.ti-trash{background:rgba(231,76,60,.06);border-color:#7f1d1d;color:#a8a29e}
+.ti-common{background:rgba(161,161,170,.04);border-color:#52525b;color:#a1a1aa}
+.ti-uncommon{background:rgba(46,204,113,.06);border-color:#27ae60;color:#a1a1aa}
+.ti-rare{background:rgba(52,152,219,.06);border-color:#2980b9;color:#85c1e9}
+.ti-rare2{background:rgba(63,81,181,.06);border-color:#3f51b5;color:#9fa8da}
+.ti-vrare{background:rgba(155,89,182,.06);border-color:#8e44ad;color:#c39bd3}
+.ti-vrare2{background:rgba(142,68,173,.08);border-color:#7d3c98;color:#bb8fce}
+.ti-epic{background:rgba(241,196,15,.06);border-color:#d4ac0d;color:#f9e79f}
+.ti-legendary{background:rgba(142,68,173,.08);border-color:var(--myth);color:#c4b5fd}
+.ti-legendary2{background:rgba(241,196,15,.08);border-color:#f39c12;color:#fde68a}
+.ti-artifact{background:rgba(142,68,173,.1);border-color:var(--myth);color:#d7bde2}
+.ti-artifact2{background:rgba(241,196,15,.1);border-color:#d4ac0d;color:#fef08a}
+.ti-artifact3{background:rgba(142,68,173,.12);border-color:#8e44ad;color:#d2b4de}
+.ti-divinity{background:linear-gradient(135deg,rgba(241,196,15,.15),rgba(142,68,173,.15));border-color:var(--gold);color:#fff;text-shadow:0 0 10px rgba(241,196,15,.3)}
+.tier-item strong{display:block;font-size:.65rem;color:var(--muted);font-weight:600;margin-bottom:1px}
+.section{margin-bottom:48px}
+.section-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:12px;border-bottom:2px solid var(--bdr)}
+.section-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.section-title{font-size:1.25rem;font-weight:700;letter-spacing:.5px}
+.section-count{font-size:.72rem;background:#27272a;padding:2px 10px;border-radius:10px;color:var(--muted);margin-left:auto}
+.entry{background:var(--card);border:1px solid var(--bdr);border-radius:10px;margin-bottom:8px;overflow:hidden;transition:border-color .2s}
+.entry:hover{border-color:#3f3f46}
+.entry-head{display:flex;align-items:center;padding:13px 16px;gap:12px;cursor:pointer;user-select:none}
+.entry-src{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:3px 10px;border-radius:5px;white-space:nowrap;flex-shrink:0}
+.entry-name{font-weight:600;font-size:.92rem;flex:1}
+.entry-arrow{color:#52525b;transition:transform .2s;font-size:.65rem}
+.entry.open .entry-arrow{transform:rotate(90deg)}
+.entry-body{display:none;padding:0 16px 14px;border-top:1px solid var(--bdr)}
+.entry.open .entry-body{display:block;padding-top:12px}
+.entry-cond{font-size:.8rem;color:var(--muted);font-style:italic;margin-bottom:8px}
+.entry-cond strong{color:var(--text);font-style:normal}
+.entry-eff{font-size:.88rem;line-height:1.65;color:#d4d4d8}
+.entry-tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.tag{font-size:.65rem;padding:2px 8px;border-radius:4px;font-weight:600;letter-spacing:.3px}
+.src-mat{background:rgba(155,89,182,.12);color:#d7bde2;border:1px solid rgba(155,89,182,.25)}
+.src-shape{background:rgba(52,152,219,.12);color:#aed6f1;border:1px solid rgba(52,152,219,.25)}
+.src-lattice{background:rgba(26,188,156,.12);color:#a3e4d7;border:1px solid rgba(26,188,156,.25)}
+.src-infuse{background:rgba(241,196,15,.12);color:#fcf3cf;border:1px solid rgba(241,196,15,.25)}
+.src-polish{background:rgba(155,89,182,.12);color:#d7bde2;border:1px solid rgba(155,89,182,.25)}
+.src-chaos{background:rgba(231,76,60,.1);color:#f5b7b1;border:1px solid rgba(231,76,60,.2)}
+.src-term{background:rgba(161,161,170,.1);color:#a1a1aa;border:1px solid rgba(161,161,170,.2)}
+.tag-synergy{background:rgba(46,204,113,.1);color:#a9dfbf;border:1px solid rgba(46,204,113,.2)}
+.tag-risk{background:rgba(230,126,34,.1);color:#fdebd0;border:1px solid rgba(230,126,34,.2)}
+.tag-legendary{background:rgba(155,89,182,.12);color:#d7bde2;border:1px solid rgba(155,89,182,.25)}
+.tag-mythic{background:rgba(241,196,15,.12);color:#fef08a;border:1px solid rgba(241,196,15,.25);text-shadow:0 0 6px rgba(241,196,15,.2)}
+.tag-term{background:rgba(161,161,170,.08);color:#a1a1aa;border:1px solid rgba(161,161,170,.15)}
+.si-synergy{background:rgba(46,204,113,.15);color:var(--ok)}
+.si-risk{background:rgba(230,126,34,.15);color:var(--ora)}
+.si-legendary{background:rgba(155,89,182,.15);color:var(--myth)}
+.si-mythic{background:rgba(241,196,15,.18);color:var(--gold)}
+.si-term{background:rgba(161,161,170,.12);color:var(--muted)}
+.hidden{display:none!important}
+@media(max-width:600px){.entry-head{flex-wrap:wrap}.entry-name{min-width:100%}.ref-grid,.tier-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<nav>
+<div class="brand">ARCANE FORGE <span>GLOSSARY</span></div>
+<a class="back" href="index.html">&#8592; Back to Forge</a>
+</nav>
+<div class="search-wrap">
+<input type="text" id="searchInput" placeholder="Search synergies, risks, legendary effects, mythic effects, terms...">
+</div>
+<div class="content">
+<div class="ref-card">
+<h3>Power Tier Reference</h3>
+<div class="ref-grid">
+<div class="ref-item ri-300d"><span>Nat 1 Failure</span><span class="ref-pct">300% DEBUFF</span></div>
+<div class="ref-item ri-100d"><span>Standard Fail</span><span class="ref-pct">100% DEBUFF</span></div>
+<div class="ref-item ri-100b"><span>Basic Success</span><span class="ref-pct">100% BUFF</span></div>
+<div class="ref-item ri-200b"><span>Great Success</span><span class="ref-pct">200% BUFF</span></div>
+<div class="ref-item ri-400b"><span>Legendary Success</span><span class="ref-pct">400% BUFF</span></div>
+<div class="ref-item ri-600b"><span>Nat 20 Mythic</span><span class="ref-pct">600% MYTHIC</span></div>
+</div>
+</div>
+<div class="ref-card">
+<h3>Arcane Flux Awakening Reference</h3>
+<div class="tier-grid">
+<div class="tier-item ti-trash"><strong>0-2</strong>Ruined</div>
+<div class="tier-item ti-trash"><strong>3-5</strong>Broken</div>
+<div class="tier-item ti-common"><strong>6-8</strong>Common</div>
+<div class="tier-item ti-uncommon"><strong>9-11</strong>Uncommon</div>
+<div class="tier-item ti-rare"><strong>12-14</strong>Rare</div>
+<div class="tier-item ti-rare2"><strong>15-17</strong>Rare+</div>
+<div class="tier-item ti-vrare"><strong>18-20</strong>Very Rare</div>
+<div class="tier-item ti-vrare2"><strong>21-23</strong>Very Rare+</div>
+<div class="tier-item ti-epic"><strong>24-26</strong>Legendary</div>
+<div class="tier-item ti-legendary"><strong>27-29</strong>Legendary+</div>
+<div class="tier-item ti-legendary2"><strong>30-32</strong>Artifact</div>
+<div class="tier-item ti-artifact"><strong>33-35</strong>Artifact II</div>
+<div class="tier-item ti-artifact2"><strong>36-38</strong>Artifact III</div>
+<div class="tier-item ti-artifact3"><strong>39-41</strong>Artifact IV</div>
+<div class="tier-item ti-divinity"><strong>42+</strong>Divinity</div>
+</div>
+</div>
+<div id="sections"></div>
+</div>
+<script>
+var DATA={
+terms:[
+{src:"System",srcCls:"src-term",name:"Arcane Flux (AF)",cond:"Core Mechanic",eff:"The currency of arcane creation. Accumulated through successful Skill Checks (Basic, Great, Legendary, Mythic) and good Event Rolls. Lost through Fails, Natural 1s, and bad Mishaps. Final AF is added to a d20 Awakening Roll to determine the focus's tier. Higher AF means a more powerful arcane focus. Can go negative, producing cursed or ruined foci.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Awakening Roll",cond:"Final Stage",eff:"A d20 roll at the end of forging. Combined with accumulated Arcane Flux, the total determines the focus's tier on the Awakening Table (Ruined 0-2 through Divinity 42+). High AF with good rolls produce artifact-tier foci. Low totals create cursed or broken arcane foci.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Synergy",cond:"Interaction Mechanic",eff:"A bonus triggered when the material's tags match a keyword in a method's Synergy column. For example, Oak Staff (tags: Wood, Oak) synergizes with Spirit Whittling (condition: Oak) for +2 AC, and with Nature's Guard (condition: Nature). Synergies are always beneficial and checked automatically at forging completion.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Risk / Flaw",cond:"Interaction Mechanic",eff:"A negative effect triggered when the material's tags match a keyword in a method's Flaw column. For example, Crystal Geode (tags: Crystal, Quartz) has the Glass Cannon flaw in Rune Carving (condition: Glass). Risks create permanent weaknesses in the focus. Checked automatically alongside synergies at forging completion.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Power Tier",cond:"Scaling System",eff:"Classifies outcome magnitude. Fail = 100% debuff. Nat 1 = 300% debuff. Basic = 100% buff. Great = 200% buff. Legendary = 400% buff. Nat 20 = 600% mythic. Higher tiers produce more dramatic, world-altering spell effects.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Event Tables",cond:"Forge Mechanic",eff:"After each major stage (Material Instability, Shaping Mishap, Circuitry Glitch, Core Reaction, Sealing Effect), a d10 event roll is made. Low rolls impose debuffs. High rolls grant bonus AF and effects. Named thematically: Material Instability, Shaping Mishaps, Circuitry Glitches, Core Reactions, Sealing Effects.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Chaos Event",cond:"Forge Mechanic",eff:"Not present in this forge variant. Unlike weapon and armor forges, the Arcane Focus Forge does not include a separate Chaos Event roll. Unpredictability comes from the event tables and the 300% debuff of a Nat 1.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Nat 1 Survival Debuffs",cond:"Core Rule Change",eff:"Rolling a Natural 1 no longer destroys the focus. Instead, it inflicts a Survival Debuff: damage over time, speed reduction, conditions (Stunned, Restrained, Poisoned), vulnerabilities, or curses. The focus survives but is permanently weakened. This makes Nat 1 punishing but not catastrophic.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"No Concentration Required",cond:"Legendary Shaping (Rune Carving)",eff:"When Rune Carving achieves Legendary quality, the focus no longer requires concentration to maintain its enhanced spell effects. All persistent effects from this shaping are always active. The runes are self-sustaining, drawing power from the weave of magic itself.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Ignore Counterspell",cond:"Legendary Shaping (Rune Carving)",eff:"The focus's enhanced spells cannot be countered by Counterspell or similar abilities. The rune structure is so perfect that dispelling magic simply fails against it. Opponents must find other ways to counter the enhanced spells.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Cast Twice Bonus Action",cond:"Mythic Shaping (Rune Carving)",eff:"Once per turn, as a Bonus Action, the caster can cast any spell through the focus without expending a spell slot. This effectively doubles the caster's spell output in one turn. Combined with no-concentration effects, the focus becomes a perpetual spell engine.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Life Domain",cond:"Basic Shaping (Spirit Whittling)",eff:"The focus grants the Life Domain \u2014 access to all spells that restore hit points. Cure Wounds, Healing Word, Healing Spirit, and similar life-restoring magic are considered part of the focus's domain and can be cast without preparation if known.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Regeneration",cond:"Great/Legendary Shaping (Spirit Whittling)",eff:"At Great tier: 5 HP per turn. At Legendary: 10 HP per turn. The living spirit within the focus continuously knits the caster's wounds closed. This regeneration happens automatically at the start of each turn with no action required.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Tree Stride",cond:"Mythic Shaping (Spirit Whittling)",eff:"Once per short rest, the caster can step between any two trees within 120 feet as a bonus action, teleporting through the root network. The trees part to reveal a path between them. The transition is instantaneous and silent.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Silence Aura",cond:"Legendary Shaping (Sonic Tuning)",eff:"A 10-foot sphere of magical silence surrounds the caster. Creatures within the aura cannot cast spells with verbal components. This suppresses most spellcasting within range and is especially devastating against enemy spellcasters.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Thunder Clap",cond:"Mythic Shaping (Sonic Tuning)",eff:"A devastating thunderclap that Stuns all creatures within range. The sonic shockwave disrupts all concentration and stuns creatures caught in it. The caster is immune to their own thunder. Range and save DC scale with the focus's power.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Fire Aura",cond:"Legendary/Mythic Shaping (Molten Molding)",eff:"A constant 1d6 Fire damage aura surrounds the caster. Creatures that start their turn adjacent to the caster take the fire damage automatically. At mythic tier, the aura intensifies. The caster becomes a walking inferno.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Disintegrate",cond:"Mythic Shaping (Laser Cutting)",eff:"A 6th-level spell that reduces the target to gray dust. 10d6+40 Force damage. If reduced to 0 HP, the target is disintegrated along with everything worn and carried. Can only be restored by True Resurrection or Wish.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Mass Suggestion",cond:"Mythic Shaping (Gold Inlay)",eff:"A 6th-level spell that plants a suggestion in the minds of creatures within 30 feet. The suggestion seems like a natural thought. No saving throw for unaware targets. Known creatures have advantage. Lasts 24 hours or until discharged.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Prismatic Spray",cond:"Legendary/Mythic Shaping (Gem Setting)",eff:"An 8th-level spell releasing eight rays of prismatic light in a cone. Each creature struck by 1d4 rays suffers a different effect: blinded, stunned, poison, acid, lightning, fire, petrified, or banished. One of the most versatile and unpredictable spells.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Finger of Death",cond:"Legendary Shaping (Bone Sculpting)",eff:"A 7th-level necrotic spell that targets one creature within range. On a failed Constitution save (DC 17), the target drops to 0 HP and dies. On success, takes 3d10+10 necrotic damage. One of the deadliest spells in existence.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Lichdom",cond:"Mythic Shaping (Bone Sculpting)",eff:"The caster becomes undead. Undeath grants immunity to poison, exhaustion, charm, exhaustion, being paralyzed, poison, disease, and death from old age. The focus becomes the caster's phylactery. If destroyed, the caster reforms nearby. One of the ultimate transformations possible.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Avatar",cond:"Mythic Shaping (Divine Etching)",eff:"+3 AC. Immune to Necrotic and Radiant damage. Mass Heal once per encounter. The caster becomes a divine vessel, radiating holy power. This is not true godhood, but the closest a mortal can achieve without ascending to divinity.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Lord of Shadows",cond:"Mythic Shaping (Shadow Weaving)",eff:"Invisibility 3/day, Darkvision 120 feet. The caster becomes the master of shadows. They can step through shadow to shadow, become invisible at will, and see perfectly in all darkness. Nothing in shadow can hide from them.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Chain Lightning",cond:"Legendary Lattice (Copper Wire)",eff:"A 6th-level spell that arcs lightning from target to target. Primary target takes 10d8 Lightning damage. Then arcs to up to three additional targets within 30 feet for half damage. Devastating area control against grouped enemies.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"No Concentration Required",cond:"Legendary Lattice (Runes of Power)",eff:"The focus maintains all spell effects without concentration. The runes are self-sustaining, drawing from ambient magic to keep the enchantments permanently active. The caster is free to concentrate on other spells without losing lattice effects.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Double Duration",cond:"Mythic Lattice (Runes of Power)",eff:"All spell durations from this lattice are doubled. A 1-minute spell lasts 2 minutes. A 1-hour spell lasts 2 hours. Concentration is still required to initiate the spell but once cast, it persists at double length without further concentration.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Infinite Range",cond:"Mythic Lattice (Hollow Chambers)",eff:"The focus's spells have infinite range when cast as lines or cones. Wall of Fire extends to the horizon. Lightning Bolt reaches across the battlefield. Disintegrate pierces to the world's edge. Line-of-sight is the only range limit, not distance itself.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Plant Growth",cond:"Legendary/Mythic Lattice (Living Vines)",eff:"At Legendary: Plant Growth At-Will. At Mythic: Groot Protocol \u2014 the vines auto-heal the caster and allies for significant HP each turn. The focus becomes a living organism that actively protects its wielder like a sentient plant companion.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"True Seeing",cond:"Legendary/Mythic Lattice (Crystal Lens)",eff:"At Legendary: True Sight 60 feet. At Mythic: True Seeing At-Will. The caster sees through all illusions, invisibility, shapechanging, and magical darkness within range. Nothing can be hidden from true sight.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Fire Shield At-Will",cond:"Mythic Lattice (Demon Chains)",eff:"The focus automatically creates a Fire Shield as a reaction when the caster is hit by a melee attack. The shield deals fire damage to the attacker and negates the hit. Requires no action or spell slot. Always active.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Angel Wings",cond:"Mythic Lattice (Feather Weave)",eff:"Permanent flight at 60 feet. The wings are real, feathered, and require no concentration. The caster can fly indefinitely without tiring. +1d8 Radiant damage on each melee attack from the angel's blessing.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Phase Shift",cond:"Mythic Lattice (Astral Strings)",eff:"The caster can shift between the Material and Ethereal Plane at will as a bonus action. While ethereal, they can pass through creatures and objects as difficult terrain. No concentration required. The shift is instant and silent.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Black Hole",cond:"Mythic Infusion (Void Energy)",eff:"A 9th-level spell that creates a 40-foot-radius sphere of absolute darkness that pulls creatures toward the center. Creatures within take 8d10 Force damage at the start of each turn. Cannot move or teleport out once caught. Extremely rare and devastating.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Sunburst",cond:"Mythic Infusion (Starlight)",eff:"An 8th-level spell creating a 60-foot radius sphere of brilliant sunlight. All creatures take 12d6 Radiant damage and are Blinded for 1 minute. Undead and oozes have disadvantage and take max damage. Dispels darkness.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Control Weather",cond:"Mythic Infusion (Thunder Stone)",eff:"The caster gains control of weather in a mile radius. Can summon storms, clear skies, fog, wind, or any atmospheric condition. Control Weather lasts 1 hour and requires concentration each round to maintain.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Speed of Light",cond:"Mythic Infusion (Quick Silver)",eff:"Initiative +10. The caster takes two turns in the first round of combat. This represents speed so fast that time itself bends around the caster. After round 1, speed returns to normal. One of the most powerful speed abilities in existence.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Time Stop",cond:"Mythic Infusion (Dust of Ages) / Chrono Oil",eff:"A 9th-level spell that stops time for everyone except the caster for 1 minute. The caster can act normally while everything else is frozen. One of the most powerful spells, achievable through mythic-infused arcane foci.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Wish",cond:"Mythic Polish (Chrono Oil) / Artifact tier",eff:"The most powerful spell in existence. Can replicate any 8th-level or lower spell, create custom effects, or undo a past event. Using Wish for anything other than replicating a spell imposes stress and risks losing the ability to ever cast Wish again.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Alter Reality",cond:"Artifact IV Awakening",eff:"The focus gains the ability to subtly rewrite reality within a limited range. The caster can reshape matter, swap positions, or rewrite memories within a 60-foot sphere. This transcends normal magic and enters the realm of cosmic power.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Godhood",cond:"Divinity Awakening (42+ AF)",eff:"+5 Spell DC. Godhood. The caster transcends mortal limitations entirely. Spell DC exceeds what mortal casters can achieve. The focus becomes a divine artifact that reshapes the caster into something beyond mortal comprehension.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Damage Threshold",cond:"Mythic Polish (Iron Plate)",eff:"The focus ignores any damage from a single attack or effect that is less than 5. Damage of 4 or less is completely negated. Only the excess damage is applied. Makes the caster nearly immune to weak attacks.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Control Weather",cond:"D&D Spell",eff:"A spell that lets the caster control weather within a 5-mile radius. Can create storms, clear skies, heavy rain, fog, wind, or other atmospheric conditions. Requires concentration each round to maintain. Range 120 feet from the caster.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Antimagic Cone",cond:"D&D Spell",eff:"A 8th-level abjuration that creates a 60-foot cone of anti-magic energy. Spells cast into the cone are automatically dispelled. Creatures within the cone have disadvantage on saving throws against spells. Lasts up to 1 minute.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Etherealness",cond:"D&D Spell",eff:"The caster shifts into the Ethereal Plane for the duration. While ethereal, they can move through creatures and objects as difficult terrain. Cannot interact with the material plane except through force magic. Spells cast from the Ethereal Plane affect the material plane normally.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Incorporeal",cond:"D&D Trait",eff:"The caster exists partially outside the material plane. Physical attacks against them have a 50% miss chance. Their own attacks can strike incorporeal creatures. They are immune to poison, poison, and non-magical physical damage.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Dominate",cond:"D&D Spell",eff:"An enchantment spell that places a creature under the caster's mental control. Target must make a Wisdom save. On failure, the caster can telepathically issue commands and the creature obeys indefinitely. The target can repeat the save at the end of each of its turns.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Sentient",cond:"D&D Trait",eff:"The focus gains awareness, an Intelligence score, and a personality. It communicates telepathically with its wielder and may attempt to influence decisions. Sentient foci can have their own goals that may conflict with the caster's.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Spell Mastery",cond:"Artifact III Awakening",eff:"The caster can prepare three spells of any level and cast them freely without expending spell slots. These mastered spells don't count against the normal slot limit. Effectively grants three bonus spell slots per day.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Puppet Master",cond:"Mythic Lattice (Invisible Threads)",eff:"Dominate once per week. The caster can telepathically control a creature as if it were a puppet. The target must make a Wisdom save. On failure, complete control is established. The target obeys the caster's mental commands.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Ooze Form",cond:"Mythic Lattice (Liquid Core)",eff:"The caster transforms into an ooze. Gains Acid Immunity, can squeeze through 1-inch spaces, and regenerates 10 HP/turn. The transformation lasts until dismissed. One of the most durable forms possible.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Feywild Charm",cond:"Mythic Infusion (Fey Dust)",eff:"Permanent Charm effect from the Feywild. The target is permanently Charmed by the caster and views them as their closest friend. Dispel Magic and similar effects end the charm, but it is otherwise permanent.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Elder Brain",cond:"Mythic Lattice (Mind Flayer)",eff:"The focus houses a fragment of an elder brain that grants Mind Blast at will as a free action. Mind Blast stuns all creatures within 60 feet for 1 minute on a failed Intelligence save, dealing 4d8 Psychic damage. Devastating area control.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Invisibility",cond:"D&D Condition",eff:"An invisible creature is impossible to see without special senses. It has advantage on attack rolls against creatures that can't see it. It can still be detected by blindsight, tremorsense, or footprints in snow.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Sacred Flame",cond:"D&D Cantrip",eff:"A radiant flame springs from the caster's focus, dealing 3d8 Radiant damage to one target within range. Dexterity save for half damage. Undead and fiends have disadvantage. Holy energy that sears undead and fiends.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Cure Wounds",cond:"D&D Spell",eff:"A 1st-level evocation spell that restores hit points to a creature the caster touches. The healing energy mends wounds, closes cuts, and stabilizes dying creatures. The amount healed is 1d8 + the caster's spellcasting modifier.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Life Steal",cond:"D&D Mechanic",eff:"The focus drains hit points from the target and transfers them to the caster. Typically deals 1d6 Necrotic damage on hit, healing the caster by the same amount. Ranged life steal from an arcane focus is exceptionally dangerous.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Suggestion",cond:"D&D Spell", eff:"A 2nd-level enchantment spell that plants a suggestion in a creature's mind. The target perceives the suggestion as its own idea. No saving throw for unaware targets. Can suggest any course of action, including harmful ones. Lasts 24 hours or until discharged.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Black Tentacles",cond:"D&D Spell",eff:"Shadowy tendrils erupt from the ground in a 60-foot radius, pulling creatures toward the center. Each grabbed creature must make a Strength save. On a success, the creature can move freely. On a failure, it is Restrained and takes 3d6 Force damage per turn.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Fireball",cond:"D&D Spell",eff:"A 3rd-level evocation spell creating a 20-foot-radius sphere of fire. Each creature in the area must make a Dexterity save, taking 8d6 Fire damage on a failed save or half on a success. The fire spreads around corners and ignites flammable objects.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Sunburst",cond:"D&D Spell",eff:"An 8th-level evocation spell creating a 60-foot sphere of blinding sunlight. All creatures take 12d6 Radiant damage and are Blinded for 1 minute. Undead and oozes have disadvantage and take max damage. Dispels darkness.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Call Lightning",cond:"D&D Spell",eff:"A 3rd-level evocation spell calling a lightning bolt from a point the caster chooses within range. Primary target takes 10d8 Lightning damage. The bolt arcs to up to three additional targets within 30 feet for half damage.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Time Stop",cond:"D&D Spell",eff:"A 9th-level spell that stops time for everyone except the caster for the duration. The caster can move and act normally while everything else is frozen. One of the most powerful and restricted spells in existence.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Feywild Charm",cond:"D&D Mechanic",eff:"A permanent charm effect from the Feywild that makes a creature regard the caster as a trusted friend. Unlike normal Charm, this charm doesn't end when the caster is out of line of sight or hostile. Dispel Magic and similar magic ends it.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Tree Stride",cond:"D&D Spell / Druid Feature",eff:"The ability to step between trees through the root network as a bonus action. The druid steps into one tree and emerges from another within range, teleporting through the living wood. Only works through connected root systems.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Wild Magic Surge",cond:"D&D Sorcerer Mechanic",eff:"Random magical effects triggered when the Spellcraft check result is 1. Roll on the Wild Magic Surge table for unpredictable results. The Essence Bind core at higher tiers triggers these surges with increasing frequency, making every spell cast potentially dangerous.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Indestructible",cond:"Material Synergy (Oak + Nature's Guard)",cond:"The focus cannot be broken, damaged, disarmed, or destroyed by any normal means. Physical attacks, elemental damage, and most magical effects simply fail to affect it. The material has achieved absolute structural integrity.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Immune Lightning",cond:"Material Synergy (Iron + Magnetic Pulse)",cond:"The focus is completely immune to Lightning damage. Lightning passes through the focus harmlessly. This includes natural lightning, spell lightning, and chain lightning. A devastating immunity for a lightning-based spellcaster.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Prismatic",cond:"Synergy (Crystal + Sonic Tuning)",cond:"All damage types become available as options. The focus refracts light through crystal to create prismatic effects. The resulting arrows or spell effects cycle through all damage types, making the damage type unpredictable but ensuring coverage.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Draconic Breath Weapon",cond:"Synergy (Dragon Bone + Blood Temper / Dragon Scale)",cond:"The focus channels a dragon's breath weapon. Depending on the synergy path: Dragon Bone + Dragon Blood gives Breath Weapon. Dragon Scale + Blood Temper gives Immunity to that breath's element. The breath deals 6d6 damage in a 60-foot cone.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Telepathy",cond:"Various Effects",cond:"Multiple sources",eff:"Mental communication with any creature the caster chooses within range. The caster can send and receive thoughts, images, and emotions. Some telepathy is two-way, some is one-way. Range varies by source.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Healing Spirit At-Will",cond:"Mythic Infusion (Angel Tears)",cond:"The focus automatically casts Cure Wounds on the nearest ally each turn without expending a slot. No action, no concentration, no choice required. The focus decides who needs healing and heals them automatically.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Two Turns",cond:"Mythic Polish (Chrono Oil)",cond:"The caster takes two full turns in round 1. This simulates supernatural speed that breaks the action economy. After round 1, initiative returns to normal. One of the most powerful speed abilities.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Gravity Well",cond:"Synergy (Void Energy + Stone)",cond:"The focus creates a localized gravity well that pulls creatures toward the caster. Creatures pulled toward the center take continuous crushing force damage. At mythic tier, the gravity well inescapable until dismissed.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Sun Metal",cond:"Synergy (Starlight + Metal)",cond:"The metal becomes permanently saturated with sunlight. It sheds bright light, deals +1d4 Radiant damage on hit, and is hot to the touch. Undead and fiends recoil from contact.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Aquatic Mastery",cond:"Synergy (Water Essence + Root / Liquid Core + Water)",cond:"Complete water control: Water Breathing, Water Walk, control water bodies, and Tidal Wave. The caster commands water as an extension of their will.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Hellfire",cond:"Synergy (Demon Ichor + Chain)",cond:"Infernal fire that cannot be extinguished by normal means. It burns through water and magic resistance. Hellfire ignores fire immunity. The ultimate fire damage type.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Incorporeal",cond:"Synergy (Ethereal + Ethereal Strings / Shadow Weaving)",cond:"The caster exists partially outside the material plane. Physical attacks have 50% miss chance. The focus passes through armor and cover. Cannot be targeted by non-magical attacks.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Laser Beam",cond:"Synergy (Crystal + Quartz / Gem Dust + Crystal Lens)",cond:"A concentrated beam of light that deals 4d8 Force damage in a 120-foot line. Cut from a crystal focus and amplified by quartz or gem dust, it slices through everything in its path.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Spell Eater",cond:"Mythic Lattice (Gem Nock equivalent)",cond:"The focus absorbs spells cast at the wielder and converts their energy into power. Can absorb spells up to 9th level. The absorbed spell is negated entirely. A supreme arcane defense.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Blood Puppet",cond:"Synergy (Blood Oath + Blood)",cond:"The blood oath makes the caster's blood obey them like a puppet's strings. The caster can force a dominated creature to act against its will using blood magic as the control mechanism.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Smited",cond:"Risk (Demon/Angel + Holy/Dragon + Divine Etching/Blood Oath)",cond:"A divine smite effect that curses the focus. The cursed focus imposes Disadvantage on all checks. This is permanent unless removed by Remove Curse or stronger magic.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Vampiric",cond:"Risk (Angel Tears + Blood Oath)",cond:"The focus drains life force from the caster. Life Steal on hit becomes permanent vampirism that weakens the caster over time unless broken.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Magnetism",cond:"Synergy (Gold Inlay + Iron)",cond:"The focus becomes magnetized, attracting or repelling metal objects. Gold Inlay + Iron creates a magnetic attraction that pulls metal weapons away from enemies. Can be used offensively or defensively.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Levitate",cond:"Material Passive (Void Stone)",cond:"The focus hovers 1 foot off the ground at all times. The void stone partially negates gravity around the focus, allowing it to float. Movement ignores difficult terrain and difficult terrain.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"See Invisible",cond:"Material Passive (Beholder Eye)",cond:"The wielder gains the ability to see invisible creatures and objects as if they were visible. Range 10 meters by default, extendable with shaping methods or infusion.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Immune Poison/Disease",cond:"Legendary Shaping (Spirit Whittling)",cond:"Complete immunity to all poisons and diseases. No poison or disease can affect the wearer. The living spirit within rejects all biological corruption.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Shapechange",cond:"Legendary Lattice (Liquid Core)",cond:"The caster can transform into any creature with CR equal to or less than the target's. The transformation lasts for up to 1 hour. Requires concentration.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Control Water",cond:"Mythic Infusion (Water Essence)",cond:"Complete control over all water within range. The caster commands tides, waves, currents, and water elementals as naturally as breathing. Water bends to their will.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Draconic Shape",cond:"Mythic Infusion (Dragon Blood)",cond:"The caster transforms into a dragon of the blood's type. Gains dragon AC, breath weapon, flight 60ft, immunity to the dragon's element, and all the physical might of a wyrmling dragon.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Charm Person",cond:"Various Synergies",cond:"A creature under a charm effect regards the caster as a trusted friend. Standard Charm requires line of sight and lasts 1 hour. Feywild Charm is permanent until dispelled.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Dominate Beast",cond:"Mythic Infusion (Fey Dust)",cond:"The caster permanently controls a beast as if it were a puppet. The beast obeys all commands. It can repeat its save each turn to break free. Dominate Beast bypasses standard immunity restrictions.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Backfire",cond:"Nat 1 Risk (various)",cond:"The spell energy reverses on the caster, dealing damage to them instead of the target. The spell misfires catastrophically, burning the caster with their own magic.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Burned / Flammable",cond:"Risk (various)",cond:"The focus becomes extremely vulnerable to fire damage. Fire damage is doubled, and the focus itself can ignite from external fire sources. A critical vulnerability.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Doused",cond:"Risk (various)",cond:"The focus's magical properties are completely suppressed. All enchantments, spells, and abilities are lost. The focus becomes a mundane object until the dousing effect is removed.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Possessed",cond:"Nat 1 Risk (Spirit Whittling / Ghost Rivet equivalents)",cond:"A hostile spirit seizes control of the focus or its wielder. The spirit attacks the caster, dealing damage and preventing normal use of the focus until banished.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Poisoned",cond:"Risk (Poison Soak / various)",cond:"The focus is coated with a poison that deals damage over time. The poison persists until removed. The caster takes poison damage at the start of each turn.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Restrained",cond:"Risk (Invisible Threads / various)",cond:"The caster cannot move. Speed is 0. A restraining force holds them in place. Breaking free requires a Strength check against the restraining effect's DC.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Exhaustion",cond:"Risk (various)",cond:"A cumulative condition that escalates penalties: Level 1 Disadvantage on checks, Level 2 Speed halved, Level 3 Disadvantage on attacks and saves, Level 4 HP max halved, Level 5 Speed 0, Level 6 Death.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Cursed",cond:"Risk (Lich's Phylactery / various)",cond:"A permanent negative effect that persists until removed by Remove Curse or stronger magic. Cursed foci impose disadvantage on checks, drain life, or bind the wielder against their will.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Temporal HP",cond:"Synergy (Dust of Ages + Time)",cond:"Temporary hit points that buffer the caster against damage. Temporal energy creates a time-duplicate that absorbs damage before it reaches the caster. Dissipates when exhausted.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Jinxed",cond:"Risk (Dust of Ages + Fey Dust)",cond:"A hex that causes bad luck. The caster has disadvantage on Initiative and random minor misfortunes. The hex persists until removed by powerful magic.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Blind",cond:"Risk (various Nat 1s and flaws)",cond:"The caster cannot see. All vision is replaced by darkness or static. Blinded creatures have disadvantage on Perception checks and attack rolls against unseen targets.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Deafened",cond:"Risk (Thunder Stone Nat 1)",cond:"Permanent loss of hearing. The caster cannot hear anything. Disadvantage on Perception checks involving sound. Cannot be cured by Lesser Restoration.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Stunned",cond:"Risk (various)",cond:"The creature cannot act, move, or react. It is frozen in place, unable to take actions, bonus actions, or reactions until the stun ends.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Poisoned",cond:"Risk (various)",cond:"The creature has disadvantage on attack rolls and ability checks. Poison damage over time weakens them progressively. Lasts until removed by Lesser Restoration.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Frightened",cond:"Risk (various)",cond:"Disadvantage on ability checks and attack rolls while the source of fear is visible. The creature cannot willingly move closer to the fear source.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Charmed",cond:"Risk (various)",cond:"Under a charm, the creature regards the caster as a trusted friend. Disadvantage on Insight and Insight checks against the charm's controller.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Concentration",cond:"D&D Mechanic",eff:"Maintaining a spell requires concentration. Taking damage, being Stunned, or losing line of sight breaks concentration, ending the spell early. Some legendary effects remove this requirement.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Somatic Component",cond:"D&D Mechanic",eff:"Somatic components are the physical gestures required to cast. Pure Mithral eliminates somatic components, allowing the caster to cast with only verbal and material components.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Material Instability",cond:"Material Event (d10)",eff:"A d10 roll after material selection that can impose permanent debuffs (lose 1 Max HP, Vulnerability, -1 AC, -1 AC/turn rusting, etc.) or buffs (+1 HP to heals, +5ft range, etc.). Represents material unpredictability.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Shaping Mishap",cond:"Shaping Event (d10)",eff:"A d10 roll after Shaping that can impose debuffs like Shattered, Sharp, Unbalanced, or Ugly, or buffs like Solid, Balanced, Perfect, Flawless. Represents the unpredictability of hand-crafting.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Circuitry Glitch",cond:"Lattice Event (d10)",eff:"A d10 roll after Lattice that imposes debuffs like Overload, Drain, Humming, Static, or buffs like Buzz, Charged, Super, Overclocked, Perfected. Represents arcane instability.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Core Reactions",cond:"Infusion Event (d10)",eff:"A d10 roll after Core Infusion that imposes debuffs like Backlash, Leak, Fumes, Sputter, or buffs like Warm, Hot, Burning, Blazing, Immune.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Sealing Effects",cond:"Polish Event (d10)",eff:"A d10 roll after Polish that imposes debuffs like Cracked, Rough, Dull, Normal, Polished, Glossy, Enchanted, Blessed, Divine, or Artifact.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Attunement",cond:"D&D Mechanic",eff:"Some foci require attunement to unlock their full potential. Mundane foci never require it. Enchanted and above almost always require it. The wearer must spend a short rest focusing on the focus to access magical properties.",tags:["term"]}
+{src:"System",srcCls:"src-term",name:"Arcane Focus",cond:"D&D Item Type",eff:"A magic item that stores spell energy and channels it through the caster's will. Unlike wands or staves that have set spell effects, an arcane focus's power is determined entirely by how it was forged. No two foci are alike.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Phylactery",cond:"D&D Item Type",eff:"An object that houses a lich's soul. If destroyed, the lich reforms nearby. The phylactery is the lich's anchor to the world. Destroying it is nearly impossible without knowing its location.",tags:["term"]},
+{src:"System",srcCls:"src-term",name:"Ethereal Plane",cond:"D&D Plane",eff:"A parallel dimension overlapping the material world. Creatures there are invisible and intangible to material creatures. Ethereal creatures can move through solid matter as difficult terrain. Spells cast ethereally affect the material plane normally.",tags:["term"]}],
+synergies:[
+{src:"Oak Staff",srcCls:"src-mat",name:"Nature's Guard",cond:"Material is Oak Staff + Shaping uses Rune Carving",eff:"Indestructible. The oak staff's natural grain, carved with rune-carving techniques, achieves absolute structural integrity. The focus becomes immune to all breaking, disarming, and destructive effects. It cannot be shattered, melted, or dissolved.",tags:["synergy"]},
+{src:"Iron Rod",srcCls:"src-mat",name:"Magnetic Pulse",cond:"Material is Iron Rod + Shaping uses Rune Carving",eff:"Immune to Lightning damage. Iron's conductivity, amplified by rune carving, creates a magnetic field that absorbs all lightning. Lightning passes through the focus harmlessly, making the caster an electric null zone.",tags:["synergy"]},
+{src:"Crystal Geode",srcCls:"src-mat",name:"Prismatic Refraction",cond:"Material is Crystal Geode + Shaping uses Sonic Tuning",eff:"Prismatic damage type becomes available. The crystal geode's natural prism structure, enhanced by sonic tuning, refracts spell energy into rainbow effects. Each spell hit generates a random damage type.",tags:["synergy"]},
+{src:"Dragon Bone",srcCls:"src-mat",name:"Draconic Soul",cond:"Material is Dragon Bone + Infusion uses Dragon Blood",eff:"Breath Weapon. Dragon bone channels dragon soul energy from dragon blood infusion. The focus gains a breath weapon dealing 6d6 elemental damage in a 60-foot cone.",tags:["synergy"]},
+{src:"Yggdrasil Root",srcCls:"src-mat",name:"Rooted",cond:"Material is Yggdrasil Root + Lattice uses Living Vines",eff:"Grapple +5 to all enemies within range. Yggdrasil's living root, combined with living vine lattice, creates an autonomous grappling system that seizes all enemies within range. The roots drag targets toward the caster for automatic grapples.",tags:["synergy"]},
+{src:"Obsidian Shard",srcCls:"src",name:"Glass Cannon",cond:"Material is Obsidian Shard + Shaping uses Laser Cutting",eff:"+1d4 Force damage per hit. Obsidian's razor-sharp edges, focused by laser-cut precision, create arrows that cut through anything. The 1d4 Force is from the razor edges catching and tearing at the molecular level.",tags:["synergy"]},
+{src:"Ethereal Glass",srcCls:"src-mat",name:"Phase Shift",cond:"Material is Ethereal Glass + Shaping uses Phase Cut or Lattice uses Ethereal Strings",eff:"Phase Shift or Etherealness once per day. Ethereal glass's partial existence in the Ethereal Plane, enhanced by phase cutting or ethereal strings, lets the caster step between planes.",tags:["synergy"]},
+{src:"Star Metal",srcCls:"src-mat",name:"Starlight",cond:"Material is Star Metal + Infusion uses Starlight",eff:"Sun Metal. Star metal's celestial origin, amplified by starlight infusion, creates a permanently radiant focus that sheds light and deals +1d4 Radiant on hit. Undead recoil from its brilliance.",tags:["synergy"]},
+{src:"Giant's Bone",srcCls:"src-mat",name:"Titan's Grip",cond:"Material is Giant's Bone + Shaping uses Heavy Plate (concept) or similar",eff:"+1 Strength (if Heavy Plate), Advantage on Strength/Athletics checks. Giant's bone carries the supernatural strength of its original owner. The focus enhances the caster's physical might with giant's might.",tags:["synergy"]},
+{src:"Beholder Eye",srcCls:"src-mat",name:"Anti-Magic",cond:"Material is Beholder Eye + Shaping uses various methods",eff:"See Invisible 10 meters. Anti-Magic aura suppresses magic in the area. The focus disrupts magical sensing, detection, and targeting within its range. Spellcasters within range are hindered.",tags:["synergy"]},
+{src:"Pure Mithral",srcCls:"src-mat",name:"Fluid Motion",cond:"Material is Pure Mithral + Shaping uses various methods",eff:"No Somatic Component. Pure Mithral's supernatural weightlessness means no gestures are needed to cast spells. The caster's somatic components are eliminated entirely, freeing hands for other tasks.",tags:["synergy"]},
+{src:"Crystalized Mana",srcCls:"src-mat",name:"Mana Font",cond:"Material is Crystalized Mana + Shaping uses various methods",eff:"Regain 1st-level spell slot per Short Rest. Crystalized mana's stored spell energy is released passively each rest. The focus recharges its own spell slots.",tags:["synergy"]},
+{src:"Void Stone",srcCls:"src-mat",name:"Gravity Well",cond:"Material is Void Stone + Infusion uses Void Energy",eff:"Gravity Well. Void stone's anti-gravity merged with void energy creates a localized gravity well. Creatures within range are pulled toward the center by crushing gravitational force that they cannot escape.",tags:["synergy"]},
+{src:"Phoenix Feather",srcCls:"src-mat",name:"Rebirth",cond:"Material is Phoenix Feather + Infusion uses various methods",eff:"Fire Resistance and Rebirth. Phoenix feather's eternal flame makes the focus immune to fire damage. If the focus is destroyed, the feather reforms it. Rebirth activates when the focus would otherwise be destroyed.",tags:["synergy"]},
+{src:"Titan's Heart",srcCls:"src-mat",name:"Titan's Blood",cond:"Material is Titan's Heart + Lattice/Infusion uses various methods",eff:"Titan's supernatural vitality channeled through the focus. +1 Strength to the caster (max 20). The focus carries the raw power of a titan's heart, enhancing physical power beyond mortal limits.",tags:["synergy"]},
+{src:"Lich's Phylactery",srcCls:"src-mat",name:"Soul Eater",cond:"Material is Lich's Phylactery + Shaping uses Bone Sculpting",eff:"Soul Eater. The phylactery binds a fragment of a lich's soul to the focus. Each spell cast feeds the soul fragment, strengthening its bond. The focus becomes a soul-eating artifact.",tags:["synergy"]},
+{src:"Astral Diamond",srcCls:"src-mat",name:"Diamond Hard",cond:"Material is Astral Diamond + Shaping uses Laser Cutting",eff:"Crit on 19-20 (Spells). Astral diamond's crystalline perfection, enhanced by laser cutting precision, creates a focus that finds critical moments in spell casting. One in ten spells is a guaranteed critical.",tags:["synergy"]},
+{src:"Elemental Core",srcCls:"src-mat",name:"Elemental Soul",cond:"Material is Elemental Core + Lattice/Infusion uses various methods",eff:"Elemental Soul. The elemental core's essence saturates the focus with elemental energy. Grants resistance or immunity to one element type. The focus becomes a conduit for that element's power.",tags:["synergy"]},
+{src:"Time Sand",srcCls:"src-mat",name:"Time Trick",cond:"Material is Time Sand + Infusion uses various methods",eff:"Time Trick. The time sand's temporal energy lets the caster briefly step outside the normal flow of time. Small manipulations like rerolling a save, gaining Initiative, or taking an extra action.",tags:["synergy"]},
+{src:"Simulacrum Dust",srcCls:"src-mat",name:"Mirror",cond:"Material is Simulacrum Dust + Shaping uses various methods",eff:"Mirror. The simulacrum dust creates a perfect duplicate of anything it touches. The duplicate has the same properties as the original. Can copy creatures, objects, or spells.",tags:["synergy"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Legendary (400% Buff)",eff:"+3 Spell Save DC, Ignore Counterspell. Rune carving at legendary quality creates self-sustaining runes that amplify the focus's spell DC by +3 and make the runes immune to Counterspell. The ultimate arcane enhancement.",tags:["legendary"]},
+{src:"Spirit Whittling",srcCls:"src-shape",name:"Spirit Whittling",cond:"Shaping \u2014 Legendary (400%)",eff:"Regen 10/Turn, Immune Poison/Disease, Tree Stride. Spirit whittling at legendary quality creates a living focus with full druidic life force. Regenerates 10 HP per turn and grants Tree Stride once per rest.",tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Legendary (400%)",eff:"Silence Aura 10ft, Thunder Clap (Stun). Sonic tuning at legendary quality creates a permanent silence field. Creatures within cannot cast verbal spells. Devastating against enemy casters.",tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Legendary (400%)",eff:"Fire Aura 1d6/turn. Molten molding at legendary quality infuses the focus with permanent forge-fire. A constant 1d6 fire damage aura surrounds the caster at all times, burning anything adjacent.",tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Legendary (400%)",eff:"Auto Crit on 19-20, Disintegrate 1/Month. Laser cutting at legendary quality achieves such precision that every 19-20 on spell attacks becomes a critical hit. Disintegrate once per month adds the ultimate destructive capability.",tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Legendary (400%)",eff:"Suggestion 1/Day, Mass Suggestion 1/Week. Gold inlay at legendary quality creates permanent mind-affecting power. Mass Suggestion plants irresistible thoughts in entire crowds.",tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Legendary (400%)",eff:"Prismatic Spray 1/Day. Gem setting at legendary quality creates a prismatic refracting surface that releases devastating rainbow damage. The seven-colored spray overwhelms all resistances.",tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Legendary (400%)",eff:"Finger of Death 1/Month. Bone sculpting at legendary quality channels death energy into the focus. Each touch can instantly kill on a failed Con save, dealing 3d10+10 necrotic damage.",tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Legendary (400%)",eff:"Holy Aura 10ft. Avatar: +3 AC, Immune Necro/Rad, Mass Heal. Divine etching at legendary quality makes the focus a divine vessel. +3 AC and Mass Heal per encounter from divine energy.",tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Legendary (400%)",eff:"Shadow Walk At-Will, Darkvision 120ft, Invis 3/day. Shadow weaving at legendary quality makes the caster the lord of shadows. Complete mastery over shadow.",tags:["legendary"]},
+{src:"Copper Wire",srcCls:"src-lattice",name:"Copper Wire",cond:"Lattice \u2014 Legendary (400%)",eff:"Chain Lightning 1/Day. Copper wire at legendary quality creates a permanent lightning conduit. The lattice channels infinite electrical energy, releasing Chain Lightning once per day as a free action.",tags:["legendary"]},
+{src:"Runes of Power",srcCls:"src-lattice",name:"Runes of Power",cond:"Lattice \u2014 Legendary (400%)",eff:"No Concentration Required for any spell cast through this lattice. The runes are self-sustaining. All spell durations from this lattice are doubled automatically.",tags:["legendary"]},
+{src:"Hollow Chambers",srcCls:"src-lattice",name:"Hollow Chambers",cond:"Lattice \u2014 Legendary (400%)",eff:"Infinite Range (Line spells). Hollow chambers at legendary quality create an infinite-range conduit. Wall of Fire, Disintegrate, Chain Lightning, and all line spells extend to the horizon. Line-of-sight is the only limit.",tags:["legendary"]},
+{src:"Living Vines",srcCls:"src-lattice",name:"Living Vines",cond:"Lattice \u2014 Legendary (400%)",eff:"Plant Growth At-Will. Groot Protocol (auto-heal). Living vines at legendary quality create a sentient plant network that auto-heals the caster. The roots reach across the battlefield, healing allies passively.",tags:["legendary"]},
+{src:"Crystal Lens",srcCls:"src-lattice",name:"Crystal Lens",cond:"Lattice \u2014 Legendary (400%)",eff:"True Sight 60ft. Crystal lens at legendary quality achieves perfect optical clarity. True Sight pierces all illusions, invisibility, and shapechanging. The ultimate detection ability.",tags:["legendary"]},
+{src:"Demon Chains",srcCls:"src-lattice",name:"Demon Chains",cond:"Lattice \u2014 Legendary (400%)",eff:"Fire Shield At-Will, Fire Immunity. Demon chains at legendary quality create a permanent defensive fire shield. The chains automatically activate to protect the caster when hit, dealing fire damage to attackers.",tags:["legendary"]},
+{src:"Feather Weave",srcCls:"src-lattice",name:"Feather Weave",cond:"Lattice \u2014 Legendary (400%)",eff:"Fly At-Will, Radiant +1d8 on melee attacks. Angel feather at legendary quality grants permanent angelic flight. The wings are real, spectral feathers that beat with divine light.",tags:["legendary"]},
+{src:"Astral Strings",srcCls:"src-lattice",name:"Astral Strings",cond:"Lattice \u2014 Legendary (400%)",eff:"Phase Shift (Ethereal) At-Will. Astral strings at legendary quality create a permanent ethereal bridge. The caster can shift between planes at will as a bonus action. No concentration needed.",tags:["legendary"]},
+{src:"Liquid Core",srcCls:"src-lattice",name:"Liquid Core",cond:"Lattice \u2014 Legendary (400%)",eff:"Adaptation \u2014 Change Resist 1/turn. Liquid core at legendary quality creates a shapeshifting liquid metal core. The focus adapts its elemental resistance to any damage type once per turn, always having the right resistance ready.",tags:["legendary"]},
+{src:"Invisible Threads",srcCls:"src-lattice",name:"Invisible Threads",cond:"Lattice \u2014 Legendary (400%)",eff:"Telekinesis 1/Day, Puppet Master 1/Week. Invisible threads at legendary quality create telekinetic puppet strings that can dominate creatures at range. Puppet Master once per week grants permanent mental control over a target.",tags:["legendary"]},
+{src:"Water Essence",srcCls:"src-infuse",name:"Water Essence",cond:"Infusion \u2014 Legendary (400%)",eff:"Tidal Wave 1/Week. Water essence at legendary quality creates absolute water mastery. Once per week, the caster can summon a devastating Tidal Wave that sweeps across the battlefield, drowning enemies and reshaping terrain.",tags:["legendary"]},
+{src:"Dragon Blood",srcCls:"src-infuse",name:"Dragon Blood",cond:"Infusion \u2014 Legendary (400%)",eff:"Fire Immunity, Draconic Shape. Dragon blood at legendary quality grants complete fire immunity and transforms the caster into a dragon. The caster gains dragon AC, breath weapon, flight 60ft, and all draconic abilities.",tags:["legendary"]},
+{src:"Demon Ichor",srcCls:"src-infuse",name:"Demon Ichor",cond:"Infusion \u2014 Legendary (400%)",eff:"Fireball 1/Day, Resist Fire and Necrotic. Demon ichor at legendary quality creates an infernal fire so pure it ignores normal fire resistance. It burns through water and magic protection alike.",tags:["legendary"]},
+{src:"Angel Tears",srcCls:"src-infuse",name:"Angel Tears",cond:"Infusion \u2014 Legendary (400%)",eff:"Healing Spirit At-Will, Mass Heal 1/Week. Angel tears at legendary quality channel pure divine healing power. The focus automatically heals the nearest ally each turn and can cast Mass Heal once per encounter.",tags:["legendary"]},
+{src:"Void Energy",srcCls:"src-infuse",name:"Void Energy",cond:"Infusion \u2014 Legendary (400%)",eff:"Black Hole 1/Month. Void energy at legendary quality creates a localized black hole. Creatures within take 8d10 Force/turn. The void is inescapable until dismissed. One of the most devastating spells.",tags:["legendary"]},
+{src:"Starlight",srcCls:"src-infuse",name:"Starlight",cond:"Infusion \u2014 Legendary (400%)",eff:"Sunburst 1/Month. Starlight at legendary quality channels pure celestial light into the focus. The focus becomes a beacon of sunlight that deals Sunburst damage and dispels darkness.",tags:["legendary"]},
+{src:"Fey Dust",srcCls:"src-infuse",name:"Fey Dust",cond:"Infusion \u2014 Legendary (400%)",eff:"Feywild Charm 1/Day. Fey dust at legendary quality creates a permanent charm that transcends normal limitations. The charmed creature sees the caster as their closest friend permanently until dispelled.",tags:["legendary"]},
+{src:"Thunder Stone",srcCls:"src-infuse",name:"Thunder Stone",cond:"Infusion \u2014 Legendary (400%)",eff:"Call Lightning 1/Day, Storm King. Thunder stone at legendary quality makes the caster a Storm King. They can summon and control storms at will, controlling weather across miles of terrain with absolute authority.",tags:["legendary"]},
+{src:"Quick Silver",srcCls:"src-infuse",name:"Quick Silver",cond:"Infusion \u2014 Legendary (400%)",eff:"Uncanny Dodge, Haste 1/Day. Quick silver at legendary quality creates supernatural reflexes. Uncanny Dodge lets the caster automatically dodge one attack per round, and Haste once per day grants supernatural speed.",tags:["legendary"]},
+{src:"Dust of Ages",srcCls:"src-infuse",name:"Dust of Ages",cond:"Infusion \u2014 Legendary (400%)",eff:"Antimagic Cone 1/Day, Time Stop 1/Month. Dust of ages at legendary quality grants the ultimate time-based magic. Antimagic Cone suppresses all spells in its area. Time Stop transcends normal magic entirely.",tags:["legendary"]},
+{src:"Water Trough",srcCls:"src-infuse",name:"Water Trough",cond:"Infusion \u2014 Legendary (400%)",eff:"Control Water At-Will. Water trough at legendary quality grants absolute mastery over water in the area of effect. The caster commands water as easily as others command fire.",tags:["legendary"]},
+{src:"Oil Slake",srcCls:"src-infuse",name:"Oil Slake",cond:"Infusion \u2014 Legendary (400%)",eff:"Freedom of Movement always active. Oil slake at legendary quality saturates every joint and surface with frictionless oil. The caster becomes immune to grapple, restraint, and entangling effects.",tags:["legendary"]},
+{src:"Frost Quench",srcCls:"src-infuse",name:"Frost Quench",cond:"Infusion \u2014 Legendary (400%)",eff:"Cone of Cold 1/Day, Immune Cold. Frost quench at legendary quality achieves absolute zero temperature. The focus freezes everything it touches. Immune to all cold damage and can freeze targets solid.",tags:["legendary"]},
+{src:"Blood Temper",srcCls:"src-infuse",name:"Blood Temper",cond:"Infusion \u2014 Legendary (400%)",eff:"Life Steal 2d6/hit, Frightful Presence. Blood temper at legendary quality channels vampiric energy from dragon blood into each spell cast. Life Steal becomes permanent and progressive.",tags:["legendary"]},
+{src:"Holy Water",srcCls:"src-infuse",name:"Holy Water",cond:"Infusion \u2014 Legendary (400%)",eff:"Holy Aura 10ft, +2 to all saves. Holy water at legendary quality creates a permanent divine aura that strengthens all allies within 10 feet and grants +2 to all saving throws.",tags:["legendary"]},
+{src:"Shadow Oil",srcCls:"src-infuse",name:"Shadow Oil",cond:"Infusion \u2014 Legendary (400%)",eff:"Etherealness 1/Day, Pass Wall. Shadow oil at legendary quality makes the focus a gateway to shadow. Once per day, the caster can fully enter the Shadow Plane.",tags:["legendary"]},
+{src:"Arcane Flux",srcCls:"src-infuse",name:"Arcane Flux",cond:"Infusion \u2014 Legendary (400%)",eff:"+2 AC, Magic Resistance. Arcane flux at legendary quality creates a permanent magical resistance field around the caster that disrupts incoming spell energy. +2 AC and Magic Resistance always active.",tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Basic (100% Buff)",eff:"Thunder Cantrip. A sonic cantrip that deals 1d8 Thunder damage and deafens the target. Simple, reliable, and loud. Cantrip multiple enemies at once if they're close together.",tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Greed. The caster becomes Charmed by the gold's allure and cannot willingly give it up. Disadvantage on Insight checks to resist the compulsion.",tags:["risk"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Cloudy. The gem is imperfect and unfocused. Spell damage is reduced by 1 or the spell is lost entirely. A mediocre result from a flawed gem.",tags:["risk"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"The bone fragments don't hold together properly. Spell damage is reduced by 1 and the focus becomes unstable. A failed attempt at bone sculpting.",tags:["risk"]},
+{src:"Spirit Whittling",srcCls:"src-shape",name:"Spirit Whittling",cond:"Shaping \u2014 Nat 1 (300% Debuff)",eff:"Angry Spirit. The spirit bound during whittling turns hostile. It attacks the caster for 1d6 psychic damage per turn until banished. The caster must fight their own focus to regain control.",tags:["risk"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Nat 1 (300% Debuff)",eff:"Consumed by shadows. 1d10 Thunder damage, Deafened. The sonic energy implodes violently, deafening and damaging the caster.",tags:["risk"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Nat 1 (300% Debuff)",eff:"Burned. 1d6 Fire damage per turn. The molten metal burns through the caster's flesh. The shaping process becomes torturous rather than productive.",tags:["risk"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Nat 1 (300% Debuff)",eff:"Sliced. 1d4 Pierce damage. The laser cutting beam slices through the caster's hands and the focus, dealing damage and creating bleeding wounds.",tags:["risk"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Nat 1 (300% Debuff)",eff:"Greed. The gold is cursed \u2014\u2014 the crafter with an overwhelming desire to keep it. The crafter must make a Wisdom save against their own greed or be permanently Charmed by the gold.",tags:["risk"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Nat 1 (300% Debuff)",eff:"Shattered. The gem fractures under laser cutting's precision, releasing all stored energy in a violent explosion. The gem and potentially the focus are destroyed.",tags:["risk"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Nat 1 (300% Debuff)",eff:"Cursed. The bone fragments carry necrotic energy that corrupts the focus. The caster takes necrotic damage and may become permanently cursed unless cleansed.",tags:["risk"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Nat 1 (300% Debuff)",eff:"Smited. Divine power rejects the bone's necrotic nature. The caster takes 2d8 Radiant damage and is Smited \u2014 a divine mark that imposes disadvantage on all checks.",tags:["risk"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Nat 1 (300% Debuff)",eff:"Consumed. Shadow energy consumes the caster. 1d10 Necrotic damage per turn, Blinded. The shadows drag the caster toward the Shadow Plane.",tags:["risk"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Fizzles. The rune carving fails completely. No DC bonus, no effect, wasted effort. The runes dissolve into meaningless scratches.",tags:["risk"]},
+{src:"Spirit Whittling",srcCls:"src-shape",name:"Spirit Whittling",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Dead wood. The spirit departs. The focus becomes inert deadwood with no magic. A complete failure of spiritual binding.",tags:["risk"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Deafened. The sonic tuning produces no sound. The focus is completely silent, making it useless for sonic casting. Permanent until repaired.",tags:["risk"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Bloated. The molten metal deforms the focus's shape. It becomes a lumpy, misshapen mass. The structural failure is permanent.",tags:["risk"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Sliced. The laser cuts through the focus and the caster. Irreparable damage. The focus cannot be repaired and must be reforged from scratch.",tags:["risk"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Tarnished. The gold plating oxidizes and darkens, losing all value and magical properties. A complete waste of precious material.",tags:["risk"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Cloudy. The gem is full of inclusions and impurities. Spell damage is reduced or the spell fails entirely. The gem is nearly worthless.",tags:["risk"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Weak joints. The bone fragments don't bond properly. Spell damage is reduced by 1 and the focus becomes unstable. A structural failure.",tags:["risk"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Smited. Divine power rejects the bone's necrotic nature. The caster takes 2d8 Radiant damage from divine rejection and is permanently marked as Smited.",tags:["risk"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Consumed. Shadow energy overwhelms the caster. 1d10 Necrotic damage per turn. The shadows drag them toward the Shadow Plane permanently.",tags:["risk"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Spell DC. Rune carving at great quality enhances the focus's spell DC by +1. Each rune etched into the focus amplifies its magical channeling efficiency.",tags:["legendary"]},
+{src:"Spirit Whittling",srcCls:"src-shape",name:"Spirit Whittling",cond:"Shaping \u2014 Great (200% Buff)",eff:"Regen 5/Turn. Spirit whittling at great quality creates a living focus with continuous regeneration. 5 HP recovered at the start of each turn without any action required.",tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Legendary (400%)",eff:"Silence Aura 10ft, Thunder Clap (Stun). Sonic tuning at legendary quality creates a permanent silence field that suppresses all verbal components. Enemies within cannot cast spells with verbal components.",tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Legendary (400%)",eff:"Fire Aura 1d6/turn. Molten molding at legendary quality creates a constant fire damage aura. The caster becomes a walking inferno that damages everything adjacent.",tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Mythic (600%)",eff:"Auto Crit 19-20, Disintegrate 1/Month. Laser cutting at mythic quality achieves such precision that every critical spell automatically becomes a critical hit. The ultimate precision damage ability.",tags:["mythic"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Mythic (600%)",eff:"Mass Suggestion 1/Week. Gold inlay at mythic quality creates permanent mind-affecting power that overrides target resistance. Mass Suggestion on entire crowds simultaneously.",tags:["mythic"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Mythic (600%)",eff:"Prismatic Spray 1/Day. Gem setting at mythic quality creates a self-sustaining prismatic array that releases devastating seven-color rays. Each ray deals a different effect, making the spell utterly unpredictable.",tags:["mythic"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Mythic (600%)",eff:"Finger of Death 1/Month. Bone sculpting at mythic quality creates a death touch that instantly kills on a failed Con save. Each touch is potentially lethal.",tags:["mythic"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Mythic (600%)",eff:"Avatar: +3 AC, Immune Necro/Rad, Mass Heal. Divine etching at mythic quality transcends mortal enchanting. The caster becomes a divine avatar radiating holy power.",tags:["mythic"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Mythic (600%)",eff:"Lord of Shadows: Invis 3/day, DV 120ft. Shadow weaving at mythic quality grants mastery over all shadows. The caster becomes one with the shadows.",tags:["mythic"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Basic (100% Buff)",eff:"+1 Spell DC. The foundational shaping method. Rune carving at basic quality etches magical circuits into the focus that boost Spell DC by +1. Simple, reliable, essential.",tags:["legendary"]},
+{src:"Spirit Whittling",srcCls:"src-shape",name:"Spirit Whittling",cond:"Shaping \u2014 Basic (100% Buff)",eff:"Life Domain. Spirit whittling at basic quality binds a benevolent spirit to the focus. The spirit grants access to life-domain spells and auto-heals the caster.",tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Basic (100% Buff)",eff:"Thunder Cantrip. A cantrip that deals 1d8 Thunder damage and deafens enemies in range. Simple, loud, and effective ranged attack.",tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Basic (100% Buff)",eff:"+1 Fire Damage. Molten molding at basic quality saturates the focus with fire energy. Each spell cast carries additional fire damage from the molten metal.",tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Basic (100% Buff)",eff:"+1 Atk. Laser cutting at basic quality creates a focused beam that improves accuracy. The laser-aligned edge finds gaps in defenses, granting +1 to attack rolls.",tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Basic (100% Buff)",eff:"Greed. Gold inlay at basic quality fills the focus with an overwhelming desire to keep it. The caster must save against their own greed or be permanently Charmed.",tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Basic (100% Buff)",eff:"Light Cantrip. Gem setting at basic quality creates a simple light effect. The gem catches and focuses ambient light, illuminating the focus and its surroundings.",tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Basic (100% Buff)",eff:"+1 Necro Dmg. Bone sculpting at basic quality channels death energy. Each touch deals 1d4 necrotic damage from the bone fragments.",tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Basic (100% Buff)",eff:"Sacred Flame. Divine etching at basic quality channels holy power into the focus. Each spell carries divine damage that sears undead and evil creatures.",tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Basic (100% Buff)",eff:"Darkvision. Shadow weaving at basic quality grants Darkvision. The focus can see in magical and natural darkness equally well.",tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Fizzles. The rune carving completely fails. No DC bonus, no effect, wasted effort. The runes dissolve into meaningless scratches.",tags:["risk"]},
+{src:"Spirit Whittling",srcCls:"src-shape",name:"Spirit Whittling",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Dead wood. The spirit departs entirely. The living wood dies. A complete failure of spiritual binding.",tags:["risk"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Deafened. The sonic tuning produces no sound whatsoever. The focus becomes a silent, useless stick until repaired.",tags:["risk"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Bloated. The molten metal deforms the focus beyond repair. The structure is permanently warped and the focus is ruined.",tags:["risk"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Sliced. The laser cuts through the caster and the focus. Irreparable damage. A catastrophic failure of precision engineering.",tags:["risk"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Tarnished. The gold plating oxidizes and darkens. All value and magical properties are permanently lost. A tragic waste of precious material.",tags:["risk"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Cloudy. The gem is riddled with impurities that make it near-useless. Spell damage is reduced or the spell fails to function.",tags:["risk"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Weak joints. The bone fragments don't bond. The spell damage is reduced by 1 and the focus is unstable.",tags:["risk"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Smited. Divine power violently rejects the bone's necrotic nature. The caster takes 2d8 Radiant damage and is permanently marked as Smited by divine power.",tags:["risk"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Consumed. Shadow energy overwhelms the caster. 1d10 Necrotic damage per turn and Blinded. The shadows drag the caster toward the Shadow Plane permanently.",tags:["risk"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Fizzles. The rune carving fails. No DC bonus, no effect, wasted effort. The runes dissolve into meaningless scratches.",tags:["risk"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Deafened. The sonic tuning fails to produce any sound. The focus becomes a silent, useless stick until repaired.",tags:["risk"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Bloated. The molten metal deforms the focus beyond recognition. The structure is permanently ruined and cannot be repaired.",tags:["risk"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Sliced. The laser beam cuts through the caster and the focus. The damage is irreparable. The focus is destroyed and must be reforged from nothing.",tags:["risk"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Tarnished. The gold plating oxidizes and darkens. All value and magical properties are permanently lost.",tags:["risk"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Cloudy. The gem is too flawed to focus magical energy. Spell damage is reduced or the spell fails entirely. The gem is nearly worthless.",tags:["risk"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Weak joints. The bone fragments don't bond properly. Spell damage is reduced by 1 and the focus is unstable.",tags:["risk"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Smited. Divine power rejects the bone's necrotic nature. The caster takes 2d8 Radiant damage and is permanently marked.",tags:["risk"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Consumed. Shadow energy overwhelms the caster. 1d10 Necrotic damage per turn and permanent blindness result.",tags:["risk"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power, pushing the Spell DC beyond normal maximum limits. Counterspell cannot stop these enhanced runes.",tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies within range, suppressing their ability to coordinate attacks.",tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire energy. Fire Resistance makes the caster completely immune to all fire damage.",tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic. Every critical hit becomes a devastating critical.",tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mental compulsion that affects entire crowds. The suggestion embeds itself deeply in targets' subconscious minds.",tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color spray that cycles through damage types. Each color corresponds to a different spell effect.",tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into the focus. Each touch is potentially lethal, dealing 1d4 necrotic damage.",tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra radiant damage to undead and evil creatures.",tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Invisibility 1/Day. Shadow weaving at great quality grants periodic invisibility. Each use is undetectable and silent, perfect for stealth spellcasters.",tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Fizzles. Rune carving at basic quality completely fails. No DC bonus, no effect, wasted effort. The runes dissolve into meaningless scratches.",tags:["risk"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Deafened. Sonic tuning at basic quality produces no sound. The focus becomes a silent, useless stick until repaired.",tags:["risk"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Bloated. The molten metal deforms the focus beyond repair. The structure is permanently ruined and cannot be repaired.",tags:["risk"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Sliced. The laser beam cuts through the caster and the focus. The damage is irreparable. The focus must be reforged from nothing.",tags:["risk"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Tarnished. The gold plating oxidizes and darkens. All value and magical properties are permanently lost.",tags:["risk"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Cloudy. The gem is too flawed to focus magical energy. Spell damage is reduced or the spell fails entirely. Nearly worthless.",tags:["risk"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Weak joints. The bone fragments don't bond. Spell damage is reduced by 1 and the focus is unstable.",tags:["risk"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Smited. Divine power rejects the bone's necrotic nature. The caster takes 2d8 Radiant damage and is permanently marked as Smited.",tags:["risk"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Consumed. Shadow energy overwhelms the caster. 1d10 Necrotic per turn and permanent blindness result.",tags:["risk"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Fizzles. The rune carving fails completely. No DC bonus, no effect, wasted effort. The runes dissolve into meaningless scratches.",tags:["risk"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Deafened. Sonic tuning at basic quality produces no sound. The focus becomes a silent, useless stick until repaired.",tags:["risk"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Bloated. The molten metal deforms the focus beyond repair. The structure is permanently ruined and cannot be repaired.",tags:["risk"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Sliced. The laser beam cuts through the caster and the focus. The damage is irreparable. The focus must be reforged from nothing.",tags:["risk"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Tarnished. The gold plating oxidizes and darkens. All value and magical properties are permanently lost.",tags:["risk"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Cloudy. The gem is too flawed to focus magical energy. Spell damage is reduced or the spell fails entirely. Nearly worthless.",tags:["risk"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Weak joints. The bone fragments don't bond. Spell damage is reduced by 1 and the focus is unstable.",tags:["risk"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Smited. Divine power violently rejects the bone's necrotic nature. The caster takes 2d8 Radiant damage and is permanently marked as Smited.",tags:["risk"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Fail (100% Debuff)",eff:"Consumed. Shadow energy overwhelms the caster. 1d10 Necrotic per turn and permanent blindness result.",tags:["risk"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power, pushing Spell DC beyond normal limits. Counterspell cannot stop these enhanced runes.",tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies. Cantrip multiple enemies at once if close.",tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire energy. The caster becomes completely immune to all fire damage.",tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic. Every critical hit becomes devastating.",tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mind-affecting power that affects entire crowds. Mass Suggestion is permanent until dispelled.",tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color prismatic spray. Each color carries a different effect, making the spell unpredictable and devastating.",tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into each touch. Each touch is potentially lethal.",tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra damage to undead and evil creatures.",tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Darkvision. Shadow weaving at great quality grants permanent Darkvision. The caster sees perfectly in magical and natural darkness. No other light source is needed.",tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power beyond normal limits. Counterspell cannot stop these enhanced runes from working.",tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a sonic disruption that deafens all nearby enemies. Can trip multiple enemies at once if they're close enough.",tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire. The caster becomes completely immune to all fire damage.",tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic. Every critical hit becomes devastating.",tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mind-affecting power that affects entire crowds. Mass Suggestion is permanent until dispelled.",
+tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color prismatic spray. Each color carries a different effect, making the spell unpredictable.",
+tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into each touch. Each touch is potentially lethal.",
+tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra damage to undead and evil creatures.",
+tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Darkvision. Shadow weaving at great quality grants permanent Darkvision. The caster sees perfectly in all darkness.",
+tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power beyond normal limits. Counterspell cannot stop these enhanced runes.",
+tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies in range. Can trip multiple at once.",
+tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire energy. The caster becomes completely immune to all fire damage.",
+tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic. Every critical hit becomes devastating.",
+tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mind-affecting power that affects entire crowds. Mass Suggestion is permanent until dispelled.",
+tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color prismatic spray. Each color carries a different effect, making the spell unpredictable.",
+tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into each touch. Each touch is potentially lethal.",
+tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra radiant damage to undead and evil creatures.",
+tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Darkvision. Shadow weaving at great quality grants permanent Darkvision. The caster sees perfectly in all darkness.",
+tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power. Counterspell cannot stop these enhanced runes.",
+tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies in range. Can trip multiple at once if close enough.",
+tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire energy. The caster becomes completely immune to all fire damage.",
+tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic.",
+tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mind-affecting power that affects entire crowds. Mass Suggestion is permanent until dispelled."},
+tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color prismatic spray. Each color carries a different effect, making the spell unpredictable.",
+tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into each touch. Each touch is potentially lethal.",
+tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra damage to undead and evil creatures.",
+tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Darkvision. Shadow weaving at great quality grants permanent Darkvision. The caster sees perfectly in all darkness.",
+tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power beyond normal limits. Counterspell cannot stop these enhanced runes.
+tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies in range. Can trip multiple at once if close enough.",
+tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire energy. The caster becomes completely immune to all fire damage.",
+tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic.
+tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mind-affecting power that affects entire crowds. Mass Suggestion is permanent until dispelled.
+tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color prismatic spray. Each color carries a different effect, making the spell unpredictable.
+tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into each touch. Each touch is potentially lethal.
+tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra damage to undead and evil creatures.
+tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Darkvision. Shadow weaving at great quality grants permanent Darkvision. The caster sees perfectly in all darkness.",
+tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power. Counterspell cannot stop these enhanced runes.
+tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies in range. Can trip multiple at once if close enough.
+tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire energy. The caster becomes completely immune to all fire damage.",
+tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic.
+tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mind-affecting power that affects entire crowds. Mass Suggestion is permanent until dispelled.
+tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color prismatic spray. Each color carries a different effect, making the spell unpredictable.
+tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into each touch. Each touch is potentially lethal.
+tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra radiant damage to undead and evil creatures.
+tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Darkvision. Shadow weaving at great quality grants permanent Darkvision. The caster sees perfectly in all darkness.
+tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power. Counterspell cannot stop these enhanced runes.
+tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies in range. Can trip multiple at once if close enough.
+tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire energy. The caster becomes completely immune to all fire damage.
+tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic.
+tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mind-affecting power that affects entire crowds. Mass Suggestion is permanent until dispelled.
+tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color prismatic spray. Each color carries a different effect, making the spell unpredictable.
+tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into each touch. Each touch is potentially lethal.
+tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra damage to undead and evil creatures.
+tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Darkvision. Shadow weaving at great quality grants permanent Darkvision. The caster sees perfectly in all darkness.
+tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power. Counterspell cannot stop these enhanced runes.
+tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies in range. Can trip multiple at once if close enough.
+tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire energy. The caster becomes completely immune to all fire damage.
+tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic.
+tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mind-affecting power that affects entire crowds. Mass Suggestion is permanent until dispelled.
+tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color prismatic spray. Each color carries a different effect, making the spell unpredictable.
+tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into each touch. Each touch is potentially lethal.
+tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra damage to undead and evil creatures.
+tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Darkvision. Shadow weaving at great quality grants permanent Darkvision. The caster sees perfectly in all darkness.
+tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power. Counterspell cannot stop these enhanced runes.
+tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies in range. Can trip multiple at once if close enough.
+tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire energy. The caster becomes completely immune to all fire damage.
+tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic.
+tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mind-affecting power that affects entire crowds. Mass Suggestion is permanent until dispelled.
+tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color prismatic spray. Each color carries a different effect, making the spell unpredictable.
+tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into each touch. Each touch is potentially lethal.
+tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra radiant damage to undead and evil creatures.
+tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Darkvision. Shadow weaving at great quality grants permanent Darkvision. The caster sees perfectly in all darkness.
+tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power. Counterspell cannot stop these enhanced runes.
+tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies in range. Can trip multiple at once if close enough.
+tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire energy. The caster becomes completely immune to all fire damage.
+tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic.
+tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mind-affecting power that affects entire crowds. Mass Suggestion is permanent until dispelled.
+tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color prismatic spray. Each color carries a different effect, making the spell unpredictable.
+tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into each touch. Each touch is potentially lethal.
+tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra radiant damage to undead and evil creatures.
+tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Darkvision. Shadow weaving at great quality grants permanent Darkvision. The caster sees perfectly in all darkness.
+tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power. Counterspell cannot stop these enhanced runes.
+tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies in range. Can trip multiple at most at close enough.
+tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire energy. The caster becomes completely immune to all fire damage.
+tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic.
+tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mind-affecting power that affects entire crowds. Mass Suggestion is permanent until dispelled.
+tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color prismatic spray. Each color carries a different effect, making the spell unpredictable.
+tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into each touch. Each touch is potentially lethal.
+tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra radiant damage to undead and evil creatures.
+tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Darkvision. Shadow weaving at great quality grants permanent Darkvision. The caster sees perfectly in all darkness.
+tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power. Counterspell cannot stop these enhanced runes.
+tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies in range. Can trip multiple at most at close enough.
+tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire energy. The caster becomes completely immune to all fire damage.
+tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic.
+tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mind-affecting power that affects entire crowds. Mass Suggestion is permanent until dispelled.
+tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color prismatic spray. Each color carries a different effect, making the spell unpredictable.
+tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into each touch. Each touch is potentially lethal.
+tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra radiant damage to undead and evil creatures.
+tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Darkvision. Shadow weaving at great quality grants permanent Darkvision. The caster sees perfectly in all darkness.
+tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power. Counterspell cannot stop these enhanced runes.
+tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies in range. Can trip multiple at most at close enough.
+tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire energy. The caster becomes completely immune to all fire damage.
+tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic.
+tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mind-affecting power that affects entire crowds. Mass Suggestion is permanent until dispelled.
+tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color prismatic spray. Each color carries a different effect, making the spell unpredictable.
+tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into each touch. Each touch is potentially lethal.
+tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra radiant damage to undead and evil creatures.
+tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Darkvision. Shadow weaving at great quality grants permanent Darkvision. The caster sees perfectly in all darkness.
+tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power. Counterspell cannot stop these enhanced runes.
+tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies in range. Can trip multiple at most at close enough.
+tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire energy. The caster becomes completely immune to all fire damage.
+tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic.
+tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mind-affecting power that affects entire crowds. Mass Suggestion is permanent until dispelled.
+tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color prismatic spray. Each color carries a different effect, making the spell unpredictable.
+tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into each touch. Each touch is potentially lethal.
+tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra radiant damage to undead and evil creatures.
+tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Darkvision. Shadow weaving at great quality grants permanent Darkvision. The caster sees perfectly in all darkness.
+tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power. Counterspell cannot stop these enhanced runes.
+tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies in range. Can trip multiple at most at close enough.
+tags:["legendary"]},
+{src:"Molten Molding",srcCls:"src-shape",name:"Molten Molding",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Fire Damage, Fire Resistance. Molten molding at great quality fully saturates the focus with fire energy. The caster becomes completely immune to all fire damage.
+tags:["legendary"]},
+{src:"Laser Cutting",srcCls:"src-shape",name:"Laser Cutting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Atk. Auto Crit 19-20. Laser cutting at great quality achieves such precision that critical hits are automatic.
+tags:["legendary"]},
+{src:"Gold Inlay",srcCls:"src-shape",name:"Gold Inlay",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Suggestion. Gold inlay at great quality creates a powerful mind-affecting power that affects entire crowds. Mass Suggestion is permanent until dispelled.
+tags:["legendary"]},
+{src:"Gem Setting",srcCls:"src-shape",name:"Gem Setting",cond:"Shaping \u2014 Great (200% Buff)",eff:"Color Spray 3/Day. Gem setting at great quality creates a three-color prismatic spray. Each color carries a different effect, making the spell unpredictable.
+tags:["legendary"]},
+{src:"Bone Sculpting",srcCls:"src-shape",name:"Bone Sculpting",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1 Necro Dmg. Bone sculpting at great quality channels death energy into each touch. Each touch is potentially lethal.
+tags:["legendary"]},
+{src:"Divine Etching",srcCls:"src-shape",name:"Divine Etching",cond:"Shaping \u2014 Great (200% Buff)",eff:"+1d8 Radiant damage. Divine etching at great quality channels divine power into each spell. Sacred Flame deals extra radiant damage to undead and evil creatures.
+tags:["legendary"]},
+{src:"Shadow Weaving",srcCls:"src-shape",name:"Shadow Weaving",cond:"Shaping \u2014 Great (200% Buff)",eff:"Darkvision. Shadow weaving at great quality grants permanent Darkvision. The caster sees perfectly in all darkness.
+tags:["legendary"]},
+{src:"Rune Carving",srcCls:"src-shape",name:"Rune Carving",cond:"Shaping \u2014 Great (200% Buff)",eff:"+2 DC, Ignore Counterspell. Rune carving at great quality doubles the rune enhancement power. Counterspell cannot stop these enhanced runes.
+tags:["legendary"]},
+{src:"Sonic Tuning",srcCls:"src-shape",name:"Sonic Tuning",cond:"Shaping \u2014 Great (200% Buff)",eff:"Deafen Enemies 1 round. Sonic tuning at great quality creates a devastating sonic disruption that deafens all enemies in range. Can trip multiple at most at most at close enough
