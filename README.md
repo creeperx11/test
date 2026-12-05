@@ -29,6 +29,23 @@ One page that runs all four crafting forges: **Weapon, Ranged, Armor and Arcane 
 - **Feel.** Dice animation, sparks, splash text and screen shake on big moments. Embers in the background are tinted by your dominant essence. Synthesised sound can be toggled off. Reduced-motion settings are respected.
 - **Codex** gains Fusions & Paradoxes, Signatures and a searchable Bonds tab.
 
+## Fourth pass: the connected table
+
+Players roll on their own phones or laptops, and the rolls land on the DM's screen.
+
+- **Hosted page:** https://claude.ai/artifact/F9zJYw2Eyw1FTsMFVzVRCV (DM view). Players open the same link with `#player` on the end.
+- **Who can join:** players need a Claude account and an invite to the page. Share it from the page's Share menu by adding each player's email; Viewer access is enough. Public-link visitors can't connect to the live table.
+- **What the player page does:**
+  - Dice tray: d4 to d100, several dice at once, modifier, and advantage/disadvantage for a d20. Every roll is labelled and goes to the table.
+  - "The forge calls on you" card: answers the DM's calls for a technique check (with the player's modifier), an event d10, the Awakening d20, or a Hammer Rhythm the player plays themselves.
+  - Live view of the anvil: stage, sigil, essences, points, Instability, momentum, and the finished item's reveal.
+  - Feed of everyone's rolls.
+- **What the DM side gets:**
+  - A "Table" card showing who is connected and a live roll feed.
+  - Call buttons on every check, event and Awakening, aimed at any player or a named one.
+  - Called rolls are applied automatically (toggleable), with the player's name splashed on screen.
+- **Offline copy:** `GrandForge.html` still works offline. Add `#player` to its address for a local dice roller.
+
 ## Third pass: the Living Forge
 
 Every forging now has its own sky, its own patron and a life after the anvil.
