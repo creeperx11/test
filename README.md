@@ -16,6 +16,19 @@ One page that runs all four crafting forges: **Weapon, Ranged, Armor and Arcane 
 | Keeping items | Lost on reload | **Copy stat block** (Markdown) and a saved **Armory** (browser storage, exportable as JSON) |
 | Other | | Undo for every step, live essence and instability meters, highlighted reachable tier band at awakening |
 
+## Second pass: making it unique
+
+- **Named bonds from your glossaries.** All 312 synergies and risks from the four glossary pages are now real bonds with their names and lore (e.g. *Yew Initiative*, *Holy Feybane*). Some are tied to an essence instead of one method ("any Flame heating method"). Every table row shows the bonds it would form now (★ / ⚠) and how many it could still form later.
+- **Bond strength.** A synergy is as strong as its weaker half: Kindled (+1), Forged (+1), Resonant (+2), Mythic (+3). If a half failed it stays Dormant. A risk is **Contained** if both halves succeeded (it only shows up on a natural 1 with the item); otherwise it is Fractured or Catastrophic.
+- **Essences perfected.** Cleaner work pours in more essence: Basic +1, Great/Legendary +2, natural 20 +3.
+  - **40 Fusions** fire when two non-opposed essences both reach 3, each with its own power.
+  - Tier III is a **Signature** that is different in every forge (40 in total, e.g. *Dawnblade*, *Comet Bow*, *Aegis of Dawn*, *Sun-Seal*).
+  - **Purity** gives +2 and a "Pure" name prefix when one essence dominates alone.
+- **Momentum.** Two successes in a row give +1 to checks. Three put you **In the Zone**, where your next success climbs a tier.
+- **Sigils.** Every item gets an emblem drawn from its essence profile. It appears in the panel, on the result card and in the Armory.
+- **Feel.** Dice animation, sparks, splash text and screen shake on big moments. Embers in the background are tinted by your dominant essence. Synthesised sound can be toggled off. Reduced-motion settings are respected.
+- **Codex** gains Fusions & Paradoxes, Signatures and a searchable Bonds tab.
+
 All your original tables (materials, methods, events, chaos, awakening tiers) are used unchanged.
 
 ## Editing the tables

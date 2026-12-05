@@ -279,8 +279,128 @@ function buildForge(key) {
   return out;
 }
 
+
+/* ------------------------------------------------------------------ */
+/* 3b. Glossaries: named bonds (synergies / risks) and outcome lore     */
+/* ------------------------------------------------------------------ */
+const GLOSS = { weapon: 'WeaponForgeGlossary.html', ranged: 'RangedForgeGlossary.html', armor: 'ArmorForgeGlossary.html', arcane: 'ArcaneFocusGlossary.html' };
+
+function loadGlossary(file) {
+  const p = path.join(ORIG, file);
+  if (!fs.existsSync(p)) return {};
+  const body = fs.readFileSync(p, 'utf8');
+  const text = body.slice(body.indexOf('var DATA={'));
+  const D = {};
+  let sec = null;
+  const u = s => JSON.parse('"' + s + '"');
+  for (const line of text.split('\n')) {
+    const m = line.match(/^\s*([a-zA-Z]+)\s*:\s*\[/);
+    if (m) { sec = m[1]; D[sec] = D[sec] || []; }
+    const re = /\{\s*src:\s*"((?:[^"\\]|\\.)*)"\s*,\s*srcCls:\s*"[^"]*"\s*,\s*name:\s*"((?:[^"\\]|\\.)*)"\s*,\s*cond:\s*"((?:[^"\\]|\\.)*)"\s*,\s*eff:\s*"((?:[^"\\]|\\.)*)"/g;
+    let o;
+    while ((o = re.exec(line))) if (sec) D[sec].push({ src: u(o[1]), name: u(o[2]), cond: u(o[3]), eff: u(o[4]) });
+    if (/^\};?\s*$/.test(line)) break;
+  }
+  return D;
+}
+
+const norm = s => String(s).toLowerCase().replace(/[’']/g, '').replace(/\(.*?\)/g, ' ').replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean);
+function nameScore(a, b) {
+  const A = norm(a), B = norm(b);
+  if (A.join(' ') === B.join(' ')) return 3;
+  const [s, l] = A.length <= B.length ? [A, B] : [B, A];
+  if (!s.length) return 0;
+  const ok = s.every(w => l.some(x => x.startsWith(w) || (w.length >= 4 && w.startsWith(x))));
+  if (ok) return 2;
+  const okPre = s.every(w => l.some(x => x.slice(0, 4) === w.slice(0, 4)));
+  return okPre ? 1 : 0;
+}
+function stageIdsFor(forge, word) {
+  const w = word.toLowerCase();
+  if (w === 'material' || w === 'mat') return ['material'];
+  return w.split('/').map(x => {
+    const st = forge.stages.find(s => (s.kind === 'method') && s.name.toLowerCase().slice(0, 4) === x.slice(0, 4));
+    return st && st.id;
+  }).filter(Boolean);
+}
+function resolveRow(forge, stageIds, name) {
+  let best = null;
+  const tryStages = stageIds.length ? forge.stages.filter(s => stageIds.includes(s.id)) : [];
+  const all = forge.stages.filter(s => s.kind === 'method' || s.kind === 'material');
+  for (const pool of [tryStages, all]) {
+    for (const st of pool) st.rows.forEach((r, i) => {
+      const sc = nameScore(r.name, name);
+      if (sc && (!best || sc > best.sc)) best = { sc, st: st.id, i };
+    });
+    if (best && best.sc >= 2) break;
+  }
+  return best ? [best.st, best.i] : null;
+}
+// When a glossary names something that is not a real row ("Heating uses Fire",
+// "Engraving uses Light Engraving") the bond binds to an essence instead:
+// any chosen row in that stage carrying the essence completes it.
+const ESS_WORDS = [[/fire|flame|heat|burn|forge|coal/i, 'flame'], [/water|ice|frost|cold|steam/i, 'frost'], [/light|holy|god|divine|sun|angel|hope/i, 'radiant'],
+  [/shadow|necro|dark|blood|demon/i, 'shadow'], [/living|life|nature|wood|spirit/i, 'life'], [/void|vacuum|phase/i, 'void'], [/storm|lightning|thunder|wind|flexible/i, 'storm'],
+  [/stone|earth|giant|bone|crystal|heavy|acid|bludgeon/i, 'stone'], [/arcane|magic|rune|glyph|soul|song/i, 'aether'], [/iron|steel|metal|hammer|silk|string|rivet|seam|precision|polearm|articulated|bellows/i, 'iron']];
+function essenceEnd(sids, name) {
+  if (/various|similar/i.test(name)) return sids.length ? [sids.length > 1 ? sids.join('/') : sids[0], 'any:great'] : null;
+  const hit = ESS_WORDS.find(([re]) => re.test(name));
+  if (!hit) return null;
+  return [sids[0] || '*', 'ess:' + hit[1]];
+}
+function splitLore(eff) {
+  const i = eff.search(/\.\s+[A-Z]/);
+  if (i < 0) return { e: eff.trim(), lore: '' };
+  return { e: eff.slice(0, i + 1).trim(), lore: eff.slice(i + 1).trim() };
+}
+const TIER_WORDS = [[/nat\s*1/i, 'nat1'], [/mythic|nat\s*20|600/i, 'nat20'], [/legendary|400/i, 'legendary'], [/great|200/i, 'great'], [/fail/i, 'fail'], [/basic/i, 'basic']];
+
+function attachGlossary(forge, stats) {
+  const G = loadGlossary(GLOSS[forge.key]);
+  const bonds = [], seen = new Set();
+  const entries = [];
+  ['synergies', 'risks'].forEach(k => (G[k] || []).forEach(e => entries.push(Object.assign({ t: k === 'risks' ? 'risk' : 'syn' }, e))));
+  entries.forEach(e => {
+    const parts = e.cond.split(/\s*\+\s*/);
+    if (parts.length === 2 && parts.every(p => /\s(is|uses)\s/.test(p))) {
+      const ends = parts.map(p => {
+        const m = p.match(/^(.+?)\s+(?:is|uses)\s+(.+)$/);
+        const sids = stageIdsFor(forge, m[1].trim());
+        return resolveRow(forge, sids, m[2].trim()) || essenceEnd(sids, m[2].trim());
+      });
+      if (!ends[0] || !ends[1] || (ends[0][0] === ends[1][0] && ends[0][1] === ends[1][1])) { stats.unresolved.push(forge.key + ': ' + e.name + ' (' + e.cond + ')'); return; }
+      const key = e.t + '|' + [ends[0].join(':'), ends[1].join(':')].sort().join('|');
+      if (seen.has(key)) return;
+      seen.add(key);
+      const sp = splitLore(e.eff);
+      bonds.push({ t: e.t, n: e.name, e: sp.e, lore: sp.lore, a: ends[0], b: ends[1] });
+      return;
+    }
+    // Arcane glossary keeps per-outcome lore inside "synergies"
+    if (/—/.test(e.cond)) addLore(forge, e);
+  });
+  ['legendaries', 'mythics'].forEach(k => (G[k] || []).forEach(e => addLore(forge, e, k === 'mythics' ? 'nat20' : 'legendary')));
+  forge.bonds = bonds;
+  stats.bonds[forge.key] = bonds.length;
+}
+function addLore(forge, e, forced) {
+  let tier = forced;
+  if (!tier) { const tw = TIER_WORDS.find(([re]) => re.test(e.cond)); if (!tw) return; tier = tw[1]; }
+  const stWord = e.cond.split(/\s*—\s*/)[0];
+  const hit = resolveRow(forge, stageIdsFor(forge, stWord), e.src);
+  if (!hit) return;
+  const st = forge.stages.find(s => s.id === hit[0]);
+  if (st.kind !== 'method') return;
+  const row = st.rows[hit[1]];
+  row.lore = row.lore || {};
+  if (!row.lore[tier]) { const sp = splitLore(e.eff); row.lore[tier] = { n: e.name, e: sp.lore || sp.e }; }
+}
+
 const forges = {};
-Object.keys(DEFS).forEach(k => { forges[k] = buildForge(k); });
+const stats = { bonds: {}, unresolved: [] };
+Object.keys(DEFS).forEach(k => { forges[k] = buildForge(k); attachGlossary(forges[k], stats); });
+console.log('Bonds:', JSON.stringify(stats.bonds), 'unresolved:', stats.unresolved.length);
+if (process.argv.includes('--report')) stats.unresolved.forEach(x => console.log('  ? ' + x));
 
 /* ------------------------------------------------------------------ */
 /* 4. Emit                                                             */
