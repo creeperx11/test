@@ -29,6 +29,25 @@ One page that runs all four crafting forges: **Weapon, Ranged, Armor and Arcane 
 - **Feel.** Dice animation, sparks, splash text and screen shake on big moments. Embers in the background are tinted by your dominant essence. Synthesised sound can be toggled off. Reduced-motion settings are respected.
 - **Codex** gains Fusions & Paradoxes, Signatures and a searchable Bonds tab.
 
+## Third pass: the Living Forge
+
+Every forging now has its own sky, its own patron and a life after the anvil.
+
+- **Patrons.** Before you begin, pledge to one of five forge spirits. Each bends one rule for the whole forging and grants one **Boon**.
+  - Vulkar, the Ashen Smith: Second Strike turns a failure into a success.
+  - Ysolde, the Frost Widow: Winter's Breath halves Instability.
+  - The Hollow Choir: Whisper adds 2 to any essence.
+  - Marrow, the Gambler: Loaded Die rolls 2d20 at Awakening and keeps the higher.
+  - Sister Thessaly, the Weaver: Thread Fate contains every broken risk.
+  - You can also stay **Unbeholden** for +2 at Awakening.
+- **Omens.** Beginning a forging reads the sky (d12). Each of the 12 omens changes the rules for that forging only. For example, Blood Moon feeds Shadow and Void but natural 1s happen on a 2, and The Comet triples fusion bonuses.
+- **Channeling.** Pour a multi-essence technique into a single essence (+1 extra) to chase a Signature on purpose.
+- **Hammer Rhythm.** An optional timing mini-game before any check: three strikes on the gold band, worth up to +2. Harder techniques have a narrower band and a faster spark.
+- **Echoes.** Items of the third tier and up awaken with 1-3 dormant powers drawn from their essences. Each wakes when its **trial** happens at the table, e.g. "protect an innocent who could never repay you". Tick it off in the Armory. When every echo is awake, the item is **Ascended**.
+- **Heirlooms.** Reforge a saved item into a new one. Half of its essence carries over, the lineage counts up (Generation II, III...), and the old soul adds +1 Instability.
+- **Voices.** Sentient and top-tier items speak a line in the temper of their dominant essence.
+- **Codex** gains Patrons & Omens and Echoes tabs.
+
 All your original tables (materials, methods, events, chaos, awakening tiers) are used unchanged.
 
 ## Editing the tables
