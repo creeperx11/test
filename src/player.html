@@ -471,14 +471,14 @@ function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
   return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item'].indexOf(r.kind)>=0?r.kind:'free',label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
-    total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,8)}):[],reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
+    total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),rb:num(r.rb,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,8)}):[],reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 function feedRows(n){
   if(!NET.feed.length)return'<div class="empty">No rolls yet.</div>';
   return NET.feed.slice(0,n).map(function(r){
     if(r.kind==='item')return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">forged</span> <b>'+esc(r.label)+'</b><div class="dd2">'+esc(r.tier)+' · score '+r.total+'</div></div></div>';
     var c=r.die===20&&r.kind!=='rhythm'?(r.nat===20?' c20':r.nat===1?' c1':''):'';
-    var dd=r.e?r.e+' ['+r.res.join(', ')+']':r.kind==='rhythm'?(r.hits||[]).join(' · '):(r.res.length>1||r.mod?r.res.length+'d'+r.die+(r.mode?' '+r.mode:'')+' ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:''):'d'+r.die);
+    var dd=r.hits.length&&r.kind==='check'?'d20 ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:'')+' · hammer '+r.hits.join(' ')+' +'+r.rb:r.e?r.e+' ['+r.res.join(', ')+']':r.kind==='rhythm'?(r.hits||[]).join(' · '):(r.res.length>1||r.mod?r.res.length+'d'+r.die+(r.mode?' '+r.mode:'')+' ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:''):'d'+r.die);
     return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot'+c+'">'+(r.kind==='rhythm'?'+'+r.bonus:r.total)+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+esc(r.label||'Roll')+'</span><div class="dd2">'+esc(dd)+'</div></div></div>';
   }).join('');
 }
@@ -700,7 +700,7 @@ function netPeers(){
 }
 
 /* ---------- Player side ---------- */
-var PL={die:20,count:1,mod:0,mode:'',name:'',rolls:[],answered:{},last:null,itemSeen:'',mac:[],hist:[],myTurn:''};
+var PL={hammer:{},die:20,count:1,mod:0,mode:'',name:'',rolls:[],answered:{},last:null,itemSeen:'',mac:[],hist:[],myTurn:''};
 try{PL.name=localStorage.getItem('grandforge.pname')||'';PL.mod=+localStorage.getItem('grandforge.pmod')||0;PL.mac=JSON.parse(localStorage.getItem('grandforge.pmac')||'[]').slice(0,16)}catch(e){}
 // Dice expressions: "1d8+3", "2d6+1d4+2", "d20-1".
 function parseExpr(t){
@@ -775,6 +775,11 @@ function plGroup(){
   PL.answered[id]=1;
   showDice(20,function(n){plFx(20,n);plSend({kind:'group',label:label,die:20,res:[n],nat:n,mod:mod,total:n+mod,reqId:id})});
 }
+function plHammer(){
+  var dm=dmPeer(),q=dm&&dm.presence.req;if(!q||str(q.kind,10)!=='check')return;
+  var id=str(q.id,24);if(PL.hammer[id])return;
+  openRhythm({h:num(q.h,0,2),hot:!!q.hot,cb:function(b,hits){PL.hammer[id]={b:b,hits:hits};plRender()}});
+}
 function plAnswer(){
   var dm=dmPeer(),q=dm&&dm.presence.req;if(!q)return;
   var kind=str(q.kind,10),id=str(q.id,24),label=str(q.label,48);
@@ -788,7 +793,8 @@ function plAnswer(){
     var res=[first];if(adv)res.push(d(20));
     var nat=adv?Math.max(res[0],res[1]):first;
     plFx(die,nat);
-    plSend({kind:kind,label:label,die:die,res:res,nat:nat,mod:mod,total:nat+mod,mode:adv?'adv':'',reqId:id});
+    var hm=kind==='check'&&PL.hammer[id]||null;
+    plSend({kind:kind,label:label,die:die,res:res,nat:nat,mod:mod,total:nat+mod+(hm?hm.b:0),mode:adv?'adv':'',reqId:id,rb:hm?hm.b:0,hits:hm?hm.hits:[]});
   });
 }
 function plRender(){
@@ -829,7 +835,12 @@ function plRender(){
     call.className='pcard call';
     ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">The forge calls on you</div><div class="big">'+esc(str(q.label,48))+'</div>';
     if(k==='rhythm')ch+='<div class="sub">Take the hammer. Strike three times as the spark crosses the gold band.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">Take the hammer</button></div>';
-    else if(k==='check')ch+='<div class="sub">Roll a d20 and add your modifier for this check.</div><div class="callrow"><div><div class="fl">Your modifier</div><input type="number" id="cMod" value="'+PL.mod+'"></div><button class="b pr" onclick="plAnswer()">Roll the d20</button></div>';
+    else if(k==='check'){
+      var hm=PL.hammer[str(q.id,24)];
+      ch+='<div class="sub">First swing the hammer: strike three times as the spark crosses the gold band (up to +2). Then roll the d20 and add your modifier.</div>';
+      ch+=hm?'<div class="pend" style="margin-bottom:10px;color:'+(hm.b?'#fde68a':'#fca5a5')+'">♫ Hammer: '+esc(hm.hits.join(' · '))+' → <b>'+(hm.b?'+'+hm.b+' to the check':'no bonus')+'</b></div>':'<div class="callrow" style="margin-bottom:10px"><button class="b gd" onclick="plHammer()">♫ Swing the hammer</button></div>';
+      ch+='<div class="callrow"><div><div class="fl">Your modifier</div><input type="number" id="cMod" value="'+PL.mod+'"></div><button class="b '+(hm?'pr':'')+'" onclick="plAnswer()">'+(hm?'Roll the d20':'Skip the hammer and roll')+'</button></div>';
+    }
     else if(k==='event')ch+='<div class="sub">The metal is cooling. Roll a d10 for what happens next.</div><div class="callrow"><button class="b pr" onclick="plAnswer()">Roll the d10</button></div>';
     else ch+='<div class="sub">The moment of truth. Roll the d20 that wakes the item'+(q.adv?' (Loaded Die: 2d20, keep the higher)':'')+'.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">Roll for the Awakening</button></div>';
     if(!call.dataset.q||call.dataset.q!==str(q.id,24)){call.dataset.q=str(q.id,24);sfx('chime')}

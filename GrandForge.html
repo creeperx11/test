@@ -3561,7 +3561,8 @@ function renderAct(){
         h+='<div class="fl">Channel essence</div><div class="seg">'+'<button class="'+(!UI.ch?'on s':'')+'" onclick="UI.ch=null;renderAct()" title="Each essence gets the full amount">Balanced</button>'+row2.ess.map(function(e){return'<button class="'+(UI.ch===e?'on':'')+'" style="'+(UI.ch===e?'color:'+ESS[e].c+';box-shadow:inset 0 -2px 0 '+ESS[e].c:'')+'" onclick="UI.ch=\''+e+'\';renderAct()" title="All the essence goes into '+ESS[e].n+', +1 extra">'+ESS[e].g+' '+ESS[e].n+'</button>'}).join('')+'</div><div class="hint" style="margin-top:-2px">'+(UI.ch?'Everything pours into '+ESS[UI.ch].n+' (+1 extra); the others get nothing.':'Balanced: every essence of this technique gains the full amount.')+'</div>';
       }
       var rh=UI.rh&&UI.rh.sid===st.id;
-      h+='<button class="b sm" style="margin-bottom:8px'+(rh?';border-color:var(--gold);color:var(--gold)':'')+'" '+(rh?'disabled':'')+' onclick="openRhythm()">'+(rh?'♫ Hammer Rhythm: '+(UI.rh.b?'+'+UI.rh.b+' to this check':'no bonus'):'♫ Hammer Rhythm (optional: up to +2)')+'</button>';
+      if(NET.on&&isDM()&&players().length&&!rh)h+='<div class="hint" style="color:#a5f3fc">♫ The hammer is in your players\' hands: call the check below and they swing it on their own screen before rolling.</div>';
+      else h+='<button class="b sm" style="margin-bottom:8px'+(rh?';border-color:var(--gold);color:var(--gold)':'')+'" '+(rh?'disabled':'')+' onclick="openRhythm()">'+(rh?'♫ Hammer Rhythm: '+(UI.rh.b?'+'+UI.rh.b+' to this check':'no bonus'):'♫ Hammer Rhythm (optional: up to +2)')+'</button>';
       h+=askHtml('check',row2);
       h+=boons('mpre');
       h+=catBar({qs:true,salt:true});
@@ -4033,7 +4034,7 @@ function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
   return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item'].indexOf(r.kind)>=0?r.kind:'free',label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
-    total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,8)}):[],reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
+    total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),rb:num(r.rb,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,8)}):[],reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 async function netInit(){
   if(!window.claude||typeof claude.use!=='function'){startP2P();return}
@@ -4090,7 +4091,7 @@ function askHtml(kind,row){
   }
   var ps=players(),opts='<option value="">Any player</option>'+ps.map(function(p){var n=str(p.presence.name,32);return n?'<option value="'+esc(n)+'">'+esc(n)+'</option>':''}).join('');
   var h='<div class="ask"><div class="fl">Call a player to roll</div><div class="row"><select id="askTo">'+opts+'</select>';
-  if(kind==='check')h+='<button class="b sm" onclick="askRoll(\'check\')">Ask for the '+esc(row.check)+' check</button></div><div class="row"><button class="b sm" onclick="askRoll(\'rhythm\')">Hand them the hammer (Rhythm)</button>';
+  if(kind==='check')h+='<button class="b sm" onclick="askRoll(\'check\')">Ask for the '+esc(row.check)+' check</button></div><div class="hint" style="margin:6px 0 0">They swing the hammer, then roll the d20.</div><div class="row" style="display:none">';
   else if(kind==='event')h+='<button class="b sm" onclick="askRoll(\'event\')">Ask for the d10</button>';
   else h+='<button class="b sm" onclick="askRoll(\'awaken\')">Ask for the Awakening d20</button>';
   return h+'</div>'+(ps.length?'':'<div class="hint" style="margin:6px 0 0">No players connected yet.</div>')+'</div>';
@@ -4129,8 +4130,10 @@ function applyNet(){
   NET.req=null;
   var st=cur();
   if(S.done||q.stage!==st.id){lg('That roll arrived after the forge moved on; not applied.','bd');render();return}
-  splash(r.who,'#67e8f9',r.kind==='rhythm'?'Hammer Rhythm +'+r.bonus:'rolls '+r.nat+(r.mod&&q.kind==='check'?(r.mod>0?' +':' ')+r.mod:''));
-  if(q.kind==='check'){if(S.res[st.id]){render();return}var m=document.getElementById('modI');if(m)m.value=r.mod;setTimeout(function(){strike(clamp(r.nat,1,20))},RM?0:500)}
+  splash(r.who,'#67e8f9',r.kind==='rhythm'?'Hammer Rhythm +'+r.bonus:'rolls '+r.nat+(r.mod&&q.kind==='check'?(r.mod>0?' +':' ')+r.mod:'')+(r.hits.length&&q.kind==='check'?' · hammer +'+r.rb:''));
+  if(q.kind==='check'){if(S.res[st.id]){render();return}
+    if(r.hits.length){var hb=r.rb+(S.patron==='hollis'&&r.hits.some(function(x){return x!=='miss'})?1:0);UI.rh={sid:st.id,b:hb};lg('Hammer Rhythm by '+r.who+': '+r.hits.join(', ')+' → +'+hb,'go')}
+    var m=document.getElementById('modI');if(m)m.value=r.mod;setTimeout(function(){strike(clamp(r.nat,1,20))},RM?0:500)}
   else if(q.kind==='rhythm'){save();UI.rh={sid:st.id,b:r.bonus+(S.patron==='hollis'&&r.hits.some(function(x){return x!=='miss'})?1:0)};lg('Hammer Rhythm by '+r.who+': +'+r.bonus,'go');render()}
   else if(q.kind==='event'){if(S.res[st.id]){render();return}setTimeout(function(){applyEvent(clamp(r.nat,1,10))},RM?0:500)}
   else if(q.kind==='awaken'){setTimeout(function(){save();awaken(clamp(r.nat,1,20))},RM?0:500)}
@@ -4169,7 +4172,7 @@ function feedRows(n){
   return NET.feed.slice(0,n).map(function(r){
     if(r.kind==='item')return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">forged</span> <b>'+esc(r.label)+'</b><div class="dd2">'+esc(r.tier)+' · score '+r.total+'</div></div></div>';
     var c=r.die===20&&r.kind!=='rhythm'?(r.nat===20?' c20':r.nat===1?' c1':''):'';
-    var dd=r.e?r.e+' ['+r.res.join(', ')+']':r.kind==='rhythm'?(r.hits||[]).join(' · '):(r.res.length>1||r.mod?r.res.length+'d'+r.die+(r.mode?' '+r.mode:'')+' ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:''):'d'+r.die);
+    var dd=r.hits.length&&r.kind==='check'?'d20 ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:'')+' · hammer '+r.hits.join(' ')+' +'+r.rb:r.e?r.e+' ['+r.res.join(', ')+']':r.kind==='rhythm'?(r.hits||[]).join(' · '):(r.res.length>1||r.mod?r.res.length+'d'+r.die+(r.mode?' '+r.mode:'')+' ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:''):'d'+r.die);
     return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot'+c+'">'+(r.kind==='rhythm'?'+'+r.bonus:r.total)+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+esc(r.label||'Roll')+'</span><div class="dd2">'+esc(dd)+'</div></div></div>';
   }).join('');
 }

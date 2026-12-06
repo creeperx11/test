@@ -74,6 +74,7 @@ Players roll on their own phones or laptops, and the rolls land on the DM's scre
   - "The forge calls on you" card: answers the DM's calls for a technique check (with the player's modifier), an event d10, the Awakening d20, or a Hammer Rhythm the player plays themselves.
   - Live view of the anvil: stage, sigil, essences, points, Instability, momentum, and the finished item's reveal.
   - Feed of everyone's rolls.
+- **The hammer is the player's:** when the DM calls a technique check, the player swings the Hammer Rhythm on their own screen (up to +2), then rolls the d20. The forge applies the bonus with the roll. While players are connected, the DM's own hammer button gives way to theirs.
 - **What the DM side gets:**
   - A "Table" card showing who is connected and a live roll feed.
   - Call buttons on every check, event and Awakening, aimed at any player or a named one.
