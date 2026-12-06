@@ -364,7 +364,6 @@ body.player #plv{display:block}
     <div>
       <div id="pOff"></div>
       <div class="pcard call idle" id="pCall"></div>
-      <div class="pcard" id="pForge"><h3>Your own forge</h3><div class="hint" style="font-size:.9rem">Play the forge yourself: pick a patron, read the omen, work the hammer and awaken your own item. When it wakes, it shows up on the DM's screen.</div><button class="b pr" style="max-width:260px" onclick="openOwnForge()">Forge your own item</button></div>
       <div class="pcard"><h3>Dice tray</h3>
         <div class="dice6" id="pDice"></div>
         <div class="tray2">
@@ -562,8 +561,6 @@ function rhyLoop(t){
 }
 
 var VIEW='player';
-// The forge is index.html on the hosted page and GrandForge.html in a local copy.
-function openOwnForge(){if(NET.room&&NET.room.leave)NET.room.leave();location.href=(window.claude?'index.html':'GrandForge.html')+'#solo'}
 function stateFor(i){return STATES.find(function(x){return i<=x.max})||STATES[3]}
 var SND={on:true,ctx:null};
 try{SND.on=localStorage.getItem('grandforge.sound')!=='off'}catch(e){}
@@ -604,11 +601,15 @@ var NET={room:null,on:false,conn:false,peers:[],feed:[],seen:{},boot:Date.now(),
    This object offers the same calls the page uses on Claude's hosting.
    ===================================================================== */
 var PEER_PREFIX='dndforge-table-';
-var PEER_OPTS=window.FORGE_PEER_OPTS||{};
-var CODE_RE=/^[A-HJ-NP-Z2-9]{5}$/;
-function newCode(){var A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',c='';for(var i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
+var PEER_OPTS=window.FORGE_PEER_OPTS||{config:{iceServers:[
+  {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
+  {urls:'stun:stun.cloudflare.com:3478'},
+  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}],sdpSemantics:'unified-plan'}};
+var CODE_RE=/^[A-HJ-NP-Z2-9]{6}$/;
+function checkHtml(room){if(!room||!room.check)return'';return room.check().map(function(x){return'<div class="st" style="display:flex;align-items:flex-start;gap:7px;font-size:.78rem;margin:3px 0;line-height:1.4"><i style="margin-top:4px;flex-shrink:0" class="dot'+(x[0]===true?' on':x[0]===null?' wait':'')+'"'+(x[0]===false?' style="background:#ef4444;box-shadow:0 0 8px #ef4444"':'')+'></i>'+esc(x[1])+'</div>'}).join('')}
+function newCode(){var A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',c='';for(var i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
 function peerRoom(code,host){
-  var R={code:code,host:host,err:''},pres={},mine={},ph=[],ch=[],conns=[],conn=null,live=false,peer=null,dead=false,timer=null;
+  var R={code:code,host:host,err:'',server:false,missing:0,tryAt:0,since:Date.now(),failed:0,pending:0},pres={},mine={},ph=[],ch=[],conns=[],conn=null,live=false,peer=null,dead=false,timer=null;
   var hostId=PEER_PREFIX+code,me=host?hostId:'me';
   function snap(){return Object.keys(pres).map(function(k){return{peer:k,by:null,isMe:k===me,sameTab:k===me,kind:'viewer',guest:false,host:k===hostId,presence:pres[k].p,updatedAt:pres[k].t}})}
   function fire(){var ps=snap();ph.forEach(function(h){try{h({peers:ps,joined:[],left:[],updated:[]})}catch(e){}})}
@@ -620,9 +621,9 @@ function peerRoom(code,host){
   function join(){
     if(dead||!peer||peer.destroyed)return;
     try{if(conn)conn.close()}catch(e){}
-    conn=peer.connect(hostId,{reliable:true});
+    conn=peer.connect(hostId,{reliable:true});R.tryAt=Date.now();
     var c=conn;
-    c.on('open',function(){if(c!==conn)return;R.err='';setLive(true);send(c,{t:'p',p:mine})});
+    c.on('open',function(){if(c!==conn)return;R.err='';R.missing=0;setLive(true);send(c,{t:'p',p:mine})});
     c.on('data',function(m){if(c!==conn||!ok(m))return;
       if(m.t==='all'&&m.pres&&typeof m.pres==='object'){var keep=pres[me];pres={};Object.keys(m.pres).slice(0,64).forEach(function(k){if(m.pres[k]&&typeof m.pres[k]==='object')pres[k]={p:m.pres[k],t:Date.now()}});if(keep)pres[me]=keep}
       else if(m.t==='p'&&typeof m.k==='string'&&m.p&&typeof m.p==='object'){if(m.k!==me)pres[m.k]={p:m.p,t:Date.now()}}
@@ -635,26 +636,175 @@ function peerRoom(code,host){
   function start(){
     if(typeof Peer!=='function'){R.err='nolib';return}
     try{peer=host?new Peer(hostId,PEER_OPTS):new Peer(PEER_OPTS)}catch(e){R.err='nolib';return}
-    peer.on('open',function(id){R.err='';if(host){setLive(true);fire()}else{if(pres[me]){pres[id]=pres[me];delete pres[me]}me=id;join()}});
+    peer.on('open',function(id){R.err='';R.server=true;if(host){setLive(true);fire()}else{if(pres[me]){pres[id]=pres[me];delete pres[me]}me=id;join()}});
     peer.on('error',function(e){var t=e&&e.type||'error';R.err=t;
-      if(!host&&t==='peer-unavailable'){setLive(false);fire();later(join,4000);return}
+      if(!host&&t==='peer-unavailable'){R.missing=Date.now();setLive(false);fire();later(join,4000);return}
       if(t==='unavailable-id'||t==='invalid-id'){setLive(false);fire();return}
       setLive(false);fire();
       if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')later(function(){try{peer.reconnect()}catch(x){}},4000)});
-    peer.on('disconnected',function(){if(dead)return;later(function(){try{peer.reconnect()}catch(x){}},3000)});
+    peer.on('disconnected',function(){R.server=false;if(dead)return;later(function(){try{peer.reconnect()}catch(x){}},3000)});
     if(host)peer.on('connection',function(c){
-      c.on('open',function(){if(conns.length>=24){c.close();return}conns.push(c);var all={};Object.keys(pres).forEach(function(k){all[k]=pres[k].p});send(c,{t:'all',pres:all})});
+      R.pending++;var opened=false;setTimeout(function(){if(!opened){R.pending=Math.max(0,R.pending-1);R.failed++;fire()}},15000);
+      c.on('open',function(){opened=true;R.pending=Math.max(0,R.pending-1);if(conns.length>=24){c.close();return}conns.push(c);var all={};Object.keys(pres).forEach(function(k){all[k]=pres[k].p});send(c,{t:'all',pres:all})});
       c.on('data',function(m){if(!ok(m)||m.t!=='p'||!m.p||typeof m.p!=='object')return;var p=Object.assign({},m.p,{role:'player'});pres[c.peer]={p:p,t:Date.now()};bcast({t:'p',k:c.peer,p:p});fire()});
       c.on('close',function(){conns=conns.filter(function(x){return x!==c});delete pres[c.peer];bcast({t:'left',k:c.peer});fire()});
       c.on('error',function(){});
     });
   }
+  // Where the connection stands, in plain words: [ok, text] for each step.
+  R.check=function(){
+    var now=Date.now(),out=[];
+    if(R.err==='nolib')return[[false,'The connection library did not load.']];
+    out.push(R.server?[true,'Connection service reached']:[now-R.since>9000?false:null,now-R.since>9000?'Cannot reach the connection service (0.peerjs.com): check the internet, or try another network or browser.':'Reaching the connection service…']);
+    if(host){
+      if(R.err==='unavailable-id')out.push([false,'This table is already open in another tab or window. Close it there, or make a new code.']);
+      else if(R.server)out.push([true,'Table '+code+' is open']);
+      if(R.failed)out.push([false,R.failed+' player'+(R.failed>1?'s':'')+' found the table but could not link. Their network or yours may block direct links: try a phone hotspot.']);
+      return out;
+    }
+    if(!R.server)return out;
+    if(live){out.push([true,'Linked to the DM\'s forge']);return out}
+    if(R.missing&&now-R.missing<12000)out.push([false,'No table '+code+' is open. Check the code, and that the DM\'s forge is open with the same code.']);
+    else if(R.tryAt&&now-R.tryAt>9000)out.push([false,'Found table '+code+' but could not link to it. One of the networks may block direct links: try a phone hotspot or another Wi-Fi.']);
+    else out.push([null,'Looking for table '+code+'…']);
+    return out;
+  };
   R.presence=function(patch){mine=Object.assign({},mine,patch);Object.keys(mine).forEach(function(k){if(mine[k]===null)delete mine[k]});pres[me]={p:mine,t:Date.now()};if(host)bcast({t:'p',k:me,p:mine});else send(conn,{t:'p',p:mine});fire();return Promise.resolve()};
   R.onPeers=function(h){ph.push(h);setTimeout(fire,0);return function(){}};
   R.onConnection=function(h){ch.push(h);setTimeout(function(){h(live)},0);return function(){}};
   R.connected=function(){return live};
   R.leave=function(){dead=true;clearTimeout(timer);try{peer&&peer.destroy()}catch(e){}};
   start();return R;
+}
+
+/* ---------------------------------------------------------------------
+   RELAY ROUTE. Direct browser-to-browser links are often blocked between
+   two homes' routers, so the table also travels through free public MQTT
+   relay servers (over secure WebSockets), which work on almost any network.
+   Everything is sealed with the table code: the relay sees only a topic
+   derived from the code (PBKDF2) and AES-GCM ciphertext, so it can neither
+   read the table nor speak for anyone at it.
+   --------------------------------------------------------------------- */
+var MQTT_BROKERS=window.FORGE_MQTT_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+// A small MQTT 3.1.1 client: QoS 0, retained messages, a last will. Nothing more is needed here.
+function mqttConn(url,o){
+  var M={live:false,url:url},ws,buf=new Uint8Array(0),pid=1,ping=null,te=new TextEncoder(),td=new TextDecoder();
+  function vlen(n){var a=[];do{var b=n%128;n=Math.floor(n/128);if(n>0)b|=128;a.push(b)}while(n>0);return a}
+  function u8s(s){var b=te.encode(s);return[b.length>>8,b.length&255].concat(Array.from(b))}
+  function u8b(b){return[b.length>>8,b.length&255].concat(Array.from(b))}
+  function pkt(h,body){return new Uint8Array([h].concat(vlen(body.length),body))}
+  function raw(u){try{if(ws&&ws.readyState===1)ws.send(u)}catch(e){}}
+  M.publish=function(topic,bytes,retain){raw(pkt(0x30|(retain?1:0),u8s(topic).concat(Array.from(bytes))))};
+  M.subscribe=function(f){var id=pid++;raw(pkt(0x82,[id>>8,id&255].concat(u8s(f),[0])))};
+  M.close=function(){M.dead=true;clearInterval(ping);raw(new Uint8Array([0xE0,0]));try{ws.close()}catch(e){}};
+  try{ws=new WebSocket(url,'mqtt')}catch(e){setTimeout(function(){o.onclose&&o.onclose(false)},0);return M}
+  ws.binaryType='arraybuffer';
+  ws.onopen=function(){
+    var flags=0x02,pay=u8s(o.id);
+    if(o.will){flags|=0x04|0x20;pay=pay.concat(u8s(o.will.topic),u8b(o.will.payload))}
+    raw(pkt(0x10,u8s('MQTT').concat([4,flags,0,40]).concat(pay)));
+  };
+  ws.onmessage=function(ev){
+    var d=new Uint8Array(ev.data),n=new Uint8Array(buf.length+d.length);n.set(buf);n.set(d,buf.length);buf=n;
+    for(;;){
+      if(buf.length<2)return;
+      var mul=1,len=0,i=1,b;
+      do{if(i>=buf.length)return;b=buf[i++];len+=(b&127)*mul;mul*=128}while((b&128)&&i<5);
+      if(buf.length<i+len)return;
+      var type=buf[0]>>4,fl=buf[0]&15,body=buf.slice(i,i+len);buf=buf.slice(i+len);
+      if(type===2){if(body[1]===0){M.live=true;ping=setInterval(function(){raw(new Uint8Array([0xC0,0]))},25000);o.onopen&&o.onopen()}else try{ws.close()}catch(e){}}
+      else if(type===3&&body.length>=2){var tl=(body[0]<<8)|body[1],off=2+tl;if((fl>>1)&3)off+=2;if(off<=body.length)o.onmessage&&o.onmessage(td.decode(body.subarray(2,2+tl)),body.slice(off))}
+    }
+  };
+  ws.onclose=function(){var was=M.live;M.live=false;clearInterval(ping);o.onclose&&o.onclose(was)};
+  ws.onerror=function(){};
+  return M;
+}
+var TABLE_KEYS={};
+function tableKeys(code){
+  if(TABLE_KEYS[code])return TABLE_KEYS[code];
+  return TABLE_KEYS[code]=(async function(){
+    var te=new TextEncoder(),base=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveBits','deriveKey']);
+    var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode('dndforge-topic-v1'),iterations:60000,hash:'SHA-256'},base,128);
+    var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('dndforge-key-v1'),iterations:60000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    return{topic:'dndforge/v1/'+Array.from(new Uint8Array(bits)).map(function(x){return(x<16?'0':'')+x.toString(16)}).join(''),key:key};
+  })();
+}
+async function seal(K,obj){var iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},K.key,new TextEncoder().encode(JSON.stringify(obj)))),out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return out}
+async function unseal(K,b){if(b.length<29||b.length>16000)return null;try{var o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},K.key,b.subarray(12))));return o&&typeof o==='object'&&!Array.isArray(o)?o:null}catch(e){return null}}
+function myPid(){var p='';try{p=localStorage.getItem('grandforge.pid')||''}catch(e){}if(!/^[a-z0-9]{10}$/.test(p)){p=Array.from(crypto.getRandomValues(new Uint8Array(10))).map(function(x){return'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]}).join('');try{localStorage.setItem('grandforge.pid',p)}catch(e){}}return p}
+function relayRoom(code,host){
+  var R={code:code,host:host,err:'',server:false,since:Date.now(),kind:'relay'},pres={},mine={},ph=[],ch=[],live=false,dead=false,conns=[],K=null,seq=0,sess=Math.random().toString(36).slice(2,8),last={},bi=0;
+  var me=host?'dm':'p-'+myPid();
+  function snap(){return Object.keys(pres).map(function(k){return{peer:k,by:null,isMe:k===me,sameTab:k===me,kind:'viewer',guest:false,host:k==='dm',presence:pres[k].p,updatedAt:pres[k].t}})}
+  function fire(){var ps=snap();ph.forEach(function(h){try{h({peers:ps,joined:[],left:[],updated:[]})}catch(e){}})}
+  function setLive(v){if(live===v)return;live=v;ch.forEach(function(h){try{h(v)}catch(e){}})}
+  function recalc(){R.server=conns.some(function(c){return c.live});setLive(R.server);fire()}
+  function myTopic(){return K.topic+'/'+(host?'dm':'p/'+me.slice(2))}
+  function onmsg(topic,bytes){
+    if(!K||topic.indexOf(K.topic+'/')!==0)return;
+    var tail=topic.slice(K.topic.length+1),k=tail==='dm'?'dm':/^p\/[a-z0-9]{10}$/.test(tail)?'p-'+tail.slice(2):null;
+    if(!k||k===me)return;
+    if(!bytes.length){if(pres[k]){delete pres[k];fire()}return}
+    unseal(K,bytes).then(function(o){
+      if(!o||!o.p||typeof o.p!=='object'||Array.isArray(o.p))return;
+      var L=last[k];if(L&&L.s===o.s&&+o.n<=L.n)return;last[k]={s:o.s,n:+o.n||0};
+      pres[k]={p:Object.assign({},o.p,{role:k==='dm'?'dm':'player'}),t:Date.now()};fire();
+    });
+  }
+  function publishMine(){
+    if(!K)return;var msg={s:sess,n:++seq,p:mine};
+    seal(K,msg).then(function(b){conns.forEach(function(c){if(c.live)c.publish(myTopic(),b,true)})});
+  }
+  function open(url,onFail){
+    var c=mqttConn(url,{id:'df'+Math.random().toString(36).slice(2,12),will:{topic:myTopic(),payload:new Uint8Array(0)},
+      onopen:function(){c.subscribe(K.topic+'/#');publishMine();recalc()},
+      onmessage:onmsg,
+      onclose:function(was){conns=conns.filter(function(x){return x!==c});recalc();if(!dead)onFail(was)}});
+    conns.push(c);
+    setTimeout(function(){if(!c.live&&!c.dead&&conns.indexOf(c)>=0){c.close();}},9000);
+  }
+  function startHost(){MQTT_BROKERS.forEach(function(u){(function go(){open(u,function(){setTimeout(function(){if(!dead)go()},4000)})})()})}
+  function startPlayer(){open(MQTT_BROKERS[bi%MQTT_BROKERS.length],function(was){if(!was)bi++;setTimeout(function(){if(!dead)startPlayer()},was?2000:500)})}
+  if(!window.crypto||!crypto.subtle||typeof WebSocket!=='function'){R.err='nocrypto'}
+  else tableKeys(code).then(function(k){K=k;if(dead)return;if(host)startHost();else startPlayer()},function(){R.err='nocrypto'});
+  R.presence=function(patch){mine=Object.assign({},mine,patch);Object.keys(mine).forEach(function(k){if(mine[k]===null)delete mine[k]});pres[me]={p:mine,t:Date.now()};publishMine();fire();return Promise.resolve()};
+  R.onPeers=function(h){ph.push(h);setTimeout(fire,0);return function(){}};
+  R.onConnection=function(h){ch.push(h);setTimeout(function(){h(live)},0);return function(){}};
+  R.connected=function(){return live};
+  R.check=function(){
+    var now=Date.now(),out=[],n=conns.filter(function(c){return c.live}).length;
+    if(R.err==='nocrypto')return[[false,'This browser cannot use the relay (no secure crypto or WebSocket).']];
+    if(host){out.push(n?[true,'Relay: connected to '+n+' of '+MQTT_BROKERS.length+' relay servers']:[now-R.since>10000?false:null,now-R.since>10000?'Relay: cannot reach any relay server (check the internet, or a firewall).':'Relay: connecting…']);return out}
+    out.push(n?[true,'Relay server reached']:[now-R.since>12000?false:null,now-R.since>12000?'Cannot reach a relay server: check the internet, or try another network.':'Reaching a relay server…']);
+    if(n)out.push(pres.dm?[true,'Linked to the DM\'s forge']:[now-R.since>14000?false:null,now-R.since>14000?'No forge is open with this code. Check the code, and that the DM\'s forge is open.':'Looking for the DM\'s forge…']);
+    return out;
+  };
+  R.leave=function(){dead=true;if(K){conns.forEach(function(c){if(c.live)c.publish(myTopic(),new Uint8Array(0),true);c.close()})}};
+  addEventListener('pagehide',function(){if(!dead)R.leave()});
+  return R;
+}
+// Both routes at once: the relay, and the direct link as a backup. Everyone is merged into one table.
+function bothRoutes(list){
+  var R={code:list[0].code,host:list[0].host,parts:list,err:''},ph=[],ch=[];
+  function merged(){var seen={},out=[];list.forEach(function(r){(r._peers||[]).forEach(function(p){var key=p.isMe?'(me)':p.peer;if(seen[key])return;seen[key]=1;out.push(p)})});return out}
+  list.forEach(function(r){
+    r.onPeers(function(c){r._peers=c.peers;var ps=merged();ph.forEach(function(h){try{h({peers:ps,joined:[],left:[],updated:[]})}catch(e){}})});
+    r.onConnection(function(){var v=list.some(function(x){return x.connected()});ch.forEach(function(h){try{h(v)}catch(e){}})});
+  });
+  R.presence=function(p){list.forEach(function(r){r.presence(p)});return Promise.resolve()};
+  R.onPeers=function(h){ph.push(h);return function(){}};
+  R.onConnection=function(h){ch.push(h);setTimeout(function(){h(R.connected())},0);return function(){}};
+  R.connected=function(){return list.some(function(r){return r.connected()})};
+  R.leave=function(){list.forEach(function(r){r.leave()})};
+  R.check=function(){
+    var a=list[0].check(),b=list[1]?list[1].check():[];
+    if(R.host)return a.concat(b.map(function(x){return[x[0],'Direct link: '+x[1]]}));
+    var ok=a.some(function(x){return x[0]===true&&/Linked/.test(x[1])})||b.some(function(x){return x[0]===true&&/Linked/.test(x[1])});
+    if(ok)return[[true,'Linked to the DM\'s forge']];
+    return a;
+  };
+  return R;
 }
 
 function wireRoom(room){
@@ -677,11 +827,12 @@ async function netInit(){
 // Join a no-login table by its code.
 function joinTable(code,quiet){
   code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(!CODE_RE.test(code)){if(!quiet)toast('Table codes are 5 letters and numbers',true);NET.on=false;plRender();return}
+  if(!CODE_RE.test(code)){if(!quiet)toast('Table codes are 6 letters and numbers',true);NET.on=false;plRender();return}
   try{localStorage.setItem('grandforge.join',code)}catch(e){}
   if(NET.room&&NET.room.leave)NET.room.leave();
   NET.peers=[];NET.feed=[];NET.seen={};NET.conn=false;
-  NET.room=peerRoom(code,false);NET.on=true;wireRoom(NET.room);
+  NET.room=bothRoutes([relayRoom(code,false),peerRoom(code,false)]);NET.on=true;wireRoom(NET.room);
+  if(!joinTable.tick)joinTable.tick=setInterval(function(){if(NET.mode==='p2p'&&!NET.conn&&!document.hidden)plRender()},2000);
 }
 function netPeers(){
   NET.peers.forEach(function(p){
@@ -802,11 +953,13 @@ function plRender(){
   var dot=document.getElementById('pDot'),cn=document.getElementById('pConn');
   dot.className='dot'+(NET.conn?' on':'');
   var p2p=NET.mode==='p2p',code=p2p&&NET.room?NET.room.code:'';
-  cn.textContent=!NET.on?(p2p?'Not at a table yet':'Offline: rolls stay on this screen'):NET.conn?(dmPeer()?'Connected to the forge'+(code?' · table '+code:''):'Connected, waiting for the DM'):(p2p&&NET.room&&NET.room.err==='nolib'?'Cannot load the connection library: check your internet':p2p&&NET.room&&(NET.room.err==='peer-unavailable'||NET.room.err==='no-host')?'Waiting for the DM to open table '+code+'…':'Connecting'+(code?' to table '+code:'')+'…');
+  var last=p2p&&NET.room&&NET.room.check?NET.room.check().slice(-1)[0]:null;
+  cn.textContent=!NET.on?(p2p?'Not at a table yet':'Offline: rolls stay on this screen'):NET.conn?(dmPeer()?'Connected to the forge'+(code?' · table '+code:''):'Connected, waiting for the DM'):(last&&last[0]===false?'Not connected: see Join the table':'Connecting'+(code?' to table '+code:'')+'…');
   var off=document.getElementById('pOff');
   if(p2p){
-    if(!off.dataset.built){off.dataset.built='1';off.innerHTML='<div class="pcard"><h3>Join the table</h3><div class="hint" style="font-size:.9rem">Type the table code your DM gave you. No account needed.</div><div class="callrow"><div style="flex:0 0 170px"><div class="fl">Table code</div><input type="text" id="pCode" maxlength="5" autocomplete="off" spellcheck="false" style="font-family:ui-monospace,monospace;font-size:1.4rem;letter-spacing:6px;text-transform:uppercase"></div><button class="b pr" onclick="joinTable(document.getElementById(\'pCode\').value)">Join</button></div></div>'}
+    if(!off.dataset.built){off.dataset.built='1';off.innerHTML='<div class="pcard"><h3>Join the table</h3><div class="hint" style="font-size:.9rem">Type the table code your DM gave you. No account needed.</div><div id="pCheck" style="margin-bottom:8px"></div><div class="callrow"><div style="flex:0 0 170px"><div class="fl">Table code</div><input type="text" id="pCode" maxlength="6" autocomplete="off" spellcheck="false" style="font-family:ui-monospace,monospace;font-size:1.4rem;letter-spacing:6px;text-transform:uppercase"></div><button class="b pr" onclick="joinTable(document.getElementById(\'pCode\').value)">Join</button></div></div>'}
     var pc=document.getElementById('pCode');if(pc&&document.activeElement!==pc)pc.value=code;
+    var ck=document.getElementById('pCheck');if(ck)ck.innerHTML=NET.room?checkHtml(NET.room):'';
     off.firstChild.style.display=NET.conn&&dmPeer()?'none':'';
   }else off.innerHTML=NET.on?'':'<div class="offl">This is the player page. Rolls reach the DM\'s screen when you open the link or code the DM sends you. Offline, it still works as a dice roller.</div>';
   // dice tray

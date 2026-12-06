@@ -34,17 +34,25 @@ Two pages:
 
 ## No-login table
 
-Outside Claude's hosting, players join **without any account**: on a website such as GitHub Pages, or with the files opened straight from your computer.
+Outside Claude's hosting, players join **without any account**: on a website such as GitHub Pages, or with the files opened straight from your computer. They can be on other computers and other networks.
 
-- **How it works:** the DM's forge shows a 5-character **table code**. Players open `Player.html` and type the code, or use the player link with the code built in. The forge connects to each player's browser directly (WebRTC, introduced by the free PeerJS service) and acts as the hub. Keep the forge open while you play.
-- **Same features:** calls, initiative, group rolls, the anvil view and players' own forges all work as on Claude's hosting.
-- **Who can join:** anyone with the code. "New code" in the Players window locks out the old one. A player cannot pose as the DM: the forge relays everything a player sends as a player.
-- **Internet needed:** the PeerJS service introduces the browsers to each other, so both sides need internet, even when the files are opened from your computer. A very strict network (some school or office networks) can block the connection.
-- **Claude's hosting is unchanged:** there, players still need a Claude account and an invite.
+**How it works:**
+- **Table code.** The DM's forge (`GrandForge.html`) shows a 6-character table code. Players open `Player.html` and type the code, or use the player link with the code built in.
+- **Two routes at once.** Most traffic goes through free public relay servers (MQTT over secure WebSockets: EMQX, HiveMQ and Mosquitto test brokers), which work on almost any network. A direct browser-to-browser link (WebRTC through PeerJS) runs alongside as a backup.
+- **Sealed with the code.** The relay sees only a topic derived from the table code (PBKDF2) and AES-GCM-encrypted messages. It cannot read the table, see names or rolls, or speak for anyone at it.
+- **Connection steps on screen.** Both pages show each step: relay reached, table open, linked. If something fails, they say which step.
+
+**Things to know:**
+- **Keep the forge open.** The DM's forge is the table, so keep it open while you play.
+- **Codes.** Anyone with the code can join. "New code" in the Players window locks out the old one.
+- **Internet.** Both sides need internet. A network that blocks the relay ports (8084, 8884, 8081) and direct links will still stop it: try a phone hotspot.
+- **Claude's hosting is unchanged.** There, players still need a Claude account and an invite.
 
 Libraries bundled into the pages, both MIT licensed:
 - PeerJS 1.5.4 in `vendor/peerjs.min.js`, licence in `vendor/peerjs.LICENSE`.
 - qrcode-generator 1.4.4 in `vendor/qrcode.js`.
+
+The MQTT client is a few dozen lines written for this project.
 
 ## Fifth pass: patrons, campaign DCs and a forge for every player
 
@@ -60,7 +68,7 @@ Libraries bundled into the pages, both MIT licensed:
   | Mother Moss | Dormant synergies still wake as Kindled | **Overgrowth:** every essence you have grows by 1 |
 
 - **Campaign stages with their own DC lists.** Novice (levels 1–2), Apprentice (3–4), Journeyman (5–8), Veteran (9–12), Master (13–16) and Mythic (17–20). Each stage builds its DCs from a technique's three printed DCs. The Codex has a **DC lists** tab with every technique's DC at every stage.
-- **A forge for every player.** On the player page, "Forge your own item" opens the full forge as a minigame. When the item awakens it appears on the DM's screen and in the table feed, and the DM sees who is forging. A player's forge uses the DM's campaign stage.
+- **Only the DM forges.** Players have the player page alone; the forge is the DM's. On a website, the front page opens the player page, and the DM opens `GrandForge.html` directly.
 - **Smith Renown.** Every forging earns renown, climbing from Apprentice to Legend of the Anvil, and 20 achievements unlock along the way (Touched by Fate, Paradox Walker, Four Fires and more). Renown is kept per browser, for the DM and for each player.
 
 ## Fourth pass: the connected table
