@@ -281,6 +281,22 @@ td.nm{font-weight:800;white-space:nowrap}
 .ask select{flex:0 0 auto;max-width:44%}
 .pend{display:flex;align-items:center;gap:8px;font-size:.74rem;color:#a5f3fc}
 .inc{border:1px solid var(--gold);border-radius:9px;padding:8px 10px;margin-bottom:8px;background:rgba(251,191,36,.07);font-size:.78rem}
+.invb{border-color:#22d3ee!important;color:#a5f3fc!important;box-shadow:0 0 14px -6px #22d3ee}
+.invb:hover{color:#fff!important}
+.invb b{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:#22d3ee;color:#000;font-size:.7rem}
+.inv{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:start}
+.inv ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.inv li{counter-increment:s;position:relative;padding:0 0 16px 40px;font-size:.88rem;line-height:1.55;color:#d4d4d8}
+.inv li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:#164e63;color:#a5f3fc;font-weight:800;display:flex;align-items:center;justify-content:center}
+.inv li b{color:#fff}
+.inv .big{display:flex;gap:6px;margin-top:8px}
+.inv .big input{font-size:.85rem;text-align:left;padding:10px}
+.inv .big .b{width:auto;padding:10px 16px}
+.qr{background:#fff;border-radius:12px;padding:11px;width:190px;height:190px;display:flex;align-items:center;justify-content:center;color:#52525b;font-size:.75rem;text-align:center}
+.qr img,.qr canvas{width:168px!important;height:168px!important}
+.warnbox{border:1px solid rgba(249,115,22,.5);background:rgba(249,115,22,.08);color:#fed7aa;border-radius:10px;padding:10px 12px;font-size:.84rem;line-height:1.5;margin-bottom:14px}
+.warnbox a{color:#fdba74}
+@media(max-width:640px){.inv{grid-template-columns:minmax(0,1fr)}.qr{margin:0 auto}}
 .lnk{display:flex;gap:5px;margin-top:6px}.lnk input{font-size:.7rem;text-align:left;padding:6px}
 .tg{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);cursor:pointer;margin:4px 0}
 .tg input{accent-color:#22d3ee;width:15px;height:15px}
@@ -311,6 +327,7 @@ td.nm{font-weight:800;white-space:nowrap}
       </select>
     </label>
     <button class="nb" id="sndB" onclick="toggleSound()" title="Sound"></button>
+    <button class="nb invb" onclick="openInvite()" title="Link your players to this forge">Players<b id="invN">0</b></button>
     <button class="nb" onclick="openCodex()">Codex</button>
     <button class="nb" onclick="openArmory()">Armory <span id="armN"></span></button>
   </div>
@@ -330,16 +347,17 @@ td.nm{font-weight:800;white-space:nowrap}
         </div>
         <div class="sky" id="sky"></div>
       </div>
+      <div class="cd net" id="netC"><div class="ch">The Table <span id="netN" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)"></span></div><div id="netP"></div></div>
       <div class="cd"><div class="ch">Essence Resonance <span style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)">I / II / III at 3 / 5 / 7</span></div><div id="essP"></div></div>
       <div class="cd" id="act"></div>
       <div class="cd"><div class="ch">Bonds <span id="bondN" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)"></span></div><div id="bondP"></div></div>
-      <div class="cd net" id="netC" style="display:none"><div class="ch">The Table <span id="netN" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)"></span></div><div id="netP"></div></div>
       <div class="cd"><div class="ch">Forge Log</div><div class="lc" id="log"></div></div>
     </div>
   </div>
   <div class="rp"><canvas id="amb"></canvas><div class="ts" id="tbl"></div></div>
 </main>
 
+<div class="ov" id="invO"><div class="mo" style="max-width:720px"><div class="mh"><h3>Link your players</h3><button class="mx" onclick="closeO('invO')">Close</button></div><div class="mb" id="invB"></div></div></div>
 <div class="ov" id="askO"><div class="mo" style="max-width:440px"><div class="mb"><p id="askT" style="margin:0 0 14px;line-height:1.5"></p><div class="row"><button class="b" onclick="closeO('askO')">Cancel</button><button class="b pr" id="askY">Confirm</button></div></div></div></div>
 <div class="ov" id="cpO"><div class="mo" style="max-width:640px"><div class="mh"><h3 id="cpH">Copy</h3><button class="mx" onclick="closeO('cpO')">Close</button></div><div class="mb"><textarea id="cpT" style="width:100%;height:300px;background:#000;color:#e4e4e7;border:1px solid #33333a;border-radius:8px;padding:10px;font-family:ui-monospace,monospace;font-size:12px"></textarea><p class="hint">Select all and copy.</p></div></div></div>
 <div class="ov" id="resO"><div class="mo" id="resM" style="max-width:1060px"></div></div>
@@ -1718,9 +1736,14 @@ function feedRows(n){
 function renderNet(){
   if(VIEW!=='dm')return;
   var C=document.getElementById('netC');if(!C)return;
-  if(!NET.on){C.style.display='none';return}
-  C.style.display='';
   var ps=players(),h='';
+  var bn=document.getElementById('invN');if(bn)bn.textContent=ps.length;
+  if(document.getElementById('invO').classList.contains('vi'))renderInvite();
+  if(!NET.on){
+    document.getElementById('netN').textContent='not linked';
+    document.getElementById('netP').innerHTML='<div class="st"><i class="dot"></i>'+(HOSTED?'Connecting to the table…':'This copy runs from a file, so players cannot link to it.')+'</div><button class="b sm" onclick="openInvite()">How to link players</button>';
+    return;
+  }
   document.getElementById('netN').textContent=ps.length+' player'+(ps.length===1?'':'s');
   if(NET.owner===false)h+='<div class="hint" style="color:#fdba74">You are viewing the DM forge as a guest, so it is not broadcast. Players should open the player view.</div>';
   h+='<div class="st"><i class="dot'+(NET.conn?' on':'')+'"></i>'+(NET.conn?'Live: players see the forge and your calls':'Connecting…')+'</div>';
@@ -1728,8 +1751,36 @@ function renderNet(){
   h+='<label class="tg"><input type="checkbox" '+(NET.auto?'checked':'')+' onchange="setAuto(this.checked)">Apply a called roll automatically</label>';
   if(NET.inc&&!NET.auto)h+='<div class="inc"><b>'+esc(NET.inc.who)+'</b> answered your call: <b>'+(NET.inc.kind==='rhythm'?'+'+NET.inc.bonus:NET.inc.nat)+'</b><div class="row" style="margin:6px 0 0"><button class="b gd sm" onclick="applyNet()">Apply it</button><button class="b sm" onclick="NET.inc=null;renderNet()">Ignore</button></div></div>';
   h+='<div class="feed">'+feedRows(10)+'</div>'+encHtml();
-  h+='<div class="hint" style="margin:8px 0 0">Player page: '+(PLAYER_URL?'':'this page\'s link with <code>#player</code> on the end.')+'</div>'+(PLAYER_URL?'<div class="lnk"><input type="text" readonly value="'+esc(PLAYER_URL)+'" onclick="this.select()"><button class="nb" onclick="copyLink()">Copy</button></div>':'');
+  h+='<div class="row" style="margin:10px 0 0"><button class="b sm" style="border-color:#22d3ee;color:#a5f3fc" onclick="openInvite()">Link players: link, QR code and steps</button></div>';
   document.getElementById('netP').innerHTML=h;
+}
+var HOSTED=!!(window.claude&&typeof claude.use==='function');
+var FORGE_URL=PLAYER_URL.replace(/#.*$/,'');
+function openInvite(){renderInvite();document.getElementById('invO').classList.add('vi')}
+function renderInvite(){
+  var ps=players(),h='';
+  if(!HOSTED)h+='<div class="warnbox"><b>You opened the forge from a file.</b> A file on your computer cannot talk to other devices. To play with linked players, use the hosted forge: <a href="'+esc(FORGE_URL)+'" target="_blank" rel="noopener">'+esc(FORGE_URL)+'</a></div>';
+  else if(NET.owner===false)h+='<div class="warnbox">Only the forge\'s owner can run the DM screen. You will be taken to the player page.</div>';
+  h+='<div class="inv"><ol>';
+  h+='<li><b>Give each player access.</b> At the top right of this Claude page, press <b>Share</b> and add each player\'s email address. <b>Viewer</b> is enough. Players need a Claude account; a public link alone will not connect them.</li>';
+  h+='<li><b>Send them the player link</b>, or let them scan the code with a phone:<div class="big"><input type="text" readonly value="'+esc(PLAYER_URL)+'" onclick="this.select()"><button class="b pr" onclick="copyLink()">Copy link</button></div></li>';
+  h+='<li><b>They type their character\'s name.</b> It appears here and in the Table card on the left. From then on, every roll they make shows on your screen, and you can call them to roll for the forge, for initiative or for a group check.</li>';
+  h+='</ol><div><div class="qr" id="invQR">Loading QR code…</div></div></div>';
+  h+='<div class="fl" style="margin-top:6px">At the table now</div><div class="st"><i class="dot'+(NET.conn?' on':'')+'"></i>'+(!HOSTED?'Not linked (running from a file)':NET.conn?(ps.length?ps.length+' connected':'Live, waiting for players'):'Connecting…')+'</div><div class="pl">'+(ps.length?ps.map(function(p){return'<span>'+esc(str(p.presence.name,32)||'Unnamed player')+'</span>'}).join(''):'<span style="color:var(--dim)">No one yet</span>')+'</div>';
+  var box=document.getElementById('invB');
+  var keep=box.querySelector('#invQR');keep=keep&&keep.dataset.done?keep:null;
+  box.innerHTML=h;
+  if(keep)box.querySelector('#invQR').replaceWith(keep);else makeQR(box.querySelector('#invQR'),PLAYER_URL);
+}
+// QR code from a small library, loaded only when this window first opens.
+function makeQR(el,text){
+  if(window.QRCode){el.innerHTML='';try{new QRCode(el,{text:text,width:168,height:168,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){el.textContent='QR code unavailable: use the link.'}return}
+  if(makeQR.loading){makeQR.wait=[el,text];return}
+  makeQR.loading=true;makeQR.wait=[el,text];
+  var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  sc.onload=function(){var w=makeQR.wait;var cur=document.getElementById('invQR');makeQR(cur||w[0],w[1])};
+  sc.onerror=function(){var cur=document.getElementById('invQR');if(cur)cur.textContent='QR code unavailable here: use the link.'};
+  document.head.appendChild(sc);
 }
 function copyLink(){(navigator.clipboard?navigator.clipboard.writeText(PLAYER_URL):Promise.reject()).then(function(){toast('Player link copied')},function(){copyBox('Player link',PLAYER_URL)})}
 /* =====================================================================
