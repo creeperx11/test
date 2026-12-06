@@ -32,6 +32,20 @@ Two pages:
 - **Feel.** Dice animation, sparks, splash text and screen shake on big moments. Embers in the background are tinted by your dominant essence. Synthesised sound can be toggled off. Reduced-motion settings are respected.
 - **Codex** gains Fusions & Paradoxes, Signatures and a searchable Bonds tab.
 
+## No-login table
+
+Outside Claude's hosting, players join **without any account**: on a website such as GitHub Pages, or with the files opened straight from your computer.
+
+- **How it works:** the DM's forge shows a 5-character **table code**. Players open `Player.html` and type the code, or use the player link with the code built in. The forge connects to each player's browser directly (WebRTC, introduced by the free PeerJS service) and acts as the hub. Keep the forge open while you play.
+- **Same features:** calls, initiative, group rolls, the anvil view and players' own forges all work as on Claude's hosting.
+- **Who can join:** anyone with the code. "New code" in the Players window locks out the old one. A player cannot pose as the DM: the forge relays everything a player sends as a player.
+- **Internet needed:** the PeerJS service introduces the browsers to each other, so both sides need internet, even when the files are opened from your computer. A very strict network (some school or office networks) can block the connection.
+- **Claude's hosting is unchanged:** there, players still need a Claude account and an invite.
+
+Libraries bundled into the pages, both MIT licensed:
+- PeerJS 1.5.4 in `vendor/peerjs.min.js`, licence in `vendor/peerjs.LICENSE`.
+- qrcode-generator 1.4.4 in `vendor/qrcode.js`.
+
 ## Fifth pass: patrons, campaign DCs and a forge for every player
 
 - **Eleven patrons.** Six new spirits join the five:

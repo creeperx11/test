@@ -294,7 +294,7 @@ td.nm{font-weight:800;white-space:nowrap}
 .inv .big input{font-size:.85rem;text-align:left;padding:10px}
 .inv .big .b{width:auto;padding:10px 16px}
 .qr{background:#fff;border-radius:12px;padding:11px;width:190px;height:190px;display:flex;align-items:center;justify-content:center;color:#52525b;font-size:.75rem;text-align:center}
-.qr img,.qr canvas{width:168px!important;height:168px!important}
+.qr svg{width:168px;height:168px}
 .warnbox{border:1px solid rgba(249,115,22,.5);background:rgba(249,115,22,.08);color:#fed7aa;border-radius:10px;padding:10px 12px;font-size:.84rem;line-height:1.5;margin-bottom:14px}
 .warnbox a{color:#fdba74}
 @media(max-width:640px){.inv{grid-template-columns:minmax(0,1fr)}.qr{margin:0 auto}}
@@ -382,6 +382,8 @@ td.nm{font-weight:800;white-space:nowrap}
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 
+<script>/*__PEERJS__*/</script>
+<script>/*__QRCODE__*/</script>
 <script>
 var DATA=/*__FORGE_DATA__*/null;
 
@@ -1729,7 +1731,8 @@ function cleanRoll(r){
     total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,8)}):[],reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 async function netInit(){
-  if(!window.claude||typeof claude.use!=='function'){renderNet();return}
+  if(!window.claude||typeof claude.use!=='function'){startP2P();return}
+  NET.mode='claude';
   var room=null,user=null;
   try{room=await claude.use('room')}catch(e){}
   try{user=await claude.use('user')}catch(e){}
@@ -1737,16 +1740,13 @@ async function netInit(){
   if(user){try{NET.owner=await user.isOwner()}catch(e){NET.owner=null}}
   if(NET.owner===false&&!SOLO){toPlayer();return}
   if(!room){renderNet();return}
-  NET.on=true;
-  room.onConnection(function(c){NET.conn=c;renderNet()},function(){NET.conn=false;renderNet()});
-  room.onPeers(function(ch){NET.peers=ch.peers;netPeers(ch)},function(){NET.conn=false;renderNet()});
-  if(SOLO)soloPresence();else netPush(true);
+  NET.on=true;wireRoom(room);
   renderNet();
 }
 // Who is DM here? Only the artifact's owner (or anyone, offline) broadcasts forge state.
 function isDM(){return VIEW==='dm'&&!SOLO&&NET.owner!==false}
 function players(){return NET.peers.filter(function(p){return p.presence&&p.presence.role==='player'&&!p.sameTab})}
-function dmPeer(){var d=NET.peers.filter(function(p){return p.presence&&p.presence.role==='dm'&&p.presence.st});d.sort(function(a,b){return b.updatedAt-a.updatedAt});return d[0]||null}
+function dmPeer(){var d=NET.peers.filter(function(p){return p.presence&&p.presence.role==='dm'&&p.presence.st&&(NET.mode!=='p2p'||p.host)});d.sort(function(a,b){return b.updatedAt-a.updatedAt});return d[0]||null}
 function netPeers(ch){
   if(SOLO&&S.si===0&&!S.tierFromDm){var dp=NET.peers.filter(function(p){return p.presence&&p.presence.role==='dm'&&p.presence.st})[0];if(dp&&dp.presence.st.tier!=null){S.tier=num(dp.presence.st.tier,0,5);S.tierFromDm=1;render()}}
   NET.peers.forEach(function(p){
@@ -1877,12 +1877,13 @@ function renderNet(){
   if(document.getElementById('invO').classList.contains('vi'))renderInvite();
   if(!NET.on){
     document.getElementById('netN').textContent='not linked';
-    document.getElementById('netP').innerHTML='<div class="st"><i class="dot"></i>'+(HOSTED?'Connecting to the table…':'This copy runs from a file, so players cannot link to it.')+'</div><button class="b sm" onclick="openInvite()">How to link players</button>';
+    document.getElementById('netP').innerHTML='<div class="st"><i class="dot"></i>'+(HOSTED?'Connecting to the table…':'Players cannot connect: the connection library did not load.')+'</div><button class="b sm" onclick="openInvite()">How to link players</button>';
     return;
   }
   document.getElementById('netN').textContent=ps.length+' player'+(ps.length===1?'':'s');
   if(NET.owner===false)h+='<div class="hint" style="color:#fdba74">You are viewing the DM forge as a guest, so it is not broadcast. Players should open the player view.</div>';
-  h+='<div class="st"><i class="dot'+(NET.conn?' on':'')+'"></i>'+(NET.conn?'Live: players see the forge and your calls':'Connecting…')+'</div>';
+  if(NET.mode==='p2p')h+='<div class="st" style="font-size:.8rem">Table code <b style="font-family:ui-monospace,monospace;font-size:1.1rem;letter-spacing:3px;color:#a5f3fc">'+esc(NET.room.code)+'</b></div>';
+  h+='<div class="st"><i class="dot'+(NET.conn?' on':'')+'"></i>'+(NET.conn?'Live: players see the forge and your calls':NET.mode==='p2p'&&NET.room.err==='unavailable-id'?'This table is already open in another tab or window. Close it there, or make a new code.':NET.mode==='p2p'&&NET.room.err?'Cannot reach the connection service ('+esc(NET.room.err)+'). Check your internet.':'Connecting…')+'</div>';
   h+='<div class="pl">'+(ps.length?ps.map(function(p){return'<span>'+esc(str(p.presence.name,32)||'Unnamed player')+(p.presence.forging?' · forging':'')+'</span>'}).join(''):'<span style="color:var(--dim)">No one at the table yet</span>')+'</div>';
   h+='<label class="tg"><input type="checkbox" '+(NET.auto?'checked':'')+' onchange="setAuto(this.checked)">Apply a called roll automatically</label>';
   if(NET.inc&&!NET.auto)h+='<div class="inc"><b>'+esc(NET.inc.who)+'</b> answered your call: <b>'+(NET.inc.kind==='rhythm'?'+'+NET.inc.bonus:NET.inc.nat)+'</b><div class="row" style="margin:6px 0 0"><button class="b gd sm" onclick="applyNet()">Apply it</button><button class="b sm" onclick="NET.inc=null;renderNet()">Ignore</button></div></div>';
@@ -1905,10 +1906,93 @@ function renderSolo(){
   if(C.dataset.built)return;C.dataset.built='1';
   C.innerHTML='<div class="ch">Your own forge</div><div class="hint">You are forging your own item. When it awakens, the table sees it on the DM\'s screen.</div><div class="fl">Character</div><input type="text" maxlength="32" value="'+esc(soloName())+'" oninput="soloSetName(this.value)" placeholder="Your character\'s name"><div class="row" style="margin:8px 0 0"><button class="b sm" onclick="location.replace(\'Player.html\')">← Back to the table</button></div>';
 }
+
+/* =====================================================================
+   NO-LOGIN TABLE. Away from Claude's hosting (a website or a file on your
+   computer), players connect straight to the DM's browser over WebRTC,
+   introduced by the free PeerJS service. No accounts. The DM's forge is the
+   hub: it keeps everyone's presence and relays it, and it alone may speak as
+   the DM (whatever a player sends is relayed as role "player").
+   This object offers the same calls the page uses on Claude's hosting.
+   ===================================================================== */
+var PEER_PREFIX='dndforge-table-';
+var PEER_OPTS=window.FORGE_PEER_OPTS||{};
+var CODE_RE=/^[A-HJ-NP-Z2-9]{5}$/;
+function newCode(){var A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',c='';for(var i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
+function peerRoom(code,host){
+  var R={code:code,host:host,err:''},pres={},mine={},ph=[],ch=[],conns=[],conn=null,live=false,peer=null,dead=false,timer=null;
+  var hostId=PEER_PREFIX+code,me=host?hostId:'me';
+  function snap(){return Object.keys(pres).map(function(k){return{peer:k,by:null,isMe:k===me,sameTab:k===me,kind:'viewer',guest:false,host:k===hostId,presence:pres[k].p,updatedAt:pres[k].t}})}
+  function fire(){var ps=snap();ph.forEach(function(h){try{h({peers:ps,joined:[],left:[],updated:[]})}catch(e){}})}
+  function setLive(v){if(live===v)return;live=v;ch.forEach(function(h){try{h(v)}catch(e){}})}
+  function ok(m){try{return m&&typeof m==='object'&&!Array.isArray(m)&&JSON.stringify(m).length<12000}catch(e){return false}}
+  function send(c,m){try{if(c&&c.open)c.send(m)}catch(e){}}
+  function bcast(m,skip){conns.forEach(function(c){if(c!==skip)send(c,m)})}
+  function later(fn,ms){clearTimeout(timer);timer=setTimeout(function(){if(!dead)fn()},ms)}
+  function join(){
+    if(dead||!peer||peer.destroyed)return;
+    try{if(conn)conn.close()}catch(e){}
+    conn=peer.connect(hostId,{reliable:true});
+    var c=conn;
+    c.on('open',function(){if(c!==conn)return;R.err='';setLive(true);send(c,{t:'p',p:mine})});
+    c.on('data',function(m){if(c!==conn||!ok(m))return;
+      if(m.t==='all'&&m.pres&&typeof m.pres==='object'){var keep=pres[me];pres={};Object.keys(m.pres).slice(0,64).forEach(function(k){if(m.pres[k]&&typeof m.pres[k]==='object')pres[k]={p:m.pres[k],t:Date.now()}});if(keep)pres[me]=keep}
+      else if(m.t==='p'&&typeof m.k==='string'&&m.p&&typeof m.p==='object'){if(m.k!==me)pres[m.k]={p:m.p,t:Date.now()}}
+      else if(m.t==='left'&&typeof m.k==='string'&&m.k!==me)delete pres[m.k];
+      fire()});
+    c.on('close',function(){if(c!==conn)return;setLive(false);Object.keys(pres).forEach(function(k){if(k!==me)delete pres[k]});fire();later(join,3000)});
+    c.on('error',function(){});
+    setTimeout(function(){if(c===conn&&!live&&!dead){R.err=R.err||'no-host';fire();setLive(false);later(join,4000)}},8000);
+  }
+  function start(){
+    if(typeof Peer!=='function'){R.err='nolib';return}
+    try{peer=host?new Peer(hostId,PEER_OPTS):new Peer(PEER_OPTS)}catch(e){R.err='nolib';return}
+    peer.on('open',function(id){R.err='';if(host){setLive(true);fire()}else{if(pres[me]){pres[id]=pres[me];delete pres[me]}me=id;join()}});
+    peer.on('error',function(e){var t=e&&e.type||'error';R.err=t;
+      if(!host&&t==='peer-unavailable'){setLive(false);fire();later(join,4000);return}
+      if(t==='unavailable-id'||t==='invalid-id'){setLive(false);fire();return}
+      setLive(false);fire();
+      if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')later(function(){try{peer.reconnect()}catch(x){}},4000)});
+    peer.on('disconnected',function(){if(dead)return;later(function(){try{peer.reconnect()}catch(x){}},3000)});
+    if(host)peer.on('connection',function(c){
+      c.on('open',function(){if(conns.length>=24){c.close();return}conns.push(c);var all={};Object.keys(pres).forEach(function(k){all[k]=pres[k].p});send(c,{t:'all',pres:all})});
+      c.on('data',function(m){if(!ok(m)||m.t!=='p'||!m.p||typeof m.p!=='object')return;var p=Object.assign({},m.p,{role:'player'});pres[c.peer]={p:p,t:Date.now()};bcast({t:'p',k:c.peer,p:p});fire()});
+      c.on('close',function(){conns=conns.filter(function(x){return x!==c});delete pres[c.peer];bcast({t:'left',k:c.peer});fire()});
+      c.on('error',function(){});
+    });
+  }
+  R.presence=function(patch){mine=Object.assign({},mine,patch);Object.keys(mine).forEach(function(k){if(mine[k]===null)delete mine[k]});pres[me]={p:mine,t:Date.now()};if(host)bcast({t:'p',k:me,p:mine});else send(conn,{t:'p',p:mine});fire();return Promise.resolve()};
+  R.onPeers=function(h){ph.push(h);setTimeout(fire,0);return function(){}};
+  R.onConnection=function(h){ch.push(h);setTimeout(function(){h(live)},0);return function(){}};
+  R.connected=function(){return live};
+  R.leave=function(){dead=true;clearTimeout(timer);try{peer&&peer.destroy()}catch(e){}};
+  start();return R;
+}
+
+function tableCode(){var c='';try{c=localStorage.getItem('grandforge.code')||''}catch(e){}if(!CODE_RE.test(c)){c=newCode();try{localStorage.setItem('grandforge.code',c)}catch(e){}}return c}
+function joinCode(){var c='';try{c=localStorage.getItem('grandforge.join')||''}catch(e){}return CODE_RE.test(c)?c:''}
+function wireRoom(room){
+  room.onConnection(function(c){NET.conn=c;renderNet()},function(){NET.conn=false;renderNet()});
+  room.onPeers(function(ch){NET.peers=ch.peers;netPeers(ch)},function(){NET.conn=false;renderNet()});
+  if(SOLO)soloPresence();else netPush(true);
+}
+function startP2P(){
+  if(NET.room&&NET.room.leave)NET.room.leave();
+  NET.mode='p2p';NET.owner=SOLO?false:true;NET.peers=[];NET.last='';
+  var code=SOLO?joinCode():tableCode();
+  if(!code){NET.on=false;renderNet();return}
+  NET.room=peerRoom(code,!SOLO);NET.on=true;wireRoom(NET.room);renderNet();
+}
+function newTable(ok){
+  if(!ok){askConfirm('Make a new table code? Players on the old code are disconnected and need the new one.',function(){newTable(true)});return}
+  var c=newCode();try{localStorage.setItem('grandforge.code',c)}catch(e){}startP2P();if(document.getElementById('invO').classList.contains('vi'))renderInvite();toast('New table code: '+c);
+}
+function playerLink(){if(NET.mode!=='p2p')return PLAYER_URL;if(!/^https?:$/.test(location.protocol))return'';return location.href.replace(/#.*$/,'').replace(/[^\/]*$/,'')+'Player.html#'+NET.room.code}
 var HOSTED=!!(window.claude&&typeof claude.use==='function');
 var FORGE_URL=PLAYER_URL.replace(/#.*$/,'');
 function openInvite(){renderInvite();document.getElementById('invO').classList.add('vi')}
 function renderInvite(){
+  if(NET.mode==='p2p'){renderInviteP2P();return}
   var ps=players(),h='';
   if(!HOSTED)h+='<div class="warnbox"><b>You opened the forge from a file.</b> A file on your computer cannot talk to other devices. To play with linked players, use the hosted forge: <a href="'+esc(FORGE_URL)+'" target="_blank" rel="noopener">'+esc(FORGE_URL)+'</a></div>';
   else if(NET.owner===false)h+='<div class="warnbox">Only the forge\'s owner can run the DM screen. You will be taken to the player page.</div>';
@@ -1923,15 +2007,25 @@ function renderInvite(){
   box.innerHTML=h;
   if(keep)box.querySelector('#invQR').replaceWith(keep);else makeQR(box.querySelector('#invQR'),PLAYER_URL);
 }
-// QR code from a small library, loaded only when this window first opens.
+function renderInviteP2P(){
+  var ps=players(),link=playerLink(),h='';
+  h+='<div class="inv"><ol>';
+  h+='<li><b>Your table code</b><div style="font-family:ui-monospace,monospace;font-size:2.4rem;letter-spacing:10px;color:#a5f3fc;margin:4px 0">'+esc(NET.room.code)+'</div>Players need <b>no account</b>. Anyone with the code can join, so share it only with your table. <button class="nb" onclick="newTable()">New code</button></li>';
+  if(link)h+='<li><b>Send them the player link</b> (the code is built in), or let them scan the code:<div class="big"><input type="text" readonly value="'+esc(link)+'" onclick="this.select()"><button class="b pr" onclick="copyText(playerLink(),\'Player link\')">Copy link</button></div></li>';
+  else h+='<li><b>Give them the player page.</b> You opened the forge from a file, so there is no web address to send. Send each player the <b>Player.html</b> file (from the same folder); they open it and type the code. Putting both files on a website (for example GitHub Pages) gives you a link instead.</li>';
+  h+='<li><b>They type their character\'s name.</b> It appears here and in the Table card. Keep this forge open while you play: it is the table, and players drop off if you close it.</li>';
+  h+='</ol><div><div class="qr" id="invQR">'+(link?'Loading QR code…':'No link to show: send the Player.html file and the code.')+'</div></div></div>';
+  h+='<div class="fl" style="margin-top:6px">At the table now</div><div class="st"><i class="dot'+(NET.conn?' on':'')+'"></i>'+(NET.conn?(ps.length?ps.length+' connected':'Live, waiting for players'):'Connecting…')+'</div><div class="pl">'+(ps.length?ps.map(function(p){return'<span>'+esc(str(p.presence.name,32)||'Unnamed player')+'</span>'}).join(''):'<span style="color:var(--dim)">No one yet</span>')+'</div>';
+  var box=document.getElementById('invB');var keep=box.querySelector('#invQR');keep=keep&&keep.dataset.done&&keep.dataset.for===link?keep:null;
+  box.innerHTML=h;
+  if(!link)return;
+  if(keep)box.querySelector('#invQR').replaceWith(keep);else{var q=box.querySelector('#invQR');q.dataset.for=link;makeQR(q,link)}
+}
+function copyText(t,what){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast(what+' copied')},function(){copyBox(what,t)})}
+// QR code, drawn by the bundled qrcode-generator library (no download needed).
 function makeQR(el,text){
-  if(window.QRCode){el.innerHTML='';try{new QRCode(el,{text:text,width:168,height:168,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){el.textContent='QR code unavailable: use the link.'}return}
-  if(makeQR.loading){makeQR.wait=[el,text];return}
-  makeQR.loading=true;makeQR.wait=[el,text];
-  var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
-  sc.onload=function(){var w=makeQR.wait;var cur=document.getElementById('invQR');makeQR(cur||w[0],w[1])};
-  sc.onerror=function(){var cur=document.getElementById('invQR');if(cur)cur.textContent='QR code unavailable here: use the link.'};
-  document.head.appendChild(sc);
+  try{var q=qrcode(0,'M');q.addData(text);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});el.dataset.done='1'}
+  catch(e){el.textContent='QR code unavailable: use the link.'}
 }
 function copyLink(){(navigator.clipboard?navigator.clipboard.writeText(PLAYER_URL):Promise.reject()).then(function(){toast('Player link copied')},function(){copyBox('Player link',PLAYER_URL)})}
 /* =====================================================================

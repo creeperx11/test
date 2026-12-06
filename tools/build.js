@@ -419,9 +419,15 @@ if (report) {
 
 const tpl = fs.readFileSync(path.join(ROOT, 'src', 'app.html'), 'utf8');
 const data = JSON.stringify(forges).replace(/</g, '\\u003c');
-const outHtml = tpl.replace('/*__FORGE_DATA__*/null', data);
+// PeerJS (MIT, see vendor/peerjs.LICENSE) powers the no-login table; it is inlined so neither page needs a download.
+const PEERJS = '/*! PeerJS 1.5.4, MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com */\n' +
+  fs.readFileSync(path.join(ROOT, 'vendor', 'peerjs.min.js'), 'utf8').replace(/\/\/# sourceMappingURL=\S+\s*$/, '');
+const inlinePeer = (html) => html.replace('/*__PEERJS__*/', () => PEERJS);
+// qrcode-generator (MIT, Kazuhiko Arase) draws the invite QR code on the DM's page.
+const QRCODE = fs.readFileSync(path.join(ROOT, 'vendor', 'qrcode.js'), 'utf8');
+const outHtml = inlinePeer(tpl.replace('/*__FORGE_DATA__*/null', () => data)).replace('/*__QRCODE__*/', () => QRCODE);
 fs.writeFileSync(path.join(ROOT, 'GrandForge.html'), outHtml);
-// The player page needs no forge tables: it hears the forge live, so it is copied as is.
-fs.copyFileSync(path.join(ROOT, 'src', 'player.html'), path.join(ROOT, 'Player.html'));
+// The player page needs no forge tables: it hears the forge live.
+fs.writeFileSync(path.join(ROOT, 'Player.html'), inlinePeer(fs.readFileSync(path.join(ROOT, 'src', 'player.html'), 'utf8')));
 console.log('Wrote Player.html (' + Math.round(fs.statSync(path.join(ROOT, 'Player.html')).size / 1024) + ' KB)');
 console.log('Wrote GrandForge.html (' + Math.round(outHtml.length / 1024) + ' KB)');
