@@ -44,6 +44,9 @@ Players roll on their own phones or laptops, and the rolls land on the DM's scre
   - A "Table" card showing who is connected and a live roll feed.
   - Call buttons on every check, event and Awakening, aimed at any player or a named one.
   - Called rolls are applied automatically (toggleable), with the player's name splashed on screen.
+- **Player-only:** anyone other than you who opens the link lands on the player site automatically, so players never see the DM forge.
+- **Encounters:** "Call initiative" asks every player at once and builds the turn order. You can add monsters and NPCs, step through turns and rounds, and the active player's page lights up with "It's your turn". "Group roll" collects a Perception check, Dex save or similar from everyone and ranks the results.
+- **Saved rolls:** players save their common rolls (`1d8+3`, `2d6+1d4+2`) and roll them with one tap. Their page also shows session stats: roll count, natural 20s and 1s, and average d20.
 - **Offline copy:** `GrandForge.html` still works offline. Add `#player` to its address for a local dice roller.
 
 ## Third pass: the Living Forge

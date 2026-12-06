@@ -329,6 +329,27 @@ body.player #plv{display:block}
 .reveal{margin-top:12px;border-radius:12px;padding:14px;text-align:center;border:1px solid}
 .reveal .t{font-family:Georgia,serif;font-size:1.7rem;letter-spacing:3px}
 .reveal .n{font-family:Georgia,serif;font-style:italic;margin-top:4px}
+.enc{margin-top:10px;border-top:1px solid #26262c;padding-top:10px}
+.enc .row{margin:6px 0 0}
+.ini{list-style:none;margin:6px 0 0;padding:0}
+.ini li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;font-size:.8rem;border:1px solid transparent}
+.ini li b{font-family:ui-monospace,monospace;min-width:26px;text-align:right}
+.ini li.now{border-color:var(--gold);background:rgba(251,191,36,.1);box-shadow:0 0 14px -6px var(--gold)}
+.ini li.npc span{color:#fca5a5}
+.ini li .x{margin-left:auto;background:none;border:none;color:var(--dim);cursor:pointer;font-size:.9rem}
+.ans{font-size:.74rem;color:var(--muted);margin-top:4px}
+.ans b{color:var(--text)}
+.mac{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.mac span{display:inline-flex;align-items:center;border:1px solid #3f3f46;border-radius:999px;overflow:hidden;background:#000}
+.mac span button{background:none;border:none;color:var(--text);padding:8px 12px;cursor:pointer;font-weight:700;font-size:.82rem;min-height:40px}
+.mac span button small{color:var(--dim);font-family:ui-monospace,monospace;margin-left:6px;font-weight:400}
+.mac span button.x{color:var(--dim);padding:8px 10px;border-left:1px solid #27272a}
+.madd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto;gap:6px}
+.madd input{font-size:16px;text-align:left;font-family:inherit;padding:8px 10px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid #26262c}
+.stats b{color:var(--text);font-family:ui-monospace,monospace}
+.turn{border-color:var(--gold);box-shadow:0 0 40px -10px var(--gold)}
+.turn .big{color:#fde68a}
 .offl{border:1px dashed #44444c;border-radius:10px;padding:10px 12px;color:var(--muted);font-size:.82rem;line-height:1.5;margin-bottom:16px}
 @media(max-width:860px){.pwrap{grid-template-columns:minmax(0,1fr)}.dice6{grid-template-columns:repeat(4,minmax(0,1fr))}.pname{margin-left:0;width:100%}.pname input{flex:1;width:auto}}
 @media(max-width:900px){body{overflow:auto;height:auto}main{flex-direction:column;overflow:visible}.lp{width:100%;min-width:0;border-right:none;order:2}.lps{overflow:visible}.rp{order:1;max-height:62vh}.ibd{flex-direction:column;overflow:auto}.il,.ir{overflow:visible}.it{font-size:1.6rem}.navr{margin-left:0}.ih{flex-direction:column}#splash .sp{font-size:2.4rem}}
@@ -393,9 +414,14 @@ body.player #plv{display:block}
         </div>
         <div class="prow"><div style="flex:1"><div class="fl">What is it for? (optional)</div><input type="text" id="pLabel" maxlength="48" placeholder="Attack, Stealth, Fireball damage…" style="text-align:left;font-size:16px;font-family:inherit"></div><button class="b pr" style="flex:0 0 160px" onclick="plRoll()">Roll</button></div>
         <div id="pRes"></div>
+        <div class="fl" style="margin-top:14px">Saved rolls</div>
+        <div class="mac" id="pMac"></div>
+        <div class="madd"><input type="text" id="mName" maxlength="24" placeholder="Name, e.g. Longsword"><input type="text" id="mExpr" maxlength="24" placeholder="Dice, e.g. 1d8+3"><button class="b sm" style="width:auto;padding:8px 14px" onclick="macAdd()">Save</button></div>
+        <div class="stats" id="pStats"></div>
       </div>
     </div>
     <div>
+      <div class="pcard" id="pInit" style="display:none"></div>
       <div class="pcard" id="pAnvil"></div>
       <div class="pcard"><h3>Table rolls</h3><div class="feed" id="pFeed" style="max-height:420px"></div></div>
     </div>
@@ -1625,6 +1651,7 @@ function sfx(k,x){
    ===================================================================== */
 var VIEW=location.hash==='#player'?'player':'dm';
 var PLAYER_URL='https://claude.ai/artifact/F9zJYw2Eyw1FTsMFVzVRCV#player';
+var ENC={grp:null,ans:{},init:[],turn:0,round:1};
 var NET={room:null,user:null,on:false,conn:false,owner:null,peers:[],feed:[],seen:{},req:null,auto:true,last:'',boot:Date.now()};
 try{NET.auto=localStorage.getItem('grandforge.auto')!=='off'}catch(e){}
 function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
@@ -1633,8 +1660,8 @@ function num(v,a,b){v=Math.round(+v);return isFinite(v)?clamp(v,a,b):a}
 function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
-  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm'].indexOf(r.kind)>=0?r.kind:'free',label:str(r.label,48),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
-    total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,8)}):[],reqId:str(r.reqId,24),ts:num(r.ts,0,9e15)};
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group'].indexOf(r.kind)>=0?r.kind:'free',label:str(r.label,48),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+    total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,8)}):[],reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 async function netInit(){
   if(!window.claude||typeof claude.use!=='function'){renderNet();return}
@@ -1643,6 +1670,7 @@ async function netInit(){
   try{user=await claude.use('user')}catch(e){}
   NET.room=room;NET.user=user;
   if(user){try{NET.owner=await user.isOwner()}catch(e){NET.owner=null}}
+  if(VIEW==='dm'&&NET.owner===false){VIEW='player';plInit()}
   if(!room){renderNet();return}
   NET.on=true;
   room.onConnection(function(c){NET.conn=c;renderNet()},function(){NET.conn=false;renderNet()});
@@ -1680,7 +1708,7 @@ function tableState(){
 }
 function netPush(force){
   if(!NET.room||!isDM())return;
-  var pres={role:'dm',st:tableState(),req:NET.req};
+  var pres={role:'dm',st:tableState(),req:NET.req,grp:ENC.grp,init:{order:ENC.init.slice(0,24).map(function(x){return{n:x.n,t:x.t,npc:!!x.npc}}),turn:ENC.turn,round:ENC.round}};
   var j=JSON.stringify(pres);if(!force&&j===NET.last)return;NET.last=j;
   NET.room.presence(pres).catch(function(){});
 }
@@ -1707,6 +1735,13 @@ function askRoll(kind){
 }
 function cancelAsk(){NET.req=null;render()}
 function dmGotRoll(r){
+  if(ENC.grp&&r.reqId===ENC.grp.id){
+    ENC.ans[r.who]={t:r.total,nat:r.nat};
+    if(ENC.grp.kind==='init'){ENC.init=ENC.init.filter(function(x){return x.n!==r.who});ENC.init.push({n:r.who,t:r.total});sortInit()}
+    lg('⚄ '+r.who+' — '+ENC.grp.label+': '+r.total,'au');sfx(r.nat===20?'myth':'chime');toast(r.who+': '+ENC.grp.label+' '+r.total);
+    if(r.nat===20)splash('Natural 20',ESS.radiant.c,r.who);
+    render();return;
+  }
   var q=NET.req,match=q&&r.reqId===q.id;
   var txt=r.kind==='rhythm'?'Hammer Rhythm +'+r.bonus:(r.label||('d'+r.die))+': '+r.total;
   lg('⚄ '+r.who+' — '+txt+(r.res.length>1?' ['+r.res.join(', ')+']':''),'au');
@@ -1729,12 +1764,40 @@ function applyNet(){
   else if(q.kind==='event'){if(S.res[st.id]){render();return}setTimeout(function(){applyEvent(clamp(r.nat,1,10))},RM?0:500)}
   else if(q.kind==='awaken'){setTimeout(function(){save();awaken(clamp(r.nat,1,20))},RM?0:500)}
 }
+function sortInit(){var cur2=ENC.init[ENC.turn];ENC.init.sort(function(a,b){return b.t-a.t||(a.npc?1:0)-(b.npc?1:0)});ENC.turn=cur2?Math.max(0,ENC.init.indexOf(cur2)):0}
+function callGroup(kind){
+  var lb=kind==='init'?'Initiative':str((document.getElementById('gLab')||{}).value,40)||'Group check';
+  ENC.grp={id:rid(),kind:kind,label:lb,ts:Date.now()};ENC.ans={};
+  if(kind==='init'){ENC.init=ENC.init.filter(function(x){return x.npc});ENC.turn=0;ENC.round=1;sortInit()}
+  lg('Called everyone: '+lb,'au');sfx('chime');render();
+}
+function endGroup(){ENC.grp=null;render()}
+function addNpc(){var n=str(document.getElementById('npcN').value,24),t=num(document.getElementById('npcT').value,-20,60);if(!n){toast('Name the creature',true);return}ENC.init=ENC.init.filter(function(x){return x.n!==n});ENC.init.push({n:n,t:t,npc:true});sortInit();render()}
+function rmInit(i){var c=ENC.init[ENC.turn];ENC.init.splice(i,1);ENC.turn=c?Math.max(0,ENC.init.indexOf(c)):0;if(ENC.turn>=ENC.init.length)ENC.turn=0;render()}
+function nextTurn(){if(!ENC.init.length)return;ENC.turn++;if(ENC.turn>=ENC.init.length){ENC.turn=0;ENC.round++}var c=ENC.init[ENC.turn];lg('Round '+ENC.round+': '+c.n+'\'s turn','au');sfx('tick');render()}
+function clearInit(){ENC.init=[];ENC.turn=0;ENC.round=1;if(ENC.grp&&ENC.grp.kind==='init')ENC.grp=null;render()}
+function encHtml(){
+  var h='<div class="enc"><div class="fl">Encounter</div>';
+  if(ENC.grp){
+    var names=Object.keys(ENC.ans);
+    h+='<div class="pend"><i class="dot wait"></i>Everyone rolling: <b>'+esc(ENC.grp.label)+'</b> ('+names.length+'/'+players().length+')</div>';
+    if(ENC.grp.kind!=='init'&&names.length)h+='<div class="ans">'+names.sort(function(a,b){return ENC.ans[b].t-ENC.ans[a].t}).map(function(n){return'<b>'+esc(n)+'</b> '+ENC.ans[n].t}).join(' · ')+'</div>';
+    h+='<div class="row"><button class="b sm" onclick="endGroup()">Close the call</button></div>';
+  }else{
+    h+='<div class="row"><button class="b sm" onclick="callGroup(\'init\')">Call initiative</button></div><div class="row"><input type="text" id="gLab" maxlength="40" placeholder="Perception, Dex save…" style="font-size:.8rem;text-align:left;padding:6px"><button class="b sm" style="flex:0 0 auto;width:auto" onclick="callGroup(\'check\')">Group roll</button></div>';
+  }
+  if(ENC.init.length){
+    h+='<div class="fl" style="margin-top:10px">Initiative · round '+ENC.round+'</div><ul class="ini">'+ENC.init.map(function(x,i){return'<li class="'+(i===ENC.turn?'now ':'')+(x.npc?'npc':'')+'"><b>'+x.t+'</b><span>'+esc(x.n)+'</span><button class="x" onclick="rmInit('+i+')" aria-label="Remove">×</button></li>'}).join('')+'</ul><div class="row"><button class="b gd sm" onclick="nextTurn()">Next turn</button><button class="b sm" onclick="clearInit()">End encounter</button></div>';
+  }
+  h+='<div class="row"><input type="text" id="npcN" maxlength="24" placeholder="Monster or NPC" style="font-size:.8rem;text-align:left;padding:6px"><input type="number" id="npcT" placeholder="Init" style="flex:0 0 64px;font-size:.8rem;padding:6px"><button class="b sm" style="flex:0 0 auto;width:auto" onclick="addNpc()">Add</button></div>';
+  return h+'</div>';
+}
 function setAuto(v){NET.auto=v;try{localStorage.setItem('grandforge.auto',v?'on':'off')}catch(e){}renderNet()}
 function feedRows(n){
   if(!NET.feed.length)return'<div class="empty">No rolls yet.</div>';
   return NET.feed.slice(0,n).map(function(r){
     var c=r.die===20&&r.kind!=='rhythm'?(r.nat===20?' c20':r.nat===1?' c1':''):'';
-    var dd=r.kind==='rhythm'?(r.hits||[]).join(' · '):(r.res.length>1||r.mod?r.res.length+'d'+r.die+(r.mode?' '+r.mode:'')+' ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:''):'d'+r.die);
+    var dd=r.e?r.e+' ['+r.res.join(', ')+']':r.kind==='rhythm'?(r.hits||[]).join(' · '):(r.res.length>1||r.mod?r.res.length+'d'+r.die+(r.mode?' '+r.mode:'')+' ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:''):'d'+r.die);
     return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot'+c+'">'+(r.kind==='rhythm'?'+'+r.bonus:r.total)+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+esc(r.label||'Roll')+'</span><div class="dd2">'+esc(dd)+'</div></div></div>';
   }).join('');
 }
@@ -1750,14 +1813,43 @@ function renderNet(){
   h+='<div class="pl">'+(ps.length?ps.map(function(p){return'<span>'+esc(str(p.presence.name,32)||'Unnamed player')+'</span>'}).join(''):'<span style="color:var(--dim)">No one at the table yet</span>')+'</div>';
   h+='<label class="tg"><input type="checkbox" '+(NET.auto?'checked':'')+' onchange="setAuto(this.checked)">Apply a called roll automatically</label>';
   if(NET.inc&&!NET.auto)h+='<div class="inc"><b>'+esc(NET.inc.who)+'</b> answered your call: <b>'+(NET.inc.kind==='rhythm'?'+'+NET.inc.bonus:NET.inc.nat)+'</b><div class="row" style="margin:6px 0 0"><button class="b gd sm" onclick="applyNet()">Apply it</button><button class="b sm" onclick="NET.inc=null;renderNet()">Ignore</button></div></div>';
-  h+='<div class="feed">'+feedRows(10)+'</div>';
+  h+='<div class="feed">'+feedRows(10)+'</div>'+encHtml();
   h+='<div class="hint" style="margin:8px 0 0">Player page: '+(PLAYER_URL?'':'this page\'s link with <code>#player</code> on the end.')+'</div>'+(PLAYER_URL?'<div class="lnk"><input type="text" readonly value="'+esc(PLAYER_URL)+'" onclick="this.select()"><button class="nb" onclick="copyLink()">Copy</button></div>':'');
   document.getElementById('netP').innerHTML=h;
 }
 function copyLink(){(navigator.clipboard?navigator.clipboard.writeText(PLAYER_URL):Promise.reject()).then(function(){toast('Player link copied')},function(){copyBox('Player link',PLAYER_URL)})}
 /* ---------- Player side ---------- */
-var PL={die:20,count:1,mod:0,mode:'',name:'',rolls:[],answered:{},last:null,itemSeen:''};
-try{PL.name=localStorage.getItem('grandforge.pname')||'';PL.mod=+localStorage.getItem('grandforge.pmod')||0}catch(e){}
+var PL={die:20,count:1,mod:0,mode:'',name:'',rolls:[],answered:{},last:null,itemSeen:'',mac:[],hist:[],myTurn:''};
+try{PL.name=localStorage.getItem('grandforge.pname')||'';PL.mod=+localStorage.getItem('grandforge.pmod')||0;PL.mac=JSON.parse(localStorage.getItem('grandforge.pmac')||'[]').slice(0,16)}catch(e){}
+// Dice expressions: "1d8+3", "2d6+1d4+2", "d20-1".
+function parseExpr(t){
+  t=String(t||'').toLowerCase().replace(/\s+/g,'');if(!t||t.length>24)return null;
+  var terms=t.match(/[+-]?[^+-]+/g),out=[],k=0;if(!terms)return null;
+  for(var i=0;i<terms.length;i++){
+    var x=terms[i],sg=x[0]==='-'?-1:1;x=x.replace(/^[+-]/,'');
+    var m=x.match(/^(\d*)d(\d+)$/);
+    if(m){var n=m[1]?+m[1]:1,dd=+m[2];if(n<1||n>20||dd<2||dd>100)return null;out.push({n:n,d:dd,s:sg})}
+    else if(/^\d+$/.test(x)){k+=sg*+x}else return null;
+  }
+  if(!out.length)return null;return{dice:out,k:clamp(k,-50,50)};
+}
+function macSave(){try{localStorage.setItem('grandforge.pmac',JSON.stringify(PL.mac))}catch(e){}}
+function macAdd(){
+  var n=str(document.getElementById('mName').value,24),e=str(document.getElementById('mExpr').value,24);
+  if(!parseExpr(e)){toast('Use dice like 1d8+3 or 2d6+1d4',true);return}
+  PL.mac=PL.mac.filter(function(x){return x.n!==(n||e)});PL.mac.push({n:n||e,e:e});PL.mac=PL.mac.slice(-16);macSave();
+  document.getElementById('mName').value='';document.getElementById('mExpr').value='';plRender();
+}
+function macDel(i){PL.mac.splice(i,1);macSave();plRender()}
+function macRoll(i){
+  var m=PL.mac[i],P=m&&parseExpr(m.e);if(!P)return;
+  showDice(P.dice[0].d,function(first){
+    var res=[],sum=0,firstUsed=false;
+    P.dice.forEach(function(t){for(var j=0;j<t.n;j++){var v=!firstUsed?first:d(t.d);firstUsed=true;res.push(v);sum+=t.s*v}});
+    var nat=res[0];plFx(P.dice[0].d,nat);
+    plSend({kind:'free',label:m.n,e:m.e,die:P.dice[0].d,res:res.slice(0,10),nat:nat,mod:P.k,total:sum+P.k});
+  });
+}
 var DIE_SVG={4:'<polygon points="12,2 22,21 2,21"/>',6:'<rect x="3" y="3" width="18" height="18" rx="3"/>',8:'<polygon points="12,1 23,12 12,23 1,12"/>',10:'<polygon points="12,1 22,9 18,22 6,22 2,9"/>',12:'<polygon points="12,1 21,6 23,15 17,23 7,23 1,15 3,6"/>',20:'<polygon points="12,1 22,6.5 22,17.5 12,23 2,17.5 2,6.5"/><polygon points="12,6 18,16 6,16" fill="none"/>',100:'<circle cx="8" cy="12" r="6"/><circle cx="17" cy="12" r="6"/>'};
 function plInit(){
   document.body.classList.add('player');
@@ -1774,7 +1866,7 @@ function plDie(n){PL.die=n;if(n!==20)PL.mode='';plRender()}
 function plMode(m){PL.mode=PL.mode===m?'':m;plRender()}
 function plSend(r){
   r.id=rid();r.ts=Date.now();
-  PL.rolls.push(r);PL.rolls=PL.rolls.slice(-6);PL.last=r;
+  PL.rolls.push(r);PL.rolls=PL.rolls.slice(-6);PL.last=r;PL.hist.push(r);
   plPresence();
   if(!NET.room){var x=cleanRoll(r);x.who=PL.name||'You';x.mine=true;x.got=Date.now();NET.feed.unshift(x);NET.feed=NET.feed.slice(0,40)}
   plRender();
@@ -1794,6 +1886,12 @@ function plFx(die,nat){
   if(die===20&&nat===20){splash('Natural 20','#fbbf24','');sparks(1.6,'#fbbf24');sfx('myth')}
   else if(die===20&&nat===1){splash('Natural 1','#ef4444','');shake(1);sfx('fail')}
   else{sparks(.35,'#f97316');sfx('clang',.5)}
+}
+function plGroup(){
+  var dm=dmPeer(),g=dm&&dm.presence.grp;if(!g)return;
+  var id=str(g.id,24),label=str(g.label,40),mod=num((document.getElementById('gMod')||{}).value,-50,50);
+  PL.answered[id]=1;
+  showDice(20,function(n){plFx(20,n);plSend({kind:'group',label:label,die:20,res:[n],nat:n,mod:mod,total:n+mod,reqId:id})});
 }
 function plAnswer(){
   var dm=dmPeer(),q=dm&&dm.presence.req;if(!q)return;
@@ -1830,7 +1928,15 @@ function plRender(){
   // the call
   var dm=dmPeer(),q=dm&&dm.presence.req,call=document.getElementById('pCall'),ch='';
   var mine=q&&(!q.to||str(q.to,32)===PL.name)&&!PL.answered[str(q.id,24)];
-  if(mine){
+  var g=dm&&dm.presence.grp,gMine=g&&!PL.answered[str(g.id,24)];
+  var ini=dm&&dm.presence.init,ord=ini&&Array.isArray(ini.order)?ini.order.slice(0,24):[],tn=ini?num(ini.turn,0,23):0;
+  var myTurn=ord.length&&ord[tn]&&!ord[tn].npc&&PL.name&&str(ord[tn].n,24)===PL.name;
+  if(gMine){
+    call.className='pcard call';
+    var gk=str(g.kind,8),gl=str(g.label,40);
+    ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">The DM calls on everyone</div><div class="big">'+esc(gk==='init'?'Roll initiative!':gl)+'</div><div class="sub">'+(gk==='init'?'Roll a d20 and add your initiative bonus.':'Roll a d20 and add your modifier.')+'</div><div class="callrow"><div><div class="fl">'+(gk==='init'?'Initiative bonus':'Your modifier')+'</div><input type="number" id="gMod" value="'+PL.mod+'"></div><button class="b pr" onclick="plGroup()">Roll the d20</button></div>';
+    if(call.dataset.q!==str(g.id,24)){call.dataset.q=str(g.id,24);sfx('chime')}
+  }else if(mine){
     var k=str(q.kind,10);
     call.className='pcard call';
     ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">The forge calls on you</div><div class="big">'+esc(str(q.label,48))+'</div>';
@@ -1839,11 +1945,25 @@ function plRender(){
     else if(k==='event')ch+='<div class="sub">The metal is cooling. Roll a d10 for what happens next.</div><div class="callrow"><button class="b pr" onclick="plAnswer()">Roll the d10</button></div>';
     else ch+='<div class="sub">The moment of truth. Roll the d20 that wakes the item'+(q.adv?' (Loaded Die: 2d20, keep the higher)':'')+'.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">Roll for the Awakening</button></div>';
     if(!call.dataset.q||call.dataset.q!==str(q.id,24)){call.dataset.q=str(q.id,24);sfx('chime')}
+  }else if(myTurn){
+    call.className='pcard call turn';
+    ch='<div class="fl" style="color:#fde68a">Round '+num(ini.round,1,999)+'</div><div class="big">It\'s your turn, '+esc(PL.name)+'!</div><div class="sub" style="margin:0">Make your move. Your rolls below go straight to the table.</div>';
   }else{
     call.className='pcard call idle';
     ch='<div class="fl">The forge</div><div class="big" style="color:var(--muted)">'+(dm?'No roll called for you right now.':'Waiting for the DM to light the forge.')+'</div><div class="sub" style="margin:0">When the DM calls on you, it appears here. Your own rolls below go to the table too.</div>';
   }
   call.innerHTML=ch;
+  var tk=myTurn?str(ini.round,4)+':'+tn:'';if(tk&&tk!==PL.myTurn){splash('Your turn','#fbbf24',PL.name);sfx('myth')}PL.myTurn=tk;
+  // initiative order
+  var pi=document.getElementById('pInit');
+  if(ord.length){
+    pi.style.display='';
+    pi.innerHTML='<h3>Initiative · round '+num(ini.round,1,999)+'</h3><ul class="ini">'+ord.map(function(x,i){var n=str(x.n,24);return'<li class="'+(i===tn?'now ':'')+(x.npc?'npc':'')+'"><b>'+num(x.t,-20,99)+'</b><span>'+esc(n)+(n===PL.name&&!x.npc?' (you)':'')+'</span></li>'}).join('')+'</ul>';
+  }else pi.style.display='none';
+  // saved rolls + stats
+  document.getElementById('pMac').innerHTML=PL.mac.length?PL.mac.map(function(m,i){return'<span><button onclick="macRoll('+i+')">'+esc(m.n)+'<small>'+esc(m.e)+'</small></button><button class="x" onclick="macDel('+i+')" aria-label="Delete">×</button></span>'}).join(''):'<div class="empty">Save the rolls you make often, then roll them with one tap.</div>';
+  var d20=PL.hist.filter(function(x){return x.die===20&&x.kind!=='rhythm'&&x.nat});
+  document.getElementById('pStats').innerHTML=PL.hist.length?'<span>This session <b>'+PL.hist.length+'</b> rolls</span><span>Natural 20s <b>'+d20.filter(function(x){return x.nat===20}).length+'</b></span><span>Natural 1s <b>'+d20.filter(function(x){return x.nat===1}).length+'</b></span>'+(d20.length?'<span>Average d20 <b>'+(d20.reduce(function(a,x){return a+x.nat},0)/d20.length).toFixed(1)+'</b></span>':''):'';
   // the anvil
   var a=document.getElementById('pAnvil'),st=dm&&dm.presence.st,ah='<h3>The anvil</h3>';
   if(!st)ah+='<div class="empty">The DM\'s forge appears here once they open it.</div>';
