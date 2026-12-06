@@ -32,6 +32,27 @@ Two pages:
 - **Feel.** Dice animation, sparks, splash text and screen shake on big moments. Embers in the background are tinted by your dominant essence. Synthesised sound can be toggled off. Reduced-motion settings are respected.
 - **Codex** gains Fusions & Paradoxes, Signatures and a searchable Bonds tab.
 
+## The campaign layer
+
+- **Trophies.** 12 rare materials from adventures, such as the Basilisk Eye, Phoenix Feather and Dragon Heartstone. Each has its own essence pair and power.
+  - The DM hands them out as loot from the Codex (**Trophies & Rivals** tab), and they go into a vault.
+  - While choosing a material, owned trophies appear at the bottom of the material table. Each adds +1 to its essences (+2 with the Trophy Case) and is used up.
+- **Rival smiths.** Challenge Corvin Ashgrave, Sister Hilde, Gruk Two-Hammers or Mistress Nyx at the material step.
+  - The rival rolls each technique alongside you in their own style (reckless, careful, brute or cunning).
+  - At the Awakening the better item wins. A win is worth +30 renown and 5 coin, and your record against each rival is kept.
+- **Curses.** An item from a Critical forge with a low Awakening roll (natural 5 or less) or a Paradox may wake cursed. There are 8 curses, each with a real downside and a deed that lifts it, ticked off in the Armory.
+- **Items that grow.** Saved items gain xp in the Armory: +1 for a fight, +3 for a great deed, +5 for a legendary moment.
+  - At 5, 15, 30 and 50 xp they reach levels 2 to 5, each unlocking a power from the item's dominant essence.
+  - **Re-temper** an item with 2 Star Shards to mend a Scar.
+- **Group forging.** With "pass each technique to the next player" ticked in the Table card, each technique call goes to the next player in turn. The result card credits every hand.
+- **Coin and the Workshop.** Coin comes from every forging (more for higher tiers), fulfilled commissions and beaten rivals. The Workshop has 12 permanent upgrades:
+  - one +1 for each minigame;
+  - a Reagent Shelf, Hearthstone Lining, Tavern Room and Trophy Case.
+- **Item card picture.** Draws the finished item as a PNG to download and share. Inside Claude, where downloads are blocked, right-click or long-press it to save.
+- **Forge ambience.** A low forge rumble and crackle that grows with Instability. The sound button cycles "Sound + forge", "Sound on" and "Sound off".
+- **Session recap.** Lists every item forged (with who forged it), natural 20s and 1s, the best and worst rolls, and Crossroads moments, ready to copy into your notes. "Start a new session" clears it.
+- **Six new achievements:** Sore Loser, Many Hands, Spoils of War, Handle With Care, Old Friend and Home Improvement.
+
 ## Forge Hands: NPC helpers
 
 Ten named NPCs can help at the forge, from **Brannoc Ironhand** (dwarf master smith) and **Old Ketter** (bellows-keeper) to **Pip Quickfingers** (an eager halfling apprentice) and **the Hollow Monk**.

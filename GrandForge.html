@@ -150,7 +150,7 @@ td.nm{font-weight:800;white-space:nowrap}
 /* modals */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.84);backdrop-filter:blur(7px);z-index:100;display:none;justify-content:center;align-items:center;padding:16px}
 .ov.vi{display:flex}
-#cdxO,#armO,#renO,#invO{z-index:110}#xrO{z-index:105}#askO,#cpO{z-index:120}
+#cdxO,#armO,#renO,#invO,#wsO,#rcO,#cardO{z-index:110}#xrO{z-index:105}#askO,#cpO{z-index:120}
 .mo{background:#0f0f12;width:100%;max-width:1000px;max-height:94vh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--bdr);animation:cr .6s cubic-bezier(.16,1,.3,1)}
 @keyframes cr{from{transform:translateY(40px) scale(.95);opacity:0}to{transform:none;opacity:1}}
 .mh{padding:14px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px}
@@ -348,6 +348,18 @@ td.nm{font-weight:800;white-space:nowrap}
 .help{border:1px solid rgba(167,139,250,.5);border-radius:9px;padding:8px 10px;margin-bottom:8px;background:rgba(167,139,250,.06);font-size:.76rem}
 .help .fl{color:#c4b5fd}
 .help .say{display:block;font-style:italic;color:#ddd6fe;margin:3px 0}
+/* campaign layer */
+.ws{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.ws div{border:1px solid #33333a;border-radius:10px;padding:10px 12px;background:#0d0d10;font-size:.8rem;line-height:1.45}
+.ws div.own{border-color:#10b981;background:rgba(16,185,129,.06)}
+.ws b{display:block;font-size:.9rem;margin-bottom:2px}
+.coin{color:#fbbf24;font-weight:900}
+.rv{font-size:.74rem;line-height:1.45}
+.rv .rl{max-height:96px;overflow:auto;margin-top:4px;color:var(--muted)}
+.gr{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.gr .nb{padding:3px 8px;font-size:.7rem}
+.lvl{display:inline-block;padding:1px 7px;border-radius:999px;background:#4c1d95;color:#ede9fe;font-size:.66rem;font-weight:800;margin-left:6px}
+.rc{white-space:pre-wrap;font-size:.8rem;background:#000;border:1px solid #33333a;border-radius:8px;padding:12px;max-height:55vh;overflow:auto;color:#d4d4d8;font-family:ui-monospace,monospace}
 .voice{font-family:Georgia,serif;font-style:italic;font-size:1rem;color:#fde68a;border-left:3px solid var(--gold);padding:4px 12px;margin:0 0 14px}
 .ech{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;margin-bottom:6px;border-radius:8px;border:1px dashed #44444c;background:#0d0d10;font-size:.82rem;line-height:1.4}
 .ech.done{border-style:solid;background:rgba(251,191,36,.06)}
@@ -435,6 +447,8 @@ td.nm{font-weight:800;white-space:nowrap}
     <button class="nb" id="sndB" onclick="toggleSound()" title="Sound"></button>
     <button class="nb renb" id="renB" onclick="openRenown()" title="Your smith rank and achievements">Renown<b id="renN"></b></button>
     <button class="nb invb" id="invBtn" onclick="openInvite()" title="Link your players to this forge">Players<b id="invN">0</b></button>
+    <button class="nb" onclick="openWorkshop()" title="Spend coin on forge upgrades">Workshop <span class="coin" id="coinN"></span></button>
+    <button class="nb" onclick="openRecap()" title="What happened this session">Recap</button>
     <button class="nb" onclick="openCodex()">Codex</button>
     <button class="nb" onclick="openArmory()">Armory <span id="armN"></span></button>
   </div>
@@ -455,6 +469,7 @@ td.nm{font-weight:800;white-space:nowrap}
         <div class="sky" id="sky"></div>
       </div>
       <div class="cd solo" id="soloC" style="display:none"></div>
+      <div class="cd rv" id="rivC" style="display:none"></div>
       <div class="cd net" id="netC"><div class="ch">The Table <span id="netN" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)"></span></div><div id="netP"></div></div>
       <div class="cd"><div class="ch">Essence Resonance <span style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)">I / II / III at 3 / 5 / 7</span></div><div id="essP"></div></div>
       <div class="cd" id="act"></div>
@@ -466,6 +481,9 @@ td.nm{font-weight:800;white-space:nowrap}
 </main>
 
 <div class="ov" id="xrO"><div class="xr" id="xrB"></div></div>
+<div class="ov" id="wsO"><div class="mo" style="max-width:900px"><div class="mh"><h3>The Workshop</h3><button class="mx" onclick="closeO('wsO')">Close</button></div><div class="mb" id="wsB"></div></div></div>
+<div class="ov" id="rcO"><div class="mo" style="max-width:760px"><div class="mh"><h3>Session recap</h3><button class="mx" onclick="closeO('rcO')">Close</button></div><div class="mb" id="rcB"></div></div></div>
+<div class="ov" id="cardO"><div class="mo" style="max-width:720px"><div class="mh"><h3>Item card</h3><button class="mx" onclick="closeO('cardO')">Close</button></div><div class="mb" id="cardB" style="text-align:center"></div></div></div>
 <div class="ov" id="renO"><div class="mo" style="max-width:860px"><div class="mh"><h3>Smith Renown</h3><button class="mx" onclick="closeO('renO')">Close</button></div><div class="mb" id="renBody"></div></div></div>
 <div class="ov" id="invO"><div class="mo" style="max-width:720px"><div class="mh"><h3>Link your players</h3><button class="mx" onclick="closeO('invO')">Close</button></div><div class="mb" id="invB"></div></div></div>
 <div class="ov" id="askO"><div class="mo" style="max-width:440px"><div class="mb"><p id="askT" style="margin:0 0 14px;line-height:1.5"></p><div class="row"><button class="b" onclick="closeO('askO')">Cancel</button><button class="b pr" id="askY">Confirm</button></div></div></div></div>
@@ -2987,7 +3005,13 @@ var ACH=[
  ['contracts5','Master of the Guild','Fulfil five commissions.'],
  ['crossroads','Marked by Fate','Forge an item carrying two Gifts or Scars.'],
  ['crew','Full Crew','Forge with two forge hands.'],
- ['devoted','A Friend for Life','Earn the full trust of a forge hand.']
+ ['devoted','A Friend for Life','Earn the full trust of a forge hand.'],
+ ['rival','Sore Loser','Beat a rival smith.'],
+ ['party','Many Hands','Forge one item with three players taking turns.'],
+ ['trophy','Spoils of War','Forge with a trophy material.'],
+ ['cursed','Handle With Care','Forge a cursed item.'],
+ ['level5','Old Friend','Raise an item to level 5.'],
+ ['upgrade','Home Improvement','Build a Workshop upgrade.']
 ];
 var RK='grandforge.renown';
 var REN=(function(){var r;try{r=JSON.parse(localStorage.getItem(RK)||'{}')}catch(e){r={}}r=r&&typeof r==='object'?r:{};['ach','forges','patrons','omens'].forEach(function(k){if(!r[k]||typeof r[k]!=='object')r[k]={}});r.xp=+r.xp||0;r.count=+r.count||0;return r})();
@@ -3005,9 +3029,14 @@ function renownForge(D){
   var before=rankOf(REN.xp);
   REN.npc=REN.npc||{};(S.hired||[]).forEach(function(id){var t=trustOf(id),nt=clamp(t+(D.shattered?-1:D.tFrac>=.45?1:0),0,5);REN.npc[id]=nt;if(nt!==t)lg(npc(id).n+': trust '+(nt>t?'rises':'falls')+' to '+nt+(nt===3&&nt>t?' (now adds '+ESS[npc(id).e].n+' when helping)':'')+(nt===5&&nt>t?' (devoted: helps twice per forging)':''),nt>t?'my':'bd')});
   if((S.hired||[]).length>=2)unlock('crew');if(NPCS.some(function(n){return trustOf(n.id)>=5}))unlock('devoted');
+  if(D.rival){REN.rivals=REN.rivals||{};var rec=REN.rivals[D.rival.id]=REN.rivals[D.rival.id]||{w:0,l:0};var RV2=RIVALS.find(function(r){return r.id===D.rival.id});if(D.rival.won){rec.w++;REN.xp+=30;setTimeout(function(){splash('Rival beaten','#fde68a',RV2.n+': '+RV2.lose)},RM?0:3300)}else{rec.l++;setTimeout(function(){splash(RV2.n+' wins','#ef4444',RV2.win)},RM?0:3300)}lg('Rival '+RV2.n+': '+D.rival.total+' against your '+D.total+(D.rival.won?' (you win)':' (they win)'),D.rival.won?'my':'bd')}
   var cm=COMMISSIONS.find(function(c){return c.id===D.commission});
   if(cm){D.cmDone=!D.shattered&&cm.ok(D);if(D.cmDone){REN.xp+=cm.r;REN.contracts=(REN.contracts||0)+1;setTimeout(function(){splash('Commission fulfilled','#fde68a',cm.n+' · +'+cm.r+' renown');sfx('myth')},RM?0:2600)}lg('Commission '+cm.n+': '+(D.cmDone?'fulfilled (+'+cm.r+' renown)':'not met'),D.cmDone?'my':'bd')}
   if(D.shattered){REN.shards=(REN.shards||0)+3;lg('The shattered item leaves 3 Star Shards','my')}
+  var coin=D.shattered?0:Math.max(1,D.tIdx);if(cm&&D.cmDone)coin+=Math.round(cm.r/10);if(D.rival&&D.rival.won)coin+=5;setTimeout(function(){addCoin(coin,'forging'+(cm&&D.cmDone?', commission':'')+(D.rival&&D.rival.won?', rival beaten':''))},0);
+  var by=D.credits?Object.keys(D.credits).map(function(k){return D.credits[k]}).filter(function(v,i,a){return a.indexOf(v)===i}):[];
+  SESS.forged.push({name:D.name,tier:D.tier.tier,total:D.total,forge:F().title,by:by.join(', '),extra:[D.curse?'cursed':'',D.rival?(D.rival.won?'beat '+D.rival.n:'lost to '+D.rival.n):'',cm?(D.cmDone?'commission paid':'commission failed'):''].filter(Boolean).join(', ')});saveSess();
+  if(D.rival&&D.rival.won)unlock('rival');if(by.length>=3)unlock('party');if(D.trophy)unlock('trophy');if(D.curse)unlock('cursed');
   REN.count++;REN.xp+=Math.max(5,Math.min(120,D.total));REN.forges[S.forge]=1;REN.patrons[S.patron]=1;if(S.omen!=null)REN.omens[S.omen]=1;saveRen();
   unlock('first');if(REN.count>=10)unlock('ten');
   if(D.shattered)unlock('shatter');else if(D.tFrac>=.85)unlock('myth');
@@ -3078,7 +3107,7 @@ var BOND_LV={1:['Kindled',1],2:['Forged',1],3:['Resonant',2],4:['Mythic',3]};
    STATE
    ===================================================================== */
 var S,SH=[],UI={approach:'standard',qs:false};
-function fresh(fk){return{forge:fk,tier:S?S.tier:1,si:0,fp:0,inst:0,cat:3,mom:0,picks:{},res:{},hist:[],mod:S?S.mod:0,done:null,
+function fresh(fk){return{forge:fk,tier:S?S.tier:1,si:0,fp:0,inst:0,cat:3+(typeof REN!=='undefined'&&REN.up&&REN.up.shelf?1:0),mom:0,picks:{},res:{},hist:[],mod:S?S.mod:0,done:null,
   patron:S&&S.patron?S.patron:'none',omen:null,boonUsed:false,whisper:null,ward:false,adv:false,heir:null,devour:null,prophecy:false,overgrow:false,xess:null,nextMod:0,stake:0,gifts:[],scars:[],hired:[],help:null,helpsUsed:{},helpLog:[],tavSeed:Math.floor(Math.random()*NPCS.length),commission:null,offerSeed:Math.floor(Math.random()*12),xrCount:0,xrSeen:[]}}
 function omen(){return S&&S.omen!=null?OMENS[S.omen]:null}
 function apMod(ap){var o=omen();if(ap==='careful'&&o&&o.careFree)return 0;return APPROACH[ap].mod}
@@ -3356,6 +3385,8 @@ function confirmMaterial(){
   var st=cur(),row=st.rows[S.picks[st.id]];save();
   S.hist.push({s:'Material',r:row.name+' ('+row.ess.map(function(e){return ESS[e].n}).join('/')+')',t:'n'});
   (S.hired||[]).forEach(function(id,i){var N=npc(id);if(i===1)S.cat=Math.max(0,S.cat-1);S.hist.push({s:'Forge hand',r:N.n+', '+N.t+(i===1?' (paid a reagent)':''),t:'n'});lg(N.n+' joins you at the forge','au')});
+  var trow=stages()[0].rows[S.picks.material];if(trow&&trow.trophy){REN.trophies[trow.trophy]=Math.max(0,trophyCount(trow.trophy)-1);saveRen();S.xess=S.xess||{};trow.ess.forEach(function(e){S.xess[e]=(S.xess[e]||0)+1+(hasUp('case')?1:0)});S.usedTrophy=trow.trophy;S.hist.push({s:'Trophy',r:trow.name+': '+trow.lore,t:'my'});lg('A trophy goes into the work: '+trow.name,'my');sessEvent('A trophy, '+trow.name+', went into the forge')}
+  if(S.rival){var RV=rival();S.hist.push({s:'Rival',r:RV.n+' '+RV.t+' forges alongside you',t:'n'});lg(RV.n+': '+RV.taunt,'bd');sessEvent(RV.n+' challenged the forge')}
   var cm0=commissionOf();if(cm0){S.hist.push({s:'Commission',r:cm0.n+': '+cm0.want,t:'n'});lg('Commission taken: '+cm0.n,'au')}
   if(S.patron&&S.patron!=='none'){S.hist.push({s:'Patron',r:PATRONS[S.patron].n,t:'n'});lg('Pledged to '+PATRONS[S.patron].n,'au')}
   if(S.heir){addInst(1);S.hist.push({s:'Heirloom',r:'Reforged from '+S.heir.name+' (+1 Instability)',t:'n'});lg('Heirloom core: '+S.heir.name,'au')}
@@ -3423,6 +3454,8 @@ function strike(nat,manual){
   formed.forEach(function(L){lg('★ Bond formed: '+L.b.n+' ('+L.s.lbl+')','bo')});
   fxOutcome(oc,zone,formed[0]);
   if(S.help&&S.help.sid===st.id)S.help=null;
+  rivalStep(st,row);
+  if(!manual&&!FROM_PLAYER)sessRoll('DM',row.name,nat,total);
   if(nm){S.nextMod=0;lg('Crossroads: '+(nm>0?'+':'')+nm+' applied to this check','au')}
   if(S.stake){var sk=S.stake;S.stake=0;S.fp+=OUT[oc].bad?-sk:sk;lg('The bet: '+(OUT[oc].bad?'lost (−':'won (+')+sk+' points)',OUT[oc].bad?'bd':'go')}
   if(oc==='nat1'&&!manual){REN.shards=(REN.shards||0)+1;saveRen();lg('A Star Shard chips off the work (+1 shard)','my')}
@@ -3463,6 +3496,7 @@ function playStageGame(){
     if(cur()!==st||S.res[st.id])return;
     if(S.patron==='hollis'&&sc>0)b+=1;
     if(fl)unlock('rhythm');
+    var upb=upMg(g);if(upb&&sc>0){b+=upb;lg('Workshop upgrade: +1 to the minigame','au')}
     var spb=specBonus(st);if(spb&&sc>0){b+=spb;lg('A specialist at your side: +1 to the minigame','au')}
     save();UI.rh={sid:st.id,b:b,g:g};
     if(!sc){addInst(1);lg(G.n+': nothing landed (+1 Instability)','bd')}else lg(G.n+': '+det.join(', ')+' → +'+b+' to the check','go');
@@ -3576,7 +3610,7 @@ function chooseCrossroads(k,byVote){
   if(fx.ess){S.xess=S.xess||{};Object.keys(fx.ess).forEach(function(e){S.xess[e]=(S.xess[e]||0)+fx.ess[e]})}
   if(fx.mom)S.mom=fx.mom<0?0:Math.min(3,S.mom+fx.mom);if(fx.next)S.nextMod=(S.nextMod||0)+fx.next;if(fx.stake)S.stake=fx.stake;
   if(fx.gift)(S.gifts=S.gifts||[]).push({n:c.n,e:fx.gift});if(fx.scar)(S.scars=S.scars||[]).push({n:c.n,e:fx.scar});
-  S.hist.push({s:'Crossroads: '+c.n,r:o.n+(byVote?' (the table voted)':''),t:'my'});lg('Crossroads, '+c.n+': '+o.n+(byVote?' (by vote)':''),'my');
+  S.hist.push({s:'Crossroads: '+c.n,r:o.n+(byVote?' (the table voted)':''),t:'my'});sessEvent('Crossroads, '+c.n+': '+o.n+(byVote?' (the table voted)':''));lg('Crossroads, '+c.n+': '+o.n+(byVote?' (by vote)':''),'my');
   if(NET.req&&NET.req.kind==='vote')NET.req=null;
   XR=null;closeO('xrO');splash(o.n,'#fde68a',c.n);sfx('chime');
   S.si++;UI.approach='standard';UI.qs=false;UI.ch=null;UI.rh=null;render();
@@ -3625,7 +3659,7 @@ function hearts(t){var h='';for(var i=0;i<5;i++)h+=i<t?'♥':'♡';return h}
 function tavern(){
   // Trusted helpers (2 hearts or more) always come; three more are about by chance.
   var out=NPCS.filter(function(n){return trustOf(n.id)>=2}),seed=S.tavSeed||0;
-  for(var i=0,added=0;i<NPCS.length&&added<3;i++){var c=NPCS[(seed+i*3)%NPCS.length];if(out.indexOf(c)<0){out.push(c);added++}}
+  for(var i=0,added=0;i<NPCS.length&&added<(hasUp('room')?4:3);i++){var c=NPCS[(seed+i*3)%NPCS.length];if(out.indexOf(c)<0){out.push(c);added++}}
   return out;
 }
 function hireNpc(id){
@@ -3668,12 +3702,186 @@ function helpersHtml(st){
   return out+'</div>';
 }
 
+
+/* =====================================================================
+   THE CAMPAIGN LAYER: trophies from adventures, coin and the Workshop,
+   rival smiths, curses, items that grow, group forging, item cards, the
+   forge's ambience and the session recap.
+   ===================================================================== */
+// ---- Coin and the Workshop -------------------------------------------
+var UPGRADES=[
+ {id:'anvil',n:'Master\'s Anvil',d:'+1 to Hammer Rhythm results.',cost:10,mg:'hammer'},
+ {id:'bellows',n:'Great Bellows',d:'+1 to Bellows results.',cost:10,mg:'bellows'},
+ {id:'tank',n:'Deep Quench Tank',d:'+1 to The Quench results.',cost:10,mg:'quench'},
+ {id:'range',n:'Fletcher\'s Range',d:'+1 to Steady Aim results.',cost:10,mg:'aim'},
+ {id:'library',n:'Rune Library',d:'+1 to Rune Memory results.',cost:10,mg:'runes'},
+ {id:'press',n:'Rivet Press',d:'+1 to Rivets results.',cost:10,mg:'rivets'},
+ {id:'lens',n:'Essence Lens',d:'+1 to Essence Catch results.',cost:10,mg:'essence'},
+ {id:'wheel',n:'Polishing Wheel',d:'+1 to Polish results.',cost:10,mg:'polish'},
+ {id:'shelf',n:'Reagent Shelf',d:'Start every forging with one more reagent.',cost:15},
+ {id:'hearth',n:'Hearthstone Lining',d:'−2 Instability at the Awakening.',cost:15},
+ {id:'room',n:'Tavern Room',d:'One more forge hand comes to the Tavern.',cost:10},
+ {id:'case',n:'Trophy Case',d:'Trophy materials add +1 more to each of their essences.',cost:8}
+];
+function hasUp(id){return!!(REN.up&&REN.up[id])}
+function upMg(g){return UPGRADES.some(function(u){return u.mg===g&&hasUp(u.id)})?1:0}
+function addCoin(n,why){if(!n)return;REN.coin=(REN.coin||0)+n;saveRen();lg('+'+n+' coin: '+why,'au');renderCoin()}
+function renderCoin(){var e=document.getElementById('coinN');if(e)e.textContent=(REN.coin||0)+'¢'}
+function buyUp(id){var u=UPGRADES.find(function(x){return x.id===id});if(!u||hasUp(id)||(REN.coin||0)<u.cost)return;REN.coin-=u.cost;REN.up=REN.up||{};REN.up[id]=1;saveRen();unlock('upgrade');splash(u.n,'#fbbf24','Workshop upgrade');sfx('myth');renderCoin();openWorkshop()}
+function openWorkshop(){
+  var h='<div class="pl" style="margin-bottom:10px"><span class="coin">'+(REN.coin||0)+' coin</span><span>✧ '+(REN.shards||0)+' Star Shards</span></div><p class="hint">Coin comes from every forging (more for higher tiers), from fulfilled commissions and from beating rivals. Upgrades last for good, in this browser.</p><div class="ws">';
+  UPGRADES.forEach(function(u){var own=hasUp(u.id);h+='<div class="'+(own?'own':'')+'"><b>'+esc(u.n)+'</b>'+esc(u.d)+'<br>'+(own?'<span style="color:#34d399;font-weight:800">Built</span>':'<button class="b sm" style="width:auto;margin-top:6px" '+((REN.coin||0)<u.cost?'disabled':'')+' onclick="buyUp(\''+u.id+'\')">Build · '+u.cost+' coin</button>')+'</div>'});
+  document.getElementById('wsB').innerHTML=h+'</div>';document.getElementById('wsO').classList.add('vi');
+}
+// ---- Trophies: rare materials the party brings back ---------------------
+var TROPHIES=[
+ {id:'basilisk',n:'Basilisk Eye',src:'a basilisk\'s lair',ess:['stone','void'],p:'Once per day, a creature that meets its gaze makes a DC 13 Con save or is slowed until the end of its next turn.'},
+ {id:'giant',n:'Frost Giant\'s Knuckle',src:'a frost giant',ess:['frost','stone'],p:'Your melee hits push Large or smaller creatures 5 ft.'},
+ {id:'phoenix',n:'Phoenix Feather',src:'a phoenix\'s nest',ess:['flame','life'],p:'Once per long rest, when you drop to 0 HP, drop to 1 instead and shed bright light for 1 minute.'},
+ {id:'lich',n:'Phylactery Shard',src:'a destroyed lich',ess:['shadow','aether'],p:'Spells cast through it ignore resistance to necrotic damage.'},
+ {id:'roc',n:'Storm Roc Talon',src:'a storm roc',ess:['storm','void'],p:'Your jumps are tripled while you carry it.'},
+ {id:'unicorn',n:'Unicorn Horn',src:'a unicorn, freely given',ess:['radiant','life'],p:'Once per day, touch a creature to end one poison or disease on it.'},
+ {id:'kraken',n:'Kraken Ink',src:'the deep sea',ess:['shadow','frost'],p:'You can breathe water and see 30 ft in magical darkness.'},
+ {id:'heartstone',n:'Dragon Heartstone',src:'a dragon\'s chest',ess:['flame','iron'],p:'Resistance to the damage type of the dragon it came from.'},
+ {id:'beholder',n:'Beholder Lens',src:'a beholder',ess:['aether','void'],p:'Once per day, cast Detect Thoughts through it.'},
+ {id:'heartwood',n:'Treant Heartwood',src:'an ancient treant',ess:['life','stone'],p:'Regain 1 HP at the start of your turn while you stand on soil.'},
+ {id:'stariron',n:'Fallen Star Iron',src:'a meteor crater',ess:['radiant','iron'],p:'Ignore half cover; it glows faintly under an open sky.'},
+ {id:'demonhorn',n:'Demon\'s Horn',src:'a demon of the Abyss',ess:['flame','shadow'],p:'Fiends treat you as one of their own until you attack them.'}
+];
+function trophyCount(id){return+((REN.trophies||{})[id])||0}
+function giveTrophy(id,n){REN.trophies=REN.trophies||{};REN.trophies[id]=Math.max(0,trophyCount(id)+(n||1));saveRen();var t=TROPHIES.find(function(x){return x.id===id});if(n>0){toast('Trophy added to the vault: '+t.n);sfx('chime')}renderCodex();render()}
+// Owned trophies appear at the bottom of the material table while choosing.
+function syncTrophyRows(){
+  if(!S||S.si>0||S.done)return;var st=stages()[0];
+  st.rows=st.rows.filter(function(r){return!r.trophy});
+  TROPHIES.forEach(function(t){if(trophyCount(t.id)>0)st.rows.push({roll:'★',name:t.n+' (trophy)',passive:t.p,syn:'',risk:'',ess:t.ess.slice(),kw:t.n.toLowerCase().split(/\W+/),lore:'From '+t.src,trophy:t.id})});
+  if(S.picks.material!=null&&!st.rows[S.picks.material])delete S.picks.material;
+}
+// ---- Rival smiths ----------------------------------------------------
+var RIVALS=[
+ {id:'corvin',n:'Corvin Ashgrave',t:'of the Black Anvil',c:'#ef4444',style:'reckless',sk:4,d:'Reckless: +2 to every roll, but his failures cost more.',taunt:'"Is that all? My apprentice does better asleep."',lose:'"...Lucky. Next time, I will not be so kind."',win:'"Hang it on your wall. Mine goes to a king."'},
+ {id:'hilde',n:'Sister Hilde',t:'of the White Forge',c:'#facc15',style:'careful',sk:3,d:'Careful: her failures cost only a point, and she never fumbles.',taunt:'"Patience, child. Steel hears haste."',lose:'"Well struck. The Dawn smiles on you today."',win:'"Faith outlasts fire. Try again tomorrow."'},
+ {id:'gruk',n:'Gruk Two-Hammers',t:'of the Mountain Gate',c:'#d97706',style:'brute',sk:5,d:'Brute: every success is worth a point more, but a 1 or a 2 is a disaster.',taunt:'"Gruk hits metal. Metal becomes sword. Easy."',lose:'"Hrm. Small smith, big hammer. Gruk respects."',win:'"Gruk wins! Gruk buys drinks. You pay."'},
+ {id:'nyx',n:'Mistress Nyx',t:'of the Moonless Smithy',c:'#a78bfa',style:'cunning',sk:4,d:'Cunning: once per forging she quietly rerolls a failure.',taunt:'"I already know how this ends, darling."',lose:'"How... unexpected. I will remember this."',win:'"Did you really think it would go any other way?"'}
+];
+function rival(){return S.rival?RIVALS.find(function(r){return r.id===S.rival.id}):null}
+function setRival(id){if(S.si>0)return;S.rival=S.rival&&S.rival.id===id?null:{id:id,fp:0,log:[],reroll:false};sfx('chime');render()}
+function rivalStep(st,row){
+  var R2=rival();if(!R2)return;var dc=dcOf(row),roll=function(){return d(20)},n=roll(),bonus=R2.sk+(R2.style==='reckless'?2:0);
+  function oc(n){var t=n+bonus;if(n===1||(R2.style==='brute'&&n===2))return R2.style==='careful'?'fail':'nat1';if(n===20)return'nat20';if(t<dc)return'fail';if(t>=dc+10)return'legendary';if(t>=dc+5)return'great';return'basic'}
+  var o=oc(n);if(OUT[o].bad&&R2.style==='cunning'&&!S.rival.reroll){S.rival.reroll=true;n=roll();o=oc(n)}
+  var p=OUT[o].fp;if(R2.style==='careful'&&o==='fail')p=-1;if(R2.style==='reckless'&&OUT[o].bad)p-=1;if(R2.style==='brute'&&!OUT[o].bad)p+=1;
+  S.rival.fp+=p;var line=st.name+': '+OUT[o].l+' ('+(p>=0?'+':'')+p+')';S.rival.log.push(line);lg(R2.n+' — '+line,OUT[o].bad?'go':'bd');
+}
+function renderRival(){
+  var C=document.getElementById('rivC');if(!C)return;var R2=rival();
+  if(!R2||S.si===0&&!S.done){C.style.display='none';return}C.style.display='';
+  C.innerHTML='<div class="ch">Rival <span style="color:'+R2.c+';text-transform:none;letter-spacing:0">'+esc(R2.n)+'</span></div><div>'+esc(R2.t)+' · <b>'+S.rival.fp+'</b> points so far</div><div class="rl">'+S.rival.log.slice().reverse().map(esc).join('<br>')+'</div>';
+}
+// ---- Curses ------------------------------------------------------------
+var CURSES=[
+ {n:'Blood-Thirst',e:'After each long rest without drawing blood with it, you have disadvantage on Wisdom saves until you do.',lift:'Carry it a week without using it in anger.'},
+ {n:'The Whispering',e:'It speaks your secrets aloud at the worst moments (the DM decides when).',lift:'Tell it a secret no one else knows.'},
+ {n:'Iron Grip',e:'You cannot willingly let go of it or stow it.',lift:'Have a priest of a forge god bless it at dawn.'},
+ {n:'Heat-Sick',e:'It burns you for 1 fire damage each time you roll a natural 1 with it.',lift:'Quench it in a holy spring.'},
+ {n:'Hungering Dark',e:'Bright light within 10 ft of you dims to dim light.',lift:'Let it drink the light of a dying star (or a dragon\'s last breath).'},
+ {n:'Hollow Name',e:'People forget your name a minute after hearing it.',lift:'Have someone who loves you speak your name to it.'},
+ {n:'Rust-Bite',e:'Each dawn, roll a d6: on a 1 the item loses 1 of its bonuses until repaired.',lift:'Have it oiled by a smith who forged a Mythic item.'},
+ {n:'Ghost-Touched',e:'Undead within 60 ft always know where you are.',lift:'Lay a restless spirit to rest with it.'}
+];
+// ---- Items that grow ---------------------------------------------------
+var GROWTH={
+ flame:['Its fire flares: +1d4 fire on a critical hit.','Once per long rest, wreathe it in flame for 1 minute (+1d6 fire).','Fire damage you deal with it ignores resistance.','Once per long rest, a burst of flame: 6d6 fire in a 15 ft cone (DC 16 Dex half).'],
+ frost:['A creature you crit loses 10 ft of speed.','Resistance to cold.','Once per long rest, freeze a creature you hit (DC 15 Con or restrained for 1 round).','Once per long rest, cast Cone of Cold through it (DC 16).'],
+ radiant:['It sheds light that reveals invisible creatures within 5 ft.','+1d4 radiant against undead and fiends.','Once per long rest, cast Lesser Restoration through it.','Once per long rest, cast Sunbeam through it (DC 16).'],
+ shadow:['You have advantage on Stealth in dim light.','Once per short rest, become invisible in darkness until you attack.','Your critical hits deal +2d6 necrotic.','Once per long rest, cast Shadow Blade or Darkness at will for 1 minute.'],
+ life:['When you spend Hit Dice, regain +1 HP per die.','Resistance to poison.','Once per long rest, cast Cure Wounds (3rd level) through it.','Once per long rest, when you drop to 0 HP, drop to 1 instead.'],
+ void:['Once per long rest, teleport 10 ft as a bonus action.','Your attacks ignore half cover.','Once per short rest, cast Misty Step through it.','Once per long rest, cast Dimension Door through it.'],
+ storm:['+1d4 thunder on a critical hit.','Resistance to lightning.','Once per short rest, push a creature you hit 10 ft.','Once per long rest, cast Lightning Bolt through it (DC 16).'],
+ stone:['Advantage against being knocked prone.','Resistance to nonmagical bludgeoning.','+1 AC while you have not moved this turn.','Once per long rest, become petrified-tough: resistance to all damage for 1 minute.'],
+ aether:['+1 to spell attacks made through it.','Once per long rest, regain a 1st-level spell slot.','+1 to spell save DCs.','Once per long rest, cast Counterspell (3rd level) through it.'],
+ iron:['It cannot be disarmed against your will.','+1 to attack or AC.','Critical hits against you become normal hits once per long rest.','+2 to attack or AC (replaces the +1).']
+};
+var LEVELS=[0,5,15,30,50];
+function levelOf(xp){var l=1;LEVELS.forEach(function(t,i){if(xp>=t)l=i+1});return l}
+function armXp(i,n){
+  var a=armory(),x=a[i];if(!x)return;var l0=levelOf(x.xp||0);x.xp=Math.max(0,(x.xp||0)+n);var l1=levelOf(x.xp);
+  try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}
+  if(l1>l0){var g=GROWTH[x.dom]||GROWTH.iron;splash(x.name.split(',')[0],'#c4b5fd','Level '+l1+': '+g[l1-2]);sparks(1,'#a78bfa');sfx('awaken',.8);if(l1>=5)unlock('level5')}else sfx('tick');
+  openArmory();
+}
+function armMend(i){var a=armory(),x=a[i];if(!x||!(x.scars||[]).length)return;if((REN.shards||0)<2){toast('Mending a Scar costs 2 Star Shards',true);return}REN.shards-=2;saveRen();var sc=x.scars.shift();try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}toast('Re-tempered: the Scar "'+sc.n+'" is gone');sfx('myth');openArmory()}
+function armLift(i){var a=armory(),x=a[i];if(!x||!x.curse)return;x.curse.lifted=!x.curse.lifted;try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}if(x.curse.lifted){splash('Curse lifted','#fde68a',x.curse.n);sfx('myth')}openArmory()}
+function armGrowth(x,i){
+  var l=levelOf(x.xp||0),g=GROWTH[x.dom]||GROWTH.iron,nx=LEVELS[l];
+  var h='<div style="margin-top:8px"><div class="fl">Growth · level '+l+(nx!=null?' · '+((x.xp||0))+' / '+nx+' xp':' · max')+'</div>';
+  for(var k=0;k<l-1;k++)h+='<div class="ech done" style="padding:6px 10px"><div><div class="et" style="color:#c4b5fd">Level '+(k+2)+'</div>'+esc(g[k])+'</div></div>';
+  h+='<div class="gr"><button class="nb" onclick="armXp('+i+',1)">+1 xp: used in a fight</button><button class="nb" onclick="armXp('+i+',3)">+3 xp: a great deed</button><button class="nb" onclick="armXp('+i+',5)">+5 xp: a legendary moment</button></div>';
+  if((x.scars||[]).length)h+='<div class="gr">'+x.scars.map(function(sc){return'<span class="bd2 r" title="'+esc(sc.e)+'">Scar: '+esc(sc.n)+'</span>'}).join('')+'<button class="nb" onclick="armMend('+i+')">Re-temper: mend a Scar (2 shards)</button></div>';
+  if(x.curse)h+='<label class="tg" style="color:'+(x.curse.lifted?'#34d399':'#fca5a5')+'"><input type="checkbox" '+(x.curse.lifted?'checked':'')+' onchange="armLift('+i+')">Curse: '+esc(x.curse.n)+(x.curse.lifted?' (lifted)':'. To lift it: '+esc(x.curse.lift))+'</label>';
+  return h+'</div>';
+}
+// ---- Group forging -------------------------------------------------------
+function relayNext(){var ps=players().map(function(p){return str(p.presence.name,32)}).filter(Boolean);if(!ps.length)return'';return ps[(NET.relayIdx||0)%ps.length]}
+function setRelay(v){NET.relay=v;renderNet();renderAct()}
+// ---- Item card picture ---------------------------------------------------
+function xmlEsc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]})}
+function wrap(t,n){var w=String(t).split(' '),out=[],cur2='';w.forEach(function(x){if((cur2+' '+x).trim().length>n){out.push(cur2.trim());cur2=x}else cur2+=' '+x});if(cur2.trim())out.push(cur2.trim());return out}
+function openCard(){
+  var D=S.done;if(!D)return;var ts=tierStyle(D.tFrac,D.shattered),cols=(ts.bg.match(/#[0-9a-f]{6}/gi)||['#18181b','#0b0b0d']);
+  var lines=[];resonanceItems(D).forEach(function(o){lines.push(o.t+': '+o.eff)});D.an.fus.forEach(function(p){lines.push('Fusion, '+FUSION[p.k][0]+': '+FUSION[p.k][1])});
+  D.bo.live.filter(function(L){return L.b.t==='syn'&&L.s.st==='active'}).forEach(function(L){lines.push(L.b.n+': '+L.b.e)});(D.gifts||[]).forEach(function(g){lines.push('Gift: '+g.e)});if(D.curse)lines.push('Curse, '+D.curse.n+': '+D.curse.e);
+  var y=232,body='';lines.slice(0,6).forEach(function(l){wrap(l,78).slice(0,2).forEach(function(w,k){body+='<text x="40" y="'+y+'" font-size="15" fill="#e4e4e7" font-family="Segoe UI,Arial,sans-serif">'+(k?'   ':'• ')+xmlEsc(w)+'</text>';y+=21});y+=4});
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="'+(y+40)+'"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+cols[0]+'"/><stop offset="1" stop-color="'+(cols[1]||'#0b0b0d')+'"/></linearGradient></defs><rect width="800" height="'+(y+40)+'" rx="22" fill="#0b0b0d"/><path d="M0 22a22 22 0 0 1 22-22h756a22 22 0 0 1 22 22v168H0z" fill="url(#g)"/>'+
+    '<g transform="translate(36,28)">'+sigil(D.an.c,134).replace(/class="[^"]*"/g,'')+'</g>'+
+    '<text x="200" y="78" font-size="40" font-family="Georgia,serif" letter-spacing="4" fill="'+ts.c+'">'+xmlEsc(D.tier.tier.toUpperCase())+'</text>'+
+    '<text x="200" y="116" font-size="21" font-style="italic" font-family="Georgia,serif" fill="#ffffff">'+xmlEsc(D.name.length>52?D.name.slice(0,50)+'…':D.name)+'</text>'+
+    '<text x="200" y="146" font-size="13" letter-spacing="2" fill="rgba(255,255,255,.7)" font-family="Segoe UI,Arial,sans-serif">'+xmlEsc((F().title+' · '+selections()[0].row.name.replace(/\s*\(.*\)$/,'')+' · score '+D.total).toUpperCase())+'</text>'+body+
+    '<text x="40" y="'+(y+18)+'" font-size="12" fill="#71717a" font-family="Segoe UI,Arial,sans-serif">Forged at the Grand Forge</text></svg>';
+  var img=new Image(),B=document.getElementById('cardB');B.innerHTML='<p class="hint">Drawing the card…</p>';document.getElementById('cardO').classList.add('vi');
+  img.onload=function(){var c=document.createElement('canvas');c.width=img.width*2;c.height=img.height*2;var g=c.getContext('2d');g.scale(2,2);g.drawImage(img,0,0);var url;try{url=c.toDataURL('image/png')}catch(e){url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+    B.innerHTML='<img src="'+url+'" alt="Item card for '+esc(D.name)+'" style="max-width:100%;border-radius:12px;box-shadow:0 10px 40px -10px #000"><div class="row" style="margin-top:12px;justify-content:center"><a class="b pr" style="text-decoration:none;max-width:260px" download="'+esc(D.name.replace(/[^\w\- ]/g,'').trim()||'item')+'.png" href="'+url+'">Download picture</a></div><p class="hint">If the download is blocked (as it is inside Claude), right-click or long-press the picture and save it.</p>'};
+  img.onerror=function(){B.innerHTML='<p class="hint">This browser could not draw the card.</p>'};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+// ---- Ambience: the forge breathes; louder and more crackling as Instability rises.
+var AMBI={on:true,src:null,gain:null,crk:null};
+try{AMBI.on=localStorage.getItem('grandforge.amb')!=='off'}catch(e){}
+function ambStart(){
+  if(AMBI.src||!SND.on||!AMBI.on)return;var a;try{a=ac()}catch(e){return}if(!a)return;
+  try{var len=a.sampleRate*3,buf=a.createBuffer(1,len,a.sampleRate),dd=buf.getChannelData(0),last=0;for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.02*w)/1.02;dd[i]=last*3.2}
+    var src=a.createBufferSource();src.buffer=buf;src.loop=true;var lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;var g=a.createGain();g.gain.value=0;src.connect(lp);lp.connect(g);g.connect(a.destination);src.start();
+    AMBI.src=src;AMBI.gain=g;ambLevel();
+    AMBI.crk=setInterval(function(){if(!SND.on||!AMBI.on||document.hidden)return;var inst=S?S.inst:0;if(Math.random()<.12+Math.min(.5,inst*.03)){try{noise(a.currentTime,.03+Math.random()*.05,.02+Math.min(.06,inst*.004),2500+Math.random()*4000)}catch(e){}}},140);
+  }catch(e){}
+}
+function ambStop(){try{AMBI.src&&AMBI.src.stop()}catch(e){}clearInterval(AMBI.crk);AMBI.src=null;AMBI.gain=null}
+function ambLevel(){if(!AMBI.gain||!SND.ctx)return;var inst=S?S.inst:0;AMBI.gain.gain.setTargetAtTime(SND.on&&AMBI.on?.025+Math.min(.07,inst*.005):0,SND.ctx.currentTime,.4)}
+function toggleAmb(){AMBI.on=!AMBI.on;try{localStorage.setItem('grandforge.amb',AMBI.on?'on':'off')}catch(e){}if(AMBI.on)ambStart();ambLevel();renderTabs()}
+document.addEventListener('pointerdown',function(){ambStart()},{once:true});
+// ---- Session recap -------------------------------------------------------
+var SK='grandforge.session';
+var SESS=(function(){var r;try{r=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){r=null}if(!r||typeof r!=='object'||!Array.isArray(r.forged))r={start:Date.now(),forged:[],n20:[],n1:[],best:null,worst:null,events:[]};return r})();
+function saveSess(){try{localStorage.setItem(SK,JSON.stringify(SESS))}catch(e){}}
+function sessRoll(who,label,nat,total){if(nat===20)SESS.n20.push(who+' ('+label+')');if(nat===1)SESS.n1.push(who+' ('+label+')');if(total!=null&&(!SESS.best||total>SESS.best.t))SESS.best={w:who,l:label,t:total};if(total!=null&&(!SESS.worst||total<SESS.worst.t))SESS.worst={w:who,l:label,t:total};saveSess()}
+function sessEvent(t){SESS.events.push(t);if(SESS.events.length>80)SESS.events.shift();saveSess()}
+function recapText(){
+  var L=[],d0=new Date(SESS.start);L.push('THE GRAND FORGE: session of '+d0.toLocaleDateString()+' '+d0.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),'');
+  L.push('Items forged ('+SESS.forged.length+'):');SESS.forged.forEach(function(f){L.push('  • '+f.name+' — '+f.tier+' ('+f.forge+', score '+f.total+')'+(f.by?' by '+f.by:'')+(f.extra?' · '+f.extra:''))});if(!SESS.forged.length)L.push('  none yet');
+  L.push('','Natural 20s ('+SESS.n20.length+'): '+(SESS.n20.join(', ')||'none'),'Natural 1s ('+SESS.n1.length+'): '+(SESS.n1.join(', ')||'none'));
+  if(SESS.best)L.push('Best roll: '+SESS.best.w+', '+SESS.best.l+' = '+SESS.best.t);if(SESS.worst)L.push('Worst roll: '+SESS.worst.w+', '+SESS.worst.l+' = '+SESS.worst.t);
+  if(SESS.events.length){L.push('','Moments:');SESS.events.forEach(function(e){L.push('  • '+e)})}
+  return L.join('\n');
+}
+function openRecap(){document.getElementById('rcB').innerHTML='<div class="rc">'+esc(recapText())+'</div><div class="row" style="margin-top:10px"><button class="b pr" onclick="copyText(recapText(),\'Recap\')">Copy recap</button><button class="b" onclick="newSession()">Start a new session</button></div>';document.getElementById('rcO').classList.add('vi')}
+function newSession(ok){if(!ok){askConfirm('Start a new session? The current recap is cleared.',function(){newSession(true)});return}SESS={start:Date.now(),forged:[],n20:[],n1:[],best:null,worst:null,events:[]};saveSess();openRecap()}
+
 /* =====================================================================
    AWAKENING
    ===================================================================== */
 function seedRand(seed){var h=2166136261;for(var i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}return function(){h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%100000)/100000}}
 function awakenPreview(){
-  var an=analyzeEss(),bo=analyzeBonds(),fi=S.inst+an.instAdd+bo.inst,st=stateFor(fi);
+  var an=analyzeEss(),bo=analyzeBonds(),fi=Math.max(0,S.inst+an.instAdd+bo.inst-(hasUp('hearth')?2:0)),st=stateFor(fi);
   var base=S.fp+an.bonus+bo.pts+S.cat+(st.n==='Serene'?2:0)+(S.patron==='none'?2:0);
   return{an:an,bo:bo,instFinal:fi,state:st,base:base};
 }
@@ -3714,7 +3922,10 @@ function awaken(nat){
   }
   var voice=sentient&&an.dom?VOICE[an.dom.e][Math.floor(rnd()*3)]:null;
   var gen=S.heir?(S.heir.gen||1)+1:1;
+  var curse=null;if(!shattered&&stn==='Critical'&&(nat<=5||an.par.length))curse=CURSES[Math.floor(rnd()*CURSES.length)];
+  var rv=null;if(S.rival){var RV=rival(),rn=d(20),rt=S.rival.fp+rn+4+S.tier;rv={id:RV.id,n:RV.n,t:RV.t,total:rt,roll:rn,won:!shattered&&total>rt}}
   S.done={nat:nat,total:total,tier:tier,tIdx:tIdx,tFrac:tFrac,name:name,an:an,bo:P.bo,instFinal:P.instFinal,state:stn,unspent:S.cat,serene:stn==='Serene'?2:0,surge:surge,extra:extra,shattered:shattered,quirk:quirk,
+    curse:curse,rival:rv,credits:S.credits||null,trophy:S.usedTrophy||null,
     hired:(S.hired||[]).slice(),helpLog:(S.helpLog||[]).slice(),
     gifts:(S.gifts||[]).slice(),scars:(S.scars||[]).slice(),commission:S.commission,
     mood:sentient&&an.dom?ESS[an.dom.e].mood:null,voice:voice,echoes:echoes,gen:gen,heir:S.heir?S.heir.name:null,patron:S.patron,omen:S.omen,adv:S.adv?S.advRolls:null,date:new Date().toISOString()};
@@ -3762,17 +3973,18 @@ function sigil(c,size){
    RENDER
    ===================================================================== */
 function render(){
+  if(typeof syncTrophyRows==='function')syncTrophyRows();
   renderTabs();renderTrack();renderMeters();renderEss();renderAct();renderBonds();renderTable();
   var ts2=document.getElementById('tierSel');if(!ts2.options.length)ts2.innerHTML=CAMPAIGN.map(function(c,i){return'<option value="'+i+'">'+c.n+' · '+c.lv+'</option>'}).join('');ts2.value=S.tier;
   var a=armory().length;document.getElementById('armN').textContent=a?'('+a+')':'';
   var an=analyzeEss();var g=an.dom?ESS[an.dom.e].c:'#e11d48';
   document.documentElement.style.setProperty('--glow',g);AMB.col=g;
-  netPush();renderNet();
+  netPush();renderNet();renderRival();renderCoin();ambLevel();
 }
 function renderTabs(){
   var h='';Object.keys(DATA).forEach(function(k){h+='<button class="tab'+(S.forge===k?' on':'')+'" onclick="setForge(\''+k+'\')">'+DATA[k].icon+' '+esc(DATA[k].title)+'</button>'});
   document.getElementById('tabs').innerHTML=h;
-  document.getElementById('sndB').textContent=SND.on?'♫ Sound on':'♫ Sound off';
+  document.getElementById('sndB').textContent=SND.on?(AMBI.on?'♫ Sound + forge':'♫ Sound on'):'♫ Sound off';
 }
 function renderTrack(){
   var h='',n=0;stages().forEach(function(s,i){
@@ -3873,6 +4085,8 @@ function renderAct(){
     }
     var tv=tavern(),hd=S.hired||[];
     h+='<details'+(hd.length?' open':'')+'><summary>⌂ The Tavern: forge hands'+(hd.length?' ('+hd.map(function(id){return npc(id).n.split(' ')[0]}).join(', ')+')':' (hire up to two)')+'</summary><div class="hint" style="margin:6px 0">Who is about today is down to chance; helpers who trust you always come. The first is free, a second costs a reagent.</div>'+tv.map(function(N){var on=hd.indexOf(N.id)>=0,tr=trustOf(N.id);return'<div class="npc'+(on?' on':'')+'"><div class="ng" style="background:'+N.c+'">'+N.g+'</div><div style="flex:1"><b>'+esc(N.n)+'</b><small>'+esc(N.t)+(N.spec?' · specialist: '+MINIGAMES[N.spec].n:' · helps anywhere')+' · d20 +'+(N.sk+Math.floor(tr/2))+'</small><span class="tr2" title="Trust">'+hearts(tr)+'</span>'+(tr>=3?' <small style="display:inline;color:'+ESS[N.e].c+'">adds '+ESS[N.e].n+'</small>':'')+'<br><button class="b sm" style="width:auto;padding:4px 10px" onclick="hireNpc(\''+N.id+'\')">'+(on?'Send home':'Hire'+(hd.length===1&&!on?' (1 reagent)':''))+'</button></div></div>'}).join('')+'</details>';
+    h+='<details'+(S.rival?' open':'')+'><summary>⚔ Rival smith'+(S.rival?': '+esc(rival().n):' (forge against someone)')+'</summary><div style="margin-top:6px">'+RIVALS.map(function(R2){var on=S.rival&&S.rival.id===R2.id,rec=(REN.rivals||{})[R2.id]||{w:0,l:0};return'<div class="npc'+(on?' on':'')+'"><div class="ng" style="background:'+R2.c+'">⚔</div><div style="flex:1"><b>'+esc(R2.n)+'</b> <small style="display:inline">'+esc(R2.t)+'</small><small>'+esc(R2.d)+'</small><small>Your record: '+rec.w+' won, '+rec.l+' lost</small><button class="b sm" style="width:auto;padding:4px 10px" onclick="setRival(\''+R2.id+'\')">'+(on?'Call it off':'Challenge')+'</button></div></div>'}).join('')+'<div class="hint">Beat a rival for +30 renown and 5 coin.</div></div></details>';
+    var tcount=TROPHIES.reduce(function(a,t){return a+trophyCount(t.id)},0);if(tcount)h+='<div class="hint" style="color:#fde68a">★ '+tcount+' trophy material'+(tcount>1?'s':'')+' in your vault: they are at the bottom of the material table.</div>';
     var offers=commissionOffers(),cm=commissionOf();
     h+='<details'+(cm?' open':'')+'><summary>✒ Commission board'+(cm?': '+esc(cm.n):' (take a job for bonus renown)')+'</summary><div style="margin-top:6px">'+offers.map(function(c){var on=S.commission===c.id;return'<div class="cmn'+(on?' on':'')+'"><b>'+esc(c.n)+'</b> · +'+c.r+' renown<small>'+esc(c.who)+'</small>'+esc(c.want)+'<br><button class="b sm" style="width:auto;padding:4px 10px" onclick="takeCommission(\''+c.id+'\')">'+(on?'Drop it':'Take the job')+'</button></div>'}).join('')+'<button class="b gh" onclick="newOffers()">Other jobs</button></div></details>';
     var sh=shardsLeft();
@@ -4073,10 +4287,13 @@ function showResult(){
   h+=rk.length?rk.map(function(L,k){return ei(L.s.st==='contained'?'e-x':'e-r',{t:L.b.n,eff:L.b.e+(L.s.st==='contained'?' (Contained: only manifests when you roll a natural 1 with the item.)':''),lore:L.b.lore,src:L.solo?L.A.row.name:L.A.row.name+' + '+L.B.row.name,pb:L.s.lbl.toUpperCase()+(L.s.pts?' '+L.s.pts:'')},k)}).join(''):'<div class="empty">No risks triggered.</div>';
   if((D.gifts||[]).length||(D.scars||[]).length){h+='<div class="stl" style="color:#fde68a">⚑ Crossroads</div>';(D.gifts||[]).forEach(function(g,k){h+=ei('e-s',{t:'Gift: '+g.n,eff:g.e,pb:'GIFT'},k)});(D.scars||[]).forEach(function(g,k){h+=ei('e-r',{t:'Scar: '+g.n,eff:g.e,pb:'SCAR'},k)})}
   if((D.hired||[]).length){h+='<div class="stl" style="color:#c4b5fd">✋ Forge hands</div>';D.hired.forEach(function(id,k){var N=npc(id),hl=(D.helpLog||[]).filter(function(x){return x.id===id});h+=ei('e-p',{t:N.n,eff:hl.length?hl.map(function(x){return x.st+': '+(x.ok?'helped (advantage'+(x.plus?' +2':'')+')':'no help')}).join(' · '):'Watched and kept the coals going.',src:N.t+' · trust '+hearts(trustOf(id)),pb:'HELPER'},k,'border-color:'+N.c)})}
+  if(D.curse)h+='<div class="stl" style="color:#ef4444">☠ Curse</div>'+ei('e-d',{t:D.curse.n,eff:D.curse.e,lore:'To lift it: '+D.curse.lift,src:'Born of a Critical forge',pb:'CURSED'},0);
+  if(D.rival){var RVr=RIVALS.find(function(r){return r.id===D.rival.id});h+='<div class="stl" style="color:'+RVr.c+'">⚔ Rivalry</div>'+ei(D.rival.won?'e-s':'e-r',{t:(D.rival.won?'You beat ':'You lost to ')+RVr.n,eff:'Their item scored '+D.rival.total+' against your '+D.total+'. '+(D.rival.won?RVr.lose:RVr.win),src:RVr.t,pb:D.rival.won?'WON':'LOST'},0)}
+  if(D.credits&&Object.keys(D.credits).length){h+='<div class="stl" style="color:#a5f3fc">✋ Many hands</div>'+ei('e-p',{t:'Forged together',eff:Object.keys(D.credits).map(function(k){return k+': '+D.credits[k]}).join(' · ')},0)}
   var cmR=COMMISSIONS.find(function(c){return c.id===D.commission});if(cmR)h+='<div class="stl" style="color:#fde68a">✒ Commission</div>'+ei(D.cmDone?'e-s':'e-x',{t:cmR.n,eff:(D.cmDone?'Fulfilled: +'+cmR.r+' renown. ':'Not met. ')+cmR.want,src:cmR.who,pb:D.cmDone?'PAID':'UNPAID'},0);
   if(D.quirk)h+='<div class="stl" style="color:#fb923c">☢ Volatile Quirk</div>'+ei('e-r',{eff:D.quirk,src:'Instability '+D.instFinal,pb:'QUIRK'},0);
   h+='</div><div class="ir"><div class="stl" style="color:var(--muted)">Forge Record</div><ul class="hl">'+S.hist.map(function(x){return'<li><span class="hs">'+esc(x.s)+'</span><span class="'+(x.t==='go'?'cb':x.t==='bd'?'cf':x.t==='my'?'cm':'')+'">'+esc(x.r)+'</span></li>'}).join('')+'</ul>';
-  h+='<div class="acts"><button class="b" onclick="copyMd()">Copy stat block</button><button class="b" onclick="saveArmory()">Save to Armory</button><button class="b" onclick="closeO(\'resO\')">Close</button><button class="b pr" onclick="newForge()">Forge Again</button></div></div></div>';
+  h+='<div class="acts"><button class="b" onclick="openCard()">Item card picture</button><button class="b" onclick="copyMd()">Copy stat block</button><button class="b" onclick="saveArmory()">Save to Armory</button><button class="b" onclick="closeO(\'resO\')">Close</button><button class="b pr" onclick="newForge()">Forge Again</button></div></div></div>';
   var m=document.getElementById('resM');m.innerHTML=h;m.style.borderColor=ts.b;m.style.boxShadow='0 0 80px '+ts.b+'55';
   document.getElementById('resO').classList.add('vi');
 }
@@ -4112,6 +4329,8 @@ function toMd(){
   if(col.buffs.length){L.push('','### Enchantments');col.buffs.forEach(function(b){L.push('- '+(b.t?'**'+b.t+'.** ':'')+b.eff+' _('+b.src+')_')})}
   if(col.debuffs.length){L.push('','### Drawbacks');col.debuffs.forEach(function(b){L.push('- '+(b.t?'**'+b.t+'.** ':'')+b.eff+' _('+b.src+')_')})}
   if(rk.length){L.push('','### Risks');rk.forEach(function(x){L.push('- **'+x.b.n+'** ('+x.s.lbl+'). '+x.b.e+(x.s.st==='contained'?' Only on a natural 1 with the item.':''))})}
+  if(D.curse)L.push('','**Curse, '+D.curse.n+':** '+D.curse.e+' *To lift it: '+D.curse.lift+'*');
+  if(D.credits)L.push('','*Forged together: '+Object.keys(D.credits).map(function(k){return k+', '+D.credits[k]}).join('; ')+'.*');
   if((D.hired||[]).length)L.push('','*Forged with the help of '+D.hired.map(function(id){return npc(id).n}).join(' and ')+'.*');
   (D.gifts||[]).forEach(function(g){L.push('','**Gift ('+g.n+'):** '+g.e)});(D.scars||[]).forEach(function(g){L.push('','**Scar ('+g.n+'):** '+g.e)});
   if(D.quirk)L.push('','**Volatile quirk:** '+D.quirk);
@@ -4128,13 +4347,13 @@ function armory(){try{return JSON.parse(localStorage.getItem(AK)||'[]')}catch(e)
 function saveArmory(){
   var a=armory(),D=S.done;
   if(a.some(function(x){return x.date===D.date})){toast('Already in the Armory');return}
-  a.unshift({name:D.name,tier:D.tier.tier,forge:F().title,total:D.total,date:D.date,md:toMd(),c:D.an.c,ech:D.echoes||[],gen:D.gen||1,heir:D.heir||null});
+  a.unshift({name:D.name,tier:D.tier.tier,forge:F().title,total:D.total,date:D.date,md:toMd(),c:D.an.c,ech:D.echoes||[],gen:D.gen||1,heir:D.heir||null,dom:D.an.dom?D.an.dom.e:selections()[0].row.ess[0],xp:0,scars:(D.scars||[]).slice(),curse:D.curse?{n:D.curse.n,e:D.curse.e,lift:D.curse.lift,lifted:false}:null});
   try{localStorage.setItem(AK,JSON.stringify(a));toast('Saved to the Armory');render()}catch(e){toast('Could not save (storage blocked)',true)}
 }
 function openArmory(){
   var a=armory(),h='';
   if(!a.length)h='<div class="empty">Nothing saved yet. Forge an item and press "Save to Armory".</div>';
-  a.forEach(function(x,i){h+='<div class="ae"><div class="at"><div style="display:flex;gap:10px;align-items:center">'+(x.c?sigil(x.c,46):'')+'<div><b>'+esc(x.name)+'</b><div style="font-size:.74rem;color:var(--muted)">'+esc(x.forge)+' · '+esc(x.tier)+' · score '+x.total+' · '+new Date(x.date).toLocaleDateString()+'</div></div></div><div style="display:flex;gap:5px"><button class="nb" onclick="armView('+i+')">View</button><button class="nb" onclick="armCopy('+i+')">Copy</button><button class="nb" onclick="armReforge('+i+')" title="Use as the heirloom core of a new forging">⚜ Reforge</button><button class="nb" onclick="armDel('+i+')">Delete</button></div></div><pre id="arm'+i+'" style="display:none">'+esc(x.md)+'</pre>'+armEchoes(x,i)+'</div>'});
+  a.forEach(function(x,i){h+='<div class="ae"><div class="at"><div style="display:flex;gap:10px;align-items:center">'+(x.c?sigil(x.c,46):'')+'<div><b>'+esc(x.name)+'</b><span class="lvl">Lv '+levelOf(x.xp||0)+'</span><div style="font-size:.74rem;color:var(--muted)">'+esc(x.forge)+' · '+esc(x.tier)+' · score '+x.total+' · '+new Date(x.date).toLocaleDateString()+'</div></div></div><div style="display:flex;gap:5px"><button class="nb" onclick="armView('+i+')">View</button><button class="nb" onclick="armCopy('+i+')">Copy</button><button class="nb" onclick="armReforge('+i+')" title="Use as the heirloom core of a new forging">⚜ Reforge</button><button class="nb" onclick="armDel('+i+')">Delete</button></div></div><pre id="arm'+i+'" style="display:none">'+esc(x.md)+'</pre>'+armEchoes(x,i)+armGrowth(x,i)+'</div>'});
   document.getElementById('armB').innerHTML=h;document.getElementById('armO').classList.add('vi');
 }
 function armEchoes(x,i){
@@ -4165,7 +4384,7 @@ function copyBox(h,t){document.getElementById('cpH').textContent=h;var a=documen
 var CX='rules',CXF=null;
 function openCodex(tab){if(tab)CX=tab;renderCodex();document.getElementById('cdxO').classList.add('vi')}
 function renderCodex(){
-  var tabs=[['rules','How it works'],['ess','Essences'],['fus','Fusions & Paradoxes'],['sig','Signatures'],['living','Patrons & Omens'],['xr','Crossroads & Commissions'],['npc','Forge Hands'],['dcs','DC lists'],['echo','Echoes'],['bonds','Bonds'],['tables','Tables'],['tiers','Awakening']];
+  var tabs=[['rules','How it works'],['ess','Essences'],['fus','Fusions & Paradoxes'],['sig','Signatures'],['living','Patrons & Omens'],['xr','Crossroads & Commissions'],['trophy','Trophies & Rivals'],['npc','Forge Hands'],['dcs','DC lists'],['echo','Echoes'],['bonds','Bonds'],['tables','Tables'],['tiers','Awakening']];
   var h='<div class="ctabs">'+tabs.map(function(t){return'<button class="tab'+(CX===t[0]?' on':'')+'" onclick="CX=\''+t[0]+'\';renderCodex()">'+t[1]+'</button>'}).join('')+'</div>';
   if(CX==='rules'){
     h+='<h4>The loop</h4><p>Choose a <b>Material</b>, then work through each technique stage: pick a method, choose an <b>Approach</b>, and roll its check. Most stages are followed by a d10 <b>event</b>, then comes a <b>Chaos</b> roll and the d20 <b>Awakening</b>. Your points, plus essence and bond bonuses, plus the d20 decide the tier.</p>';
@@ -4188,6 +4407,11 @@ function renderCodex(){
     h+='<h4>Fusions (other pairs, both 3+)</h4><table><tbody>'+Object.keys(FUSION).map(function(k){var p=k.split('|');return'<tr><td style="width:170px">'+chip(p[0])+chip(p[1])+'</td><td class="nm">'+FUSION[k][0]+'</td><td>'+esc(FUSION[k][1])+'</td></tr>'}).join('')+'</tbody></table>';
   }else if(CX==='sig'){
     h+='<p>Reach 7 in an essence to unlock its Signature. Each forge has its own.</p><table><thead><tr><th>Essence</th>'+Object.keys(DATA).map(function(k){return'<th>'+DATA[k].icon+' '+esc(DATA[k].title)+'</th>'}).join('')+'</tr></thead><tbody>'+ESS_ORDER.map(function(e){return'<tr><td>'+chip(e)+'</td>'+Object.keys(DATA).map(function(k){return'<td><b>'+esc(SIG[k][e][0])+'.</b> '+esc(SIG[k][e][1])+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';
+  }else if(CX==='trophy'){
+    h+='<h4>Trophy materials</h4><p>Hand these out as loot. Each trophy you give the party goes into the vault; while you choose a material, owned trophies appear at the bottom of the material table. A trophy adds +1 to each of its essences on top of the usual 2 (+2 with the Trophy Case), and is used up.</p><table><tbody>'+TROPHIES.map(function(t){return'<tr><td class="nm" style="white-space:normal;width:170px">'+esc(t.n)+'<br><small style="font-weight:400;color:var(--muted)">from '+esc(t.src)+'</small></td><td>'+t.ess.map(chip).join('')+'</td><td>'+esc(t.p)+'</td><td style="white-space:nowrap;text-align:right"><b>'+trophyCount(t.id)+'</b> owned<br><button class="nb" onclick="giveTrophy(\''+t.id+'\',1)">Give to the party</button></td></tr>'}).join('')+'</tbody></table>';
+    h+='<h4>Rival smiths</h4><p>Challenge a rival at the material step. Each time you work a technique, they roll theirs (d20 + skill against the same DC, in their own style). At the Awakening they roll a d20 and add their points; if your total is higher, you win +30 renown and 5 coin.</p><table><tbody>'+RIVALS.map(function(R2){var rec=(REN.rivals||{})[R2.id]||{w:0,l:0};return'<tr><td class="nm" style="color:'+R2.c+'">'+esc(R2.n)+'</td><td style="color:var(--muted)">'+esc(R2.t)+'</td><td>'+esc(R2.d)+'</td><td class="fmv">'+rec.w+'–'+rec.l+'</td></tr>'}).join('')+'</tbody></table>';
+    h+='<h4>Curses</h4><p>An item awakened from a Critical forge on a low roll (natural 5 or less), or carrying a Paradox, may wake cursed. Each curse has a real downside and a deed that lifts it; tick it off in the Armory.</p><table><tbody>'+CURSES.map(function(c){return'<tr><td class="nm">'+esc(c.n)+'</td><td>'+esc(c.e)+'</td><td style="color:#fde68a">'+esc(c.lift)+'</td></tr>'}).join('')+'</tbody></table>';
+    h+='<h4>Items that grow</h4><p>Saved items gain xp in the Armory (+1 for a fight, +3 for a great deed, +5 for a legendary moment). At 5, 15, 30 and 50 xp they reach levels 2 to 5, each unlocking a new power from the item\'s dominant essence. Spend 2 Star Shards to re-temper an item and mend one of its Scars.</p>';
   }else if(CX==='npc'){
     h+='<p>Forge hands are NPCs who help at the forge. Three are in the Tavern each forging, chosen by chance; anyone who trusts you (2 hearts or more) always comes too. Hire up to two at the material step: the first is free, the second costs a reagent.</p><ul><li><b>Asking for help:</b> before a check, a helper rolls d20 + their skill against the technique\'s DC. Success: you roll the check with advantage. Beating the DC by 5: also +2. A natural 1: they fumble (+1 Instability).</li><li><b>Specialists:</b> on their own kind of step they get +3 to help, and add +1 to that step\'s minigame just by being there.</li><li><b>Trust:</b> an item of the upper tiers raises the trust of everyone who helped; a shattered item lowers it. Every 2 trust adds +1 to their help. At 3 hearts their help also adds 1 of their essence. At 5 they help twice per forging.</li><li><b>At the table:</b> if a player is called for a helped check, their screen says who is helping, and they roll two d20.</li></ul><table><thead><tr><th>Forge hand</th><th>Specialty</th><th>Help</th><th>Essence</th><th>Trust</th></tr></thead><tbody>'+NPCS.map(function(N){return'<tr><td class="nm" style="white-space:normal"><span style="color:'+N.c+'">'+N.g+'</span> '+esc(N.n)+'<br><small style="color:var(--muted);font-weight:400">'+esc(N.t)+'</small></td><td>'+(N.spec?MINIGAMES[N.spec].i+' '+MINIGAMES[N.spec].n:'anywhere')+'</td><td class="fmv">d20 +'+N.sk+'</td><td>'+chip(N.e)+'</td><td style="color:#f9a8d4">'+hearts(trustOf(N.id))+'</td></tr>'}).join('')+'</tbody></table>';
   }else if(CX==='xr'){
@@ -4491,7 +4715,7 @@ function ambLoop(){
 // Sound: synthesised on the fly, no files.
 var SND={on:true,ctx:null};
 try{SND.on=localStorage.getItem('grandforge.sound')!=='off'}catch(e){}
-function toggleSound(){SND.on=!SND.on;try{localStorage.setItem('grandforge.sound',SND.on?'on':'off')}catch(e){}renderTabs();if(SND.on)sfx('chime')}
+function toggleSound(){if(SND.on&&AMBI.on){toggleAmb();return}if(SND.on&&!AMBI.on){AMBI.on=true;try{localStorage.setItem('grandforge.amb','on')}catch(e){}}else{}SND.on=!SND.on;if(!SND.on)ambLevel();else ambStart();try{localStorage.setItem('grandforge.sound',SND.on?'on':'off')}catch(e){}renderTabs();if(SND.on)sfx('chime')}
 function ac(){if(!SND.ctx){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SND.ctx=new A()}if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx}
 function tone(f,t0,dur,type,vol){var a=SND.ctx,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.005);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+dur+.05)}
 function noise(t0,dur,vol,freq){var a=SND.ctx,b=a.createBuffer(1,Math.floor(a.sampleRate*dur),a.sampleRate),dd=b.getChannelData(0);for(var i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,3);var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=freq||3000;g.gain.value=vol;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t0)}
@@ -4590,8 +4814,8 @@ function askHtml(kind,row){
   if(NET.req&&NET.req.stage===st.id){
     return'<div class="ask"><div class="pend"><i class="dot wait"></i>Waiting for '+(NET.req.to?esc(NET.req.to):'any player')+' to roll: <b>'+esc(NET.req.label)+'</b></div><div class="row"><button class="b sm" onclick="cancelAsk()">Cancel the call</button></div></div>';
   }
-  var ps=players(),opts='<option value="">Any player</option>'+ps.map(function(p){var n=str(p.presence.name,32);return n?'<option value="'+esc(n)+'">'+esc(n)+'</option>':''}).join('');
-  var h='<div class="ask"><div class="fl">Call a player to roll</div><div class="row"><select id="askTo">'+opts+'</select>';
+  var ps=players(),nx=NET.relay&&kind==='check'?relayNext():'',opts='<option value="">Any player</option>'+ps.map(function(p){var n=str(p.presence.name,32);return n?'<option value="'+esc(n)+'"'+(n===nx?' selected':'')+'>'+esc(n)+'</option>':''}).join('');
+  var h='<div class="ask"><div class="fl">Call a player to roll'+(nx?' · group forging: <b style="color:#a5f3fc">'+esc(nx)+'\'s turn</b>':'')+'</div><div class="row"><select id="askTo">'+opts+'</select>';
   if(kind==='check')h+='<button class="b sm" onclick="askRoll(\'check\')">Ask for the '+esc(row.check)+' check</button></div><div class="hint" style="margin:6px 0 0">They swing the hammer, then roll the d20.</div><div class="row" style="display:none">';
   else if(kind==='event')h+='<button class="b sm" onclick="askRoll(\'event\')">Ask for the d10</button>';
   else h+='<button class="b sm" onclick="askRoll(\'awaken\')">Ask for the Awakening d20</button>';
@@ -4607,6 +4831,7 @@ function askRoll(kind){
 }
 function cancelAsk(){NET.req=null;render()}
 function dmGotRoll(r){
+  if(r.kind!=='vote'&&r.kind!=='item'&&r.kind!=='rhythm'&&r.die===20)sessRoll(r.who,r.label||'d20',r.nat,r.total);
   if(r.kind==='vote'){if(NET.req&&NET.req.kind==='vote'&&r.reqId===NET.req.id)gotVote(r);return}
   if(r.kind==='item'){lg('★ '+r.who+' forged '+r.label+' ('+r.tier+', score '+r.total+')','my');toast(r.who+' forged '+r.label);splash(r.tier,'#fbbf24',r.who+' forged an item');sparks(1,'#fbbf24');sfx('awaken',.7);renderNet();return}
   if(ENC.grp&&r.reqId===ENC.grp.id){
@@ -4626,6 +4851,7 @@ function dmGotRoll(r){
   if(match){NET.inc=r;if(NET.auto)setTimeout(function(){applyNet()},RM?0:700);else render()}
   else renderNet();
 }
+var FROM_PLAYER='';
 function applyNet(){
   var r=NET.inc,q=NET.req;NET.inc=null;
   if(!r||!q||r.reqId!==q.id){render();return}
@@ -4634,8 +4860,9 @@ function applyNet(){
   if(S.done||q.stage!==st.id){lg('That roll arrived after the forge moved on; not applied.','bd');render();return}
   splash(r.who,'#67e8f9',r.kind==='rhythm'?'Hammer Rhythm +'+r.bonus:'rolls '+r.nat+(r.mod&&q.kind==='check'?(r.mod>0?' +':' ')+r.mod:'')+(r.hits.length&&q.kind==='check'?' · '+(MINIGAMES[r.g]||MINIGAMES.hammer).n.toLowerCase()+' +'+r.rb:''));
   if(q.kind==='check'){if(S.res[st.id]){render();return}
-    if(r.hits.length){var hb=r.rb+(S.patron==='hollis'&&(r.sc>0||r.hits.some(function(x){return x==='perfect'||x==='good'}))?1:0),Gn=(MINIGAMES[r.g]||MINIGAMES.hammer).n;hb+=(r.sc>0||r.hits.some(function(x){return x==='perfect'||x==='good'}))?specBonus(st):0;UI.rh={sid:st.id,b:hb,g:r.g};lg(Gn+' by '+r.who+': '+r.hits.join(', ')+' → +'+hb,'go');if(r.fl)unlock('rhythm')}
-    var m=document.getElementById('modI');if(m)m.value=r.mod;setTimeout(function(){strike(clamp(r.nat,1,20))},RM?0:500)}
+    S.credits=S.credits||{};S.credits[st.name]=r.who;if(NET.relay)NET.relayIdx=(NET.relayIdx||0)+1;
+    if(r.hits.length){var hb=r.rb+(S.patron==='hollis'&&(r.sc>0||r.hits.some(function(x){return x==='perfect'||x==='good'}))?1:0),Gn=(MINIGAMES[r.g]||MINIGAMES.hammer).n;hb+=(r.sc>0||r.hits.some(function(x){return x==='perfect'||x==='good'}))?specBonus(st)+upMg(r.g||'hammer'):0;UI.rh={sid:st.id,b:hb,g:r.g};lg(Gn+' by '+r.who+': '+r.hits.join(', ')+' → +'+hb,'go');if(r.fl)unlock('rhythm')}
+    var m=document.getElementById('modI');if(m)m.value=r.mod;setTimeout(function(){FROM_PLAYER=r.who;try{strike(clamp(r.nat,1,20))}finally{FROM_PLAYER=''}},RM?0:500)}
   else if(q.kind==='rhythm'){save();UI.rh={sid:st.id,b:r.bonus+(S.patron==='hollis'&&r.hits.some(function(x){return x!=='miss'})?1:0)};lg('Hammer Rhythm by '+r.who+': +'+r.bonus,'go');render()}
   else if(q.kind==='event'){if(S.res[st.id]){render();return}setTimeout(function(){applyEvent(clamp(r.nat,1,10))},RM?0:500)}
   else if(q.kind==='awaken'){setTimeout(function(){save();awaken(clamp(r.nat,1,20))},RM?0:500)}
@@ -4698,6 +4925,7 @@ function renderNet(){
   else h+='<div class="st"><i class="dot'+(NET.conn?' on':'')+'"></i>'+(NET.conn?'Live: players see the forge and your calls':'Connecting…')+'</div>';
   h+='<div class="pl">'+(ps.length?ps.map(function(p){return'<span>'+esc(str(p.presence.name,32)||'Unnamed player')+(p.presence.forging?' · forging':'')+'</span>'}).join(''):'<span style="color:var(--dim)">No one at the table yet</span>')+'</div>';
   h+='<label class="tg"><input type="checkbox" '+(NET.auto?'checked':'')+' onchange="setAuto(this.checked)">Apply a called roll automatically</label>';
+  h+='<label class="tg"><input type="checkbox" '+(NET.relay?'checked':'')+' onchange="setRelay(this.checked)">Group forging: pass each technique to the next player</label>';
   if(NET.inc&&!NET.auto)h+='<div class="inc"><b>'+esc(NET.inc.who)+'</b> answered your call: <b>'+(NET.inc.kind==='rhythm'?'+'+NET.inc.bonus:NET.inc.nat)+'</b><div class="row" style="margin:6px 0 0"><button class="b gd sm" onclick="applyNet()">Apply it</button><button class="b sm" onclick="NET.inc=null;renderNet()">Ignore</button></div></div>';
   h+='<div class="feed">'+feedRows(10)+'</div>'+encHtml();
   h+='<div class="row" style="margin:10px 0 0"><button class="b sm" style="border-color:#22d3ee;color:#a5f3fc" onclick="openInvite()">Link players: link, QR code and steps</button></div>';
