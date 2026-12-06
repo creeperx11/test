@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DnD Forge</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#09090b;color:#f4f4f5;font:16px/1.5 system-ui,sans-serif}a{color:#fda4af}</style>
+<script>
+// The site's front door: a table code goes to the player page, anything else to the forge.
+(function(){var h=location.hash.replace('#','').toUpperCase();location.replace(/^[A-HJ-NP-Z2-9]{5}$/.test(h)?'Player.html#'+h:'GrandForge.html'+location.hash)})();
+</script>
+</head>
+<body><p>Opening the forge… <a href="GrandForge.html">DM forge</a> · <a href="Player.html">Player page</a></p></body>
+</html>
