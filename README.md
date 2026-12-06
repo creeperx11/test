@@ -32,6 +32,18 @@ Two pages:
 - **Feel.** Dice animation, sparks, splash text and screen shake on big moments. Embers in the background are tinted by your dominant essence. Synthesised sound can be toggled off. Reduced-motion settings are respected.
 - **Codex** gains Fusions & Paradoxes, Signatures and a searchable Bonds tab.
 
+## Crossroads, Commissions, Star Shards and the naming ceremony
+
+- **Crossroads.** When you continue after a technique, there is an even chance a story card interrupts, at most twice per forging. There are 14 cards, such as *The Hooded Stranger*, *Blood on the Anvil* and *A Rival's Challenge*.
+  - Each card offers two options. An option can change points, Instability, essences, reagents or momentum, or add a bonus or a bet on the next check.
+  - Some options leave a lasting **Gift** or **Scar** on the item.
+  - With players connected, the DM can **put it to the table**: players vote on their own screens and the majority wins.
+- **Commissions.** At the material step, take one of three jobs from the board, for example *The Duke's Winter Blade: Frost 5+, no Flame*. There are 12 in all, some for one forge only. Meet the terms at the Awakening to earn the job's renown; shattering the item fails it.
+- **Star Shards.** A currency earned from failure: a natural 1 chips off one shard, and a shattered item leaves three. At the material step, spend 2 shards for +2 to an essence (twice per forging) or 1 shard for an extra reagent (once).
+- **Naming ceremony.** Items of the third tier and up awaken with three other names to choose from, or you can name the item yourself. Players see the new name on the anvil.
+- **New achievements:** Hired Hand, Master of the Guild and Marked by Fate.
+- The Codex has a **Crossroads & Commissions** tab.
+
 ## Crafting minigames
 
 Every technique step has its own optional minigame, a few seconds long and worth up to +2 on that step's check. Score 85% for +2 and half for +1. Landing nothing adds +1 Instability.

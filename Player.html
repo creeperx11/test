@@ -729,12 +729,13 @@ function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
-  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item'].indexOf(r.kind)>=0?r.kind:'free',label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote'].indexOf(r.kind)>=0?r.kind:'free',label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
     total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),rb:num(r.rb,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,24)}):[],g:str(r.g,10),sc:num(r.sc,0,99),fl:!!r.fl,reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 function feedRows(n){
   if(!NET.feed.length)return'<div class="empty">No rolls yet.</div>';
   return NET.feed.slice(0,n).map(function(r){
+    if(r.kind==='vote')return'<div class="fr"><span class="tot">⚑</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">voted on '+esc(r.label)+'</span></div></div>';
     if(r.kind==='item')return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">forged</span> <b>'+esc(r.label)+'</b><div class="dd2">'+esc(r.tier)+' · score '+r.total+'</div></div></div>';
     var c=r.die===20&&r.kind!=='rhythm'?(r.nat===20?' c20':r.nat===1?' c1':''):'';
     var dd=r.hits.length&&r.kind==='check'?'d20 ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:'')+' · '+(MINIGAMES[r.g]||MINIGAMES.hammer).n.toLowerCase()+' '+r.hits.join(', ')+' +'+r.rb:r.e?r.e+' ['+r.res.join(', ')+']':r.kind==='rhythm'?(r.hits||[]).join(' · '):(r.res.length>1||r.mod?r.res.length+'d'+r.die+(r.mode?' '+r.mode:'')+' ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:''):'d'+r.die);
@@ -1151,6 +1152,10 @@ function plFx(die,nat){
   else if(die===20&&nat===1){splash('Natural 1','#ef4444','');shake(1);sfx('fail')}
   else{sparks(.35,'#f97316');sfx('clang',.5)}
 }
+function plVote(k){
+  var dm=dmPeer(),q=dm&&dm.presence.req;if(!q||str(q.kind,10)!=='vote')return;var id=str(q.id,24);if(PL.answered[id])return;PL.answered[id]=1;
+  sfx('chime');plSend({kind:'vote',label:str(q.label,48),die:2,res:[k+1],nat:k+1,mod:0,total:k+1,reqId:id});
+}
 function plGroup(){
   var dm=dmPeer(),g=dm&&dm.presence.grp;if(!g)return;
   var id=str(g.id,24),label=str(g.label,40),mod=num((document.getElementById('gMod')||{}).value,-50,50);
@@ -1210,7 +1215,12 @@ function plRender(){
   var g=dm&&dm.presence.grp,gMine=g&&!PL.answered[str(g.id,24)];
   var ini=dm&&dm.presence.init,ord=ini&&Array.isArray(ini.order)?ini.order.slice(0,24):[],tn=ini?num(ini.turn,0,23):0;
   var myTurn=ord.length&&ord[tn]&&!ord[tn].npc&&PL.name&&str(ord[tn].n,24)===PL.name;
-  if(gMine){
+  if(mine&&str(q.kind,10)==='vote'){
+    call.className='pcard call';
+    var opts=Array.isArray(q.opts)?q.opts.slice(0,2):[];
+    ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">Crossroads: the table decides</div><div class="big">'+esc(str(q.label,48))+'</div><div class="sub">The DM puts it to a vote. Pick one; the majority wins.</div><div class="callrow">'+opts.map(function(o,k){return'<button class="b '+(k?'':'pr')+'" onclick="plVote('+k+')">'+esc(str(o,40))+'</button>'}).join('')+'</div>';
+    if(call.dataset.q!==str(q.id,24)){call.dataset.q=str(q.id,24);sfx('chime')}
+  }else if(gMine){
     call.className='pcard call';
     var gk=str(g.kind,8),gl=str(g.label,40);
     ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">The DM calls on everyone</div><div class="big">'+esc(gk==='init'?'Roll initiative!':gl)+'</div><div class="sub">'+(gk==='init'?'Roll a d20 and add your initiative bonus.':'Roll a d20 and add your modifier.')+'</div><div class="callrow"><div><div class="fl">'+(gk==='init'?'Initiative bonus':'Your modifier')+'</div><input type="number" id="gMod" value="'+PL.mod+'"></div><button class="b pr" onclick="plGroup()">Roll the d20</button></div>';
