@@ -1522,6 +1522,13 @@ function setRelay(v){NET.relay=v;renderNet();renderAct()}
 // ---- Item card picture ---------------------------------------------------
 function xmlEsc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]})}
 function wrap(t,n){var w=String(t).split(' '),out=[],cur2='';w.forEach(function(x){if((cur2+' '+x).trim().length>n){out.push(cur2.trim());cur2=x}else cur2+=' '+x});if(cur2.trim())out.push(cur2.trim());return out}
+// Inside Claude, files go through its downloads feature (the viewer confirms); elsewhere a plain link works.
+var DLS=null,CARD=null;
+function saveCard(){
+  if(!CARD||!DLS)return;var data;
+  try{var b64=CARD.url.split(',')[1],bin=atob(b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);data=u}catch(e){toast('Could not prepare the picture',true);return}
+  DLS.save({filename:CARD.name,data:data}).then(function(){toast('Picture saved')},function(e){if(e&&e.code!=='declined')toast('Could not save here: right-click or long-press the picture',true)});
+}
 function openCard(){
   var D=S.done;if(!D)return;var ts=tierStyle(D.tFrac,D.shattered),cols=(ts.bg.match(/#[0-9a-f]{6}/gi)||['#18181b','#0b0b0d']);
   var lines=[];resonanceItems(D).forEach(function(o){lines.push(o.t+': '+o.eff)});D.an.fus.forEach(function(p){lines.push('Fusion, '+FUSION[p.k][0]+': '+FUSION[p.k][1])});
@@ -1535,7 +1542,8 @@ function openCard(){
     '<text x="40" y="'+(y+18)+'" font-size="12" fill="#71717a" font-family="Segoe UI,Arial,sans-serif">Forged at the Grand Forge</text></svg>';
   var img=new Image(),B=document.getElementById('cardB');B.innerHTML='<p class="hint">Drawing the card…</p>';document.getElementById('cardO').classList.add('vi');
   img.onload=function(){var c=document.createElement('canvas');c.width=img.width*2;c.height=img.height*2;var g=c.getContext('2d');g.scale(2,2);g.drawImage(img,0,0);var url;try{url=c.toDataURL('image/png')}catch(e){url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
-    B.innerHTML='<img src="'+url+'" alt="Item card for '+esc(D.name)+'" style="max-width:100%;border-radius:12px;box-shadow:0 10px 40px -10px #000"><div class="row" style="margin-top:12px;justify-content:center"><a class="b pr" style="text-decoration:none;max-width:260px" download="'+esc(D.name.replace(/[^\w\- ]/g,'').trim()||'item')+'.png" href="'+url+'">Download picture</a></div><p class="hint">If the download is blocked (as it is inside Claude), right-click or long-press the picture and save it.</p>'};
+    var fname=(D.name.replace(/[^\w\- ]/g,'').trim()||'item')+'.png';CARD={url:url,name:fname,canvas:c};
+    B.innerHTML='<img src="'+url+'" alt="Item card for '+esc(D.name)+'" style="max-width:100%;border-radius:12px;box-shadow:0 10px 40px -10px #000"><div class="row" style="margin-top:12px;justify-content:center">'+(HOSTED?(DLS?'<button class="b pr" style="max-width:260px" onclick="saveCard()">Save picture</button>':''):'<a class="b pr" style="text-decoration:none;max-width:260px" download="'+esc(fname)+'" href="'+url+'">Download picture</a>')+'</div><p class="hint">'+(HOSTED&&!DLS?'Right-click or long-press the picture to save it.':'You can also right-click or long-press the picture to save it.')+'</p>'};
   img.onerror=function(){B.innerHTML='<p class="hint">This browser could not draw the card.</p>'};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
@@ -2459,6 +2467,7 @@ function cleanRoll(r){
 async function netInit(){
   if(!window.claude||typeof claude.use!=='function'){startP2P();return}
   NET.mode='claude';
+  try{claude.use('downloads').then(function(d){DLS=d},function(){})}catch(e){}
   var room=null,user=null;
   try{room=await claude.use('room')}catch(e){}
   try{user=await claude.use('user')}catch(e){}
