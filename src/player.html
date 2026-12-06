@@ -1168,7 +1168,7 @@ function plAnswer(){
     openMG({g:'hammer',h:num(q.h,0,2),hot:!!q.hot,cb:function(b,hits,fl,sc){plSend({kind:'rhythm',g:'hammer',label:label,die:20,res:[],nat:0,mod:0,total:b,bonus:b,hits:hits,sc:sc,fl:fl,reqId:id})}});
     plRender();return;
   }
-  var die=kind==='event'?10:20,mod=kind==='check'?num((document.getElementById('cMod')||{}).value,-50,50):0,adv=kind==='awaken'&&q.adv;
+  var die=kind==='event'?10:20,mod=kind==='check'?num((document.getElementById('cMod')||{}).value,-50,50):0,adv=(kind==='awaken'||kind==='check')&&!!q.adv;
   showDice(die,function(first){
     var res=[first];if(adv)res.push(d(20));
     var nat=adv?Math.max(res[0],res[1]):first;
@@ -1224,9 +1224,10 @@ function plRender(){
     if(k==='rhythm')ch+='<div class="sub">Take the hammer. Strike three times as the spark crosses the gold band.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">Take the hammer</button></div>';
     else if(k==='check'){
       var hm=PL.hammer[str(q.id,24)],Gq=MINIGAMES[str(q.g,10)]||MINIGAMES.hammer;
+      if(q.adv&&q.help)ch+='<div class="pend" style="margin-bottom:8px;color:#c4b5fd">✋ '+esc(str(q.help,32))+' is helping you: roll with <b>advantage</b> (two d20, keep the higher).</div>';
       ch+='<div class="sub">First, '+esc(Gq.verb)+' ('+esc(Gq.n)+', up to +2). Then roll the d20 and add your modifier.</div>';
       ch+=hm?'<div class="pend" style="margin-bottom:10px;color:'+(hm.b?'#fde68a':'#fca5a5')+'">'+Gq.i+' '+esc(Gq.n)+': '+esc(hm.hits.join(' · '))+' → <b>'+(hm.b?'+'+hm.b+' to the check':'no bonus')+'</b></div>':'<div class="callrow" style="margin-bottom:10px"><button class="b gd" onclick="plHammer()">'+Gq.i+' Play '+esc(Gq.n)+'</button></div>';
-      ch+='<div class="callrow"><div><div class="fl">Your modifier</div><input type="number" id="cMod" value="'+PL.mod+'"></div><button class="b '+(hm?'pr':'')+'" onclick="plAnswer()">'+(hm?'Roll the d20':'Skip it and roll')+'</button></div>';
+      ch+='<div class="callrow"><div><div class="fl">Your modifier</div><input type="number" id="cMod" value="'+PL.mod+'"></div><button class="b '+(hm?'pr':'')+'" onclick="plAnswer()">'+(hm?'Roll the d20'+(q.adv?' (advantage)':''):'Skip it and roll')+'</button></div>';
     }
     else if(k==='event')ch+='<div class="sub">The metal is cooling. Roll a d10 for what happens next.</div><div class="callrow"><button class="b pr" onclick="plAnswer()">Roll the d10</button></div>';
     else ch+='<div class="sub">The moment of truth. Roll the d20 that wakes the item'+(q.adv?' (Loaded Die: 2d20, keep the higher)':'')+'.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">Roll for the Awakening</button></div>';

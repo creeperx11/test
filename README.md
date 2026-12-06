@@ -32,6 +32,23 @@ Two pages:
 - **Feel.** Dice animation, sparks, splash text and screen shake on big moments. Embers in the background are tinted by your dominant essence. Synthesised sound can be toggled off. Reduced-motion settings are respected.
 - **Codex** gains Fusions & Paradoxes, Signatures and a searchable Bonds tab.
 
+## Forge Hands: NPC helpers
+
+Ten named NPCs can help at the forge, from **Brannoc Ironhand** (dwarf master smith) and **Old Ketter** (bellows-keeper) to **Pip Quickfingers** (an eager halfling apprentice) and **the Hollow Monk**.
+
+- **The Tavern.** At the material step, three NPCs are about by chance, and anyone who trusts you (2 hearts or more) always comes too. Hire up to two: the first is free, the second costs a reagent.
+- **Asking for help.** Before a check, a helper rolls d20 + their skill against the technique's DC.
+  - Success: you roll the check with **advantage**. Roll for me rolls two d20; with physical dice, roll two and enter the higher.
+  - Beating the DC by 5: also **+2**.
+  - A natural 1: a fumble (+1 Instability).
+  - A player called for a helped check sees who is helping and rolls two d20 on their screen.
+- **Specialists.** Each NPC has a trade matching one of the minigames. On their step, they get +3 to help and add +1 to the minigame just by being there.
+- **Trust (0-5 hearts, kept with Renown).** An item of the upper tiers raises the trust of everyone who helped; a shattered item lowers it.
+  - Every 2 trust adds +1 to their help.
+  - At 3 hearts their help also adds 1 of their essence.
+  - At 5 they help twice per forging.
+- **Also new:** the result card lists who helped. There are two achievements (Full Crew, A Friend for Life) and a **Forge Hands** tab in the Codex.
+
 ## Crossroads, Commissions, Star Shards and the naming ceremony
 
 - **Crossroads.** When you continue after a technique, there is an even chance a story card interrupts, at most twice per forging. There are 14 cards, such as *The Hooded Stranger*, *Blood on the Anvil* and *A Rival's Challenge*.

@@ -338,6 +338,16 @@ td.nm{font-weight:800;white-space:nowrap}
 .nm2 button{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-family:Georgia,serif;font-style:italic;font-size:.85rem}
 .nm2 button:hover{border-color:#fde68a}
 .nm2 input{background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25);border-radius:999px;color:#fff;padding:5px 12px;font-size:.85rem;text-align:left;width:220px;font-family:Georgia,serif}
+/* forge hands */
+.npc{display:flex;gap:10px;align-items:flex-start;border:1px solid #33333a;border-radius:10px;padding:8px 10px;margin-bottom:6px;background:#0d0d10;font-size:.76rem;line-height:1.4}
+.npc.on{border-color:#a78bfa;background:rgba(167,139,250,.08);box-shadow:0 0 14px -6px #a78bfa}
+.npc .ng{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;color:#0b0b0d;font-weight:900}
+.npc b{color:#f4f4f5;font-size:.82rem}.npc small{display:block;color:var(--muted)}
+.npc .tr2{color:#f9a8d4;letter-spacing:1px}
+.npc button{margin-top:5px}
+.help{border:1px solid rgba(167,139,250,.5);border-radius:9px;padding:8px 10px;margin-bottom:8px;background:rgba(167,139,250,.06);font-size:.76rem}
+.help .fl{color:#c4b5fd}
+.help .say{display:block;font-style:italic;color:#ddd6fe;margin:3px 0}
 .voice{font-family:Georgia,serif;font-style:italic;font-size:1rem;color:#fde68a;border-left:3px solid var(--gold);padding:4px 12px;margin:0 0 14px}
 .ech{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;margin-bottom:6px;border-radius:8px;border:1px dashed #44444c;background:#0d0d10;font-size:.82rem;line-height:1.4}
 .ech.done{border-style:solid;background:rgba(251,191,36,.06)}
@@ -670,7 +680,9 @@ var ACH=[
  ['ten','Old Hands','Finish ten forgings.'],
  ['contract','Hired Hand','Fulfil a commission.'],
  ['contracts5','Master of the Guild','Fulfil five commissions.'],
- ['crossroads','Marked by Fate','Forge an item carrying two Gifts or Scars.']
+ ['crossroads','Marked by Fate','Forge an item carrying two Gifts or Scars.'],
+ ['crew','Full Crew','Forge with two forge hands.'],
+ ['devoted','A Friend for Life','Earn the full trust of a forge hand.']
 ];
 var RK='grandforge.renown';
 var REN=(function(){var r;try{r=JSON.parse(localStorage.getItem(RK)||'{}')}catch(e){r={}}r=r&&typeof r==='object'?r:{};['ach','forges','patrons','omens'].forEach(function(k){if(!r[k]||typeof r[k]!=='object')r[k]={}});r.xp=+r.xp||0;r.count=+r.count||0;return r})();
@@ -686,6 +698,8 @@ function rankCheck(before){var now=rankOf(REN.xp);if(now>before)setTimeout(funct
 function renderRenB(){var e=document.getElementById('renN');if(e)e.textContent=RANKS[rankOf(REN.xp)][2]}
 function renownForge(D){
   var before=rankOf(REN.xp);
+  REN.npc=REN.npc||{};(S.hired||[]).forEach(function(id){var t=trustOf(id),nt=clamp(t+(D.shattered?-1:D.tFrac>=.45?1:0),0,5);REN.npc[id]=nt;if(nt!==t)lg(npc(id).n+': trust '+(nt>t?'rises':'falls')+' to '+nt+(nt===3&&nt>t?' (now adds '+ESS[npc(id).e].n+' when helping)':'')+(nt===5&&nt>t?' (devoted: helps twice per forging)':''),nt>t?'my':'bd')});
+  if((S.hired||[]).length>=2)unlock('crew');if(NPCS.some(function(n){return trustOf(n.id)>=5}))unlock('devoted');
   var cm=COMMISSIONS.find(function(c){return c.id===D.commission});
   if(cm){D.cmDone=!D.shattered&&cm.ok(D);if(D.cmDone){REN.xp+=cm.r;REN.contracts=(REN.contracts||0)+1;setTimeout(function(){splash('Commission fulfilled','#fde68a',cm.n+' · +'+cm.r+' renown');sfx('myth')},RM?0:2600)}lg('Commission '+cm.n+': '+(D.cmDone?'fulfilled (+'+cm.r+' renown)':'not met'),D.cmDone?'my':'bd')}
   if(D.shattered){REN.shards=(REN.shards||0)+3;lg('The shattered item leaves 3 Star Shards','my')}
@@ -760,7 +774,7 @@ var BOND_LV={1:['Kindled',1],2:['Forged',1],3:['Resonant',2],4:['Mythic',3]};
    ===================================================================== */
 var S,SH=[],UI={approach:'standard',qs:false};
 function fresh(fk){return{forge:fk,tier:S?S.tier:1,si:0,fp:0,inst:0,cat:3,mom:0,picks:{},res:{},hist:[],mod:S?S.mod:0,done:null,
-  patron:S&&S.patron?S.patron:'none',omen:null,boonUsed:false,whisper:null,ward:false,adv:false,heir:null,devour:null,prophecy:false,overgrow:false,xess:null,nextMod:0,stake:0,gifts:[],scars:[],commission:null,offerSeed:Math.floor(Math.random()*12),xrCount:0,xrSeen:[]}}
+  patron:S&&S.patron?S.patron:'none',omen:null,boonUsed:false,whisper:null,ward:false,adv:false,heir:null,devour:null,prophecy:false,overgrow:false,xess:null,nextMod:0,stake:0,gifts:[],scars:[],hired:[],help:null,helpsUsed:{},helpLog:[],tavSeed:Math.floor(Math.random()*NPCS.length),commission:null,offerSeed:Math.floor(Math.random()*12),xrCount:0,xrSeen:[]}}
 function omen(){return S&&S.omen!=null?OMENS[S.omen]:null}
 function apMod(ap){var o=omen();if(ap==='careful'&&o&&o.careFree)return 0;return APPROACH[ap].mod}
 function apInst(ap){if(ap==='reckless'&&S.patron==='vulkar')return 1;if(ap==='careful'&&S.patron==='ysolde')return -2;return APPROACH[ap].inst}
@@ -1036,6 +1050,7 @@ function rollOmen(n){
 function confirmMaterial(){
   var st=cur(),row=st.rows[S.picks[st.id]];save();
   S.hist.push({s:'Material',r:row.name+' ('+row.ess.map(function(e){return ESS[e].n}).join('/')+')',t:'n'});
+  (S.hired||[]).forEach(function(id,i){var N=npc(id);if(i===1)S.cat=Math.max(0,S.cat-1);S.hist.push({s:'Forge hand',r:N.n+', '+N.t+(i===1?' (paid a reagent)':''),t:'n'});lg(N.n+' joins you at the forge','au')});
   var cm0=commissionOf();if(cm0){S.hist.push({s:'Commission',r:cm0.n+': '+cm0.want,t:'n'});lg('Commission taken: '+cm0.n,'au')}
   if(S.patron&&S.patron!=='none'){S.hist.push({s:'Patron',r:PATRONS[S.patron].n,t:'n'});lg('Pledged to '+PATRONS[S.patron].n,'au')}
   if(S.heir){addInst(1);S.hist.push({s:'Heirloom',r:'Reforged from '+S.heir.name+' (+1 Instability)',t:'n'});lg('Heirloom core: '+S.heir.name,'au')}
@@ -1081,7 +1096,7 @@ function strike(nat,manual){
   var mod=parseInt(modEl?modEl.value:S.mod,10)||0;
   var qs=UI.qs&&S.cat>0,mb=momBonus();
   var rb=UI.rh&&UI.rh.sid===st.id?UI.rh.b:0,ch=UI.ch&&row.ess.indexOf(UI.ch)>=0?UI.ch:null;
-  var nm=S.nextMod||0;
+  var nm=S.nextMod||0,hp=S.help&&S.help.sid===st.id?S.help.plus:0;nm+=hp;
   var total=nat+mod+apMod(ap)+(qs?3:0)+mb+rb+nm;
   var oc=manual||resolveCheck(nat,total,dc,ap),proph=false;
   if(S.prophecy&&!manual){oc='great';proph=true}
@@ -1102,6 +1117,7 @@ function strike(nat,manual){
   var formed=analyzeBonds().live.filter(function(L){return L.s.st==='active'&&before.indexOf(L.b.n)<0});
   formed.forEach(function(L){lg('★ Bond formed: '+L.b.n+' ('+L.s.lbl+')','bo')});
   fxOutcome(oc,zone,formed[0]);
+  if(S.help&&S.help.sid===st.id)S.help=null;
   if(nm){S.nextMod=0;lg('Crossroads: '+(nm>0?'+':'')+nm+' applied to this check','au')}
   if(S.stake){var sk=S.stake;S.stake=0;S.fp+=OUT[oc].bad?-sk:sk;lg('The bet: '+(OUT[oc].bad?'lost (−':'won (+')+sk+' points)',OUT[oc].bad?'bd':'go')}
   if(oc==='nat1'&&!manual){REN.shards=(REN.shards||0)+1;saveRen();lg('A Star Shard chips off the work (+1 shard)','my')}
@@ -1113,7 +1129,7 @@ function strikeFromInput(){
   if(!(v>=1&&v<=20)){toast('Enter the natural d20 (1-20)',true);return}
   strike(v);
 }
-function rollStrike(){showDice(20,function(n){strike(n)})}
+function rollStrike(){var st=cur(),adv=S.help&&S.help.sid===st.id;showDice(20,function(n){if(adv){var n2=d(20);lg('Advantage: '+n+' and '+n2+', keeping '+Math.max(n,n2),'au');n=Math.max(n,n2)}strike(n)})}
 function applyEvent(nat,isReroll){
   var eb=evBonus(),st=cur(),pen=eventPenalty(),eff=clamp(nat-pen+eb,1,10);
   var row=st.rows.find(function(r){return r.roll===eff})||st.rows[eff-1];
@@ -1142,6 +1158,7 @@ function playStageGame(){
     if(cur()!==st||S.res[st.id])return;
     if(S.patron==='hollis'&&sc>0)b+=1;
     if(fl)unlock('rhythm');
+    var spb=specBonus(st);if(spb&&sc>0){b+=spb;lg('A specialist at your side: +1 to the minigame','au')}
     save();UI.rh={sid:st.id,b:b,g:g};
     if(!sc){addInst(1);lg(G.n+': nothing landed (+1 Instability)','bd')}else lg(G.n+': '+det.join(', ')+' → +'+b+' to the check','go');
     render();
@@ -1272,6 +1289,80 @@ function nameOptions(){
 }
 function renameItem(n){n=str(n,80).trim();if(!n||!S.done)return;var old=S.done.name;S.done.name=n;S.hist.push({s:'Naming',r:'Named '+n+' (was '+old+')',t:'my'});lg('The item is named '+n,'my');splash(n,'#fde68a','Named');sfx('myth');render();showResult()}
 
+
+/* =====================================================================
+   FORGE HANDS: NPCs who help at the forge. A few are in the Tavern each
+   forging (trusted ones always come). Hire up to two: the first is free,
+   the second costs a reagent. Before a check, ask a helper to lend a hand:
+   they roll d20 + skill against the technique's DC. Success gives
+   advantage on the check; beating the DC by 5 adds +2; a natural 1 is a
+   fumble (+1 Instability). On their own kind of step (their specialty)
+   they get +3 to help and add +1 to that step's minigame.
+   Trust (0-5, kept with Renown) rises with good items and falls with
+   shattered ones. Trust 3: their help also adds 1 of their essence.
+   Trust 5: they help twice per forging.
+   ===================================================================== */
+var NPCS=[
+ {id:'brannoc',n:'Brannoc Ironhand',t:'dwarf master smith',g:'⚒',c:'#94a3b8',spec:'hammer',sk:5,e:'iron',say:'"Wrist loose, eyes on the steel. Again."',fail:'Brannoc\'s old shoulder catches mid-swing.'},
+ {id:'pip',n:'Pip Quickfingers',t:'halfling apprentice',g:'✋',c:'#fbbf24',spec:null,sk:3,e:'life',say:'"I\'ll hold it steady, promise! Mostly steady."',fail:'Pip knocks the quench bucket over.'},
+ {id:'ketter',n:'Old Ketter',t:'bellows-keeper of forty winters',g:'♨',c:'#f97316',spec:'bellows',sk:4,e:'flame',say:'"Breathe with the fire, not against it."',fail:'Ketter falls into a coughing fit.'},
+ {id:'yarrow',n:'Yarrow',t:'gnome alchemist',g:'⚗',c:'#38bdf8',spec:'quench',sk:4,e:'frost',say:'"A pinch of salt-of-moon in the water. Trust me."',fail:'Yarrow\'s mixture fizzes the wrong colour.'},
+ {id:'zephyrine',n:'Zephyrine',t:'elven fletcher',g:'➶',c:'#4ade80',spec:'aim',sk:5,e:'storm',say:'"Feel the wind first. Then let go."',fail:'Zephyrine\'s attention drifts to a bird outside.'},
+ {id:'oddvar',n:'Master Oddvar',t:'runecarver of the old tongue',g:'ᚱ',c:'#a78bfa',spec:'runes',sk:5,e:'aether',say:'"This rune, then this one. They are cousins."',fail:'Oddvar mutters the wrong rune-name.'},
+ {id:'thessa',n:'Thessa Rivetwright',t:'gnome tinker',g:'⬢',c:'#eab308',spec:'rivets',sk:4,e:'stone',say:'"Clockwise, then the corners. Always the corners."',fail:'Thessa drops a fistful of rivets.'},
+ {id:'monk',n:'The Hollow Monk',t:'a wanderer who does not speak',g:'◉',c:'#818cf8',spec:'essence',sk:4,e:'void',say:'(He lays one hand on the metal and closes his eyes.)',fail:'The monk opens his eyes and simply shakes his head.'},
+ {id:'varra',n:'Lady Varra',t:'retired royal armourer',g:'◇',c:'#e2e8f0',spec:'polish',sk:5,e:'radiant',say:'"Long strokes. The metal remembers impatience."',fail:'Lady Varra is called away by a messenger.'},
+ {id:'mags',n:'Mags the Scrapper',t:'scavenger with a good eye',g:'✂',c:'#fb7185',spec:null,sk:2,e:'shadow',say:'"Found you a better bit of metal. Don\'t ask where."',fail:'Mags pockets something and wanders off.'}
+];
+function npc(id){return NPCS.find(function(n){return n.id===id})}
+function trustOf(id){return clamp(+((REN.npc||{})[id])||0,0,5)}
+function hearts(t){var h='';for(var i=0;i<5;i++)h+=i<t?'♥':'♡';return h}
+function tavern(){
+  // Trusted helpers (2 hearts or more) always come; three more are about by chance.
+  var out=NPCS.filter(function(n){return trustOf(n.id)>=2}),seed=S.tavSeed||0;
+  for(var i=0,added=0;i<NPCS.length&&added<3;i++){var c=NPCS[(seed+i*3)%NPCS.length];if(out.indexOf(c)<0){out.push(c);added++}}
+  return out;
+}
+function hireNpc(id){
+  if(S.si>0)return;var h=S.hired||[];
+  if(h.indexOf(id)>=0)S.hired=h.filter(function(x){return x!==id});
+  else{if(h.length>=2){toast('Two helpers at most',true);return}S.hired=h.concat([id])}
+  sfx('chime');render();
+}
+function helpLeft(id){var used=(S.helpsUsed||{})[id]||0;return(trustOf(id)>=5?2:1)-used}
+function specOn(st,id){return npc(id).spec&&npc(id).spec===mgForStage(st.name)}
+// A hired NPC whose trade is this step adds +1 to its minigame.
+function specBonus(st){return(S.hired||[]).some(function(id){return specOn(st,id)})?1:0}
+function askHelp(id){
+  var st=cur(),row=st.rows[S.picks[st.id]],N=npc(id);if(!N||S.res[st.id]||(S.help&&S.help.sid===st.id)||helpLeft(id)<1)return;
+  var dc=dcOf(row),sk=N.sk+(specOn(st,id)?3:0)+Math.floor(trustOf(id)/2);
+  showDice(20,function(n){
+    save();S.helpsUsed=S.helpsUsed||{};S.helpsUsed[id]=(S.helpsUsed[id]||0)+1;
+    var tot=n+sk,okh=n!==1&&(n===20||tot>=dc),plus=okh&&tot>=dc+5?2:0;
+    S.helpLog=(S.helpLog||[]).concat([{id:id,st:st.name,ok:okh,plus:plus,roll:n,tot:tot}]);
+    if(okh){
+      S.help={sid:st.id,id:id,plus:plus};
+      if(trustOf(id)>=3){S.xess=S.xess||{};S.xess[N.e]=(S.xess[N.e]||0)+1}
+      lg(N.n+' helps ('+n+' +'+sk+' = '+tot+' vs DC '+dc+'): advantage'+(plus?' and +2':'')+(trustOf(id)>=3?', +1 '+ESS[N.e].n:''),'my');
+      S.hist.push({s:'Help: '+N.n,r:st.name+': advantage'+(plus?' +2':''),t:'my'});
+      splash(N.n,N.c,plus?'Brilliant help: advantage +2':'Lends a hand: advantage');sparks(.6,N.c);sfx('chime');
+    }else{
+      if(n===1)addInst(1);
+      lg(N.n+' tries to help ('+n+' +'+sk+' = '+tot+' vs DC '+dc+'): '+N.fail+(n===1?' (+1 Instability)':''),'bd');
+      S.hist.push({s:'Help: '+N.n,r:st.name+': no help'+(n===1?' (fumble)':''),t:'bd'});
+      splash(N.n,'#71717a',n===1?'Fumbles!':'No help this time');sfx('fail');
+    }
+    render();
+  });
+}
+function helpersHtml(st){
+  var h=S.hired||[];if(!h.length)return'';
+  var act=S.help&&S.help.sid===st.id?npc(S.help.id):null,out='<div class="help"><div class="fl">Forge hands</div>';
+  if(act)out+='<b style="color:'+act.c+'">'+act.g+' '+esc(act.n)+' is helping:</b> roll with <b>advantage</b> (two d20, keep the higher)'+(S.help.plus?' and <b>+2</b>':'')+'.<span class="say">'+esc(act.say)+'</span>';
+  else h.forEach(function(id){var N=npc(id),left=helpLeft(id),sp=specOn(st,id);out+='<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="color:'+N.c+';font-size:1.1rem">'+N.g+'</span><span style="flex:1">'+esc(N.n)+(sp?' <span style="color:#fde68a">· specialist here</span>':'')+'<br><small style="color:var(--muted)">d20 +'+(N.sk+(sp?3:0)+Math.floor(trustOf(id)/2))+' to help · '+left+' help'+(left===1?'':'s')+' left</small></span><button class="nb" '+(left<1?'disabled':'')+' onclick="askHelp(\''+id+'\')">Ask for help</button></div>'});
+  return out+'</div>';
+}
+
 /* =====================================================================
    AWAKENING
    ===================================================================== */
@@ -1319,6 +1410,7 @@ function awaken(nat){
   var voice=sentient&&an.dom?VOICE[an.dom.e][Math.floor(rnd()*3)]:null;
   var gen=S.heir?(S.heir.gen||1)+1:1;
   S.done={nat:nat,total:total,tier:tier,tIdx:tIdx,tFrac:tFrac,name:name,an:an,bo:P.bo,instFinal:P.instFinal,state:stn,unspent:S.cat,serene:stn==='Serene'?2:0,surge:surge,extra:extra,shattered:shattered,quirk:quirk,
+    hired:(S.hired||[]).slice(),helpLog:(S.helpLog||[]).slice(),
     gifts:(S.gifts||[]).slice(),scars:(S.scars||[]).slice(),commission:S.commission,
     mood:sentient&&an.dom?ESS[an.dom.e].mood:null,voice:voice,echoes:echoes,gen:gen,heir:S.heir?S.heir.name:null,patron:S.patron,omen:S.omen,adv:S.adv?S.advRolls:null,date:new Date().toISOString()};
   lg('AWAKENING: d20 '+nat+' → total '+total+' → '+tier.tier+(shattered?' (SHATTERED)':''),'my');
@@ -1474,6 +1566,8 @@ function renderAct(){
       armory().forEach(function(x,i){if(!x.c)return;h+='<button class="'+(S.heir&&S.heir.date===x.date?'on':'')+'" onclick="setHeir('+i+')">'+sigil(x.c,28)+'<span><b>'+esc(x.name)+'</b><br><span style="color:var(--dim)">'+esc(x.forge)+' · '+esc(x.tier)+(x.gen>1?' · Gen '+ROMAN[Math.min(10,x.gen)]:'')+'</span></span></button>'});
       h+='</div></details>';
     }
+    var tv=tavern(),hd=S.hired||[];
+    h+='<details'+(hd.length?' open':'')+'><summary>⌂ The Tavern: forge hands'+(hd.length?' ('+hd.map(function(id){return npc(id).n.split(' ')[0]}).join(', ')+')':' (hire up to two)')+'</summary><div class="hint" style="margin:6px 0">Who is about today is down to chance; helpers who trust you always come. The first is free, a second costs a reagent.</div>'+tv.map(function(N){var on=hd.indexOf(N.id)>=0,tr=trustOf(N.id);return'<div class="npc'+(on?' on':'')+'"><div class="ng" style="background:'+N.c+'">'+N.g+'</div><div style="flex:1"><b>'+esc(N.n)+'</b><small>'+esc(N.t)+(N.spec?' · specialist: '+MINIGAMES[N.spec].n:' · helps anywhere')+' · d20 +'+(N.sk+Math.floor(tr/2))+'</small><span class="tr2" title="Trust">'+hearts(tr)+'</span>'+(tr>=3?' <small style="display:inline;color:'+ESS[N.e].c+'">adds '+ESS[N.e].n+'</small>':'')+'<br><button class="b sm" style="width:auto;padding:4px 10px" onclick="hireNpc(\''+N.id+'\')">'+(on?'Send home':'Hire'+(hd.length===1&&!on?' (1 reagent)':''))+'</button></div></div>'}).join('')+'</details>';
     var offers=commissionOffers(),cm=commissionOf();
     h+='<details'+(cm?' open':'')+'><summary>✒ Commission board'+(cm?': '+esc(cm.n):' (take a job for bonus renown)')+'</summary><div style="margin-top:6px">'+offers.map(function(c){var on=S.commission===c.id;return'<div class="cmn'+(on?' on':'')+'"><b>'+esc(c.n)+'</b> · +'+c.r+' renown<small>'+esc(c.who)+'</small>'+esc(c.want)+'<br><button class="b sm" style="width:auto;padding:4px 10px" onclick="takeCommission(\''+c.id+'\')">'+(on?'Drop it':'Take the job')+'</button></div>'}).join('')+'<button class="b gh" onclick="newOffers()">Other jobs</button></div></details>';
     var sh=shardsLeft();
@@ -1500,6 +1594,8 @@ function renderAct(){
       var MGx=MINIGAMES[mgForStage(st.name)];
       if(NET.on&&isDM()&&players().length&&!rh)h+='<div class="hint" style="color:#a5f3fc">'+MGx.i+' '+MGx.n+' is in your players\' hands: call the check below and they play it on their own screen before rolling.</div>';
       else h+='<button class="b sm" style="margin-bottom:8px'+(rh?';border-color:var(--gold);color:var(--gold)':'')+'" '+(rh?'disabled':'')+' onclick="playStageGame()">'+(rh?MGx.i+' '+MGx.n+': '+(UI.rh.b?'+'+UI.rh.b+' to this check':'no bonus'):MGx.i+' '+MGx.n+' (optional minigame: up to +2)')+'</button>';
+      h+=helpersHtml(st);
+      if(S.help&&S.help.sid===st.id)h+='<div class="hint" style="color:#c4b5fd">Rolling physical dice? Roll two d20 and enter the higher. Roll for me does it for you.</div>';
       h+=askHtml('check',row2);
       h+=boons('mpre');
       h+=catBar({qs:true,salt:true});
@@ -1551,7 +1647,7 @@ function prev(){
   var el=document.getElementById('pv');if(!el)return;
   var st=cur(),row=st.rows[S.picks[st.id]],dc=dcOf(row);
   var nat=parseInt(document.getElementById('natI').value,10),mod=parseInt(document.getElementById('modI').value,10)||0;
-  var adj=mod+apMod(UI.approach)+(UI.qs?3:0)+momBonus()+(S.nextMod||0)+(UI.rh&&UI.rh.sid===st.id?UI.rh.b:0),lgx=omen()&&omen().leg||10;
+  var adj=mod+apMod(UI.approach)+(UI.qs?3:0)+momBonus()+(S.nextMod||0)+(S.help&&S.help.sid===st.id?S.help.plus:0)+(UI.rh&&UI.rh.sid===st.id?UI.rh.b:0),lgx=omen()&&omen().leg||10;
   var th='Need <b>'+(dc-adj)+'+</b> basic · <b>'+(dc+5-adj)+'+</b> great · <b>'+(dc+lgx-adj)+'+</b> legendary';
   if(nat>=1&&nat<=20){var oc=resolveCheck(nat,nat+adj,dc,UI.approach);if(!OUT[oc].bad&&S.mom>=3&&UPG[oc])oc=UPG[oc];th+='<br>'+nat+' '+(adj>=0?'+':'')+adj+' = <b>'+(nat+adj)+'</b> → <b class="'+OUT[oc].cls+'">'+OUT[oc].l+'</b>'}
   el.innerHTML=th;
@@ -1671,6 +1767,7 @@ function showResult(){
   h+='<div class="stl" style="color:var(--ora)">⚠ Risks</div>';
   h+=rk.length?rk.map(function(L,k){return ei(L.s.st==='contained'?'e-x':'e-r',{t:L.b.n,eff:L.b.e+(L.s.st==='contained'?' (Contained: only manifests when you roll a natural 1 with the item.)':''),lore:L.b.lore,src:L.solo?L.A.row.name:L.A.row.name+' + '+L.B.row.name,pb:L.s.lbl.toUpperCase()+(L.s.pts?' '+L.s.pts:'')},k)}).join(''):'<div class="empty">No risks triggered.</div>';
   if((D.gifts||[]).length||(D.scars||[]).length){h+='<div class="stl" style="color:#fde68a">⚑ Crossroads</div>';(D.gifts||[]).forEach(function(g,k){h+=ei('e-s',{t:'Gift: '+g.n,eff:g.e,pb:'GIFT'},k)});(D.scars||[]).forEach(function(g,k){h+=ei('e-r',{t:'Scar: '+g.n,eff:g.e,pb:'SCAR'},k)})}
+  if((D.hired||[]).length){h+='<div class="stl" style="color:#c4b5fd">✋ Forge hands</div>';D.hired.forEach(function(id,k){var N=npc(id),hl=(D.helpLog||[]).filter(function(x){return x.id===id});h+=ei('e-p',{t:N.n,eff:hl.length?hl.map(function(x){return x.st+': '+(x.ok?'helped (advantage'+(x.plus?' +2':'')+')':'no help')}).join(' · '):'Watched and kept the coals going.',src:N.t+' · trust '+hearts(trustOf(id)),pb:'HELPER'},k,'border-color:'+N.c)})}
   var cmR=COMMISSIONS.find(function(c){return c.id===D.commission});if(cmR)h+='<div class="stl" style="color:#fde68a">✒ Commission</div>'+ei(D.cmDone?'e-s':'e-x',{t:cmR.n,eff:(D.cmDone?'Fulfilled: +'+cmR.r+' renown. ':'Not met. ')+cmR.want,src:cmR.who,pb:D.cmDone?'PAID':'UNPAID'},0);
   if(D.quirk)h+='<div class="stl" style="color:#fb923c">☢ Volatile Quirk</div>'+ei('e-r',{eff:D.quirk,src:'Instability '+D.instFinal,pb:'QUIRK'},0);
   h+='</div><div class="ir"><div class="stl" style="color:var(--muted)">Forge Record</div><ul class="hl">'+S.hist.map(function(x){return'<li><span class="hs">'+esc(x.s)+'</span><span class="'+(x.t==='go'?'cb':x.t==='bd'?'cf':x.t==='my'?'cm':'')+'">'+esc(x.r)+'</span></li>'}).join('')+'</ul>';
@@ -1710,6 +1807,7 @@ function toMd(){
   if(col.buffs.length){L.push('','### Enchantments');col.buffs.forEach(function(b){L.push('- '+(b.t?'**'+b.t+'.** ':'')+b.eff+' _('+b.src+')_')})}
   if(col.debuffs.length){L.push('','### Drawbacks');col.debuffs.forEach(function(b){L.push('- '+(b.t?'**'+b.t+'.** ':'')+b.eff+' _('+b.src+')_')})}
   if(rk.length){L.push('','### Risks');rk.forEach(function(x){L.push('- **'+x.b.n+'** ('+x.s.lbl+'). '+x.b.e+(x.s.st==='contained'?' Only on a natural 1 with the item.':''))})}
+  if((D.hired||[]).length)L.push('','*Forged with the help of '+D.hired.map(function(id){return npc(id).n}).join(' and ')+'.*');
   (D.gifts||[]).forEach(function(g){L.push('','**Gift ('+g.n+'):** '+g.e)});(D.scars||[]).forEach(function(g){L.push('','**Scar ('+g.n+'):** '+g.e)});
   if(D.quirk)L.push('','**Volatile quirk:** '+D.quirk);
   L.push('','### Forge record');S.hist.forEach(function(x){L.push('- '+x.s+': '+x.r)});
@@ -1762,7 +1860,7 @@ function copyBox(h,t){document.getElementById('cpH').textContent=h;var a=documen
 var CX='rules',CXF=null;
 function openCodex(tab){if(tab)CX=tab;renderCodex();document.getElementById('cdxO').classList.add('vi')}
 function renderCodex(){
-  var tabs=[['rules','How it works'],['ess','Essences'],['fus','Fusions & Paradoxes'],['sig','Signatures'],['living','Patrons & Omens'],['xr','Crossroads & Commissions'],['dcs','DC lists'],['echo','Echoes'],['bonds','Bonds'],['tables','Tables'],['tiers','Awakening']];
+  var tabs=[['rules','How it works'],['ess','Essences'],['fus','Fusions & Paradoxes'],['sig','Signatures'],['living','Patrons & Omens'],['xr','Crossroads & Commissions'],['npc','Forge Hands'],['dcs','DC lists'],['echo','Echoes'],['bonds','Bonds'],['tables','Tables'],['tiers','Awakening']];
   var h='<div class="ctabs">'+tabs.map(function(t){return'<button class="tab'+(CX===t[0]?' on':'')+'" onclick="CX=\''+t[0]+'\';renderCodex()">'+t[1]+'</button>'}).join('')+'</div>';
   if(CX==='rules'){
     h+='<h4>The loop</h4><p>Choose a <b>Material</b>, then work through each technique stage: pick a method, choose an <b>Approach</b>, and roll its check. Most stages are followed by a d10 <b>event</b>, then comes a <b>Chaos</b> roll and the d20 <b>Awakening</b>. Your points, plus essence and bond bonuses, plus the d20 decide the tier.</p>';
@@ -1785,6 +1883,8 @@ function renderCodex(){
     h+='<h4>Fusions (other pairs, both 3+)</h4><table><tbody>'+Object.keys(FUSION).map(function(k){var p=k.split('|');return'<tr><td style="width:170px">'+chip(p[0])+chip(p[1])+'</td><td class="nm">'+FUSION[k][0]+'</td><td>'+esc(FUSION[k][1])+'</td></tr>'}).join('')+'</tbody></table>';
   }else if(CX==='sig'){
     h+='<p>Reach 7 in an essence to unlock its Signature. Each forge has its own.</p><table><thead><tr><th>Essence</th>'+Object.keys(DATA).map(function(k){return'<th>'+DATA[k].icon+' '+esc(DATA[k].title)+'</th>'}).join('')+'</tr></thead><tbody>'+ESS_ORDER.map(function(e){return'<tr><td>'+chip(e)+'</td>'+Object.keys(DATA).map(function(k){return'<td><b>'+esc(SIG[k][e][0])+'.</b> '+esc(SIG[k][e][1])+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';
+  }else if(CX==='npc'){
+    h+='<p>Forge hands are NPCs who help at the forge. Three are in the Tavern each forging, chosen by chance; anyone who trusts you (2 hearts or more) always comes too. Hire up to two at the material step: the first is free, the second costs a reagent.</p><ul><li><b>Asking for help:</b> before a check, a helper rolls d20 + their skill against the technique\'s DC. Success: you roll the check with advantage. Beating the DC by 5: also +2. A natural 1: they fumble (+1 Instability).</li><li><b>Specialists:</b> on their own kind of step they get +3 to help, and add +1 to that step\'s minigame just by being there.</li><li><b>Trust:</b> an item of the upper tiers raises the trust of everyone who helped; a shattered item lowers it. Every 2 trust adds +1 to their help. At 3 hearts their help also adds 1 of their essence. At 5 they help twice per forging.</li><li><b>At the table:</b> if a player is called for a helped check, their screen says who is helping, and they roll two d20.</li></ul><table><thead><tr><th>Forge hand</th><th>Specialty</th><th>Help</th><th>Essence</th><th>Trust</th></tr></thead><tbody>'+NPCS.map(function(N){return'<tr><td class="nm" style="white-space:normal"><span style="color:'+N.c+'">'+N.g+'</span> '+esc(N.n)+'<br><small style="color:var(--muted);font-weight:400">'+esc(N.t)+'</small></td><td>'+(N.spec?MINIGAMES[N.spec].i+' '+MINIGAMES[N.spec].n:'anywhere')+'</td><td class="fmv">d20 +'+N.sk+'</td><td>'+chip(N.e)+'</td><td style="color:#f9a8d4">'+hearts(trustOf(N.id))+'</td></tr>'}).join('')+'</tbody></table>';
   }else if(CX==='xr'){
     h+='<h4>Crossroads</h4><p>When you continue after a technique, there is an even chance a Crossroads card interrupts, at most twice per forging. Choose one of two options. With players connected, you can put it to the table: they vote on their own screens and the majority wins (a tie keeps the first option).</p><table><tbody>'+CROSSROADS.map(function(c){return'<tr><td class="nm" style="white-space:normal;width:170px">'+esc(c.n)+'</td><td style="font-style:italic;color:var(--muted)">'+esc(c.t)+'</td><td>'+c.o.map(function(o){return'<b>'+esc(o.n)+':</b> '+esc(fxText(o.fx))+(o.fx.gift?' <span class="sy">Gift: '+esc(o.fx.gift)+'</span>':'')+(o.fx.scar?' <span class="rk">Scar: '+esc(o.fx.scar)+'</span>':'')}).join('<br>')+'</td></tr>'}).join('')+'</tbody></table>';
     h+='<h4>Commissions</h4><p>Take one job from the board at the material step. Meet its terms at the Awakening to earn its renown. Shattering the item fails the job.</p><table><tbody>'+COMMISSIONS.map(function(c){return'<tr><td class="nm" style="white-space:normal;width:190px">'+esc(c.n)+'</td><td style="color:var(--muted)">'+esc(c.who)+(c.f?' · '+esc(DATA[c.f].title)+' only':'')+'</td><td>'+esc(c.want)+'</td><td class="fmv">+'+c.r+'</td></tr>'}).join('')+'</tbody></table>';
@@ -2197,7 +2297,7 @@ function askRoll(kind){
   if(kind==='check'||kind==='rhythm'){var row=st.rows[S.picks[st.id]];h=hardness(row);label=kind==='rhythm'?'Hammer Rhythm for '+row.name:row.name+': '+row.check+' check'}
   else if(kind==='event'){die=10;label=st.title||st.name}
   else label='The Awakening';
-  NET.req={id:rid(),kind:kind,g:mgForStage(st.name),ess:(kind==='check'||kind==='rhythm')?essOf(st.rows[S.picks[st.id]]).e:'',label:str(label,48),die:die,h:h,hot:S.inst>9,adv:kind==='awaken'&&S.adv,to:str(to,32),stage:st.id,ts:Date.now()};
+  NET.req={id:rid(),kind:kind,g:mgForStage(st.name),ess:(kind==='check'||kind==='rhythm')?essOf(st.rows[S.picks[st.id]]).e:'',label:str(label,48),die:die,h:h,hot:S.inst>9,adv:(kind==='awaken'&&S.adv)||(kind==='check'&&!!(S.help&&S.help.sid===st.id)),help:kind==='check'&&S.help&&S.help.sid===st.id?npc(S.help.id).n:'',to:str(to,32),stage:st.id,ts:Date.now()};
   lg('Called '+(to||'the table')+' to roll: '+NET.req.label,'au');sfx('chime');render();
 }
 function cancelAsk(){NET.req=null;render()}
@@ -2229,7 +2329,7 @@ function applyNet(){
   if(S.done||q.stage!==st.id){lg('That roll arrived after the forge moved on; not applied.','bd');render();return}
   splash(r.who,'#67e8f9',r.kind==='rhythm'?'Hammer Rhythm +'+r.bonus:'rolls '+r.nat+(r.mod&&q.kind==='check'?(r.mod>0?' +':' ')+r.mod:'')+(r.hits.length&&q.kind==='check'?' · '+(MINIGAMES[r.g]||MINIGAMES.hammer).n.toLowerCase()+' +'+r.rb:''));
   if(q.kind==='check'){if(S.res[st.id]){render();return}
-    if(r.hits.length){var hb=r.rb+(S.patron==='hollis'&&(r.sc>0||r.hits.some(function(x){return x==='perfect'||x==='good'}))?1:0),Gn=(MINIGAMES[r.g]||MINIGAMES.hammer).n;UI.rh={sid:st.id,b:hb,g:r.g};lg(Gn+' by '+r.who+': '+r.hits.join(', ')+' → +'+hb,'go');if(r.fl)unlock('rhythm')}
+    if(r.hits.length){var hb=r.rb+(S.patron==='hollis'&&(r.sc>0||r.hits.some(function(x){return x==='perfect'||x==='good'}))?1:0),Gn=(MINIGAMES[r.g]||MINIGAMES.hammer).n;hb+=(r.sc>0||r.hits.some(function(x){return x==='perfect'||x==='good'}))?specBonus(st):0;UI.rh={sid:st.id,b:hb,g:r.g};lg(Gn+' by '+r.who+': '+r.hits.join(', ')+' → +'+hb,'go');if(r.fl)unlock('rhythm')}
     var m=document.getElementById('modI');if(m)m.value=r.mod;setTimeout(function(){strike(clamp(r.nat,1,20))},RM?0:500)}
   else if(q.kind==='rhythm'){save();UI.rh={sid:st.id,b:r.bonus+(S.patron==='hollis'&&r.hits.some(function(x){return x!=='miss'})?1:0)};lg('Hammer Rhythm by '+r.who+': +'+r.bonus,'go');render()}
   else if(q.kind==='event'){if(S.res[st.id]){render();return}setTimeout(function(){applyEvent(clamp(r.nat,1,10))},RM?0:500)}
