@@ -4,7 +4,8 @@
  *
  * Reads the four original forge pages in ../original, normalises their tables
  * into one shared shape, tags every material and method with Essences, and
- * inlines the result into ../src/app.html to produce ../GrandForge.html.
+ * inlines the result into ../src/app.html to produce ../GrandForge.html (the DM's
+ * forge), and copies ../src/player.html to ../Player.html (the players' page).
  *
  *   node tools/build.js
  */
@@ -420,4 +421,7 @@ const tpl = fs.readFileSync(path.join(ROOT, 'src', 'app.html'), 'utf8');
 const data = JSON.stringify(forges).replace(/</g, '\\u003c');
 const outHtml = tpl.replace('/*__FORGE_DATA__*/null', data);
 fs.writeFileSync(path.join(ROOT, 'GrandForge.html'), outHtml);
+// The player page needs no forge tables: it hears the forge live, so it is copied as is.
+fs.copyFileSync(path.join(ROOT, 'src', 'player.html'), path.join(ROOT, 'Player.html'));
+console.log('Wrote Player.html (' + Math.round(fs.statSync(path.join(ROOT, 'Player.html')).size / 1024) + ' KB)');
 console.log('Wrote GrandForge.html (' + Math.round(outHtml.length / 1024) + ' KB)');

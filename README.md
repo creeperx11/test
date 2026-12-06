@@ -1,6 +1,9 @@
 # The Grand Forge
 
-One page that runs all four crafting forges: **Weapon, Ranged, Armor and Arcane Focus**. Open `GrandForge.html` in any browser. It works offline and needs no install.
+Two pages:
+
+- **`GrandForge.html`** is the DM's forge, running all four crafting forges: **Weapon, Ranged, Armor and Arcane Focus**. It works offline in any browser and needs no install.
+- **`Player.html`** is the players' page: dice tray, saved rolls, the forge's calls, initiative, and a live view of the anvil. Hosted together with the forge, it sends every roll to the DM's screen.
 
 ## What's new compared with the separate forges
 
@@ -33,7 +36,7 @@ One page that runs all four crafting forges: **Weapon, Ranged, Armor and Arcane 
 
 Players roll on their own phones or laptops, and the rolls land on the DM's screen.
 
-- **Hosted page:** https://claude.ai/artifact/F9zJYw2Eyw1FTsMFVzVRCV (DM view). Players open the same link with `#player` on the end.
+- **Hosted page:** https://claude.ai/artifact/F9zJYw2Eyw1FTsMFVzVRCV. It is published from two files: `index.html` is `GrandForge.html` and `Player.html` is `Player.html`. Players open the same link with `#player` on the end. Anyone other than the owner is sent to `Player.html` automatically.
 - **Who can join:** players need a Claude account and an invite to the page. Share it from the page's Share menu by adding each player's email; Viewer access is enough. Public-link visitors can't connect to the live table.
 - **What the player page does:**
   - Dice tray: d4 to d100, several dice at once, modifier, and advantage/disadvantage for a d20. Every roll is labelled and goes to the table.
@@ -75,8 +78,8 @@ All your original tables (materials, methods, events, chaos, awakening tiers) ar
 The tables live in the original pages in `original/`. After editing them, rebuild:
 
 ```bash
-node tools/build.js            # writes GrandForge.html
+node tools/build.js            # writes GrandForge.html and Player.html
 node tools/build.js --report   # also prints the essence each row was tagged with
 ```
 
-`tools/build.js` tags essences automatically from names and effect text. To change a tag, add an entry to `OVERRIDE` in that file. Edit the UI and rules in `src/app.html`.
+`tools/build.js` tags essences automatically from names and effect text. To change a tag, add an entry to `OVERRIDE` in that file. Edit the DM forge in `src/app.html` and the player page in `src/player.html`.

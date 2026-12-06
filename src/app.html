@@ -284,51 +284,6 @@ td.nm{font-weight:800;white-space:nowrap}
 .lnk{display:flex;gap:5px;margin-top:6px}.lnk input{font-size:.7rem;text-align:left;padding:6px}
 .tg{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);cursor:pointer;margin:4px 0}
 .tg input{accent-color:#22d3ee;width:15px;height:15px}
-/* player view */
-body.player nav,body.player main{display:none}
-#plv{display:none;flex:1;overflow:auto;background:radial-gradient(1200px 600px at 70% -10%,color-mix(in srgb,var(--glow) 18%,transparent),transparent 60%),var(--bg)}
-body.player #plv{display:block}
-.pnav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(4vw,14px);border-bottom:1px solid var(--bdr);background:rgba(10,10,12,.85);position:sticky;top:0;z-index:5;backdrop-filter:blur(6px)}
-.ptag{font-size:.7rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#67e8f9;border:1px solid rgba(34,211,238,.4);border-radius:999px;padding:2px 10px}
-.pconn{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--muted)}
-.pname{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--muted);font-weight:700}
-.pname input{width:180px;font-size:16px;text-align:left;font-family:inherit;padding:8px 10px}
-.pwrap{max-width:1240px;margin:0 auto;padding:18px max(4vw,14px) 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px}
-.pcard{background:rgba(22,22,27,.92);border:1px solid var(--bdr);border-radius:16px;padding:16px 18px;margin-bottom:16px}
-.pcard h3{margin:0 0 10px;font-family:Georgia,serif;font-weight:400;font-size:1.25rem;letter-spacing:.5px}
-.call{position:relative;overflow:hidden;border-color:rgba(34,211,238,.55);box-shadow:0 0 40px -12px #22d3ee}
-.call.idle{border-color:var(--bdr);box-shadow:none}
-.call .big{font-family:Georgia,serif;font-size:clamp(1.4rem,3vw,2rem);line-height:1.15;margin:4px 0 6px}
-.call .sub{color:var(--muted);font-size:.9rem;margin-bottom:12px}
-.call .glowbar{position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,transparent,#22d3ee,transparent);animation:sweep 2.2s linear infinite}
-@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-.callrow{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
-.callrow>div{flex:0 0 120px}.callrow .b{flex:1;min-width:180px;padding:14px;font-size:1rem;min-height:48px}
-.dice6{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px}
-.dice6 button{background:#000;border:1px solid #33333a;color:var(--muted);border-radius:12px;padding:10px 0 8px;cursor:pointer;font-weight:800;font-size:.82rem;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.dice6 button svg{width:24px;height:24px}
-.dice6 button.on{color:#fff;border-color:var(--accent);box-shadow:0 0 16px -4px var(--accent);background:#1c0a10}
-.tray2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
-.step{display:flex;align-items:stretch;border:1px solid #33333a;border-radius:8px;overflow:hidden}
-.step button{background:#18181b;border:none;color:var(--text);width:40px;font-size:1.1rem;cursor:pointer}
-.step input{border:none;border-radius:0;min-width:0;flex:1}
-.prow{display:flex;gap:10px;align-items:end}
-.prow .b{min-height:52px;font-size:1.05rem}
-.res{text-align:center;padding:10px 0 4px;animation:pop .45s cubic-bezier(.16,1,.3,1)}
-.res .rt{font-family:Georgia,serif;font-size:clamp(3.2rem,9vw,5.2rem);line-height:1;font-weight:700}
-.res .rb{font-family:ui-monospace,monospace;color:var(--muted);font-size:.86rem;margin-top:6px}
-.res .rl{font-weight:800;letter-spacing:1px;margin-top:4px}
-.anv{display:flex;gap:16px;align-items:center}
-.anv .mid{flex:1;min-width:0}
-.anv .stg{font-family:Georgia,serif;font-size:1.3rem}
-.anv .meta{font-size:.78rem;color:var(--muted);margin-top:2px}
-.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.mini div{background:#000;border:1px solid var(--bdr);border-radius:9px;padding:7px 9px}
-.mini b{display:block;font-family:ui-monospace,monospace;font-size:1.2rem}
-.mini span{font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:var(--dim);font-weight:800}
-.reveal{margin-top:12px;border-radius:12px;padding:14px;text-align:center;border:1px solid}
-.reveal .t{font-family:Georgia,serif;font-size:1.7rem;letter-spacing:3px}
-.reveal .n{font-family:Georgia,serif;font-style:italic;margin-top:4px}
 .enc{margin-top:10px;border-top:1px solid #26262c;padding-top:10px}
 .enc .row{margin:6px 0 0}
 .ini{list-style:none;margin:6px 0 0;padding:0}
@@ -339,19 +294,6 @@ body.player #plv{display:block}
 .ini li .x{margin-left:auto;background:none;border:none;color:var(--dim);cursor:pointer;font-size:.9rem}
 .ans{font-size:.74rem;color:var(--muted);margin-top:4px}
 .ans b{color:var(--text)}
-.mac{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
-.mac span{display:inline-flex;align-items:center;border:1px solid #3f3f46;border-radius:999px;overflow:hidden;background:#000}
-.mac span button{background:none;border:none;color:var(--text);padding:8px 12px;cursor:pointer;font-weight:700;font-size:.82rem;min-height:40px}
-.mac span button small{color:var(--dim);font-family:ui-monospace,monospace;margin-left:6px;font-weight:400}
-.mac span button.x{color:var(--dim);padding:8px 10px;border-left:1px solid #27272a}
-.madd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto;gap:6px}
-.madd input{font-size:16px;text-align:left;font-family:inherit;padding:8px 10px}
-.stats{display:flex;gap:16px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid #26262c}
-.stats b{color:var(--text);font-family:ui-monospace,monospace}
-.turn{border-color:var(--gold);box-shadow:0 0 40px -10px var(--gold)}
-.turn .big{color:#fde68a}
-.offl{border:1px dashed #44444c;border-radius:10px;padding:10px 12px;color:var(--muted);font-size:.82rem;line-height:1.5;margin-bottom:16px}
-@media(max-width:860px){.pwrap{grid-template-columns:minmax(0,1fr)}.dice6{grid-template-columns:repeat(4,minmax(0,1fr))}.pname{margin-left:0;width:100%}.pname input{flex:1;width:auto}}
 @media(max-width:900px){body{overflow:auto;height:auto}main{flex-direction:column;overflow:visible}.lp{width:100%;min-width:0;border-right:none;order:2}.lps{overflow:visible}.rp{order:1;max-height:62vh}.ibd{flex-direction:column;overflow:auto}.il,.ir{overflow:visible}.it{font-size:1.6rem}.navr{margin-left:0}.ih{flex-direction:column}#splash .sp{font-size:2.4rem}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -398,35 +340,6 @@ body.player #plv{display:block}
   <div class="rp"><canvas id="amb"></canvas><div class="ts" id="tbl"></div></div>
 </main>
 
-<div id="plv">
-  <header class="pnav"><div class="brand">THE GRAND <span>FORGE</span></div><span class="ptag">Player</span><span class="pconn"><i class="dot" id="pDot"></i><span id="pConn">Not connected</span></span>
-    <label class="pname">Character <input type="text" id="pName" maxlength="32" placeholder="Your character's name" autocomplete="off"></label></header>
-  <div class="pwrap">
-    <div>
-      <div id="pOff"></div>
-      <div class="pcard call idle" id="pCall"></div>
-      <div class="pcard"><h3>Dice tray</h3>
-        <div class="dice6" id="pDice"></div>
-        <div class="tray2">
-          <div><div class="fl">How many</div><div class="step"><button onclick="plStep('count',-1)" aria-label="Fewer dice">−</button><input type="number" id="pCount" min="1" max="10" value="1" oninput="plSet()"><button onclick="plStep('count',1)" aria-label="More dice">+</button></div></div>
-          <div><div class="fl">Modifier</div><div class="step"><button onclick="plStep('mod',-1)" aria-label="Lower modifier">−</button><input type="number" id="pMod" value="0" oninput="plSet()"><button onclick="plStep('mod',1)" aria-label="Raise modifier">+</button></div></div>
-          <div><div class="fl">d20 mode</div><div class="seg" id="pMode" style="margin:0"></div></div>
-        </div>
-        <div class="prow"><div style="flex:1"><div class="fl">What is it for? (optional)</div><input type="text" id="pLabel" maxlength="48" placeholder="Attack, Stealth, Fireball damage…" style="text-align:left;font-size:16px;font-family:inherit"></div><button class="b pr" style="flex:0 0 160px" onclick="plRoll()">Roll</button></div>
-        <div id="pRes"></div>
-        <div class="fl" style="margin-top:14px">Saved rolls</div>
-        <div class="mac" id="pMac"></div>
-        <div class="madd"><input type="text" id="mName" maxlength="24" placeholder="Name, e.g. Longsword"><input type="text" id="mExpr" maxlength="24" placeholder="Dice, e.g. 1d8+3"><button class="b sm" style="width:auto;padding:8px 14px" onclick="macAdd()">Save</button></div>
-        <div class="stats" id="pStats"></div>
-      </div>
-    </div>
-    <div>
-      <div class="pcard" id="pInit" style="display:none"></div>
-      <div class="pcard" id="pAnvil"></div>
-      <div class="pcard"><h3>Table rolls</h3><div class="feed" id="pFeed" style="max-height:420px"></div></div>
-    </div>
-  </div>
-</div>
 <div class="ov" id="askO"><div class="mo" style="max-width:440px"><div class="mb"><p id="askT" style="margin:0 0 14px;line-height:1.5"></p><div class="row"><button class="b" onclick="closeO('askO')">Cancel</button><button class="b pr" id="askY">Confirm</button></div></div></div></div>
 <div class="ov" id="cpO"><div class="mo" style="max-width:640px"><div class="mh"><h3 id="cpH">Copy</h3><button class="mx" onclick="closeO('cpO')">Close</button></div><div class="mb"><textarea id="cpT" style="width:100%;height:300px;background:#000;color:#e4e4e7;border:1px solid #33333a;border-radius:8px;padding:10px;font-family:ui-monospace,monospace;font-size:12px"></textarea><p class="hint">Select all and copy.</p></div></div></div>
 <div class="ov" id="resO"><div class="mo" id="resM" style="max-width:1060px"></div></div>
@@ -1649,7 +1562,9 @@ function sfx(k,x){
    player needs only Viewer access. Nothing from another page is trusted:
    every value is clamped or escaped before use.
    ===================================================================== */
-var VIEW=location.hash==='#player'?'player':'dm';
+var VIEW='dm';
+var PLAYER_FILE='Player.html';
+function toPlayer(){location.replace(PLAYER_FILE)}
 var PLAYER_URL='https://claude.ai/artifact/F9zJYw2Eyw1FTsMFVzVRCV#player';
 var ENC={grp:null,ans:{},init:[],turn:0,round:1};
 var NET={room:null,user:null,on:false,conn:false,owner:null,peers:[],feed:[],seen:{},req:null,auto:true,last:'',boot:Date.now()};
@@ -1670,12 +1585,12 @@ async function netInit(){
   try{user=await claude.use('user')}catch(e){}
   NET.room=room;NET.user=user;
   if(user){try{NET.owner=await user.isOwner()}catch(e){NET.owner=null}}
-  if(VIEW==='dm'&&NET.owner===false){VIEW='player';plInit()}
+  if(NET.owner===false){toPlayer();return}
   if(!room){renderNet();return}
   NET.on=true;
   room.onConnection(function(c){NET.conn=c;renderNet()},function(){NET.conn=false;renderNet()});
   room.onPeers(function(ch){NET.peers=ch.peers;netPeers(ch)},function(){NET.conn=false;renderNet()});
-  if(VIEW==='player')plPresence();else netPush(true);
+  netPush(true);
   renderNet();
 }
 // Who is DM here? Only the artifact's owner (or anyone, offline) broadcasts forge state.
@@ -1693,11 +1608,10 @@ function netPeers(ch){
       var fresh=r.ts>NET.boot-4000||p.sameTab;
       NET.feed.unshift(r);
       if(fresh&&VIEW==='dm')dmGotRoll(r);
-      if(fresh&&VIEW==='player'&&!p.sameTab)sfx('tick');
     });
   });
   NET.feed.sort(function(a,b){return b.got-a.got||b.ts-a.ts});NET.feed=NET.feed.slice(0,40);
-  if(VIEW==='player')plRender();else renderNet();
+  renderNet();
 }
 /* ---------- DM side ---------- */
 function tableState(){
@@ -1818,175 +1732,6 @@ function renderNet(){
   document.getElementById('netP').innerHTML=h;
 }
 function copyLink(){(navigator.clipboard?navigator.clipboard.writeText(PLAYER_URL):Promise.reject()).then(function(){toast('Player link copied')},function(){copyBox('Player link',PLAYER_URL)})}
-/* ---------- Player side ---------- */
-var PL={die:20,count:1,mod:0,mode:'',name:'',rolls:[],answered:{},last:null,itemSeen:'',mac:[],hist:[],myTurn:''};
-try{PL.name=localStorage.getItem('grandforge.pname')||'';PL.mod=+localStorage.getItem('grandforge.pmod')||0;PL.mac=JSON.parse(localStorage.getItem('grandforge.pmac')||'[]').slice(0,16)}catch(e){}
-// Dice expressions: "1d8+3", "2d6+1d4+2", "d20-1".
-function parseExpr(t){
-  t=String(t||'').toLowerCase().replace(/\s+/g,'');if(!t||t.length>24)return null;
-  var terms=t.match(/[+-]?[^+-]+/g),out=[],k=0;if(!terms)return null;
-  for(var i=0;i<terms.length;i++){
-    var x=terms[i],sg=x[0]==='-'?-1:1;x=x.replace(/^[+-]/,'');
-    var m=x.match(/^(\d*)d(\d+)$/);
-    if(m){var n=m[1]?+m[1]:1,dd=+m[2];if(n<1||n>20||dd<2||dd>100)return null;out.push({n:n,d:dd,s:sg})}
-    else if(/^\d+$/.test(x)){k+=sg*+x}else return null;
-  }
-  if(!out.length)return null;return{dice:out,k:clamp(k,-50,50)};
-}
-function macSave(){try{localStorage.setItem('grandforge.pmac',JSON.stringify(PL.mac))}catch(e){}}
-function macAdd(){
-  var n=str(document.getElementById('mName').value,24),e=str(document.getElementById('mExpr').value,24);
-  if(!parseExpr(e)){toast('Use dice like 1d8+3 or 2d6+1d4',true);return}
-  PL.mac=PL.mac.filter(function(x){return x.n!==(n||e)});PL.mac.push({n:n||e,e:e});PL.mac=PL.mac.slice(-16);macSave();
-  document.getElementById('mName').value='';document.getElementById('mExpr').value='';plRender();
-}
-function macDel(i){PL.mac.splice(i,1);macSave();plRender()}
-function macRoll(i){
-  var m=PL.mac[i],P=m&&parseExpr(m.e);if(!P)return;
-  showDice(P.dice[0].d,function(first){
-    var res=[],sum=0,firstUsed=false;
-    P.dice.forEach(function(t){for(var j=0;j<t.n;j++){var v=!firstUsed?first:d(t.d);firstUsed=true;res.push(v);sum+=t.s*v}});
-    var nat=res[0];plFx(P.dice[0].d,nat);
-    plSend({kind:'free',label:m.n,e:m.e,die:P.dice[0].d,res:res.slice(0,10),nat:nat,mod:P.k,total:sum+P.k});
-  });
-}
-var DIE_SVG={4:'<polygon points="12,2 22,21 2,21"/>',6:'<rect x="3" y="3" width="18" height="18" rx="3"/>',8:'<polygon points="12,1 23,12 12,23 1,12"/>',10:'<polygon points="12,1 22,9 18,22 6,22 2,9"/>',12:'<polygon points="12,1 21,6 23,15 17,23 7,23 1,15 3,6"/>',20:'<polygon points="12,1 22,6.5 22,17.5 12,23 2,17.5 2,6.5"/><polygon points="12,6 18,16 6,16" fill="none"/>',100:'<circle cx="8" cy="12" r="6"/><circle cx="17" cy="12" r="6"/>'};
-function plInit(){
-  document.body.classList.add('player');
-  document.title='The Grand Forge: Player';
-  var n=document.getElementById('pName');n.value=PL.name;
-  n.addEventListener('input',function(){PL.name=str(n.value,32);try{localStorage.setItem('grandforge.pname',PL.name)}catch(e){}plPresence();plRender()});
-  document.getElementById('pMod').value=PL.mod;
-  plRender();
-}
-function plPresence(){if(NET.room)NET.room.presence({role:'player',name:PL.name||'',rolls:PL.rolls.slice(-6)}).catch(function(){})}
-function plSet(){PL.count=num(document.getElementById('pCount').value,1,10);PL.mod=num(document.getElementById('pMod').value,-50,50);try{localStorage.setItem('grandforge.pmod',PL.mod)}catch(e){}}
-function plStep(k,d){plSet();if(k==='count')PL.count=clamp(PL.count+d,1,10);else PL.mod=clamp(PL.mod+d,-50,50);document.getElementById('pCount').value=PL.count;document.getElementById('pMod').value=PL.mod;plSet()}
-function plDie(n){PL.die=n;if(n!==20)PL.mode='';plRender()}
-function plMode(m){PL.mode=PL.mode===m?'':m;plRender()}
-function plSend(r){
-  r.id=rid();r.ts=Date.now();
-  PL.rolls.push(r);PL.rolls=PL.rolls.slice(-6);PL.last=r;PL.hist.push(r);
-  plPresence();
-  if(!NET.room){var x=cleanRoll(r);x.who=PL.name||'You';x.mine=true;x.got=Date.now();NET.feed.unshift(x);NET.feed=NET.feed.slice(0,40)}
-  plRender();
-}
-function plRoll(){
-  plSet();var die=PL.die,count=PL.die===20&&PL.mode?1:PL.count,mode=PL.die===20?PL.mode:'',label=str(document.getElementById('pLabel').value,48);
-  showDice(die,function(first){
-    var res=[first];
-    if(mode)res.push(d(20));else for(var i=1;i<count;i++)res.push(d(die));
-    var nat=mode==='adv'?Math.max(res[0],res[1]):mode==='dis'?Math.min(res[0],res[1]):res[0];
-    var sum=mode?nat:res.reduce(function(a,b){return a+b},0);
-    plFx(die,nat);
-    plSend({kind:'free',label:label,die:die,res:res,nat:nat,mod:PL.mod,total:sum+PL.mod,mode:mode});
-  });
-}
-function plFx(die,nat){
-  if(die===20&&nat===20){splash('Natural 20','#fbbf24','');sparks(1.6,'#fbbf24');sfx('myth')}
-  else if(die===20&&nat===1){splash('Natural 1','#ef4444','');shake(1);sfx('fail')}
-  else{sparks(.35,'#f97316');sfx('clang',.5)}
-}
-function plGroup(){
-  var dm=dmPeer(),g=dm&&dm.presence.grp;if(!g)return;
-  var id=str(g.id,24),label=str(g.label,40),mod=num((document.getElementById('gMod')||{}).value,-50,50);
-  PL.answered[id]=1;
-  showDice(20,function(n){plFx(20,n);plSend({kind:'group',label:label,die:20,res:[n],nat:n,mod:mod,total:n+mod,reqId:id})});
-}
-function plAnswer(){
-  var dm=dmPeer(),q=dm&&dm.presence.req;if(!q)return;
-  var kind=str(q.kind,10),id=str(q.id,24),label=str(q.label,48);
-  PL.answered[id]=1;
-  if(kind==='rhythm'){
-    openRhythm({h:num(q.h,0,2),hot:!!q.hot,cb:function(b,hits){plSend({kind:'rhythm',label:label,die:20,res:[],nat:0,mod:0,total:b,bonus:b,hits:hits,reqId:id})}});
-    plRender();return;
-  }
-  var die=kind==='event'?10:20,mod=kind==='check'?num((document.getElementById('cMod')||{}).value,-50,50):0,adv=kind==='awaken'&&q.adv;
-  showDice(die,function(first){
-    var res=[first];if(adv)res.push(d(20));
-    var nat=adv?Math.max(res[0],res[1]):first;
-    plFx(die,nat);
-    plSend({kind:kind,label:label,die:die,res:res,nat:nat,mod:mod,total:nat+mod,mode:adv?'adv':'',reqId:id});
-  });
-}
-function plRender(){
-  if(VIEW!=='player')return;
-  var dot=document.getElementById('pDot'),cn=document.getElementById('pConn');
-  dot.className='dot'+(NET.conn?' on':'');
-  cn.textContent=!NET.on?'Offline: rolls stay on this screen':NET.conn?(dmPeer()?'Connected to the forge':'Connected, waiting for the DM'):'Connecting…';
-  document.getElementById('pOff').innerHTML=NET.on?'':'<div class="offl">This is the player page. Rolls reach the DM\'s screen when you open the shared link the DM sends you, signed in to Claude. Here, offline, it still works as a dice roller.</div>';
-  // dice tray
-  document.getElementById('pDice').innerHTML=[4,6,8,10,12,20,100].map(function(n){return'<button class="'+(PL.die===n?'on':'')+'" onclick="plDie('+n+')" aria-label="d'+n+'"><svg viewBox="0 0 24 24" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+DIE_SVG[n]+'</svg>d'+n+'</button>'}).join('');
-  document.getElementById('pMode').innerHTML=PL.die===20?[['','Normal'],['adv','Adv'],['dis','Dis']].map(function(m){return'<button class="'+(PL.mode===m[0]?'on s':'')+'" onclick="plMode(\''+m[0]+'\')">'+m[1]+'</button>'}).join(''):'<button class="on s" disabled>Normal</button>';
-  // last result
-  var r=PL.last,rh='';
-  if(r){
-    var col=r.kind==='rhythm'?'#fbbf24':r.die===20&&r.nat===20?'#fbbf24':r.die===20&&r.nat===1?'#ef4444':'#fff';
-    rh='<div class="res"><div class="rt" style="color:'+col+';text-shadow:0 0 30px '+col+'66">'+(r.kind==='rhythm'?'+'+r.bonus:r.total)+'</div><div class="rl">'+esc(r.label||('d'+r.die))+'</div><div class="rb">'+(r.kind==='rhythm'?esc(r.hits.join(' · ')):(r.mode?'2d20 '+r.mode+' ['+r.res.join(', ')+'] keep '+r.nat:r.res.length+'d'+r.die+' ['+r.res.join(', ')+']')+(r.mod?(r.mod>0?' + ':' − ')+Math.abs(r.mod):''))+(NET.conn?' · sent to the table':'')+'</div></div>';
-  }
-  document.getElementById('pRes').innerHTML=rh;
-  // the call
-  var dm=dmPeer(),q=dm&&dm.presence.req,call=document.getElementById('pCall'),ch='';
-  var mine=q&&(!q.to||str(q.to,32)===PL.name)&&!PL.answered[str(q.id,24)];
-  var g=dm&&dm.presence.grp,gMine=g&&!PL.answered[str(g.id,24)];
-  var ini=dm&&dm.presence.init,ord=ini&&Array.isArray(ini.order)?ini.order.slice(0,24):[],tn=ini?num(ini.turn,0,23):0;
-  var myTurn=ord.length&&ord[tn]&&!ord[tn].npc&&PL.name&&str(ord[tn].n,24)===PL.name;
-  if(gMine){
-    call.className='pcard call';
-    var gk=str(g.kind,8),gl=str(g.label,40);
-    ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">The DM calls on everyone</div><div class="big">'+esc(gk==='init'?'Roll initiative!':gl)+'</div><div class="sub">'+(gk==='init'?'Roll a d20 and add your initiative bonus.':'Roll a d20 and add your modifier.')+'</div><div class="callrow"><div><div class="fl">'+(gk==='init'?'Initiative bonus':'Your modifier')+'</div><input type="number" id="gMod" value="'+PL.mod+'"></div><button class="b pr" onclick="plGroup()">Roll the d20</button></div>';
-    if(call.dataset.q!==str(g.id,24)){call.dataset.q=str(g.id,24);sfx('chime')}
-  }else if(mine){
-    var k=str(q.kind,10);
-    call.className='pcard call';
-    ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">The forge calls on you</div><div class="big">'+esc(str(q.label,48))+'</div>';
-    if(k==='rhythm')ch+='<div class="sub">Take the hammer. Strike three times as the spark crosses the gold band.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">Take the hammer</button></div>';
-    else if(k==='check')ch+='<div class="sub">Roll a d20 and add your modifier for this check.</div><div class="callrow"><div><div class="fl">Your modifier</div><input type="number" id="cMod" value="'+PL.mod+'"></div><button class="b pr" onclick="plAnswer()">Roll the d20</button></div>';
-    else if(k==='event')ch+='<div class="sub">The metal is cooling. Roll a d10 for what happens next.</div><div class="callrow"><button class="b pr" onclick="plAnswer()">Roll the d10</button></div>';
-    else ch+='<div class="sub">The moment of truth. Roll the d20 that wakes the item'+(q.adv?' (Loaded Die: 2d20, keep the higher)':'')+'.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">Roll for the Awakening</button></div>';
-    if(!call.dataset.q||call.dataset.q!==str(q.id,24)){call.dataset.q=str(q.id,24);sfx('chime')}
-  }else if(myTurn){
-    call.className='pcard call turn';
-    ch='<div class="fl" style="color:#fde68a">Round '+num(ini.round,1,999)+'</div><div class="big">It\'s your turn, '+esc(PL.name)+'!</div><div class="sub" style="margin:0">Make your move. Your rolls below go straight to the table.</div>';
-  }else{
-    call.className='pcard call idle';
-    ch='<div class="fl">The forge</div><div class="big" style="color:var(--muted)">'+(dm?'No roll called for you right now.':'Waiting for the DM to light the forge.')+'</div><div class="sub" style="margin:0">When the DM calls on you, it appears here. Your own rolls below go to the table too.</div>';
-  }
-  call.innerHTML=ch;
-  var tk=myTurn?str(ini.round,4)+':'+tn:'';if(tk&&tk!==PL.myTurn){splash('Your turn','#fbbf24',PL.name);sfx('myth')}PL.myTurn=tk;
-  // initiative order
-  var pi=document.getElementById('pInit');
-  if(ord.length){
-    pi.style.display='';
-    pi.innerHTML='<h3>Initiative · round '+num(ini.round,1,999)+'</h3><ul class="ini">'+ord.map(function(x,i){var n=str(x.n,24);return'<li class="'+(i===tn?'now ':'')+(x.npc?'npc':'')+'"><b>'+num(x.t,-20,99)+'</b><span>'+esc(n)+(n===PL.name&&!x.npc?' (you)':'')+'</span></li>'}).join('')+'</ul>';
-  }else pi.style.display='none';
-  // saved rolls + stats
-  document.getElementById('pMac').innerHTML=PL.mac.length?PL.mac.map(function(m,i){return'<span><button onclick="macRoll('+i+')">'+esc(m.n)+'<small>'+esc(m.e)+'</small></button><button class="x" onclick="macDel('+i+')" aria-label="Delete">×</button></span>'}).join(''):'<div class="empty">Save the rolls you make often, then roll them with one tap.</div>';
-  var d20=PL.hist.filter(function(x){return x.die===20&&x.kind!=='rhythm'&&x.nat});
-  document.getElementById('pStats').innerHTML=PL.hist.length?'<span>This session <b>'+PL.hist.length+'</b> rolls</span><span>Natural 20s <b>'+d20.filter(function(x){return x.nat===20}).length+'</b></span><span>Natural 1s <b>'+d20.filter(function(x){return x.nat===1}).length+'</b></span>'+(d20.length?'<span>Average d20 <b>'+(d20.reduce(function(a,x){return a+x.nat},0)/d20.length).toFixed(1)+'</b></span>':''):'';
-  // the anvil
-  var a=document.getElementById('pAnvil'),st=dm&&dm.presence.st,ah='<h3>The anvil</h3>';
-  if(!st)ah+='<div class="empty">The DM\'s forge appears here once they open it.</div>';
-  else{
-    var c={},an;ESS_ORDER.forEach(function(e){c[e]=num(st.c&&st.c[e],0,30)});
-    var dom=null,mx=0;ESS_ORDER.forEach(function(e){if(c[e]>mx){mx=c[e];dom=e}});
-    var om=st.omen!=null&&OMENS[num(st.omen,0,11)],pt=PATRONS[str(st.patron,10)]||PATRONS.none;
-    ah+='<div class="anv">'+sigil(c,120)+'<div class="mid"><div class="stg">'+esc(str(st.forge,30))+': '+esc(str(st.stage,30))+'</div><div class="meta">Step '+num(st.step,0,40)+' of '+num(st.steps,0,40)+(st.mat?' · '+esc(str(st.mat,30)):'')+'</div><div class="meta">'+(om?'<span style="color:'+om.c+'">'+om.g+' '+esc(om.n)+'</span> · ':'')+'<span style="color:'+pt.c+'">'+esc(pt.n)+'</span></div>';
-    ah+='<div style="margin-top:6px">'+ESS_ORDER.filter(function(e){return c[e]}).map(function(e){return chip(e).replace('</span>',' '+c[e]+'</span>')}).join('')+'</div></div></div>';
-    ah+='<div class="mini"><div><span>Points</span><b>'+num(st.fp,-99,999)+'</b></div><div><span>Instability</span><b style="color:'+stateFor(num(st.inst,0,99)).c+'">'+num(st.inst,0,99)+'</b></div><div><span>Momentum</span><b>'+['Cold','Warm','Hot','Zone'][num(st.mom,0,3)]+'</b></div></div>';
-    var it=st.item;
-    if(it){
-      var fr=+it.frac||0,ts=tierStyle(fr,!!it.shat);
-      ah+='<div class="reveal" style="background:'+ts.bg+';border-color:'+ts.b+'"><div class="t" style="color:'+ts.c+'">'+esc(str(it.tier,30).toUpperCase())+'</div><div class="n">'+esc(str(it.name,90))+'</div></div>';
-      var key=str(it.date,30)+str(it.name,90);
-      if(PL.itemSeen!==key){if(PL.itemSeen!=='')(function(){splash(str(it.tier,30),ts.c,'Awakened');sparks(.6+fr*1.4,ts.c);sfx('awaken',fr)})();PL.itemSeen=key}
-    }else if(PL.itemSeen==='')PL.itemSeen='-';
-    document.documentElement.style.setProperty('--glow',dom?ESS[dom].c:'#e11d48');
-  }
-  a.innerHTML=ah;
-  document.getElementById('pFeed').innerHTML=feedRows(25);
-}
-
 /* =====================================================================
    UTIL / BOOT
    ===================================================================== */
@@ -2004,9 +1749,10 @@ document.addEventListener('keydown',function(e){
   }
 });
 ['resO','cdxO','armO'].forEach(function(id){document.getElementById(id).addEventListener('click',function(e){if(e.target.id===id)closeO(id)})});
+if(location.hash==='#player')toPlayer();
 fxSize();
 S=null;S=fresh('weapon');lg('The Weapon forge is lit.','au');render();
-if(VIEW==='player')plInit();else if(!RM)requestAnimationFrame(ambLoop);
+if(!RM)requestAnimationFrame(ambLoop);
 netInit();
 </script>
 </body>
