@@ -32,6 +32,25 @@ Two pages:
 - **Feel.** Dice animation, sparks, splash text and screen shake on big moments. Embers in the background are tinted by your dominant essence. Synthesised sound can be toggled off. Reduced-motion settings are respected.
 - **Codex** gains Fusions & Paradoxes, Signatures and a searchable Bonds tab.
 
+## Crafting minigames
+
+Every technique step has its own optional minigame, a few seconds long and worth up to +2 on that step's check. At 85% you get +2, at half +1, and landing nothing adds +1 Instability.
+
+| Steps | Minigame | What you do |
+|---|---|---|
+| Fold, Shaping, Shape | ⚒ Hammer Rhythm | strike as the spark crosses the gold band |
+| Heating | ♨ Bellows | hold to pump; keep the heat inside the gold band |
+| Quench, Tempering | ≋ The Quench | plunge as the cooling glow passes the mark |
+| Fletching | ⌖ Steady Aim | loose three shots as the drifting sight crosses the bullseye |
+| Engraving, Runes | ᚱ Rune Memory | watch the runes light up, then trace them in order |
+| Joining, Lattice | ⬢ Rivets | tap the numbered rivets in order before time runs out |
+| Soul, Core, Infuse | ✦ Essence Catch | tap rising motes of the item's essence, avoid the rest |
+| Finish, Polish | ◇ Polish | rub the dull surface until it shines |
+
+- **Difficulty:** harder techniques (base DC 15+ and 18+) make the minigames harder, and a Critical forge makes them faster.
+- **Who plays:** when players are connected and the DM calls a check, the player plays the step's minigame on their own screen, then rolls. With no players, the DM plays it on the forge.
+- **Patrons and Renown:** Brother Hollis adds +1 to any minigame, and a flawless game earns the **Master Craftsman** achievement.
+
 ## No-login table
 
 Outside Claude's hosting, players join **without any account**: on a website such as GitHub Pages, or with the files opened straight from your computer. They can be on other computers and other networks.
