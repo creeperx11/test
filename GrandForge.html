@@ -150,6 +150,7 @@ td.nm{font-weight:800;white-space:nowrap}
 /* modals */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.84);backdrop-filter:blur(7px);z-index:100;display:none;justify-content:center;align-items:center;padding:16px}
 .ov.vi{display:flex}
+#cdxO,#armO,#renO,#invO{z-index:110}#askO,#cpO{z-index:120}
 .mo{background:#0f0f12;width:100%;max-width:1000px;max-height:94vh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--bdr);animation:cr .6s cubic-bezier(.16,1,.3,1)}
 @keyframes cr{from{transform:translateY(40px) scale(.95);opacity:0}to{transform:none;opacity:1}}
 .mh{padding:14px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px}
@@ -297,6 +298,19 @@ td.nm{font-weight:800;white-space:nowrap}
 .warnbox{border:1px solid rgba(249,115,22,.5);background:rgba(249,115,22,.08);color:#fed7aa;border-radius:10px;padding:10px 12px;font-size:.84rem;line-height:1.5;margin-bottom:14px}
 .warnbox a{color:#fdba74}
 @media(max-width:640px){.inv{grid-template-columns:minmax(0,1fr)}.qr{margin:0 auto}}
+.renb b{display:inline-block;margin-left:4px;color:var(--gold)}
+.rk{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.rk .rg{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;background:radial-gradient(circle at 35% 30%,#fde68a,#b45309);color:#1c1208;box-shadow:0 0 30px -6px #fbbf24}
+.rk .rn{font-family:Georgia,serif;font-size:1.5rem}
+.rk .rx{font-size:.8rem;color:var(--muted)}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.ach{border:1px solid var(--bdr);border-radius:10px;padding:9px 11px;background:#0d0d10;font-size:.78rem;line-height:1.4;color:var(--dim)}
+.ach b{display:block;font-size:.86rem;color:var(--muted)}
+.ach.on{border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.06);color:#d4d4d8}
+.ach.on b{color:#fde68a}
+.solo{border-color:rgba(34,211,238,.5);background:linear-gradient(160deg,rgba(34,211,238,.08),transparent)}
+.solo input{font-size:.95rem;text-align:left;padding:7px 9px}
+.dct td.on,.dct th.on{background:rgba(225,29,72,.14);color:#fff}
 .lnk{display:flex;gap:5px;margin-top:6px}.lnk input{font-size:.7rem;text-align:left;padding:6px}
 .tg{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);cursor:pointer;margin:4px 0}
 .tg input{accent-color:#22d3ee;width:15px;height:15px}
@@ -320,14 +334,11 @@ td.nm{font-weight:800;white-space:nowrap}
   <div class="tabs" id="tabs"></div>
   <div class="navr">
     <label style="font-size:.72rem;color:var(--muted)">Campaign
-      <select id="tierSel" onchange="setTier(this.value)">
-        <option value="0">Apprentice (DC I)</option>
-        <option value="1">Journeyman (DC II)</option>
-        <option value="2">Master (DC III)</option>
-      </select>
+      <select id="tierSel" onchange="setTier(this.value)"></select>
     </label>
     <button class="nb" id="sndB" onclick="toggleSound()" title="Sound"></button>
-    <button class="nb invb" onclick="openInvite()" title="Link your players to this forge">Players<b id="invN">0</b></button>
+    <button class="nb renb" id="renB" onclick="openRenown()" title="Your smith rank and achievements">Renown<b id="renN"></b></button>
+    <button class="nb invb" id="invBtn" onclick="openInvite()" title="Link your players to this forge">Players<b id="invN">0</b></button>
     <button class="nb" onclick="openCodex()">Codex</button>
     <button class="nb" onclick="openArmory()">Armory <span id="armN"></span></button>
   </div>
@@ -347,6 +358,7 @@ td.nm{font-weight:800;white-space:nowrap}
         </div>
         <div class="sky" id="sky"></div>
       </div>
+      <div class="cd solo" id="soloC" style="display:none"></div>
       <div class="cd net" id="netC"><div class="ch">The Table <span id="netN" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)"></span></div><div id="netP"></div></div>
       <div class="cd"><div class="ch">Essence Resonance <span style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)">I / II / III at 3 / 5 / 7</span></div><div id="essP"></div></div>
       <div class="cd" id="act"></div>
@@ -357,6 +369,7 @@ td.nm{font-weight:800;white-space:nowrap}
   <div class="rp"><canvas id="amb"></canvas><div class="ts" id="tbl"></div></div>
 </main>
 
+<div class="ov" id="renO"><div class="mo" style="max-width:860px"><div class="mh"><h3>Smith Renown</h3><button class="mx" onclick="closeO('renO')">Close</button></div><div class="mb" id="renBody"></div></div></div>
 <div class="ov" id="invO"><div class="mo" style="max-width:720px"><div class="mh"><h3>Link your players</h3><button class="mx" onclick="closeO('invO')">Close</button></div><div class="mb" id="invB"></div></div></div>
 <div class="ov" id="askO"><div class="mo" style="max-width:440px"><div class="mb"><p id="askT" style="margin:0 0 14px;line-height:1.5"></p><div class="row"><button class="b" onclick="closeO('askO')">Cancel</button><button class="b pr" id="askY">Confirm</button></div></div></div></div>
 <div class="ov" id="cpO"><div class="mo" style="max-width:640px"><div class="mh"><h3 id="cpH">Copy</h3><button class="mx" onclick="closeO('cpO')">Close</button></div><div class="mb"><textarea id="cpT" style="width:100%;height:300px;background:#000;color:#e4e4e7;border:1px solid #33333a;border-radius:8px;padding:10px;font-family:ui-monospace,monospace;font-size:12px"></textarea><p class="hint">Select all and copy.</p></div></div></div>
@@ -524,9 +537,86 @@ var PATRONS={
  ysolde:{n:'Ysolde, the Frost Widow',g:'❄',c:'#38bdf8',p:'Careful work removes 2 Instability instead of 1.',b:'Winter\'s Breath',bd:'Once: halve your Instability (round down).'},
  choir:{n:'The Hollow Choir',g:'◉',c:'#818cf8',p:'Discord adds no Instability, and a Paradox adds only +1.',b:'Whisper',bd:'Once: add 2 to an essence of your choice.'},
  marrow:{n:'Marrow, the Gambler',g:'⚄',c:'#fbbf24',p:'A natural 19 on a technique counts as a natural 20.',b:'Loaded Die',bd:'Once, at Awakening: roll 2d20 and keep the higher.'},
- thessaly:{n:'Sister Thessaly, the Weaver',g:'✾',c:'#4ade80',p:'Every active synergy bond is worth +1 more.',b:'Thread Fate',bd:'Once, before Awakening: every broken risk becomes Contained.'}
+ thessaly:{n:'Sister Thessaly, the Weaver',g:'✾',c:'#4ade80',p:'Every active synergy bond is worth +1 more.',b:'Thread Fate',bd:'Once, before Awakening: every broken risk becomes Contained.'},
+ oona:{n:'Oona, the Tidecaller',g:'≋',c:'#2dd4bf',p:'Event rolls get +1.',b:'Turn the Tide',bd:'Once, after an event: roll the d10 again and keep the better result.'},
+ kethra:{n:'Kethra, the Star-Eater',g:'✷',c:'#c084fc',p:'A Fusion needs only 3 in one essence and 2 in the other.',b:'Devour',bd:'Once: an essence of your choice drops to 0, and you gain +3 points.'},
+ rust:{n:'The Rust Prophet',g:'⚙',c:'#b45309',p:'A failed technique costs no points, but adds 1 more Instability.',b:'Prophecy',bd:'Once, before a check: it becomes a Great Success, whatever the die says.'},
+ hollis:{n:'Brother Hollis, the Bell-Ringer',g:'♫',c:'#fcd34d',p:'Your Hammer Rhythm is worth +1 more, if you hit at least one strike.',b:'Great Bell',bd:'Once: your momentum jumps straight to In the Zone.'},
+ cartographer:{n:'The Cartographer',g:'⌖',c:'#93c5fd',p:'You may chart around any event: skip it, with no roll and no points.',b:'Redraw the Sky',bd:'Once: read a new omen, undoing the old one.'},
+ moss:{n:'Mother Moss',g:'❦',c:'#86efac',p:'Dormant synergy bonds still wake as Kindled (+1).',b:'Overgrowth',bd:'Once: every essence you already have grows by 1.'}
 };
-var PATRON_ORDER=['none','vulkar','ysolde','choir','marrow','thessaly'];
+var PATRON_ORDER=['none','vulkar','ysolde','choir','marrow','thessaly','oona','kethra','rust','hollis','cartographer','moss'];
+// Campaign stages: each has its own DC list, built from a technique's three printed DCs (I / II / III).
+var CAMPAIGN=[
+ {n:'Novice',lv:'Levels 1–2',d:'DC I − 2',f:function(r){return r.dcs[0]-2}},
+ {n:'Apprentice',lv:'Levels 3–4',d:'DC I',f:function(r){return r.dcs[0]}},
+ {n:'Journeyman',lv:'Levels 5–8',d:'DC II',f:function(r){return r.dcs[1]}},
+ {n:'Veteran',lv:'Levels 9–12',d:'DC II + 2',f:function(r){return r.dcs[1]+2}},
+ {n:'Master',lv:'Levels 13–16',d:'DC III',f:function(r){return r.dcs[2]}},
+ {n:'Mythic',lv:'Levels 17–20',d:'DC III + 3',f:function(r){return r.dcs[2]+3}}
+];
+function dcOf(r,t){return CAMPAIGN[t==null?S.tier:t].f(r)}
+// Smith Renown: experience and achievements, kept in this browser.
+var RANKS=[[0,'Apprentice','⚒'],[60,'Journeyman','⚔'],[180,'Artisan','✦'],[400,'Master Smith','❂'],[800,'Grandmaster','✪'],[1500,'Legend of the Anvil','☀']];
+var ACH=[
+ ['first','First Light','Finish your first forging.'],
+ ['myth','Mythmaker','Forge an item of the top tier.'],
+ ['shatter','It Was Like That When I Found It','Shatter an item at the Awakening.'],
+ ['nat20','Touched by Fate','Roll a natural 20 on a technique.'],
+ ['zone','In the Zone','Ride your momentum into the Zone.'],
+ ['rhythm','Perfect Rhythm','Strike a flawless Hammer Rhythm.'],
+ ['fusion','Fusion Smith','Forge an item with a Fusion.'],
+ ['paradox','Paradox Walker','Forge an item with a Paradox.'],
+ ['sig','Signature Piece','Reach tier III in an essence.'],
+ ['pure','Purist','Forge a Pure item.'],
+ ['bonds','Bondsmith','Forge an item with 3 or more active synergy bonds.'],
+ ['critical','Living Dangerously','Awaken a Critical forge without shattering it.'],
+ ['serene','Still Waters','Awaken a Serene forge into the upper tiers.'],
+ ['four','Four Fires','Forge in all four forges.'],
+ ['pledged','Many Masters','Forge under six different patrons.'],
+ ['omens','Reader of Skies','Forge under six different omens.'],
+ ['boon','Answered Prayer','Use a patron\'s Boon.'],
+ ['heir','Bloodline','Reforge an heirloom into a new item.'],
+ ['mythic','Mythic Campaign','Forge at the Mythic campaign stage.'],
+ ['ten','Old Hands','Finish ten forgings.']
+];
+var RK='grandforge.renown';
+var REN=(function(){var r;try{r=JSON.parse(localStorage.getItem(RK)||'{}')}catch(e){r={}}r=r&&typeof r==='object'?r:{};['ach','forges','patrons','omens'].forEach(function(k){if(!r[k]||typeof r[k]!=='object')r[k]={}});r.xp=+r.xp||0;r.count=+r.count||0;return r})();
+function saveRen(){try{localStorage.setItem(RK,JSON.stringify(REN))}catch(e){}}
+function rankOf(xp){var k=0;RANKS.forEach(function(r,i){if(xp>=r[0])k=i});return k}
+function unlock(id){
+  if(REN.ach[id])return;var a=ACH.find(function(x){return x[0]===id});if(!a)return;
+  REN.ach[id]=Date.now();var before=rankOf(REN.xp);REN.xp+=25;saveRen();
+  setTimeout(function(){toast('Achievement: '+a[1]);splash(a[1],'#fbbf24','Achievement unlocked');sfx('myth')},RM?0:1600);
+  rankCheck(before);renderRenB();
+}
+function rankCheck(before){var now=rankOf(REN.xp);if(now>before)setTimeout(function(){splash(RANKS[now][1],'#fde68a','New rank');sparks(1.4,'#fbbf24');sfx('awaken',1)},RM?0:3400)}
+function renderRenB(){var e=document.getElementById('renN');if(e)e.textContent=RANKS[rankOf(REN.xp)][2]}
+function renownForge(D){
+  var before=rankOf(REN.xp);
+  REN.count++;REN.xp+=Math.max(5,Math.min(120,D.total));REN.forges[S.forge]=1;REN.patrons[S.patron]=1;if(S.omen!=null)REN.omens[S.omen]=1;saveRen();
+  unlock('first');if(REN.count>=10)unlock('ten');
+  if(D.shattered)unlock('shatter');else if(D.tFrac>=.85)unlock('myth');
+  if(D.an.fus.length)unlock('fusion');if(D.an.par.length)unlock('paradox');if(D.an.res.some(function(r){return r.t===3}))unlock('sig');if(D.an.pure)unlock('pure');
+  if(D.bo.live.filter(function(L){return L.b.t==='syn'&&L.s.st==='active'}).length>=3)unlock('bonds');
+  if(D.state==='Critical'&&!D.shattered)unlock('critical');if(D.state==='Serene'&&D.tFrac>=.5)unlock('serene');
+  if(Object.keys(REN.forges).length>=4)unlock('four');
+  if(Object.keys(REN.patrons).filter(function(k){return k!=='none'}).length>=6)unlock('pledged');
+  if(Object.keys(REN.omens).length>=6)unlock('omens');
+  if(S.boonUsed)unlock('boon');if(D.gen>1)unlock('heir');if(S.tier===5)unlock('mythic');
+  rankCheck(before);renderRenB();
+}
+function openRenown(){
+  var k=rankOf(REN.xp),nx=RANKS[k+1],cur0=RANKS[k][0],h='';
+  var pct=nx?Math.round((REN.xp-cur0)/(nx[0]-cur0)*100):100;
+  h+='<div class="rk"><div class="rg">'+RANKS[k][2]+'</div><div style="flex:1"><div class="rn">'+RANKS[k][1]+'</div><div class="rx">'+REN.xp+' renown · '+REN.count+' forgings'+(nx?' · '+(nx[0]-REN.xp)+' more for '+nx[1]:' · the highest rank')+'</div><div class="bar" style="height:8px"><i style="width:'+pct+'%;background:linear-gradient(90deg,#f59e0b,#fde68a)"></i></div></div></div>';
+  h+='<p class="hint">Every forging earns renown equal to its final score (5 to 120). Each achievement adds 25. Renown is kept in this browser.</p>';
+  var got=ACH.filter(function(a){return REN.ach[a[0]]}).length;
+  h+='<div class="fl">Achievements '+got+' / '+ACH.length+'</div><div class="achs">'+ACH.map(function(a){var on=REN.ach[a[0]];return'<div class="ach'+(on?' on':'')+'"><b>'+(on?'★ ':'☆ ')+esc(a[1])+'</b>'+esc(a[2])+'</div>'}).join('')+'</div>';
+  h+='<div class="fl" style="margin-top:14px">Ranks</div><div class="pl">'+RANKS.map(function(r,i){return'<span style="'+(i===k?'border-color:var(--gold);color:var(--gold)':'')+'">'+r[2]+' '+r[1]+' · '+r[0]+'</span>'}).join('')+'</div>';
+  document.getElementById('renBody').innerHTML=h;document.getElementById('renO').classList.add('vi');
+}
+
 var OMENS=[
  {n:'Blood Moon',g:'☾',c:'#dc2626',d:'Shadow and Void gain +1 on every success. Natural 1s happen on a 1 or 2.',ess:['shadow','void'],natLow:2},
  {n:'Twin Suns',g:'☀',c:'#facc15',d:'Flame and Radiant gain +1 on every success. The forge starts at 2 Instability.',ess:['flame','radiant'],startInst:2},
@@ -573,8 +663,8 @@ var BOND_LV={1:['Kindled',1],2:['Forged',1],3:['Resonant',2],4:['Mythic',3]};
    STATE
    ===================================================================== */
 var S,SH=[],UI={approach:'standard',qs:false};
-function fresh(fk){return{forge:fk,tier:S?S.tier:0,si:0,fp:0,inst:0,cat:3,mom:0,picks:{},res:{},hist:[],mod:S?S.mod:0,done:null,
-  patron:S&&S.patron?S.patron:'none',omen:null,boonUsed:false,whisper:null,ward:false,adv:false,heir:null}}
+function fresh(fk){return{forge:fk,tier:S?S.tier:1,si:0,fp:0,inst:0,cat:3,mom:0,picks:{},res:{},hist:[],mod:S?S.mod:0,done:null,
+  patron:S&&S.patron?S.patron:'none',omen:null,boonUsed:false,whisper:null,ward:false,adv:false,heir:null,devour:null,prophecy:false,overgrow:false}}
 function omen(){return S&&S.omen!=null?OMENS[S.omen]:null}
 function apMod(ap){var o=omen();if(ap==='careful'&&o&&o.careFree)return 0;return APPROACH[ap].mod}
 function apInst(ap){if(ap==='reckless'&&S.patron==='vulkar')return 1;if(ap==='careful'&&S.patron==='ysolde')return -2;return APPROACH[ap].inst}
@@ -600,13 +690,13 @@ function resolveCheck(nat,total,dc,approach){
   if(total>=dc+5)return'great';
   return'basic';
 }
-function fpFor(outcome,approach){var v=OUT[outcome].fp,o=omen();if(approach==='careful'&&outcome==='fail')v=-1;if(OUT[outcome].bad&&o&&o.failX)v-=o.failX;return v}
+function fpFor(outcome,approach){var v=OUT[outcome].fp,o=omen();if(approach==='careful'&&outcome==='fail')v=-1;if(S&&S.patron==='rust'&&outcome==='fail')v=0;if(OUT[outcome].bad&&o&&o.failX)v-=o.failX;return v}
 // Difficulty heat uses the technique's base (tier I) DC: it measures how
 // demanding the technique is, not how high-level the campaign is.
 function hardness(row){var b=row.dcs[0];return b>=18?2:b>=15?1:0}
 function instFor(outcome,row,approach){
   var o=omen(),v=apInst(approach)+(o&&o.noHard?0:hardness(row))+(o&&o.instTech||0);
-  if(outcome==='fail')v+=1;
+  if(outcome==='fail')v+=1+(S.patron==='rust'?1:0);
   if(outcome==='nat1')v+=3;
   return v;
 }
@@ -648,6 +738,8 @@ function essenceCounts(sels){
       if(tech&&o&&(o.all||(o.ess&&o.ess.indexOf(e)>=0)))c[e]+=1;
     });
   });
+  if(S&&S.overgrow)ESS_ORDER.forEach(function(e){if(c[e]>0)c[e]+=1});
+  if(S&&S.devour)c[S.devour]=0;
   return c;
 }
 function resTier(n){return n>=7?3:n>=5?2:n>=3?1:0}
@@ -666,8 +758,10 @@ function analyzeEss(sels){
       if(ca>=3&&cb>=3)par.push({k:k,a:a,b:b});
       else if(ca>=2&&cb>=2)dis.push({a:a,b:b});
     }else if(FUSION[k]){
-      if(ca>=3&&cb>=3)fus.push({k:k,a:a,b:b});
-      else if((ca>=3&&cb===2)||(cb>=3&&ca===2))near.push({k:k,a:a,b:b,need:ca>=3?b:a});
+      var kt=S&&S.patron==='kethra';
+      if((ca>=3&&cb>=3)||(kt&&((ca>=3&&cb>=2)||(ca>=2&&cb>=3))))fus.push({k:k,a:a,b:b});
+      else if(!kt&&((ca>=3&&cb===2)||(cb>=3&&ca===2)))near.push({k:k,a:a,b:b,need:ca>=3?b:a});
+      else if(kt&&((ca>=3&&cb===1)||(cb>=3&&ca===1)))near.push({k:k,a:a,b:b,need:ca>=3?b:a});
     }
   }
   var pure=!!(dom&&dom.n>=5&&res.length===1);
@@ -783,6 +877,7 @@ function analyzeBonds(sels){
   var live=liveBonds(sels||selections()),pts=0,inst=0;
   live.forEach(function(L){
     L.s=bondState(L);
+    if(S.patron==='moss'&&L.b.t==='syn'&&L.s.st==='dormant')L.s={st:'active',lbl:'Kindled',pts:1,inst:0,moss:true};
     if(S.ward&&L.b.t==='risk'&&(L.s.st==='fractured'||L.s.st==='catastrophic'))L.s={st:'contained',lbl:'Contained',pts:0,inst:0,warded:true};
     if(S.patron==='thessaly'&&L.s.st==='active')L.s.pts+=1;
     pts+=L.s.pts;inst+=L.s.inst});
@@ -862,22 +957,38 @@ function useBoon(kind,arg){
   else if(kind==='choir'){save();S.whisper=arg}
   else if(kind==='marrow'){save();S.adv=true}
   else if(kind==='thessaly'){save();S.ward=true}
+  else if(kind==='kethra'){save();S.devour=arg;S.fp+=3}
+  else if(kind==='rust'){save();S.prophecy=true}
+  else if(kind==='hollis'){save();S.mom=3}
+  else if(kind==='moss'){save();S.overgrow=true}
+  else if(kind==='cartographer'){save();var o0=omen();if(o0){if(o0.startInst)addInst(-o0.startInst);if(o0.extraCat)S.cat=Math.max(0,S.cat-o0.extraCat)}setTimeout(function(){rollOmen(d(12));render()},RM?0:1100)}
+  else if(kind==='oona'){
+    var st2=cur(),r2=S.res[st2.id];if(!r2||!r2.row)return;save();S.boonUsed=true;
+    lg('Boon of '+P.n+': '+P.b,'my');splash(P.b,P.c,P.n);sfx('myth');
+    showDice(10,function(n){
+      var eff=clamp(n-eventPenalty()+evBonus(),1,10),row=st2.rows.find(function(x){return x.roll===eff})||st2.rows[eff-1];
+      if(row.fm>r2.fm)applyEvent(n,true);else{lg('The tide rolled '+eff+' ('+row.name+'); you keep '+r2.row.name,'au');render()}
+      S.hist.push({s:'Boon',r:P.b,t:'my'});
+    });
+    return;
+  }
   S.boonUsed=true;
   lg('Boon of '+P.n+': '+P.b+(arg?' ('+ESS[arg].n+')':''),'my');
   S.hist.push({s:'Boon',r:P.b+(arg?' ('+ESS[arg].n+')':''),t:'my'});
   splash(P.b,P.c,P.n);sparks(.8,P.c);sfx('myth');render();
 }
 function strike(nat,manual){
-  var st=cur(),row=st.rows[S.picks[st.id]],dc=row.dcs[S.tier],ap=UI.approach;
+  var st=cur(),row=st.rows[S.picks[st.id]],dc=dcOf(row),ap=UI.approach;
   var modEl=document.getElementById('modI');
   var mod=parseInt(modEl?modEl.value:S.mod,10)||0;
   var qs=UI.qs&&S.cat>0,mb=momBonus();
   var rb=UI.rh&&UI.rh.sid===st.id?UI.rh.b:0,ch=UI.ch&&row.ess.indexOf(UI.ch)>=0?UI.ch:null;
   var total=nat+mod+apMod(ap)+(qs?3:0)+mb+rb;
-  var oc=manual||resolveCheck(nat,total,dc,ap);
+  var oc=manual||resolveCheck(nat,total,dc,ap),proph=false;
+  if(S.prophecy&&!manual){oc='great';proph=true}
   var before=analyzeBonds().live.filter(function(L){return L.s.st==='active'}).map(function(L){return L.b.n});
   save();
-  S.mod=mod;
+  S.mod=mod;if(proph){S.prophecy=false;lg('The Prophecy holds: a Great Success','my')}
   if(qs){S.cat--;lg('Reagent spent: Quicksilver (+3)','au')}
   var zone=false;
   if(!OUT[oc].bad&&S.mom>=3&&UPG[oc]){zone=oc;oc=UPG[oc]}
@@ -892,6 +1003,7 @@ function strike(nat,manual){
   var formed=analyzeBonds().live.filter(function(L){return L.s.st==='active'&&before.indexOf(L.b.n)<0});
   formed.forEach(function(L){lg('★ Bond formed: '+L.b.n+' ('+L.s.lbl+')','bo')});
   fxOutcome(oc,zone,formed[0]);
+  if(oc==='nat20'&&!manual&&!proph)unlock('nat20');if(zone)unlock('zone');
   bump('fpV');render();
 }
 function strikeFromInput(){
@@ -901,7 +1013,7 @@ function strikeFromInput(){
 }
 function rollStrike(){showDice(20,function(n){strike(n)})}
 function applyEvent(nat,isReroll){
-  var om=omen(),eb=om&&om.evBonus||0,st=cur(),pen=eventPenalty(),eff=clamp(nat-pen+eb,1,10);
+  var eb=evBonus(),st=cur(),pen=eventPenalty(),eff=clamp(nat-pen+eb,1,10);
   var row=st.rows.find(function(r){return r.roll===eff})||st.rows[eff-1];
   if(!isReroll)save();
   if(isReroll){var old=S.res[st.id];S.fp-=old.fm;S.inst=Math.max(0,S.inst-old.inst);S.hist.pop()}
@@ -921,6 +1033,8 @@ function eventFromInput(){var v=parseInt(document.getElementById('evI').value,10
 function rollEvent(){showDice(10,function(n){applyEvent(n)})}
 function fateEmber(){if(S.cat<1)return;save();S.cat--;lg('Reagent spent: Fate Ember (reroll)','au');showDice(10,function(n){applyEvent(n,true)})}
 function temperSalt(){if(S.cat<1||S.inst<=0)return;save();S.cat--;var b=S.inst;addInst(-3);lg('Reagent spent: Tempering Salt (Instability '+b+' → '+S.inst+')','au');sfx('chime');render()}
+function evBonus(){var o=omen();return(o&&o.evBonus||0)+(S.patron==='oona'?1:0)}
+function skipEvent(){var st=cur();if(S.res[st.id])return;save();S.res[st.id]={nat:0,eff:0,pen:0,fm:0,inst:0,row:{roll:0,name:'Charted around',eff:'The Cartographer steers the work past it.',fm:0}};S.hist.push({s:st.name,r:'Charted around (The Cartographer)',t:'n'});lg(st.name+': charted around it','au');sfx('chime');render()}
 function next(){save();S.si++;UI.approach='standard';UI.qs=false;UI.ch=null;UI.rh=null;sfx('tick');render()}
 
 /* =====================================================================
@@ -977,6 +1091,8 @@ function awaken(nat){
   if(shattered){shake(2);sfx('fail');splash('Shattered','#ef4444','The forge claims its due')}
   else{sfx('awaken',tFrac);sparks(.6+tFrac*1.6,ts.c);if(tFrac>.6)shake(1);splash(tier.tier,ts.c,'Awakened')}
   setTimeout(showResult,RM?0:900);
+  renownForge(S.done);
+  if(SOLO)soloItem(S.done);
 }
 function awakenFromInput(){var v=parseInt(document.getElementById('awI').value,10);if(!(v>=1&&v<=20)){toast('Enter the natural d20 (1-20)',true);return}save();awaken(v)}
 function rollAwaken(){
@@ -1014,7 +1130,7 @@ function sigil(c,size){
    ===================================================================== */
 function render(){
   renderTabs();renderTrack();renderMeters();renderEss();renderAct();renderBonds();renderTable();
-  document.getElementById('tierSel').value=S.tier;
+  var ts2=document.getElementById('tierSel');if(!ts2.options.length)ts2.innerHTML=CAMPAIGN.map(function(c,i){return'<option value="'+i+'">'+c.n+' · '+c.lv+'</option>'}).join('');ts2.value=S.tier;
   var a=armory().length;document.getElementById('armN').textContent=a?'('+a+')':'';
   var an=analyzeEss();var g=an.dom?ESS[an.dom.e].c:'#e11d48';
   document.documentElement.style.setProperty('--glow',g);AMB.col=g;
@@ -1125,12 +1241,12 @@ function renderAct(){
     if(r0){
       var row=st.rows[pi],o=OUT[r0.outcome],lore=row.lore&&row.lore[r0.outcome];
       h+='<div class="oc" style="border-color:'+o.col+';background:'+o.col+'12"><div class="ot" style="color:'+o.col+'">'+o.l+(r0.zone?' · IN THE ZONE':'')+' · '+o.pb+'</div>'+(lore?'<div class="oe" style="color:'+o.col+'">'+esc(lore.n)+'</div>':'')+'<div class="oe">'+esc(r0.eff||'No effect')+'</div>'+(lore?'<div class="ol">'+esc(lore.e)+'</div>':'')+'<div class="om">'+(r0.nat!=null?'d20 '+r0.nat+' '+(r0.mod>=0?'+':'')+r0.mod+(apMod(r0.ap)?' '+(apMod(r0.ap)>0?'+':'')+apMod(r0.ap)+' '+r0.ap:'')+(r0.qs?' +3 qs':'')+(r0.mb?' +1 streak':'')+(r0.rb?' +'+r0.rb+' rhythm':'')+' = '+r0.total+' vs DC '+r0.dc:'Set manually')+' · '+(r0.fp>=0?'+':'')+r0.fp+' pts · '+(r0.inst>=0?'+':'')+r0.inst+' instab.</div></div>';
-      if(r0.outcome==='fail')h+=boonBar('vulkar');
+      h+=boons('mres',r0);
       h+=(o.bad?'<div class="hint">The essence did not take.</div>':'<div class="hint">Infused: '+(r0.ch?chip(r0.ch)+' channelled':row.ess.map(chip).join(''))+({nat20:' ×3',great:' ×2',legendary:' ×2'}[r0.outcome]||'')+'</div>')+'<button class="b pr" onclick="next()">Continue →</button>'+ub();
     }else if(pi==null){
       h+='<div class="hint">Choose a technique. Each row shows its essences, the bonds it would form with your build (★ synergy, ⚠ risk) and how many more it could form later. A gold ↑ means it would unlock a Resonance tier.</div>'+ub();
     }else{
-      var row2=st.rows[pi],dc=row2.dcs[S.tier];
+      var row2=st.rows[pi],dc=dcOf(row2);
       h+='<div class="sel"><div class="nm">'+esc(row2.name)+'</div><div class="sb">'+esc(row2.check)+' · DC <b style="color:var(--text)">'+dc+'</b> '+row2.ess.map(chip).join('')+'</div></div><div class="bh">'+bondHintHtml(st,pi)+'</div>';
       h+='<div class="fl">Approach</div><div class="seg">'+['careful','standard','reckless'].map(function(a){return'<button class="'+(UI.approach===a?'on ':'')+a[0]+'" onclick="UI.approach=\''+a+'\';renderAct()">'+APPROACH[a].l+'</button>'}).join('')+'</div>';
       h+='<div class="hint">'+APPROACH[UI.approach].d+(UI.approach!=='standard'&&(apMod(UI.approach)!==APPROACH[UI.approach].mod||apInst(UI.approach)!==APPROACH[UI.approach].inst)?' <span style="color:#a5f3fc">Now: '+(apMod(UI.approach)>=0?'+':'')+apMod(UI.approach)+' roll, '+(apInst(UI.approach)>=0?'+':'')+apInst(UI.approach)+' Instability.</span>':'')+(S.mom>=2?' <span style="color:#fdba74">Hot Streak: +1.</span>':'')+(S.mom>=3?' <span style="color:#d8b4fe">In the Zone: a success climbs one tier.</span>':'')+'</div>';
@@ -1140,7 +1256,7 @@ function renderAct(){
       var rh=UI.rh&&UI.rh.sid===st.id;
       h+='<button class="b sm" style="margin-bottom:8px'+(rh?';border-color:var(--gold);color:var(--gold)':'')+'" '+(rh?'disabled':'')+' onclick="openRhythm()">'+(rh?'♫ Hammer Rhythm: '+(UI.rh.b?'+'+UI.rh.b+' to this check':'no bonus'):'♫ Hammer Rhythm (optional: up to +2)')+'</button>';
       h+=askHtml('check',row2);
-      h+=boonBar('ysolde')+boonBar('choir');
+      h+=boons('mpre');
       h+=catBar({qs:true,salt:true});
       h+='<div class="row"><div><div class="fl">Natural d20</div><input type="number" id="natI" min="1" max="20" placeholder="1-20" oninput="prev()"></div><div><div class="fl">Modifier</div><input type="number" id="modI" value="'+S.mod+'" oninput="prev()"></div></div>';
       h+='<div class="pv" id="pv"></div>';
@@ -1151,19 +1267,20 @@ function renderAct(){
     var r1=S.res[st.id];
     if(r1){
       var col=r1.fm>0?'#10b981':(r1.fm<0?'#ef4444':'#a1a1aa');
-      h+='<div class="oc" style="border-color:'+col+';background:'+col+'12"><div class="ot" style="color:'+col+'">['+r1.eff+'] '+esc(r1.row.name)+'</div><div class="oe">'+esc(r1.row.eff||'No further effect.')+'</div><div class="om">d10 '+r1.nat+(r1.pen?' -'+r1.pen+' instability':'')+' · '+(r1.fm>=0?'+':'')+r1.fm+' pts'+(r1.inst?' · '+(r1.inst>0?'+':'')+r1.inst+' instab.':'')+'</div></div>';
-      h+=boonBar('ysolde')+boonBar('choir')+catBar({ember:true,salt:true})+'<button class="b pr" onclick="next()">Continue →</button>'+ub();
+      h+='<div class="oc" style="border-color:'+col+';background:'+col+'12"><div class="ot" style="color:'+col+'">['+r1.eff+'] '+esc(r1.row.name)+'</div><div class="oe">'+esc(r1.row.eff||'No further effect.')+'</div><div class="om">'+(r1.nat?'d10 '+r1.nat:'No roll')+(r1.pen?' -'+r1.pen+' instability':'')+' · '+(r1.fm>=0?'+':'')+r1.fm+' pts'+(r1.inst?' · '+(r1.inst>0?'+':'')+r1.inst+' instab.':'')+'</div></div>';
+      h+=boons('evres')+catBar({ember:true,salt:true})+'<button class="b pr" onclick="next()">Continue →</button>'+ub();
     }else{
       var pen=eventPenalty();
       h+='<div class="hint">'+(st.chaos?'The forge itself answers. ':'The '+esc(st.parent)+' stage settles. ')+'Roll d10 on <b>'+esc(st.title)+'</b>.'+(pen?' <span style="color:#fdba74">Instability lowers this roll by '+pen+'.</span>':'')+'</div>';
       h+=askHtml('event');
+      if(S.patron==='cartographer')h+='<button class="b sm" style="margin-bottom:8px;border-color:#93c5fd;color:#bfdbfe" onclick="skipEvent()">⌖ Chart around this event (skip it)</button>';
       h+=catBar({salt:true});
       h+='<input type="number" id="evI" min="1" max="10" placeholder="d10 (1-10)"><div class="row" style="margin-top:8px"><button class="b" onclick="rollEvent()">⚄ Roll for me</button><button class="b pr" onclick="eventFromInput()">Apply</button></div>'+ub();
     }
   }else if(st.kind==='awaken'){
     var P=awakenPreview();
     h+='<div class="pv">'+F().points+' <b>'+S.fp+'</b><br>Essence (resonance'+(P.an.pure?', purity':'')+(P.an.fus.length?', fusion':'')+') <b>+'+P.an.bonus+'</b><br>Bonds <b>'+(P.bo.pts>=0?'+':'')+P.bo.pts+'</b><br>Unspent reagents <b>+'+S.cat+'</b><br>Instability <b>'+S.inst+(P.an.instAdd?' +'+P.an.instAdd+' essence':'')+(P.bo.inst?' +'+P.bo.inst+' bonds':'')+' = '+P.instFinal+'</b> → <b style="color:'+P.state.c+'">'+P.state.n+'</b><br><span style="font-size:.7rem">'+P.state.d+'</span><br>Base before d20: <b style="color:var(--gold);font-size:1rem">'+P.base+'</b>'+(S.patron==='none'?'<br><span style="font-size:.7rem">Includes +2 Unbeholden</span>':'')+'</div>';
-    h+=boonBar('ysolde')+boonBar('choir')+boonBar('marrow')+boonBar('thessaly');
+    h+=boons('aw');
     h+=askHtml('awaken');
     if(S.adv)h+='<div class="hint" style="color:#fde68a">Loaded Die: roll 2d20 and keep the higher. Roll for me does this automatically.</div>';
     h+=catBar({salt:true});
@@ -1172,17 +1289,22 @@ function renderAct(){
   el.innerHTML=h;
   if(st.kind==='method'&&!S.res[st.id]&&S.picks[st.id]!=null)prev();
 }
+var BOON_AT={vulkar:['mres'],ysolde:['mpre','evres','aw'],choir:['mpre','evres','aw'],marrow:['aw'],thessaly:['aw'],oona:['evres'],kethra:['mpre','evres','aw'],rust:['mpre'],hollis:['mpre'],cartographer:['mpre','evres','aw'],moss:['mpre','evres','aw']};
+function boons(ctx,r0){var k=S.patron;if(!BOON_AT[k]||BOON_AT[k].indexOf(ctx)<0)return'';if(k==='vulkar'&&(!r0||r0.outcome!=='fail'))return'';if(k==='oona'){var r1=S.res[cur().id];if(!r1||!r1.row||!r1.nat)return''}return boonBar(k)}
 function boonBar(k){
   if(S.patron!==k||S.boonUsed)return'';
   var P=PATRONS[k],st=cur(),bt='<div class="boon" style="border-color:'+P.c+'66"><div class="bt" style="color:'+P.c+'">'+P.g+' Boon of '+esc(P.n.split(',')[0])+': '+esc(P.b)+'</div>'+esc(P.bd);
-  if(k==='choir')return bt+'<div class="wh">'+ESS_ORDER.map(function(e){return'<button style="color:'+ESS[e].c+'" onclick="useBoon(\'choir\',\''+e+'\')">'+ESS[e].g+' '+ESS[e].n+'</button>'}).join('')+'</div></div>';
+  if(k==='choir'||k==='kethra'){var ce=essenceCounts();return bt+'<div class="wh">'+ESS_ORDER.filter(function(e){return k==='choir'||ce[e]>0}).map(function(e){return'<button style="color:'+ESS[e].c+'" onclick="useBoon(\''+k+'\',\''+e+'\')">'+ESS[e].g+' '+ESS[e].n+(k==='kethra'?' '+ce[e]:'')+'</button>'}).join('')+'</div></div>'}
+  if(k==='rust'&&S.prophecy)return'';
+  if(k==='hollis'&&S.mom>=3)return'';
   if(k==='ysolde'&&S.inst<2)return'';
+  if(k==='rust'&&S.prophecy)return'';
   if(k==='thessaly'&&!analyzeBonds().live.some(function(L){return L.s.st==='fractured'||L.s.st==='catastrophic'}))return'';
   return bt+'<button class="b sm" style="border-color:'+P.c+';color:'+P.c+'" onclick="useBoon(\''+k+'\')">Invoke</button></div>';
 }
 function prev(){
   var el=document.getElementById('pv');if(!el)return;
-  var st=cur(),row=st.rows[S.picks[st.id]],dc=row.dcs[S.tier];
+  var st=cur(),row=st.rows[S.picks[st.id]],dc=dcOf(row);
   var nat=parseInt(document.getElementById('natI').value,10),mod=parseInt(document.getElementById('modI').value,10)||0;
   var adj=mod+apMod(UI.approach)+(UI.qs?3:0)+momBonus()+(UI.rh&&UI.rh.sid===st.id?UI.rh.b:0),lgx=omen()&&omen().leg||10;
   var th='Need <b>'+(dc-adj)+'+</b> basic · <b>'+(dc+5-adj)+'+</b> great · <b>'+(dc+lgx-adj)+'+</b> legendary';
@@ -1212,7 +1334,7 @@ function renderTable(){
     var pi=S.picks[st.id],rr=S.res[st.id];
     h+='<div class="tw"><table><thead><tr><th>Method</th><th>Check</th><th>DC</th><th>Essence</th>'+OUT_KEYS.map(function(k){return'<th class="'+OUT[k].cls+'">'+OUT[k].l.replace(' Success','')+' <span style="opacity:.6">'+(OUT[k].fp>0?'+':'')+OUT[k].fp+'</span></th>'}).join('')+'</tr></thead><tbody>';
     st.rows.forEach(function(r,i){
-      var dc=r.dcs[S.tier],hd=hardness(r);
+      var dc=dcOf(r),hd=hardness(r);
       h+='<tr class="'+(rr?'':'ck')+(pi===i?' ar':'')+'"'+(rr?'':' onclick="pick('+i+')"')+'><td class="nm">'+esc(r.name)+'<div class="tb">'+(rr?'':bondHintHtml(st,i))+'</div></td><td style="white-space:nowrap">'+esc(r.check)+'</td><td class="fmv">'+dc+(hd?' <span style="color:#fdba74;font-size:.66rem" title="Adds Instability">⚠+'+hd+'</span>':'')+'</td><td>'+r.ess.map(chip).join('')+(rr?'':essUpNote(r))+'</td>';
       OUT_KEYS.forEach(function(k){var lo=r.lore&&r.lore[k];h+='<td class="'+OUT[k].cls+(rr&&pi===i&&rr.outcome===k?' oh':'')+'"'+(lo?' title="'+esc(lo.n+': '+lo.e)+'"':'')+'>'+(lo&&(k==='legendary'||k==='nat20')?'<b style="display:block;font-size:.7rem;opacity:.85">'+esc(lo.n)+'</b>':'')+esc(r.out[k])+'</td>'});
       h+='</tr>';
@@ -1389,10 +1511,10 @@ function copyBox(h,t){document.getElementById('cpH').textContent=h;var a=documen
 /* =====================================================================
    CODEX
    ===================================================================== */
-var CX='rules';
+var CX='rules',CXF=null;
 function openCodex(tab){if(tab)CX=tab;renderCodex();document.getElementById('cdxO').classList.add('vi')}
 function renderCodex(){
-  var tabs=[['rules','How it works'],['ess','Essences'],['fus','Fusions & Paradoxes'],['sig','Signatures'],['living','Patrons & Omens'],['echo','Echoes'],['bonds','Bonds'],['tables','Tables'],['tiers','Awakening']];
+  var tabs=[['rules','How it works'],['ess','Essences'],['fus','Fusions & Paradoxes'],['sig','Signatures'],['living','Patrons & Omens'],['dcs','DC lists'],['echo','Echoes'],['bonds','Bonds'],['tables','Tables'],['tiers','Awakening']];
   var h='<div class="ctabs">'+tabs.map(function(t){return'<button class="tab'+(CX===t[0]?' on':'')+'" onclick="CX=\''+t[0]+'\';renderCodex()">'+t[1]+'</button>'}).join('')+'</div>';
   if(CX==='rules'){
     h+='<h4>The loop</h4><p>Choose a <b>Material</b>, then work through each technique stage: pick a method, choose an <b>Approach</b>, and roll its check. Most stages are followed by a d10 <b>event</b>, then comes a <b>Chaos</b> roll and the d20 <b>Awakening</b>. Your points, plus essence and bond bonuses, plus the d20 decide the tier.</p>';
@@ -1415,6 +1537,12 @@ function renderCodex(){
     h+='<h4>Fusions (other pairs, both 3+)</h4><table><tbody>'+Object.keys(FUSION).map(function(k){var p=k.split('|');return'<tr><td style="width:170px">'+chip(p[0])+chip(p[1])+'</td><td class="nm">'+FUSION[k][0]+'</td><td>'+esc(FUSION[k][1])+'</td></tr>'}).join('')+'</tbody></table>';
   }else if(CX==='sig'){
     h+='<p>Reach 7 in an essence to unlock its Signature. Each forge has its own.</p><table><thead><tr><th>Essence</th>'+Object.keys(DATA).map(function(k){return'<th>'+DATA[k].icon+' '+esc(DATA[k].title)+'</th>'}).join('')+'</tr></thead><tbody>'+ESS_ORDER.map(function(e){return'<tr><td>'+chip(e)+'</td>'+Object.keys(DATA).map(function(k){return'<td><b>'+esc(SIG[k][e][0])+'.</b> '+esc(SIG[k][e][1])+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';
+  }else if(CX==='dcs'){
+    h+='<p>Each campaign stage has its own DC list, built from the three DCs printed for every technique. Pick the stage in the top bar; the highlighted column is the one in use.</p><table class="dct"><thead><tr><th>Stage</th><th>Levels</th><th>Rule</th></tr></thead><tbody>'+CAMPAIGN.map(function(c,i){return'<tr><td class="nm'+(i===S.tier?' on':'')+'">'+c.n+'</td><td>'+c.lv+'</td><td>'+c.d+'</td></tr>'}).join('')+'</tbody></table>';
+    h+='<div class="row" style="margin-top:12px">'+Object.keys(DATA).map(function(k){return'<button class="tab'+((CXF||S.forge)===k?' on':'')+'" onclick="CXF=\''+k+'\';renderCodex()">'+DATA[k].icon+' '+esc(DATA[k].title)+'</button>'}).join('')+'</div>';
+    var fk=CXF||S.forge;
+    DATA[fk].stages.forEach(function(st){if(st.kind!=='method')return;
+      h+='<h4>'+esc(DATA[fk].title)+' · '+esc(st.name)+'</h4><table class="dct"><thead><tr><th>Technique</th><th>Check</th>'+CAMPAIGN.map(function(c,i){return'<th class="'+(i===S.tier?'on':'')+'">'+c.n+'</th>'}).join('')+'</tr></thead><tbody>'+st.rows.map(function(r){return'<tr><td class="nm">'+esc(r.name)+'</td><td>'+esc(r.check)+'</td>'+CAMPAIGN.map(function(c,i){return'<td class="fmv'+(i===S.tier?' on':'')+'">'+c.f(r)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>'});
   }else if(CX==='living'){
     h+='<h4>Patrons</h4><table><thead><tr><th>Patron</th><th>Rule</th><th>Boon (once)</th></tr></thead><tbody>'+PATRON_ORDER.map(function(k){var x=PATRONS[k];return'<tr><td class="nm" style="color:'+x.c+'">'+x.g+' '+esc(x.n)+'</td><td>'+esc(x.p)+'</td><td>'+(x.b?'<b>'+esc(x.b)+'.</b> ':'')+esc(x.bd)+'</td></tr>'}).join('')+'</tbody></table>';
     h+='<h4>Omens (d12, read when forging begins)</h4><table><tbody>'+OMENS.map(function(o,i){return'<tr><td class="fmv" style="width:34px">'+(i+1)+'</td><td class="nm" style="color:'+o.c+'">'+o.g+' '+esc(o.n)+'</td><td>'+esc(o.d)+'</td></tr>'}).join('')+'</tbody></table>';
@@ -1525,10 +1653,12 @@ function rhyHit(){
   var sc=RHY.hits.reduce(function(a,x){return a+(x==='perfect'?2:x==='good'?1:0)},0),b=sc>=6?2:sc>=3?1:0;
   if(RHY.cb){var cb=RHY.cb,hits=RHY.hits.slice();setTimeout(function(){cb(b,hits,sc)},960)}
   else{
+  if(S.patron==='hollis'&&sc>0)b+=1;
+  if(sc>=6)unlock('rhythm');
   save();UI.rh={sid:RHY.sid,b:b};
   if(sc===0){addInst(1);lg('Hammer Rhythm: three misses (+1 Instability)','bd')}else lg('Hammer Rhythm: '+RHY.hits.join(', ')+' → +'+b+' to the check','go');
   }
-  var R2=document.getElementById('rhyR');R2.textContent=b===2?'Flawless rhythm: +2':b===1?'Steady rhythm: +1':sc?'Uneven rhythm: no bonus':'The hammer slips: +1 Instability';R2.style.color=b===2?'#fbbf24':b?'#34d399':'#f87171';
+  var R2=document.getElementById('rhyR');R2.textContent=sc>=6?'Flawless rhythm: +'+b:b>=1?'Steady rhythm: +'+b:sc?'Uneven rhythm: no bonus':'The hammer slips: +1 Instability';R2.style.color=b===2?'#fbbf24':b?'#34d399':'#f87171';
   if(b===2)sfx('myth');
   setTimeout(function(){closeO('rhyO');RHY=null;if(VIEW==='dm')render()},950);
 }
@@ -1581,6 +1711,8 @@ function sfx(k,x){
    every value is clamped or escaped before use.
    ===================================================================== */
 var VIEW='dm';
+var SOLO=location.hash==='#solo';
+var SOLOROLLS=[];
 var PLAYER_FILE='Player.html';
 function toPlayer(){location.replace(PLAYER_FILE)}
 var PLAYER_URL='https://claude.ai/artifact/F9zJYw2Eyw1FTsMFVzVRCV#player';
@@ -1593,7 +1725,7 @@ function num(v,a,b){v=Math.round(+v);return isFinite(v)?clamp(v,a,b):a}
 function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
-  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group'].indexOf(r.kind)>=0?r.kind:'free',label:str(r.label,48),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item'].indexOf(r.kind)>=0?r.kind:'free',label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
     total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,8)}):[],reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 async function netInit(){
@@ -1603,19 +1735,20 @@ async function netInit(){
   try{user=await claude.use('user')}catch(e){}
   NET.room=room;NET.user=user;
   if(user){try{NET.owner=await user.isOwner()}catch(e){NET.owner=null}}
-  if(NET.owner===false){toPlayer();return}
+  if(NET.owner===false&&!SOLO){toPlayer();return}
   if(!room){renderNet();return}
   NET.on=true;
   room.onConnection(function(c){NET.conn=c;renderNet()},function(){NET.conn=false;renderNet()});
   room.onPeers(function(ch){NET.peers=ch.peers;netPeers(ch)},function(){NET.conn=false;renderNet()});
-  netPush(true);
+  if(SOLO)soloPresence();else netPush(true);
   renderNet();
 }
 // Who is DM here? Only the artifact's owner (or anyone, offline) broadcasts forge state.
-function isDM(){return VIEW==='dm'&&NET.owner!==false}
+function isDM(){return VIEW==='dm'&&!SOLO&&NET.owner!==false}
 function players(){return NET.peers.filter(function(p){return p.presence&&p.presence.role==='player'&&!p.sameTab})}
 function dmPeer(){var d=NET.peers.filter(function(p){return p.presence&&p.presence.role==='dm'&&p.presence.st});d.sort(function(a,b){return b.updatedAt-a.updatedAt});return d[0]||null}
 function netPeers(ch){
+  if(SOLO&&S.si===0&&!S.tierFromDm){var dp=NET.peers.filter(function(p){return p.presence&&p.presence.role==='dm'&&p.presence.st})[0];if(dp&&dp.presence.st.tier!=null){S.tier=num(dp.presence.st.tier,0,5);S.tierFromDm=1;render()}}
   NET.peers.forEach(function(p){
     var pr=p.presence;if(!pr||pr.role!=='player'||!Array.isArray(pr.rolls))return;
     var name=str(pr.name,32)||'A player';
@@ -1635,7 +1768,7 @@ function netPeers(ch){
 function tableState(){
   var an=analyzeEss(),st=cur(),ss=stateFor(S.inst),mp=S.picks.material;
   return{forge:F().title,stage:S.done?'Awakened':st.name,kind:S.done?'done':st.kind,step:S.si+1,steps:stages().length,fp:S.fp,inst:S.inst,state:ss.n,mom:S.mom,c:an.c,
-    mat:mp!=null?stages()[0].rows[mp].name:'',omen:S.omen,patron:S.patron,
+    mat:mp!=null?stages()[0].rows[mp].name:'',omen:S.omen,patron:S.patron,tier:S.tier,
     item:S.done?{name:S.done.name,tier:S.done.tier.tier,frac:Math.round(S.done.tFrac*100)/100,shat:!!S.done.shattered,date:S.done.date}:null};
 }
 function netPush(force){
@@ -1667,6 +1800,7 @@ function askRoll(kind){
 }
 function cancelAsk(){NET.req=null;render()}
 function dmGotRoll(r){
+  if(r.kind==='item'){lg('★ '+r.who+' forged '+r.label+' ('+r.tier+', score '+r.total+')','my');toast(r.who+' forged '+r.label);splash(r.tier,'#fbbf24',r.who+' forged an item');sparks(1,'#fbbf24');sfx('awaken',.7);renderNet();return}
   if(ENC.grp&&r.reqId===ENC.grp.id){
     ENC.ans[r.who]={t:r.total,nat:r.nat};
     if(ENC.grp.kind==='init'){ENC.init=ENC.init.filter(function(x){return x.n!==r.who});ENC.init.push({n:r.who,t:r.total});sortInit()}
@@ -1692,7 +1826,7 @@ function applyNet(){
   if(S.done||q.stage!==st.id){lg('That roll arrived after the forge moved on; not applied.','bd');render();return}
   splash(r.who,'#67e8f9',r.kind==='rhythm'?'Hammer Rhythm +'+r.bonus:'rolls '+r.nat+(r.mod&&q.kind==='check'?(r.mod>0?' +':' ')+r.mod:''));
   if(q.kind==='check'){if(S.res[st.id]){render();return}var m=document.getElementById('modI');if(m)m.value=r.mod;setTimeout(function(){strike(clamp(r.nat,1,20))},RM?0:500)}
-  else if(q.kind==='rhythm'){save();UI.rh={sid:st.id,b:r.bonus};lg('Hammer Rhythm by '+r.who+': +'+r.bonus,'go');render()}
+  else if(q.kind==='rhythm'){save();UI.rh={sid:st.id,b:r.bonus+(S.patron==='hollis'&&r.hits.some(function(x){return x!=='miss'})?1:0)};lg('Hammer Rhythm by '+r.who+': +'+r.bonus,'go');render()}
   else if(q.kind==='event'){if(S.res[st.id]){render();return}setTimeout(function(){applyEvent(clamp(r.nat,1,10))},RM?0:500)}
   else if(q.kind==='awaken'){setTimeout(function(){save();awaken(clamp(r.nat,1,20))},RM?0:500)}
 }
@@ -1728,6 +1862,7 @@ function setAuto(v){NET.auto=v;try{localStorage.setItem('grandforge.auto',v?'on'
 function feedRows(n){
   if(!NET.feed.length)return'<div class="empty">No rolls yet.</div>';
   return NET.feed.slice(0,n).map(function(r){
+    if(r.kind==='item')return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">forged</span> <b>'+esc(r.label)+'</b><div class="dd2">'+esc(r.tier)+' · score '+r.total+'</div></div></div>';
     var c=r.die===20&&r.kind!=='rhythm'?(r.nat===20?' c20':r.nat===1?' c1':''):'';
     var dd=r.e?r.e+' ['+r.res.join(', ')+']':r.kind==='rhythm'?(r.hits||[]).join(' · '):(r.res.length>1||r.mod?r.res.length+'d'+r.die+(r.mode?' '+r.mode:'')+' ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:''):'d'+r.die);
     return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot'+c+'">'+(r.kind==='rhythm'?'+'+r.bonus:r.total)+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+esc(r.label||'Roll')+'</span><div class="dd2">'+esc(dd)+'</div></div></div>';
@@ -1735,6 +1870,7 @@ function feedRows(n){
 }
 function renderNet(){
   if(VIEW!=='dm')return;
+  if(SOLO){renderSolo();return}
   var C=document.getElementById('netC');if(!C)return;
   var ps=players(),h='';
   var bn=document.getElementById('invN');if(bn)bn.textContent=ps.length;
@@ -1747,12 +1883,27 @@ function renderNet(){
   document.getElementById('netN').textContent=ps.length+' player'+(ps.length===1?'':'s');
   if(NET.owner===false)h+='<div class="hint" style="color:#fdba74">You are viewing the DM forge as a guest, so it is not broadcast. Players should open the player view.</div>';
   h+='<div class="st"><i class="dot'+(NET.conn?' on':'')+'"></i>'+(NET.conn?'Live: players see the forge and your calls':'Connecting…')+'</div>';
-  h+='<div class="pl">'+(ps.length?ps.map(function(p){return'<span>'+esc(str(p.presence.name,32)||'Unnamed player')+'</span>'}).join(''):'<span style="color:var(--dim)">No one at the table yet</span>')+'</div>';
+  h+='<div class="pl">'+(ps.length?ps.map(function(p){return'<span>'+esc(str(p.presence.name,32)||'Unnamed player')+(p.presence.forging?' · forging':'')+'</span>'}).join(''):'<span style="color:var(--dim)">No one at the table yet</span>')+'</div>';
   h+='<label class="tg"><input type="checkbox" '+(NET.auto?'checked':'')+' onchange="setAuto(this.checked)">Apply a called roll automatically</label>';
   if(NET.inc&&!NET.auto)h+='<div class="inc"><b>'+esc(NET.inc.who)+'</b> answered your call: <b>'+(NET.inc.kind==='rhythm'?'+'+NET.inc.bonus:NET.inc.nat)+'</b><div class="row" style="margin:6px 0 0"><button class="b gd sm" onclick="applyNet()">Apply it</button><button class="b sm" onclick="NET.inc=null;renderNet()">Ignore</button></div></div>';
   h+='<div class="feed">'+feedRows(10)+'</div>'+encHtml();
   h+='<div class="row" style="margin:10px 0 0"><button class="b sm" style="border-color:#22d3ee;color:#a5f3fc" onclick="openInvite()">Link players: link, QR code and steps</button></div>';
   document.getElementById('netP').innerHTML=h;
+}
+function soloName(){try{return str(localStorage.getItem('grandforge.pname')||'',32)}catch(e){return''}}
+function soloPresence(){if(NET.room)NET.room.presence({role:'player',name:soloName(),forging:1,rank:RANKS[rankOf(REN.xp)][1],rolls:SOLOROLLS.slice(-6)}).catch(function(){})}
+function soloItem(D){
+  SOLOROLLS.push({id:rid(),kind:'item',label:str(D.name,90),tier:str(D.tier.tier,30),die:20,res:[D.nat],nat:D.nat,mod:0,total:D.total,ts:Date.now()});
+  SOLOROLLS=SOLOROLLS.slice(-6);soloPresence();
+  if(NET.on)setTimeout(function(){toast('Sent to the table: '+D.name)},RM?0:2600);
+}
+function soloSetName(v){try{localStorage.setItem('grandforge.pname',str(v,32))}catch(e){}soloPresence()}
+function renderSolo(){
+  var C=document.getElementById('soloC');C.style.display='';
+  document.getElementById('netC').style.display='none';
+  var ib=document.getElementById('invBtn');if(ib)ib.style.display='none';
+  if(C.dataset.built)return;C.dataset.built='1';
+  C.innerHTML='<div class="ch">Your own forge</div><div class="hint">You are forging your own item. When it awakens, the table sees it on the DM\'s screen.</div><div class="fl">Character</div><input type="text" maxlength="32" value="'+esc(soloName())+'" oninput="soloSetName(this.value)" placeholder="Your character\'s name"><div class="row" style="margin:8px 0 0"><button class="b sm" onclick="location.replace(\'Player.html\')">← Back to the table</button></div>';
 }
 var HOSTED=!!(window.claude&&typeof claude.use==='function');
 var FORGE_URL=PLAYER_URL.replace(/#.*$/,'');
@@ -1801,7 +1952,7 @@ document.addEventListener('keydown',function(e){
 });
 ['resO','cdxO','armO'].forEach(function(id){document.getElementById(id).addEventListener('click',function(e){if(e.target.id===id)closeO(id)})});
 if(location.hash==='#player')toPlayer();
-fxSize();
+fxSize();renderRenB();
 S=null;S=fresh('weapon');lg('The Weapon forge is lit.','au');render();
 if(!RM)requestAnimationFrame(ambLoop);
 netInit();

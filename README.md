@@ -32,6 +32,23 @@ Two pages:
 - **Feel.** Dice animation, sparks, splash text and screen shake on big moments. Embers in the background are tinted by your dominant essence. Synthesised sound can be toggled off. Reduced-motion settings are respected.
 - **Codex** gains Fusions & Paradoxes, Signatures and a searchable Bonds tab.
 
+## Fifth pass: patrons, campaign DCs and a forge for every player
+
+- **Eleven patrons.** Six new spirits join the five:
+
+  | Patron | Rule | Boon (once) |
+  |---|---|---|
+  | Oona, the Tidecaller | Event rolls get +1 | **Turn the Tide:** re-roll an event and keep the better result |
+  | Kethra, the Star-Eater | A Fusion needs only 3 and 2 | **Devour:** an essence drops to 0, +3 points |
+  | The Rust Prophet | A failure costs no points but adds 1 more Instability | **Prophecy:** the next check is a Great Success |
+  | Brother Hollis, the Bell-Ringer | Hammer Rhythm is worth +1 more | **Great Bell:** momentum jumps to In the Zone |
+  | The Cartographer | You may skip any event | **Redraw the Sky:** read a new omen |
+  | Mother Moss | Dormant synergies still wake as Kindled | **Overgrowth:** every essence you have grows by 1 |
+
+- **Campaign stages with their own DC lists.** Novice (levels 1–2), Apprentice (3–4), Journeyman (5–8), Veteran (9–12), Master (13–16) and Mythic (17–20). Each stage builds its DCs from a technique's three printed DCs. The Codex has a **DC lists** tab with every technique's DC at every stage.
+- **A forge for every player.** On the player page, "Forge your own item" opens the full forge as a minigame. When the item awakens it appears on the DM's screen and in the table feed, and the DM sees who is forging. A player's forge uses the DM's campaign stage.
+- **Smith Renown.** Every forging earns renown, climbing from Apprentice to Legend of the Anvil, and 20 achievements unlock along the way (Touched by Fate, Paradox Walker, Four Fires and more). Renown is kept per browser, for the DM and for each player.
+
 ## Fourth pass: the connected table
 
 Players roll on their own phones or laptops, and the rolls land on the DM's screen.

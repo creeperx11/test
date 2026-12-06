@@ -364,6 +364,7 @@ body.player #plv{display:block}
     <div>
       <div id="pOff"></div>
       <div class="pcard call idle" id="pCall"></div>
+      <div class="pcard" id="pForge"><h3>Your own forge</h3><div class="hint" style="font-size:.9rem">Play the forge yourself: pick a patron, read the omen, work the hammer and awaken your own item. When it wakes, it shows up on the DM's screen.</div><button class="b pr" style="max-width:260px" onclick="openOwnForge()">Forge your own item</button></div>
       <div class="pcard"><h3>Dice tray</h3>
         <div class="dice6" id="pDice"></div>
         <div class="tray2">
@@ -468,12 +469,13 @@ function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
-  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group'].indexOf(r.kind)>=0?r.kind:'free',label:str(r.label,48),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item'].indexOf(r.kind)>=0?r.kind:'free',label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
     total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,8)}):[],reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 function feedRows(n){
   if(!NET.feed.length)return'<div class="empty">No rolls yet.</div>';
   return NET.feed.slice(0,n).map(function(r){
+    if(r.kind==='item')return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">forged</span> <b>'+esc(r.label)+'</b><div class="dd2">'+esc(r.tier)+' · score '+r.total+'</div></div></div>';
     var c=r.die===20&&r.kind!=='rhythm'?(r.nat===20?' c20':r.nat===1?' c1':''):'';
     var dd=r.e?r.e+' ['+r.res.join(', ')+']':r.kind==='rhythm'?(r.hits||[]).join(' · '):(r.res.length>1||r.mod?r.res.length+'d'+r.die+(r.mode?' '+r.mode:'')+' ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:''):'d'+r.die);
     return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot'+c+'">'+(r.kind==='rhythm'?'+'+r.bonus:r.total)+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+esc(r.label||'Roll')+'</span><div class="dd2">'+esc(dd)+'</div></div></div>';
@@ -559,6 +561,8 @@ function rhyLoop(t){
 }
 
 var VIEW='player';
+// The forge is index.html on the hosted page and GrandForge.html in a local copy.
+function openOwnForge(){location.href=(window.claude?'index.html':'GrandForge.html')+'#solo'}
 function stateFor(i){return STATES.find(function(x){return i<=x.max})||STATES[3]}
 var SND={on:true,ctx:null};
 try{SND.on=localStorage.getItem('grandforge.sound')!=='off'}catch(e){}
