@@ -124,6 +124,27 @@ Libraries bundled into the pages, both MIT licensed:
 
 The MQTT client is a few dozen lines written for this project.
 
+## Purses and the Workshop on both sides
+
+- **Purses.** Each player has a coin purse kept in the DM forge's ledger. The DM gives coin (or takes it back with a negative amount) from the **Purses** row in the Table card. The forge's own coin still comes from forging.
+- **The player's Workshop.** The player page has a Workshop card showing their coin, their supplies and the market. Purchases are checked against the ledger, so players cannot spend coin they do not have.
+- **Supplies:**
+
+  | Supply | Coin | When | Effect |
+  |---|---|---|---|
+  | ✦ Scroll of Insight | 6 | any time | Shows which techniques in the next step bond with the item or raise an essence tier; the DM's table tags them ✦ INSIGHT |
+  | ⚄ Reroll Charm | 5 | on a check | if the roll fails, roll again and keep the new roll |
+  | ◆ Whetstone | 3 | on a check | +2 to the roll |
+  | ✋ Steady Gloves | 4 | on a check | +1 to the minigame result |
+  | ᛉ Warding Rune | 5 | on a check | a natural 1 counts as a plain failure |
+  | ♨ Ember Flask | 4 | any time | one more reagent for the forge |
+  | ❄ Cooling Salts | 4 | any time | −2 Instability |
+  | ⚗ Essence Vial | 6 | any time | +1 to an essence of your choice |
+  | ★ Trophy Hunt | 15 | on purchase | a random trophy material for the vault |
+
+  Check supplies appear as tick boxes on the player's call card; the others have a **Use now** button.
+- **The DM's Market.** The DM can buy and use the same supplies for their own forging from the Workshop, with the forge's coin.
+
 ## Items in players' hands, backups and tests
 
 - **Give items to players.** In the Armory, type a character name under "Wielded by" and press **Give to player**. The item appears in a **Your items** card on that player's page, showing:

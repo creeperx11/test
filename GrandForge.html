@@ -3498,6 +3498,8 @@ function strike(nat,manual){
   var nm=S.nextMod||0,hp=S.help&&S.help.sid===st.id?S.help.plus:0;nm+=hp;
   var total=nat+mod+apMod(ap)+(qs?3:0)+mb+rb+nm;
   var oc=manual||resolveCheck(nat,total,dc,ap),proph=false;
+  if(S.charm&&!manual&&!FROM_PLAYER&&OUT[oc].bad){S.charm=0;var n2=d(20);lg('Reroll Charm: '+nat+' becomes '+n2,'my');total+=n2-nat;nat=n2;oc=resolveCheck(nat,total,dc,ap)}
+  if(S.ward1&&oc==='nat1'){S.ward1=0;oc='fail';lg('The Warding Rune holds: the natural 1 is only a failure','my')}
   if(S.prophecy&&!manual){oc='great';proph=true}
   var before=analyzeBonds().live.filter(function(L){return L.s.st==='active'}).map(function(L){return L.b.n});
   save();
@@ -3559,6 +3561,7 @@ function playStageGame(){
     if(cur()!==st||S.res[st.id])return;
     if(S.patron==='hollis'&&sc>0)b+=1;
     if(fl)unlock('rhythm');
+    if(S.gloves&&sc>0){S.gloves=0;b+=1;lg('Steady Gloves: +1 to the minigame','au')}
     var upb=upMg(g);if(upb&&sc>0){b+=upb;lg('Workshop upgrade: +1 to the minigame','au')}
     var spb=specBonus(st);if(spb&&sc>0){b+=spb;lg('A specialist at your side: +1 to the minigame','au')}
     save();UI.rh={sid:st.id,b:b,g:g};
@@ -3794,7 +3797,10 @@ function buyUp(id){var u=UPGRADES.find(function(x){return x.id===id});if(!u||has
 function openWorkshop(){
   var h='<div class="pl" style="margin-bottom:10px"><span class="coin">'+(REN.coin||0)+' coin</span><span>✧ '+(REN.shards||0)+' Star Shards</span></div><p class="hint">Coin comes from every forging (more for higher tiers), from fulfilled commissions and from beating rivals. Upgrades last for good, in this browser.</p><div class="ws">';
   UPGRADES.forEach(function(u){var own=hasUp(u.id);h+='<div class="'+(own?'own':'')+'"><b>'+esc(u.n)+'</b>'+esc(u.d)+'<br>'+(own?'<span style="color:#34d399;font-weight:800">Built</span>':'<button class="b sm" style="width:auto;margin-top:6px" '+((REN.coin||0)<u.cost?'disabled':'')+' onclick="buyUp(\''+u.id+'\')">Build · '+u.cost+' coin</button>')+'</div>'});
-  document.getElementById('wsB').innerHTML=h+'</div>';document.getElementById('wsO').classList.add('vi');
+  REN.dmInv=REN.dmInv||{};var inv=REN.dmInv;
+  h+='</div><h4 style="margin:16px 0 6px;color:var(--gold)">The Market: forging supplies</h4><p class="hint">Single-use supplies for your own forging. Players buy the same ones in their own Workshop with the coin you give them.</p><div class="ws">'+MARKET.map(function(m){var n=inv[m.id]||0;return'<div><b>'+m.i+' '+esc(m.n)+'</b>'+esc(m.d)+'<br><button class="b sm" style="width:auto;margin-top:6px" '+((REN.coin||0)<m.p?'disabled':'')+' onclick="dmBuy(\''+m.id+'\')">Buy · '+m.p+' coin</button>'+(n?' <button class="b sm" style="width:auto;margin-top:6px;border-color:#a78bfa;color:#ddd6fe" onclick="dmUse(\''+m.id+'\')">Use ('+n+')</button>':'')+(n&&m.id==='vial'?'<select id="dmVial" style="margin-top:6px;width:100%">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'</div>'}).join('')+'</div>';
+  if(S.insightTxt&&S.insight&&!S.done)h+='<div class="cmn on" style="margin-top:12px"><b>✦ Insight for '+esc(S.insightTxt.stage)+'</b>'+S.insightTxt.top.map(function(x){return'<small><b style="color:#ddd6fe">'+esc(x.name)+':</b> '+esc(x.why)+'</small>'}).join('')+'</div>';
+  document.getElementById('wsB').innerHTML=h;document.getElementById('wsO').classList.add('vi');
 }
 // ---- Trophies: rare materials the party brings back ---------------------
 var TROPHIES=[
@@ -4283,6 +4289,7 @@ function essUpNote(row){
 }
 function renderTable(){
   var st=cur(),el=document.getElementById('tbl'),h='';
+  if(S.insight&&S.insightTxt&&S.insight.sid===st.id&&!S.res[st.id])h+='<div class="dcsum" style="border-color:rgba(167,139,250,.5);background:rgba(167,139,250,.07)"><span>✦ <b style="color:#ddd6fe;font-family:inherit;font-size:.9rem">Insight</b></span>'+S.insightTxt.top.map(function(x){return'<span><b style="color:#ddd6fe;font-family:inherit;font-size:.85rem">'+esc(x.name)+'</b>: '+esc(x.why)+'</span>'}).join('')+'</div>';
   var desc={material:'Every forge begins with a material. Its essences count double toward Resonance, and most bonds hinge on it.',method:'Pick a technique, then roll its check. Beat the DC for Basic, by 4 for Great, by 8 for Legendary. Natural 1s and 20s are extreme. Badges under each name show the bonds it would form.',event:'Something happens while the work cools. Roll a d10; high Instability drags the roll down.',awaken:'Your total decides the item\'s tier. The highlighted band is where a d20 can land from here.'};
   if(S.done)st=stages()[stages().length-1];
   h+='<div class="sh"><h2>'+esc(st.title||st.name)+'</h2><p>'+desc[st.kind]+'</p></div>';
@@ -4302,7 +4309,7 @@ function renderTable(){
     h+='<div class="tw"><table><thead><tr><th>Method</th><th>Check</th><th>DC</th><th>Essence</th>'+OUT_KEYS.map(function(k){return'<th class="'+OUT[k].cls+'">'+OUT[k].l.replace(' Success','')+' <span style="opacity:.6">'+(OUT[k].fp>0?'+':'')+OUT[k].fp+'</span></th>'}).join('')+'</tr></thead><tbody>';
     st.rows.forEach(function(r,i){
       var dc=dcOf(r),hd=hardness(r);
-      h+='<tr class="'+(rr?'':'ck')+(pi===i?' ar':'')+'"'+(rr?'':' onclick="pick('+i+')"')+'><td class="nm">'+esc(r.name)+'<div class="tb">'+(rr?'':bondHintHtml(st,i))+'</div></td><td style="white-space:nowrap">'+esc(r.check)+'</td><td class="fmv">'+dc+(dc===lo2?'<span class="easy">EASIEST</span>':'')+(hd?' <span style="color:#fdba74;font-size:.66rem" title="Adds Instability">⚠+'+hd+'</span>':'')+'</td><td>'+r.ess.map(chip).join('')+(rr?'':essUpNote(r))+'</td>';
+      h+='<tr class="'+(rr?'':'ck')+(pi===i?' ar':'')+'"'+(rr?'':' onclick="pick('+i+')"')+'><td class="nm">'+esc(r.name)+(S.insight&&S.insight.sid===st.id&&S.insight.rows.indexOf(i)>=0?' <span class="easy" style="background:#c4b5fd;color:#1e1b4b">✦ INSIGHT</span>':'')+'<div class="tb">'+(rr?'':bondHintHtml(st,i))+'</div></td><td style="white-space:nowrap">'+esc(r.check)+'</td><td class="fmv">'+dc+(dc===lo2?'<span class="easy">EASIEST</span>':'')+(hd?' <span style="color:#fdba74;font-size:.66rem" title="Adds Instability">⚠+'+hd+'</span>':'')+'</td><td>'+r.ess.map(chip).join('')+(rr?'':essUpNote(r))+'</td>';
       OUT_KEYS.forEach(function(k){var lo=r.lore&&r.lore[k];h+='<td class="'+OUT[k].cls+(rr&&pi===i&&rr.outcome===k?' oh':'')+'"'+(lo?' title="'+esc(lo.n+': '+lo.e)+'"':'')+'>'+(lo&&(k==='legendary'||k==='nat20')?'<b style="display:block;font-size:.7rem;opacity:.85">'+esc(lo.n)+'</b>':'')+esc(r.out[k])+'</td>'});
       h+='</tr>';
     });
@@ -4497,6 +4504,66 @@ function itemPayload(x){
   if(JSON.stringify(o).length>3700){o.c=null;o.pw=cut(o.pw,70);o.ech=cut(o.ech,70)}
   return o;
 }
+// ---- Players' purses: the forge keeps the ledger --------------------------
+function pkey(n){return str(n,32).trim().toLowerCase()}
+function walletOf(n){REN.wallet=REN.wallet||{};var k=pkey(n);if(!k)return null;var w=REN.wallet[k]||(REN.wallet[k]={coin:0,inv:{}});w.inv=w.inv||{};w.coin=+w.coin||0;return w}
+function spend(n,sku){var w=walletOf(n);if(w&&(w.inv[sku]||0)>0){w.inv[sku]--;saveRen();return true}return false}
+function walletPush(){
+  if(!NET.room||!NET.room.emit||!isDM())return;
+  players().forEach(function(p){var n=str(p.presence.name,32);if(!n)return;var w=walletOf(n);NET.room.emit('wallet',{to:n,coin:w.coin,inv:w.inv,v:Date.now()}).catch(function(){})});
+}
+function giveCoin(n,amt){
+  n=str(n,32).trim();amt=Math.round(+amt)||0;if(!n||!amt){toast('Pick a player and an amount',true);return}
+  var w=walletOf(n);w.coin=Math.max(0,w.coin+amt);saveRen();lg((amt>0?'Gave ':'Took ')+Math.abs(amt)+' coin '+(amt>0?'to ':'from ')+n+' (now '+w.coin+')','au');sessEvent(n+(amt>0?' received ':' paid ')+Math.abs(amt)+' coin');sfx('chime');walletPush();renderNet();
+}
+// Insight: rank the techniques of the next unworked step by what they would bond with.
+function insightFor(){
+  if(S.done||S.picks.material==null)return null;var stg=stages(),t=null;
+  for(var j=S.si;j<stg.length;j++){if(stg[j].kind==='method'&&!S.res[stg[j].id]){t=stg[j];break}}if(!t)return null;
+  var c=essenceCounts();
+  var sc=t.rows.map(function(r,i){var H=hintsFor(t,i),syn=H.now.filter(function(x){return x.b.t==='syn'}),rk=H.now.filter(function(x){return x.b.t==='risk'}),up=r.ess.filter(function(e){return resTier(c[e]+2)>resTier(c[e])});
+    var why=[];if(syn.length)why.push('bonds: '+syn.map(function(x){return x.b.n}).join(', '));if(up.length)why.push('raises '+up.map(function(e){return ESS[e].n}).join(' and ')+' to a new tier');if(H.later.syn)why.push(H.later.syn+' bond'+(H.later.syn>1?'s':'')+' possible later');if(rk.length)why.push('risk: '+rk.map(function(x){return x.b.n}).join(', '));
+    return{i:i,name:r.name,s:syn.length*3+up.length*2+H.later.syn-rk.length*2,why:why.join('; ')||'no bonds, but no risks either'}});
+  sc.sort(function(a,b){return b.s-a.s});
+  return{sid:t.id,stage:t.name,top:sc.slice(0,3)};
+}
+// Apply a supply on the forge. who: a player's name, or 'DM'. Returns false if it could not be used.
+function applySupply(sku,arg,who){
+  var m=mkt(sku);if(!m)return false;
+  if(sku==='trophy'){var t=TROPHIES[Math.floor(Math.random()*TROPHIES.length)];giveTrophy(t.id,1);lg(who+' brings back a trophy: '+t.n,'my');splash(t.n,'#fde68a',who+'\'s trophy hunt');sfx('myth');return true}
+  if(S.done||S.si===0){toast(m.n+' needs a forging in progress',true);return false}
+  save();
+  if(sku==='insight'){var I=insightFor();if(!I){S=JSON.parse(SH.pop());toast('No technique step is left to read',true);return false}
+    S.insight={sid:I.sid,rows:I.top.map(function(x){return x.i})};lg('Scroll of Insight ('+who+'), '+I.stage+': '+I.top.map(function(x){return x.name}).join(', '),'my');
+    if(who!=='DM'&&NET.room&&NET.room.emit)NET.room.emit('insight',{to:who,stage:I.stage,list:I.top.map(function(x){return[x.name,x.why]}),v:Date.now()}).catch(function(){});
+    S.insightTxt=I;}
+  else if(sku==='whet')S.nextMod=(S.nextMod||0)+2;
+  else if(sku==='charm')S.charm=1;
+  else if(sku==='ward')S.ward1=1;
+  else if(sku==='gloves')S.gloves=1;
+  else if(sku==='flask')S.cat++;
+  else if(sku==='salts')addInst(-2);
+  else if(sku==='vial'){if(!ESS[arg]){S=JSON.parse(SH.pop());return false}S.xess=S.xess||{};S.xess[arg]=(S.xess[arg]||0)+1}
+  if(sku!=='insight')lg(who+' uses '+m.n+(arg?' ('+ESS[arg].n+')':''),'my');
+  S.hist.push({s:'Supply',r:m.n+(arg?' ('+ESS[arg].n+')':'')+' from '+who,t:'my'});
+  splash(m.i+' '+m.n,'#fde68a',who);sfx('chime');render();return true;
+}
+function gotBuy(r){
+  var m=mkt(r.sku),w=walletOf(r.who);if(!m||!w)return;
+  if(w.coin<m.p){lg(r.who+' tried to buy '+m.n+' but has only '+w.coin+' coin','bd');walletPush();return}
+  w.coin-=m.p;saveRen();
+  if(m.when==='now'){applySupply(m.id,'',r.who)}else{w.inv[m.id]=(w.inv[m.id]||0)+1;saveRen();lg(r.who+' bought '+m.n+' ('+w.coin+' coin left)','au');toast(r.who+' bought '+m.n)}
+  sfx('chime');walletPush();renderNet();
+}
+function gotUse(r){
+  var m=mkt(r.sku);if(!m||m.when!=='any')return;
+  if(!spend(r.who,m.id)){lg(r.who+' has no '+m.n+' to use','bd');walletPush();return}
+  if(!applySupply(m.id,r.arg,r.who)){var w=walletOf(r.who);w.inv[m.id]=(w.inv[m.id]||0)+1;saveRen()}
+  walletPush();
+}
+// The DM's own supplies, bought with the forge's coin in the Workshop.
+function dmBuy(id){var m=mkt(id);if(!m||(REN.coin||0)<m.p)return;REN.coin-=m.p;REN.dmInv=REN.dmInv||{};if(m.when==='now')applySupply(id,'','DM');else REN.dmInv[id]=(REN.dmInv[id]||0)+1;saveRen();renderCoin();openWorkshop()}
+function dmUse(id,arg){REN.dmInv=REN.dmInv||{};if(!(REN.dmInv[id]>0))return;if(id==='vial'&&!arg){arg=document.getElementById('dmVial').value}if(applySupply(id,arg,'DM')){REN.dmInv[id]--;saveRen()}openWorkshop()}
 function itemsPush(){
   if(!NET.room||!NET.room.emit||!isDM())return;
   armory().forEach(function(x){if(x.owner)NET.room.emit('item',itemPayload(x)).catch(function(){})});
@@ -4687,6 +4754,21 @@ var MINIGAMES={
 };
 var MG_CTL={hammer:'Tap the bar or the anvil, or press Space.',bellows:'Press and hold the big button, or hold Space.',quench:'Tap the bar or the blade, or press Space.',aim:'Tap anywhere on the target area, or press Space.',runes:'Tap the runes.',rivets:'Tap the rivets.',essence:'Tap the motes.',polish:'Press and drag back and forth across the metal.'};
 function mgKnown(){try{return JSON.parse(localStorage.getItem('grandforge.mgknown')||'{}')||{}}catch(e){return{}}}
+// ---- The Market: forging supplies, bought with coin -----------------------
+// 'check' supplies are spent on a called check; 'any' supplies can be used any
+// time during a forging; 'now' takes effect on purchase.
+var MARKET=[
+ {id:'insight',n:'Scroll of Insight',i:'✦',p:6,when:'any',d:'Reveals which techniques in the next step will bond with the item, and which fit its essences.'},
+ {id:'charm',n:'Reroll Charm',i:'⚄',p:5,when:'check',d:'On a check: if the roll fails, roll again and keep the new roll.'},
+ {id:'whet',n:'Whetstone',i:'◆',p:3,when:'check',d:'On a check: +2 to the roll.'},
+ {id:'gloves',n:'Steady Gloves',i:'✋',p:4,when:'check',d:'On a check: +1 to your minigame result.'},
+ {id:'ward',n:'Warding Rune',i:'ᛉ',p:5,when:'check',d:'On a check: a natural 1 counts as a plain failure.'},
+ {id:'flask',n:'Ember Flask',i:'♨',p:4,when:'any',d:'Gives the forge one more reagent.'},
+ {id:'salts',n:'Cooling Salts',i:'❄',p:4,when:'any',d:'−2 Instability on the forge.'},
+ {id:'vial',n:'Essence Vial',i:'⚗',p:6,when:'any',d:'+1 to an essence of your choice in the current forging.'},
+ {id:'trophy',n:'Trophy Hunt',i:'★',p:15,when:'now',d:'A random trophy material goes into the forge\'s vault.'}
+];
+function mkt(id){return MARKET.find(function(m){return m.id===id})}
 var MG_ORDER=['hammer','bellows','quench','aim','runes','rivets','essence','polish'];
 function mgForStage(name){var n=String(name||'').toLowerCase();
   if(/heat/.test(n))return'bellows';if(/quench|temper/.test(n))return'quench';if(/fletch/.test(n))return'aim';if(/engrav|rune/.test(n))return'runes';
@@ -4932,7 +5014,7 @@ function num(v,a,b){v=Math.round(+v);return isFinite(v)?clamp(v,a,b):a}
 function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
-  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote'].indexOf(r.kind)>=0?r.kind:'free',label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)?r.sku:'',arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,4).filter(function(x){var m=mkt(x);return m&&m.when==='check'}):[],label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
     total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),rb:num(r.rb,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,24)}):[],g:str(r.g,10),sc:num(r.sc,0,99),fl:!!r.fl,ap:['careful','standard','reckless'].indexOf(r.ap)>=0?r.ap:'',qs:!!r.qs,ch:ESS[r.ch]?r.ch:'',reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 async function netInit(){
@@ -4974,7 +5056,7 @@ function netPeers(ch){
     });
   });
   NET.feed.sort(function(a,b){return b.got-a.got||b.ts-a.ts});NET.feed=NET.feed.slice(0,40);
-  var pk=players().map(function(p){return p.peer}).sort().join(',');if(pk!==NET.lastPk){NET.lastPk=pk;clearTimeout(NET.itT);NET.itT=setTimeout(itemsPush,1500)}
+  var pk=players().map(function(p){return p.peer}).sort().join(',');if(pk!==NET.lastPk){NET.lastPk=pk;clearTimeout(NET.itT);NET.itT=setTimeout(function(){itemsPush();walletPush()},1500)}
   renderNet();
 }
 /* ---------- DM side ---------- */
@@ -5014,6 +5096,8 @@ function askRoll(kind){
 }
 function cancelAsk(){NET.req=null;render()}
 function dmGotRoll(r){
+  if(r.kind==='buy'){gotBuy(r);return}
+  if(r.kind==='use'){gotUse(r);return}
   if(r.kind!=='vote'&&r.kind!=='item'&&r.kind!=='rhythm'&&r.die===20)sessRoll(r.who,r.label||'d20',r.nat,r.total);
   if(r.kind==='vote'){if(NET.req&&NET.req.kind==='vote'&&r.reqId===NET.req.id)gotVote(r);return}
   if(r.kind==='item'){lg('★ '+r.who+' forged '+r.label+' ('+r.tier+', score '+r.total+')','my');toast(r.who+' forged '+r.label);splash(r.tier,'#fbbf24',r.who+' forged an item');sparks(1,'#fbbf24');sfx('awaken',.7);renderNet();return}
@@ -5043,6 +5127,10 @@ function applyNet(){
   if(S.done||q.stage!==st.id){lg('That roll arrived after the forge moved on; not applied.','bd');render();return}
   splash(r.who,'#67e8f9',r.kind==='rhythm'?'Hammer Rhythm +'+r.bonus:'rolls '+r.nat+(r.mod&&q.kind==='check'?(r.mod>0?' +':' ')+r.mod:'')+(r.hits.length&&q.kind==='check'?' · '+(MINIGAMES[r.g]||MINIGAMES.hammer).n.toLowerCase()+' +'+r.rb:''));
   if(q.kind==='check'){if(S.res[st.id]){render();return}
+    var used=r.use.filter(function(u){return spend(r.who,u)});
+    if(used.indexOf('whet')>=0)S.nextMod=(S.nextMod||0)+2;if(used.indexOf('ward')>=0)S.ward1=1;
+    if(used.length){lg(r.who+' used '+used.map(function(u){return mkt(u).n}).join(', '),'my');walletPush()}
+    if(used.indexOf('gloves')>=0&&r.hits.length)r.rb=Math.min(9,r.rb+1);
     S.credits=S.credits||{};S.credits[st.name]=r.who;if(NET.relay)NET.relayIdx=(NET.relayIdx||0)+1;
     if(r.hits.length){var hb=r.rb+(S.patron==='hollis'&&(r.sc>0||r.hits.some(function(x){return x==='perfect'||x==='good'}))?1:0),Gn=(MINIGAMES[r.g]||MINIGAMES.hammer).n;hb+=(r.sc>0||r.hits.some(function(x){return x==='perfect'||x==='good'}))?specBonus(st)+upMg(r.g||'hammer'):0;UI.rh={sid:st.id,b:hb,g:r.g};lg(Gn+' by '+r.who+': '+r.hits.join(', ')+' → +'+hb,'go');if(r.fl)unlock('rhythm')}
     var rw2=st.rows[S.picks[st.id]];UI.approach=APPROACH[r.ap]?r.ap:'standard';UI.qs=!!r.qs&&S.cat>0;UI.ch=r.ch&&rw2.ess.indexOf(r.ch)>=0?r.ch:null;
@@ -5084,6 +5172,8 @@ function setAuto(v){NET.auto=v;try{localStorage.setItem('grandforge.auto',v?'on'
 function feedRows(n){
   if(!NET.feed.length)return'<div class="empty">No rolls yet.</div>';
   return NET.feed.slice(0,n).map(function(r){
+    if(r.kind==='buy'||r.kind==='use')return'';
+    if(false){var mm=mkt(r.sku);return'<div class="fr"><span class="tot">'+(mm?mm.i:'◈')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+(r.kind==='buy'?'bought':'used')+' '+esc(mm?mm.n:'a supply')+(r.arg?' ('+esc(ESS[r.arg].n)+')':'')+'</span></div></div>'}
     if(r.kind==='vote')return'<div class="fr"><span class="tot">⚑</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">voted on '+esc(r.label)+'</span></div></div>';
     if(r.kind==='item')return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">forged</span> <b>'+esc(r.label)+'</b><div class="dd2">'+esc(r.tier)+' · score '+r.total+'</div></div></div>';
     var c=r.die===20&&r.kind!=='rhythm'?(r.nat===20?' c20':r.nat===1?' c1':''):'';
@@ -5112,6 +5202,8 @@ function renderNet(){
   h+='<label class="tg"><input type="checkbox" '+(NET.auto?'checked':'')+' onchange="setAuto(this.checked)">Apply a called roll automatically</label>';
   h+='<label class="tg"><input type="checkbox" '+(NET.relay?'checked':'')+' onchange="setRelay(this.checked)">Group forging: pass each technique to the next player</label>';
   if(NET.inc&&!NET.auto)h+='<div class="inc"><b>'+esc(NET.inc.who)+'</b> answered your call: <b>'+(NET.inc.kind==='rhythm'?'+'+NET.inc.bonus:NET.inc.nat)+'</b><div class="row" style="margin:6px 0 0"><button class="b gd sm" onclick="applyNet()">Apply it</button><button class="b sm" onclick="NET.inc=null;renderNet()">Ignore</button></div></div>';
+  if(ps.length){var opt=ps.map(function(p){var n=str(p.presence.name,32);return n?'<option value="'+esc(n)+'">'+esc(n)+' · '+walletOf(n).coin+'¢</option>':''}).join('');
+    h+='<div class="fl" style="margin-top:8px">Purses</div><div class="row" style="margin:0 0 6px"><select id="gcTo" style="flex:1">'+opt+'</select><input type="number" id="gcN" value="5" style="flex:0 0 64px;font-size:.85rem;padding:6px"><button class="b sm" style="flex:0 0 auto;width:auto" onclick="giveCoin(document.getElementById(\'gcTo\').value,document.getElementById(\'gcN\').value)">Give coin</button></div><div class="hint" style="margin:0 0 6px">A negative amount takes coin back. Players spend coin in their own Workshop.</div>'}
   h+='<div class="feed">'+feedRows(10)+'</div>'+encHtml();
   h+='<div class="row" style="margin:10px 0 0"><button class="b sm" style="border-color:#22d3ee;color:#a5f3fc" onclick="openInvite()">Link players: link, QR code and steps</button></div>';
   document.getElementById('netP').innerHTML=h;
@@ -5359,7 +5451,7 @@ function bothRoutes(list){
 
 function tableCode(){var c='';try{c=localStorage.getItem('grandforge.code')||''}catch(e){}if(!CODE_RE.test(c)){c=newCode();try{localStorage.setItem('grandforge.code',c)}catch(e){}}return c}
 function joinCode(){var c='';try{c=localStorage.getItem('grandforge.join')||''}catch(e){}return CODE_RE.test(c)?c:''}
-setInterval(function(){if(NET.on&&!document.hidden)itemsPush()},30000);
+setInterval(function(){if(NET.on&&!document.hidden){itemsPush();walletPush()}},30000);
 function wireRoom(room){
   room.onConnection(function(c){NET.conn=c;renderNet()},function(){NET.conn=false;renderNet()});
   room.onPeers(function(ch){NET.peers=ch.peers;netPeers(ch)},function(){NET.conn=false;renderNet()});

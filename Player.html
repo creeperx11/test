@@ -418,6 +418,7 @@ body.player #plv{display:block}
 .turn .big{color:#fde68a}
 .myi{border:1px solid var(--bdr);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#0d0d10}.myi summary{cursor:pointer;list-style:none}.myi summary::-webkit-details-marker{display:none}.myi small{color:var(--muted)}
 .myl{margin:4px 0 8px;padding-left:18px;font-size:.86rem;line-height:1.5;color:#d4d4d8}.myl li{margin-bottom:4px}.myl b{color:#fde68a}.myl li.bad,.myl li.bad b{color:#fca5a5}.myl li.dim{opacity:.6}
+.mkt{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:6px 0 10px}.mkt>div{border:1px solid var(--bdr);border-radius:10px;padding:9px 10px;background:#0d0d10;display:flex;flex-direction:column;gap:5px;font-size:.84rem}.mkt b{color:#fde68a}.mkt small{color:var(--muted);line-height:1.4;flex:1}.mkt .b{width:100%;min-height:40px}.mkt select{width:100%}
 .offl{border:1px dashed #44444c;border-radius:10px;padding:10px 12px;color:var(--muted);font-size:.82rem;line-height:1.5;margin-bottom:16px}
 @media(max-width:600px){
   .tray2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -461,6 +462,7 @@ body.player #plv{display:block}
     </div>
     <div>
       <div class="pcard" id="pInit" style="display:none"></div>
+      <div class="pcard" id="pShop"></div>
       <div class="pcard" id="pItems" style="display:none"></div>
       <div class="pcard" id="pAnvil"></div>
       <div class="pcard"><h3>Table rolls</h3><div class="feed" id="pFeed" style="max-height:420px"></div></div>
@@ -565,6 +567,21 @@ var MINIGAMES={
 };
 var MG_CTL={hammer:'Tap the bar or the anvil, or press Space.',bellows:'Press and hold the big button, or hold Space.',quench:'Tap the bar or the blade, or press Space.',aim:'Tap anywhere on the target area, or press Space.',runes:'Tap the runes.',rivets:'Tap the rivets.',essence:'Tap the motes.',polish:'Press and drag back and forth across the metal.'};
 function mgKnown(){try{return JSON.parse(localStorage.getItem('grandforge.mgknown')||'{}')||{}}catch(e){return{}}}
+// ---- The Market: forging supplies, bought with coin -----------------------
+// 'check' supplies are spent on a called check; 'any' supplies can be used any
+// time during a forging; 'now' takes effect on purchase.
+var MARKET=[
+ {id:'insight',n:'Scroll of Insight',i:'✦',p:6,when:'any',d:'Reveals which techniques in the next step will bond with the item, and which fit its essences.'},
+ {id:'charm',n:'Reroll Charm',i:'⚄',p:5,when:'check',d:'On a check: if the roll fails, roll again and keep the new roll.'},
+ {id:'whet',n:'Whetstone',i:'◆',p:3,when:'check',d:'On a check: +2 to the roll.'},
+ {id:'gloves',n:'Steady Gloves',i:'✋',p:4,when:'check',d:'On a check: +1 to your minigame result.'},
+ {id:'ward',n:'Warding Rune',i:'ᛉ',p:5,when:'check',d:'On a check: a natural 1 counts as a plain failure.'},
+ {id:'flask',n:'Ember Flask',i:'♨',p:4,when:'any',d:'Gives the forge one more reagent.'},
+ {id:'salts',n:'Cooling Salts',i:'❄',p:4,when:'any',d:'−2 Instability on the forge.'},
+ {id:'vial',n:'Essence Vial',i:'⚗',p:6,when:'any',d:'+1 to an essence of your choice in the current forging.'},
+ {id:'trophy',n:'Trophy Hunt',i:'★',p:15,when:'now',d:'A random trophy material goes into the forge\'s vault.'}
+];
+function mkt(id){return MARKET.find(function(m){return m.id===id})}
 var MG_ORDER=['hammer','bellows','quench','aim','runes','rivets','essence','polish'];
 function mgForStage(name){var n=String(name||'').toLowerCase();
   if(/heat/.test(n))return'bellows';if(/quench|temper/.test(n))return'quench';if(/fletch/.test(n))return'aim';if(/engrav|rune/.test(n))return'runes';
@@ -755,12 +772,14 @@ function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
-  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote'].indexOf(r.kind)>=0?r.kind:'free',label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)?r.sku:'',arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,4).filter(function(x){var m=mkt(x);return m&&m.when==='check'}):[],label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
     total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),rb:num(r.rb,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,24)}):[],g:str(r.g,10),sc:num(r.sc,0,99),fl:!!r.fl,ap:['careful','standard','reckless'].indexOf(r.ap)>=0?r.ap:'',qs:!!r.qs,ch:ESS[r.ch]?r.ch:'',reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 function feedRows(n){
   if(!NET.feed.length)return'<div class="empty">No rolls yet.</div>';
   return NET.feed.slice(0,n).map(function(r){
+    if(r.kind==='buy'||r.kind==='use')return'';
+    if(false){var mm=mkt(r.sku);return'<div class="fr"><span class="tot">'+(mm?mm.i:'◈')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+(r.kind==='buy'?'bought':'used')+' '+esc(mm?mm.n:'a supply')+(r.arg?' ('+esc(ESS[r.arg].n)+')':'')+'</span></div></div>'}
     if(r.kind==='vote')return'<div class="fr"><span class="tot">⚑</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">voted on '+esc(r.label)+'</span></div></div>';
     if(r.kind==='item')return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">forged</span> <b>'+esc(r.label)+'</b><div class="dd2">'+esc(r.tier)+' · score '+r.total+'</div></div></div>';
     var c=r.die===20&&r.kind!=='rhythm'?(r.nat===20?' c20':r.nat===1?' c1':''):'';
@@ -1076,7 +1095,7 @@ function bothRoutes(list){
 }
 
 function wireRoom(room){
-  if(room.on)room.on('item',gotItem);
+  if(room.on){room.on('item',gotItem);room.on('wallet',gotWallet);room.on('insight',gotInsight)}
   room.onConnection(function(c){NET.conn=c;plRender()},function(){NET.conn=false;plRender()});
   room.onPeers(function(ch){NET.peers=ch.peers;netPeers()},function(){NET.conn=false;plRender()});
   plPresence();plRender();
@@ -1194,6 +1213,21 @@ function itemsHtml(){
     if(it.curse)h+='<div class="fl" style="color:#fca5a5">Curse</div><ul class="myl"><li class="'+(it.curse[3]?'dim':'bad')+'"><b>'+esc(it.curse[0])+(it.curse[3]?' (lifted)':'')+'.</b> '+esc(it.curse[1])+'<br><small>To lift it: '+esc(it.curse[2])+'</small></li></ul>';
     return h+'</details>'}).join('');
 }
+// The player's purse and supplies, as the forge's ledger reports them.
+var WAL={coin:0,inv:{},v:0},INS=null;try{var w0=JSON.parse(localStorage.getItem('grandforge.wallet')||'null');if(w0&&sameName(w0.to,PL.name))WAL=w0}catch(e){}
+function gotWallet(msg){var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name))return;var v=num(o.v,0,9e15);if(v<WAL.v)return;var inv={};MARKET.forEach(function(m){var n=o.inv&&num(o.inv[m.id],0,99);if(n)inv[m.id]=n});var before=WAL.coin;WAL={to:str(o.to,32),coin:num(o.coin,0,99999),inv:inv,v:v};try{localStorage.setItem('grandforge.wallet',JSON.stringify(WAL))}catch(e){}if(WAL.coin>before&&before!==undefined&&WAL.v){sfx('chime')}plRender()}
+function gotInsight(msg){var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name))return;INS={stage:str(o.stage,40),list:(Array.isArray(o.list)?o.list.slice(0,3):[]).map(function(x){return[str(x&&x[0],60),str(x&&x[1],200)]})};splash('✦ Insight','#c4b5fd',INS.stage);sfx('myth');plRender()}
+function plBuy(id){var m=mkt(id);if(!m||WAL.coin<m.p||!dmPeer())return;plSend({kind:'buy',sku:id,label:'bought '+m.n,die:2,res:[],nat:0,mod:0,total:0});toast('Buying '+m.n+'…')}
+function plUseSupply(id){var m=mkt(id);if(!m||!(WAL.inv[id]>0)||!dmPeer())return;var arg=id==='vial'?(document.getElementById('pVial')||{}).value||'':'';plSend({kind:'use',sku:id,arg:arg,label:'used '+m.n,die:2,res:[],nat:0,mod:0,total:0});toast('Using '+m.n+'…')}
+function shopHtml(){
+  var live=!!dmPeer(),h='<h3 style="display:flex;justify-content:space-between;align-items:center">Workshop <span style="font-family:ui-monospace,monospace;color:#fbbf24;font-size:1rem">'+WAL.coin+' coin</span></h3>';
+  h+='<div class="hint">Buy supplies for the forge with coin the DM gives you. Check supplies are offered when the forge calls on you; the others you use here.'+(live?'':' Connect to the forge to buy or use them.')+'</div>';
+  var own=MARKET.filter(function(m){return WAL.inv[m.id]>0});
+  if(own.length){h+='<div class="fl">Your supplies</div><div class="mkt">'+own.map(function(m){return'<div><b>'+m.i+' '+esc(m.n)+' ×'+WAL.inv[m.id]+'</b><small>'+esc(m.d)+'</small>'+(m.when==='any'?(m.id==='vial'?'<select id="pVial">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'<button class="b sm" '+(live?'':'disabled')+' onclick="plUseSupply(\''+m.id+'\')">Use now</button>':'<small style="color:#a5f3fc">Offered on your next called check</small>')+'</div>'}).join('')+'</div>'}
+  if(INS)h+='<div class="fl" style="color:#c4b5fd">✦ Insight: '+esc(INS.stage)+'</div><ul class="myl">'+INS.list.map(function(x){return'<li><b>'+esc(x[0])+'.</b> '+esc(x[1])+'</li>'}).join('')+'</ul>';
+  h+='<details'+(own.length?'':' open')+'><summary class="fl" style="cursor:pointer">The market</summary><div class="mkt">'+MARKET.map(function(m){return'<div><b>'+m.i+' '+esc(m.n)+'</b><small>'+esc(m.d)+'</small><button class="b sm" '+(live&&WAL.coin>=m.p?'':'disabled')+' onclick="plBuy(\''+m.id+'\')">Buy · '+m.p+' coin</button></div>'}).join('')+'</div></details>';
+  return h;
+}
 function plPresence(){if(NET.room)NET.room.presence({role:'player',pid:myPid(),name:PL.name||'',rolls:PL.rolls.slice(-6)}).catch(function(){})}
 function plSet(){PL.count=num(document.getElementById('pCount').value,1,10);PL.mod=num(document.getElementById('pMod').value,-50,50);try{localStorage.setItem('grandforge.pmod',PL.mod)}catch(e){}}
 function plStep(k,d){plSet();if(k==='count')PL.count=clamp(PL.count+d,1,10);else PL.mod=clamp(PL.mod+d,-50,50);document.getElementById('pCount').value=PL.count;document.getElementById('pMod').value=PL.mod;plSet()}
@@ -1201,7 +1235,7 @@ function plDie(n){PL.die=n;if(n!==20)PL.mode='';plRender()}
 function plMode(m){PL.mode=PL.mode===m?'':m;plRender()}
 function plSend(r){
   r.id=rid();r.ts=Date.now();
-  PL.rolls.push(r);PL.rolls=PL.rolls.slice(-6);PL.last=r;PL.hist.push(r);
+  PL.rolls.push(r);PL.rolls=PL.rolls.slice(-6);if(r.kind!=='buy'&&r.kind!=='use'){PL.last=r;PL.hist.push(r)}
   plPresence();
   if(!NET.room){var x=cleanRoll(r);x.who=PL.name||'You';x.mine=true;x.got=Date.now();NET.feed.unshift(x);NET.feed=NET.feed.slice(0,40)}
   plRender();
@@ -1239,6 +1273,7 @@ function plHammer(){
   openMG({g:g,h:num(q.h,0,2),hot:!!q.hot,ess:{e:e,g:ESS[e].g,c:ESS[e].c,n:ESS[e].n},cb:function(b,det,fl,sc){PL.hammer[id]={b:b,hits:det.map(function(x){return str(x,24)}),g:g,sc:sc,fl:fl};plRender()}});
 }
 function plChoose(k,v){var dm=dmPeer(),q=dm&&dm.presence.req;if(!q)return;var id=str(q.id,24),cs=PL.choice[id]||(PL.choice[id]={ap:'standard',qs:false,ch:''});cs[k]=v;sfx('tick');plRender()}
+function plUse(id,v){var dm=dmPeer(),q=dm&&dm.presence.req;if(!q)return;var cs=PL.choice[str(q.id,24)]||(PL.choice[str(q.id,24)]={ap:'standard',qs:false,ch:''});cs.use=cs.use||{};cs.use[id]=!!v;sfx('tick')}
 function plAnswer(){
   var dm=dmPeer(),q=dm&&dm.presence.req;if(!q)return;
   var kind=str(q.kind,10),id=str(q.id,24),label=str(q.label,48);
@@ -1248,13 +1283,17 @@ function plAnswer(){
     plRender();return;
   }
   var die=kind==='event'?10:20,mod=kind==='check'?num((document.getElementById('cMod')||{}).value,-50,50):0,adv=(kind==='awaken'||kind==='check')&&!!q.adv;
+  var cs0=kind==='check'&&PL.choice[id]||{},uses=kind==='check'?Object.keys(cs0.use||{}).filter(function(k){return cs0.use[k]&&WAL.inv[k]>0}):[];
   showDice(die,function(first){
     var res=[first];if(adv)res.push(d(20));
     var nat=adv?Math.max(res[0],res[1]):first;
+    if(uses.indexOf('charm')>=0&&num(q.dc,0,40)){var cs1=PL.choice[id]||{},apx1=q.apx&&typeof q.apx==='object'?q.apx:{},apm1=cs1.ap&&cs1.ap!=='standard'&&Array.isArray(apx1[cs1.ap])?num(apx1[cs1.ap][0],-9,9):0,hm1=PL.hammer[id];
+      var tot1=nat+mod+(hm1?hm1.b:0)+apm1+(cs1.qs?3:0)+(uses.indexOf('whet')>=0?2:0);
+      if(nat===1||tot1<num(q.dc,0,40)){var r1=d(20),r2=adv?d(20):0;var nn=adv?Math.max(r1,r2):r1;toast('Reroll Charm: '+nat+' becomes '+nn);res=adv?[r1,r2]:[r1];nat=nn}else uses=uses.filter(function(u){return u!=='charm'})}
     plFx(die,nat);
     var hm=kind==='check'&&PL.hammer[id]||null;
     var cs=kind==='check'&&PL.choice[id]||{ap:'standard',qs:false,ch:''},apx=q.apx&&typeof q.apx==='object'?q.apx:{},apm=cs.ap!=='standard'&&Array.isArray(apx[cs.ap])?num(apx[cs.ap][0],-9,9):0;PL.cmod=null;
-    plSend({kind:kind,label:label,die:die,res:res,nat:nat,mod:mod,total:nat+mod+(hm?hm.b:0)+apm+(cs.qs?3:0),mode:adv?'adv':'',reqId:id,ap:cs.ap,qs:!!cs.qs,ch:cs.ch||'',rb:hm?hm.b:0,hits:hm?hm.hits:[],g:hm?hm.g:'',sc:hm?hm.sc:0,fl:hm?!!hm.fl:false});
+    plSend({kind:kind,label:label,die:die,res:res,nat:nat,mod:mod,total:nat+mod+(hm?hm.b:0)+apm+(cs.qs?3:0)+(uses.indexOf('whet')>=0?2:0),mode:adv?'adv':'',reqId:id,use:uses,ap:cs.ap,qs:!!cs.qs,ch:cs.ch||'',rb:hm?hm.b:0,hits:hm?hm.hits:[],g:hm?hm.g:'',sc:hm?hm.sc:0,fl:hm?!!hm.fl:false});
   });
 }
 function plRender(){
@@ -1310,6 +1349,8 @@ function plRender(){
       var qid=str(q.id,24),cs=PL.choice[qid]||(PL.choice[qid]={ap:'standard',qs:false,ch:''}),apx=q.apx&&typeof q.apx==='object'?q.apx:{},cat=num(q.cat,0,9),chs=Array.isArray(q.chs)?q.chs.filter(function(e){return ESS[e]}).slice(0,3):[];
       function apd(k){var v=Array.isArray(apx[k])?apx[k]:[k==='careful'?-2:2,k==='careful'?-1:2];return(num(v[0],-9,9)>=0?'+':'')+num(v[0],-9,9)+' to the roll, '+(num(v[1],-9,9)>=0?'+':'')+num(v[1],-9,9)+' Instability'}
       ch+='<div class="fl" style="margin-top:4px">Your approach</div><div class="seg">'+['careful','standard','reckless'].map(function(k){return'<button class="'+(cs.ap===k?'on '+k[0]:'')+'" onclick="plChoose(\'ap\',\''+k+'\')">'+k.charAt(0).toUpperCase()+k.slice(1)+'</button>'}).join('')+'</div><div class="sub" style="margin:0 0 8px;font-size:.82rem">'+(cs.ap==='standard'?'No modifiers.':esc(apd(cs.ap))+(cs.ap==='careful'?'. A natural 1 counts as a plain failure.':'.'))+'</div>';
+      var chk=MARKET.filter(function(m){return m.when==='check'&&WAL.inv[m.id]>0});cs.use=cs.use||{};
+      if(chk.length)ch+='<div class="fl">Your supplies</div>'+chk.map(function(m){return'<label class="tg" style="font-size:.85rem;min-height:40px"><input type="checkbox" '+(cs.use[m.id]?'checked':'')+' onchange="plUse(\''+m.id+'\',this.checked)"> '+m.i+' '+esc(m.n)+' ('+WAL.inv[m.id]+'): '+esc(m.d.replace(/^On a check: /,''))+'</label>'}).join('');
       if(cat>0)ch+='<label class="tg" style="font-size:.85rem;min-height:40px"><input type="checkbox" '+(cs.qs?'checked':'')+' onchange="plChoose(\'qs\',this.checked)"> Spend a Quicksilver from the forge: +3 to this roll ('+cat+' reagent'+(cat>1?'s':'')+' left)</label>';
       if(chs.length>1)ch+='<div class="fl">Channel the essence</div><div class="seg"><button class="'+(!cs.ch?'on s':'')+'" onclick="plChoose(\'ch\',\'\')">Balanced</button>'+chs.map(function(e){return'<button class="'+(cs.ch===e?'on':'')+'" style="'+(cs.ch===e?'color:'+ESS[e].c:'')+'" onclick="plChoose(\'ch\',\''+e+'\')">'+ESS[e].g+' '+ESS[e].n+'</button>'}).join('')+'</div><div class="sub" style="margin:0 0 8px;font-size:.82rem">'+(cs.ch?'All of it pours into '+ESS[cs.ch].n+' (+1 extra); the other essence gets nothing.':'Every essence of this technique gains the full amount.')+'</div>';
       ch+='<div class="callrow"><div><div class="fl">Your modifier</div><input type="number" id="cMod" value="'+(PL.cmod!=null?PL.cmod:PL.mod)+'" oninput="PL.cmod=this.value"></div><button class="b '+(hm?'pr':'')+'" onclick="plAnswer()">'+(hm?'Roll the d20'+(q.adv?' (advantage)':''):'Skip it and roll')+'</button></div>';
@@ -1356,6 +1397,7 @@ function plRender(){
     document.documentElement.style.setProperty('--glow',dom?ESS[dom].c:'#e11d48');
   }
   a.innerHTML=ah;
+  var psh=document.getElementById('pShop'),sh=shopHtml();if(psh.dataset.h!==sh&&!(psh.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){var op=psh.querySelector('details')&&psh.querySelector('details').open;psh.dataset.h=sh;psh.innerHTML=sh;var d2=psh.querySelector('details');if(d2&&op!=null)d2.open=op}
   var pi2=document.getElementById('pItems'),ih=itemsHtml();pi2.style.display=ih?'':'none';if(pi2.dataset.h!==ih){pi2.dataset.h=ih;var open=[].map.call(pi2.querySelectorAll('details[open]'),function(d){return d.querySelector('b').textContent});pi2.innerHTML=ih;[].forEach.call(pi2.querySelectorAll('details'),function(d){if(open.indexOf(d.querySelector('b').textContent)>=0)d.open=true})}
   document.getElementById('pFeed').innerHTML=feedRows(25);
 }
