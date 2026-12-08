@@ -363,6 +363,7 @@ body.player #plv{display:block}
 .pcard{background:rgba(22,22,27,.92);border:1px solid var(--bdr);border-radius:16px;padding:16px 18px;margin-bottom:16px}
 .pcard.mn>h3{cursor:pointer;user-select:none;position:relative;padding-right:30px}.pcard.mn>h3::after{content:'▾';position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1rem}.pcard.mn.min>h3::after{content:'▸'}.pcard.mn.min>h3{margin-bottom:0}.pcard.mn.min>*:not(h3){display:none!important}
 .matl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:62vh;overflow:auto}.matl button{display:flex;flex-direction:column;gap:2px;text-align:left;background:rgba(0,0,0,.35);border:1px solid var(--bdr);border-radius:10px;padding:8px 10px;color:inherit;font:inherit;cursor:pointer;min-height:44px}.matl button:hover,.matl button:focus{border-color:#67e8f9}.matl b{color:#fde68a;font-size:.92rem}.matl i{font-style:normal;font-size:.75rem;font-weight:600}.matl small{color:var(--muted);font-size:.74rem;line-height:1.3}
+.chl{display:flex;flex-wrap:wrap;gap:5px}.chl span{font-size:.78rem;padding:3px 9px;border:1px solid var(--bdr);border-radius:999px;color:var(--muted);background:rgba(0,0,0,.3)}.chl span.on{color:#fde68a;border-color:rgba(251,191,36,.55)}
 .offer{border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.06);border-radius:12px;padding:10px 12px;margin:0 0 12px}
 .pcard h3{margin:0 0 10px;font-family:Georgia,serif;font-weight:400;font-size:1.25rem;letter-spacing:.5px}
 .call{position:relative;overflow:hidden;border-color:rgba(34,211,238,.55);box-shadow:0 0 40px -12px #22d3ee}
@@ -810,7 +811,7 @@ function feedRows(n){
   return NET.feed.slice(0,n).map(function(r){
     if(r.kind==='buy'||r.kind==='use'||r.kind==='star')return'';
     if(false){var mm=mkt(r.sku);return'<div class="fr"><span class="tot">'+(mm?mm.i:'◈')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+(r.kind==='buy'?'bought':'used')+' '+esc(mm?mm.n:'a supply')+(r.arg?' ('+esc(ESS[r.arg].n)+')':'')+'</span></div></div>'}
-    if(r.kind==='mat')return'<div class="fr"><span class="tot" style="color:#a5f3fc">⛏</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">chose the material:</span> <b>'+esc(r.label)+'</b></div></div>';
+    if(r.kind==='mat')return'<div class="fr"><span class="tot" style="color:#a5f3fc">⛏</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">chose</span> <b>'+esc(r.label)+'</b></div></div>';
     if(r.kind==='claim')return'<div class="fr"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+esc(r.label)+'</span></div></div>';
     if(r.kind==='ask'){var ak=ASKS[r.sku];return'<div class="fr"><span class="tot" style="color:#fde68a">'+(ak?ak.i:'?')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">asks:</span> <b>'+esc(r.label)+'</b></div></div>'}
     if(r.kind==='vote')return'<div class="fr"><span class="tot">⚑</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">voted on '+esc(r.label)+'</span></div></div>';
@@ -1425,7 +1426,7 @@ function plRender(){
     var k=str(q.kind,10);
     call.className='pcard call';
     ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">The forge calls on you</div><div class="big">'+esc(str(q.label,48))+(num(q.dc,0,40)?' <span style="font-family:ui-monospace,monospace;font-size:.7em;color:#fde68a;white-space:nowrap">DC '+num(q.dc,0,40)+'</span>':'')+'</div>';
-    if(k==='mat'){var ms=Array.isArray(q.mats)?q.mats.slice(0,40):[];ch+='<div class="sub">Pick the material for this forging. Its essences set the direction of the whole item.</div><div class="matl">'+ms.map(function(m,i){m=Array.isArray(m)?m:[];var es=str(m[1],60).split(',').filter(function(e){return ESS[e]});return'<button onclick="plMat('+i+')"><b>'+esc(str(m[0],28))+'</b><span>'+es.map(function(e){return'<i style="color:'+ESS[e].c+'">'+ESS[e].g+' '+ESS[e].n+'</i>'}).join(' ')+'</span><small>'+esc(str(m[2],44))+'</small></button>'}).join('')+'</div><div class="sub" style="font-size:.8rem;margin-top:8px">Tap one to choose it.</div>'}
+    if(k==='mat'){var ms=Array.isArray(q.mats)?q.mats.slice(0,40):[];var isMat=/material/i.test(str(q.label,48));ch+='<div class="sub">'+(isMat?'Pick the material for this forging.':'Pick the technique for this step.')+' Only the names are shown: what each one does is the forge\'s secret until it is chosen.</div><div class="matl">'+ms.map(function(m,i){m=Array.isArray(m)?m:[];return'<button onclick="plMat('+i+')"><b>'+esc(str(m[0],28))+'</b></button>'}).join('')+'</div><div class="sub" style="font-size:.8rem;margin-top:8px">Tap one to choose it.</div>'}
     else if(k==='rhythm')ch+='<div class="sub">Take the hammer. Strike three times as the spark crosses the gold band.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">Take the hammer</button></div>';
     else if(k==='check'){
       var hm=PL.hammer[str(q.id,24)],Gq=MINIGAMES[str(q.g,10)]||MINIGAMES.hammer;
@@ -1471,8 +1472,11 @@ function plRender(){
     var dom=null,mx=0;ESS_ORDER.forEach(function(e){if(c[e]>mx){mx=c[e];dom=e}});
     var om=st.omen!=null&&OMENS[num(st.omen,0,11)],pt=PATRONS[str(st.patron,10)]||PATRONS.none;
     ah+='<div class="anv">'+sigil(c,120)+'<div class="mid"><div class="stg">'+esc(str(st.forge,30))+': '+esc(str(st.stage,30))+'</div><div class="meta">Step '+num(st.step,0,40)+' of '+num(st.steps,0,40)+(st.mat?' · '+esc(str(st.mat,30)):'')+(Array.isArray(st.bench)&&num(st.bench[1],1,20)>1?' · bench '+num(st.bench[0],1,20)+' of '+num(st.bench[1],1,20):'')+(Array.isArray(st.bench)&&str(st.bench[2],32)?' · for '+esc(str(st.bench[2],32)):'')+'</div><div class="meta">'+(om?'<span style="color:'+om.c+'">'+om.g+' '+esc(om.n)+'</span> · ':'')+'<span style="color:'+pt.c+'">'+esc(pt.n)+'</span></div>';
+    var chs=Array.isArray(st.ch)?st.ch.slice(0,30):[];
+    var chH=chs.length?'<div class="fl" style="margin-top:10px">Choices at this step</div><div class="chl">'+chs.map(function(n){return'<span>'+esc(str(n,28))+'</span>'}).join('')+'</div>':str(st.pk,28)?'<div class="fl" style="margin-top:10px">Chosen</div><div class="chl"><span class="on">'+esc(str(st.pk,28))+'</span></div>':'';
     ah+='<div style="margin-top:6px">'+ESS_ORDER.filter(function(e){return c[e]}).map(function(e){return chip(e).replace('</span>',' '+c[e]+'</span>')}).join('')+'</div></div></div>';
     ah+='<div class="mini"><div><span>Points</span><b>'+num(st.fp,-99,999)+'</b></div><div><span>Instability</span><b style="color:'+stateFor(num(st.inst,0,99)).c+'">'+num(st.inst,0,99)+'</b></div><div><span>Momentum</span><b>'+['Cold','Warm','Hot','Zone'][num(st.mom,0,3)]+'</b></div></div>';
+    ah+=chH;
     var it=st.item;
     if(it){
       var fr=+it.frac||0,ts=tierStyle(fr,!!it.shat);

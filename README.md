@@ -313,7 +313,7 @@ node tools/build.js --report   # also prints the essence each row was tagged wit
 
 ## Several players at the forge
 
-**Players choose the material.** On the material step, the left panel has **Let a player choose**: pick a player (or anyone) and they get the whole material table on their screen, with each material's essences and passive. Their choice is picked on your forge; you still press Begin Forging. The bench is then marked as forged for that player.
+**Players choose, on every step.** On the material step and on every technique step, the left panel has **Let a player choose**: pick a player (or anyone) and they get the list of options on their screen, **names only**: no essences, effects or DCs. Their choice is picked on your forge; on the material step you still press Begin Forging, on a technique step you then call the check. Choosing the material marks the bench as forged for that player. Players also see the names of the current step's choices on their anvil card, and what was chosen once it is picked.
 
 **Benches: several items at once.** Above the step track, **Forging for** names who the current item is for, and **+ Another bench** starts a second forging beside the first. Each bench keeps its own forging, log and pending call; the tabs at the top switch between them (× closes one, and asks first if its item isn't saved). Calls go out from the bench on screen. A player's reforge request opens a new bench for them if the current one is busy. Players see which bench is on the anvil.
 

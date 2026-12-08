@@ -1,0 +1,23 @@
+const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const {chromium}=require('playwright');const fs=require('fs');const D=OUT;
+const html=fs.readFileSync(ROOT+'GrandForge.html','utf8'),phtml=fs.readFileSync(ROOT+'Player.html','utf8');const mock=fs.readFileSync(__P.join(__dirname,'mockroom.js'),'utf8');
+(async()=>{const b=await chromium.launch();const errs=[];const ctx=await b.newContext({viewport:{width:1280,height:850},reducedMotion:'reduce'});await ctx.route('http://forge.test/**',r=>r.fulfill({body:r.request().url().includes('Player.html')?phtml:html,contentType:'text/html'}));await ctx.addInitScript(mock);
+const dm=await ctx.newPage();dm.on('pageerror',e=>errs.push('dm '+e.message));await dm.goto('http://forge.test/');await dm.evaluate(()=>{SND.on=false});
+const p=await ctx.newPage();p.on('pageerror',e=>errs.push('pl '+e.message));await p.goto('http://forge.test/?guest#player');await p.waitForURL('**/Player.html');await p.evaluate(()=>{SND.on=false});await p.fill('#pName','Aria');await dm.waitForTimeout(800);
+await p.waitForFunction(()=>document.querySelectorAll('#pAnvil .chl span').length>0,null,{timeout:8000});
+console.log('anvil choices (material):',await p.$$eval('#pAnvil .chl span',x=>x.length+' e.g. '+x.slice(0,3).map(e=>e.textContent).join(', ')));
+console.log('DM button:',await dm.evaluate(()=>[...document.querySelectorAll('#act button')].map(b=>b.textContent).filter(t=>/choose/.test(t)).join('|')));
+await dm.evaluate(()=>askRoll('mat'));await p.waitForSelector('#pCall .matl button');
+console.log('material tile text:',await p.textContent('#pCall .matl button'),'| any essence/passive shown:',await p.evaluate(()=>/Standard weapon|Iron Frost/.test(document.getElementById('pCall').textContent)));
+await p.click('#pCall .matl button:nth-child(3)');await dm.waitForFunction(()=>S.picks.material!=null);await dm.evaluate(()=>{S.xrCount=2;confirmMaterial()});await dm.waitForTimeout(400);
+// technique step
+console.log('step:',await dm.evaluate(()=>cur().kind+' '+cur().name),'| DM button:',await dm.evaluate(()=>[...document.querySelectorAll('#act button')].map(b=>b.textContent).filter(t=>/choose/.test(t)).join('|')));
+await p.waitForFunction(()=>/Choices at this step/.test(document.getElementById('pAnvil').textContent));
+await dm.evaluate(()=>askRoll('mat'));await p.waitForSelector('#pCall .matl button');
+console.log('call label:',await p.textContent('#pCall .big'),'| tiles:',await p.$$eval('#pCall .matl button',x=>x.map(e=>e.textContent).join(', ')));
+await p.evaluate(()=>document.getElementById('pCall').scrollIntoView());await p.screenshot({path:D+'pick_pl.png'});
+await p.click('#pCall .matl button:nth-child(2)');await dm.waitForFunction(()=>S.picks[cur().id]!=null);
+console.log('DM picked technique:',await dm.evaluate(()=>cur().rows[S.picks[cur().id]].name),'| check call offered:',await dm.evaluate(()=>/Ask for the/.test(document.getElementById('act').textContent)));
+await p.waitForFunction(()=>/Chosen/.test(document.getElementById('pAnvil').textContent));console.log('anvil shows chosen:',await p.textContent('#pAnvil .chl .on'));
+await p.evaluate(()=>document.getElementById('pAnvil').scrollIntoView());await p.screenshot({path:D+'pick_anvil.png'});
+console.log('errs',errs);await b.close()})();

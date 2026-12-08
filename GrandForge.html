@@ -4336,7 +4336,7 @@ function renderAct(){
       h+=boons('mres',r0);
       h+=(o.bad?'<div class="hint">The essence did not take.</div>':'<div class="hint">Infused: '+(r0.ch?chip(r0.ch)+' channelled':row.ess.map(chip).join(''))+({nat20:' ×3',great:' ×2',legendary:' ×2'}[r0.outcome]||'')+'</div>')+'<button class="b pr" onclick="next()">Continue →</button>'+ub();
     }else if(pi==null){
-      h+='<div class="hint">Choose a technique. Each row shows its essences, the bonds it would form with your build (★ synergy, ⚠ risk) and how many more it could form later. A gold ↑ means it would unlock a Resonance tier.</div>'+ub();
+      h+='<div class="hint">Choose a technique. Each row shows its essences, the bonds it would form with your build (★ synergy, ⚠ risk) and how many more it could form later. A gold ↑ means it would unlock a Resonance tier.</div>'+ub()+askHtml('mat');
     }else{
       var row2=st.rows[pi],dc=dcOf(row2);
       h+='<div class="sel"><div class="nm">'+esc(row2.name)+'</div><div class="sb">'+esc(row2.check)+' · DC <b style="color:var(--text)">'+dc+'</b> '+row2.ess.map(chip).join('')+'</div></div><div class="bh">'+bondHintHtml(st,pi)+'</div>';
@@ -5300,7 +5300,7 @@ function netPeers(ch){
 function tableState(){
   var an=analyzeEss(),st=cur(),ss=stateFor(S.inst),mp=S.picks.material;
   return{forge:F().title,stage:S.done?'Awakened':st.name,kind:S.done?'done':st.kind,step:S.si+1,steps:stages().length,fp:S.fp,inst:S.inst,state:ss.n,mom:S.mom,c:an.c,
-    mat:mp!=null?stages()[0].rows[mp].name:'',bench:[BENCH.cur+1,BENCH.list.length,S.owner||''],omen:S.omen,patron:S.patron,tier:S.tier,
+    mat:mp!=null?stages()[0].rows[mp].name:'',bench:[BENCH.cur+1,BENCH.list.length,S.owner||''],ch:!S.done&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]==null?st.rows.slice(0,30).map(function(r){return str(r.name,28)}):[],pk:!S.done&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]!=null&&st.rows[S.picks[st.id]]?str(st.rows[S.picks[st.id]].name,28):'',omen:S.omen,patron:S.patron,tier:S.tier,
     item:S.done?{name:S.done.name,tier:S.done.tier.tier,frac:Math.round(S.done.tFrac*100)/100,shat:!!S.done.shattered,date:S.done.date}:null};
 }
 function netPush(force){
@@ -5319,7 +5319,7 @@ function askHtml(kind,row){
   var h='<div class="ask"><div class="fl">'+(kind==='mat'?'Let a player choose':'Call a player to roll')+(nx?' · group forging: <b style="color:#a5f3fc">'+esc(nx)+'\'s turn</b>':'')+'</div><div class="row"><select id="askTo">'+opts+'</select>';
   if(kind==='check')h+='<button class="b sm" onclick="askRoll(\'check\')">Ask for the '+esc(row.check)+' check</button></div><div class="hint" style="margin:6px 0 0">They swing the hammer, then roll the d20.</div><div class="row" style="display:none">';
   else if(kind==='event')h+='<button class="b sm" onclick="askRoll(\'event\')">Ask for the d10</button>';
-  else if(kind==='mat')h+='<button class="b sm" onclick="askRoll(\'mat\')">Let them choose the material</button>';
+  else if(kind==='mat')h+='<button class="b sm" onclick="askRoll(\'mat\')">Let them choose the '+(st.kind==='material'?'material':'technique')+'</button>'+'</div><div class="hint" style="margin:6px 0 0">They see only the names, not what each one does.';
   else h+='<button class="b sm" onclick="askRoll(\'awaken\')">Ask for the Awakening d20</button>';
   return h+'</div>'+(ps.length?'':'<div class="hint" style="margin:6px 0 0">No players connected yet.</div>')+'</div>';
 }
@@ -5331,7 +5331,7 @@ function askRoll(kind){
   else label='The Awakening';
   NET.req={id:rid(),dc:kind==='check'||kind==='rhythm'?dcOf(st.rows[S.picks[st.id]]):0,kind:kind,g:mgForStage(st.name),ess:(kind==='check'||kind==='rhythm')?essOf(st.rows[S.picks[st.id]]).e:'',label:str(label,48),die:die,h:h,hot:S.inst>9,adv:(kind==='awaken'&&S.adv)||(kind==='check'&&!!(S.help&&S.help.sid===st.id)),help:kind==='check'&&S.help&&S.help.sid===st.id?npc(S.help.id).n:'',to:str(to,32),stage:st.id,ts:Date.now()};
   if(kind==='check'){var rw=st.rows[S.picks[st.id]];NET.req.cat=S.cat;NET.req.chs=rw.ess.length>1?rw.ess.slice(0,3):[];NET.req.apx={careful:[apMod('careful'),apInst('careful')],reckless:[apMod('reckless'),apInst('reckless')]}}
-  if(kind==='mat'){NET.req.dc=0;NET.req.mats=st.rows.map(function(r){return[str(r.name,28),r.ess.join(','),str(r.passive,44)]});NET.req.label='Choose the material'}
+  if(kind==='mat'){NET.req.dc=0;NET.req.mats=st.rows.map(function(r){return[str(r.name,28)]});NET.req.label=st.kind==='material'?'Choose the material':str('Choose a technique: '+st.name,48)}
   lg('Called '+(to||'the table')+' to roll: '+NET.req.label,'au');sfx('chime');render();
 }
 function cancelAsk(){NET.req=null;render()}
@@ -5341,7 +5341,7 @@ function dmGotRoll(r){
   if(r.kind==='star'){gotStar(r);return}
   if(r.kind==='ask'){gotAsk(r);return}
   if(r.kind==='claim'){gotClaim(r);return}
-  if(r.kind==='mat'){var qm=NET.req,stm=cur();if(!qm||qm.kind!=='mat'||r.reqId!==qm.id||stm.kind!=='material'||S.si>0)return;var mi=r.nat-1;if(!stm.rows[mi])return;NET.req=null;if(!S.owner)S.owner=str(r.who,32);pick(mi);lg('⛏ '+r.who+' chose the material: '+stm.rows[mi].name,'my');splash(stm.rows[mi].name,'#a5f3fc',r.who+' chose the material');renderNet();return}
+  if(r.kind==='mat'){var qm=NET.req,stm=cur();if(!qm||qm.kind!=='mat'||r.reqId!==qm.id||qm.stage!==stm.id||(stm.kind!=='material'&&stm.kind!=='method')||S.picks[stm.id]!=null||S.res[stm.id]||S.done)return;var mi=r.nat-1;if(!stm.rows[mi])return;var wt=stm.kind==='material'?'the material':'the technique';NET.req=null;if(!S.owner&&stm.kind==='material')S.owner=str(r.who,32);pick(mi);lg('⛏ '+r.who+' chose '+wt+': '+stm.rows[mi].name,'my');splash(stm.rows[mi].name,'#a5f3fc',r.who+' chose '+wt);renderNet();return}
   if(r.kind!=='vote'&&r.kind!=='item'&&r.kind!=='rhythm'&&r.die===20)sessRoll(r.who,r.label||'d20',r.nat,r.total);
   if(r.kind==='vote'){if(NET.req&&NET.req.kind==='vote'&&r.reqId===NET.req.id)gotVote(r);return}
   if(r.kind==='item'){lg('★ '+r.who+' forged '+r.label+' ('+r.tier+', score '+r.total+')','my');toast(r.who+' forged '+r.label);splash(r.tier,'#fbbf24',r.who+' forged an item');sparks(1,'#fbbf24');sfx('awaken',.7);renderNet();return}
@@ -5421,7 +5421,7 @@ function feedRows(n){
   return NET.feed.slice(0,n).map(function(r){
     if(r.kind==='buy'||r.kind==='use'||r.kind==='star')return'';
     if(false){var mm=mkt(r.sku);return'<div class="fr"><span class="tot">'+(mm?mm.i:'◈')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+(r.kind==='buy'?'bought':'used')+' '+esc(mm?mm.n:'a supply')+(r.arg?' ('+esc(ESS[r.arg].n)+')':'')+'</span></div></div>'}
-    if(r.kind==='mat')return'<div class="fr"><span class="tot" style="color:#a5f3fc">⛏</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">chose the material:</span> <b>'+esc(r.label)+'</b></div></div>';
+    if(r.kind==='mat')return'<div class="fr"><span class="tot" style="color:#a5f3fc">⛏</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">chose</span> <b>'+esc(r.label)+'</b></div></div>';
     if(r.kind==='claim')return'<div class="fr"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+esc(r.label)+'</span></div></div>';
     if(r.kind==='ask'){var ak=ASKS[r.sku];return'<div class="fr"><span class="tot" style="color:#fde68a">'+(ak?ak.i:'?')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">asks:</span> <b>'+esc(r.label)+'</b></div></div>'}
     if(r.kind==='vote')return'<div class="fr"><span class="tot">⚑</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">voted on '+esc(r.label)+'</span></div></div>';
