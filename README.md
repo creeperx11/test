@@ -146,6 +146,7 @@ The MQTT client is a few dozen lines written for this project.
   - **Dice step up:** Journeyman one step (d4 → d6), Master two, Mythic three (past d12, an extra die).
   - **Flat bonuses rise:** +1 at Veteran and Master, +2 at Mythic.
   - **Save DCs rise:** +1 to +4.
+  - **Drawbacks scale too:** failure penalties, bad events, broken risks, Scars, quirks and curses get worse at later stages. A -1 Hit becomes -2 at Veteran and -3 at Mythic, and Burn 1d6 becomes 1d12 at Mythic. A high-stage forging is a bigger gamble both ways.
   - **Temper up:** an older item can be raised to the current stage from the Armory, for 4 coin per stage plus a Hammer Rhythm of +1 or better. It is worth keeping a favourite weapon.
 - **Only the DM forges.** Players have the player page alone; the forge is the DM's. On a website, the front page opens the player page, and the DM opens `GrandForge.html` directly.
 - **Smith Renown.** Every forging earns renown, climbing from Apprentice to Legend of the Anvil, and 20 achievements unlock along the way (Touched by Fate, Paradox Walker, Four Fires and more). Renown is kept per browser, for the DM and for each player.

@@ -360,7 +360,7 @@ td.nm{font-weight:800;white-space:nowrap}
 .gr{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
 .gr .nb{padding:3px 8px;font-size:.7rem}
 .lvl{display:inline-block;padding:1px 7px;border-radius:999px;background:#4c1d95;color:#ede9fe;font-size:.66rem;font-weight:800;margin-left:6px}
-.pw{font-size:.78rem;line-height:1.5;color:#d4d4d8;max-height:180px;overflow:auto;background:#000;border:1px solid #27272a;border-radius:8px;padding:8px 10px}.pw div{margin-bottom:3px}.pw b{color:#fde68a}
+.pw{font-size:.78rem;line-height:1.5;color:#d4d4d8;max-height:180px;overflow:auto;background:#000;border:1px solid #27272a;border-radius:8px;padding:8px 10px}.pw div{margin-bottom:3px}.pw b{color:#fde68a}.pw .bad,.pw .bad b{color:#fca5a5}
 .rc{white-space:pre-wrap;font-size:.8rem;background:#000;border:1px solid #33333a;border-radius:8px;padding:12px;max-height:55vh;overflow:auto;color:#d4d4d8;font-family:ui-monospace,monospace}
 .voice{font-family:Georgia,serif;font-style:italic;font-size:1rem;color:#fde68a;border-left:3px solid var(--gold);padding:4px 12px;margin:0 0 14px}
 .ech{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;margin-bottom:6px;border-radius:8px;border:1px dashed #44444c;background:#0d0d10;font-size:.82rem;line-height:1.4}
@@ -699,7 +699,7 @@ var CHK='standard';try{CHK=CHECKS[localStorage.getItem('grandforge.checks')]?loc
 function setChecks(v){CHK=CHECKS[v]?v:'standard';try{localStorage.setItem('grandforge.checks',CHK)}catch(e){}render();if(document.getElementById('cdxO').classList.contains('vi'))renderCodex()}
 // Power by stage: an item forged later in the campaign has stronger powers.
 // Dice step up (d4 → d6 → … → d12, then an extra die), flat bonuses and save DCs rise.
-// Drawbacks, risks and the awakening tier's own line do not scale.
+// Drawbacks scale too (see scaleBad below); only the awakening tier's own line stays as written.
 var SCALE=[
  {n:'Novice work',f:0,s:0,dc:0},
  {n:'Apprentice work',f:0,s:0,dc:0},
@@ -716,6 +716,15 @@ function scaleFx(t,st){
   if(k.dc)t=t.replace(/DC (\d+)/g,function(m,n){return'DC '+(+n+k.dc)});
   return t;
 }
+// Drawbacks scale the same way: dice step up, penalties deepen, save DCs rise.
+function scaleBad(t,st){
+  var k=SCALE[st==null?1:st]||SCALE[1];t=String(t==null?'':t);if(NOSCALE||(!k.f&&!k.s&&!k.dc))return t;var sz=[4,6,8,10,12];
+  if(k.s)t=t.replace(/(\d*)d(4|6|8|10|12)(?!\d)/g,function(m,n,dz){var c=+(n||1),i=sz.indexOf(+dz)+k.s;while(i>=sz.length){c++;i-=2}return(n||c>1?c:'')+'d'+sz[i]});
+  if(k.f)t=t.replace(/(^|[^\w])-(\d+)(?![\dd])(?!\s*ft)(?!\s*%)/g,function(m,pre,n){return pre+'-'+(+n+k.f)});
+  if(k.dc)t=t.replace(/DC (\d+)/g,function(m,n){return'DC '+(+n+k.dc)});
+  return t;
+}
+function SCB(t){return scaleBad(t,STG())}
 function STG(){return S&&S.done&&S.done.stage!=null?S.done.stage:(S?S.tier:1)}
 function SCX(t){return scaleFx(t,STG())}
 function dcOf(r,t){return Math.max(5,CAMPAIGN[t==null?S.tier:t].f(r)+CHECKS[CHK].v)}
@@ -1555,11 +1564,14 @@ function rawPowers(D){
     D.bo.live.filter(function(L){return L.b.t==='syn'&&L.s.st==='active'}).forEach(function(L){out.push({t:L.b.n,e:L.b.e})});
     collect().buffs.forEach(function(b){out.push({t:b.t||b.src,e:b.eff})});
     (D.gifts||[]).forEach(function(g){out.push({t:'Gift: '+g.n,e:g.e})});
+    collect().debuffs.forEach(function(b){out.push({t:b.t||b.src,e:b.eff,bad:1})});
+    D.bo.live.filter(function(L){return L.b.t==='risk'&&L.s.st!=='contained'}).forEach(function(L){out.push({t:'Risk: '+L.b.n,e:L.b.e,bad:1})});
+    if(D.quirk)out.push({t:'Volatile quirk',e:D.quirk,bad:1});
   }finally{NOSCALE=false}
   return out.slice(0,40);
 }
 function armPowers(x,i){
-  if(!x.pw||!x.pw.length)return'';var st=x.st!=null?x.st:1,cur=S.tier,h='<div style="margin-top:8px"><div class="fl">Powers · '+esc(SCALE[st].n)+'</div><div class="pw">'+x.pw.map(function(p){return'<div><b>'+esc(p.t)+'.</b> '+esc(scaleFx(p.e,st))+'</div>'}).join('')+'</div>';
+  if(!x.pw||!x.pw.length)return'';var st=x.st!=null?x.st:1,cur=S.tier,h='<div style="margin-top:8px"><div class="fl">'+(x.pw.some(function(q){return q.bad})?'Powers and drawbacks':'Powers')+' · '+esc(SCALE[st].n)+'</div><div class="pw">'+x.pw.map(function(p){return'<div'+(p.bad?' class="bad"':'')+'><b>'+esc(p.t)+'.</b> '+esc(p.bad?scaleBad(p.e,st):scaleFx(p.e,st))+'</div>'}).join('')+'</div>';
   if(cur>st){var cost=4*(cur-st);h+='<div class="gr"><button class="nb" onclick="armTemper('+i+')" '+((REN.coin||0)<cost?'disabled':'')+'>⚒ Temper up to '+esc(CAMPAIGN[cur].n)+' ('+cost+' coin + a Hammer Rhythm)</button>'+((REN.coin||0)<cost?'<span class="hint" style="margin:0">You have '+(REN.coin||0)+' coin.</span>':'')+'</div>'}
   return h+'</div>';
 }
@@ -1607,7 +1619,7 @@ function saveCard(){
 function openCard(){
   var D=S.done;if(!D)return;var ts=tierStyle(D.tFrac,D.shattered),cols=(ts.bg.match(/#[0-9a-f]{6}/gi)||['#18181b','#0b0b0d']);
   var lines=[];resonanceItems(D).forEach(function(o){lines.push(o.t+': '+o.eff)});D.an.fus.forEach(function(p){lines.push('Fusion, '+FUSION[p.k][0]+': '+SCX(FUSION[p.k][1]))});
-  D.bo.live.filter(function(L){return L.b.t==='syn'&&L.s.st==='active'}).forEach(function(L){lines.push(L.b.n+': '+SCX(L.b.e))});(D.gifts||[]).forEach(function(g){lines.push('Gift: '+SCX(g.e))});if(D.curse)lines.push('Curse, '+D.curse.n+': '+D.curse.e);
+  D.bo.live.filter(function(L){return L.b.t==='syn'&&L.s.st==='active'}).forEach(function(L){lines.push(L.b.n+': '+SCX(L.b.e))});(D.gifts||[]).forEach(function(g){lines.push('Gift: '+SCX(g.e))});if(D.curse)lines.push('Curse, '+D.curse.n+': '+SCB(D.curse.e));
   var y=232,body='';lines.slice(0,6).forEach(function(l){wrap(l,78).slice(0,2).forEach(function(w,k){body+='<text x="40" y="'+y+'" font-size="15" fill="#e4e4e7" font-family="Segoe UI,Arial,sans-serif">'+(k?'   ':'• ')+xmlEsc(w)+'</text>';y+=21});y+=4});
   var svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="'+(y+40)+'"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+cols[0]+'"/><stop offset="1" stop-color="'+(cols[1]||'#0b0b0d')+'"/></linearGradient></defs><rect width="800" height="'+(y+40)+'" rx="22" fill="#0b0b0d"/><path d="M0 22a22 22 0 0 1 22-22h756a22 22 0 0 1 22 22v168H0z" fill="url(#g)"/>'+
     '<g transform="translate(36,28)">'+sigil(D.an.c,134).replace(/class="[^"]*"/g,'')+'</g>'+
@@ -2015,10 +2027,10 @@ function collect(){
     if(st.kind==='method'){
       var row=st.rows[S.picks[st.id]],o=OUT[r.outcome],lore=row.lore&&row.lore[r.outcome];
       if(!r.eff)return;
-      (o.bad?debuffs:buffs).push({t:lore?lore.n:'',eff:o.bad?r.eff:SCX(r.eff),lore:lore?lore.e:'',src:st.name+' — '+row.name+' ('+o.l+')',pb:o.pb});
+      (o.bad?debuffs:buffs).push({t:lore?lore.n:'',eff:o.bad?SCB(r.eff):SCX(r.eff),lore:lore?lore.e:'',src:st.name+' — '+row.name+' ('+o.l+')',pb:o.pb});
     }else if(st.kind==='event'){
       if(r.fm===0)return;
-      (r.fm>0?buffs:debuffs).push({t:r.row.name,eff:r.fm>0?SCX(r.row.eff):r.row.eff,src:st.name,pb:(r.fm>0?'+':'')+r.fm});
+      (r.fm>0?buffs:debuffs).push({t:r.row.name,eff:r.fm>0?SCX(r.row.eff):SCB(r.row.eff),src:st.name,pb:(r.fm>0?'+':'')+r.fm});
     }
   });
   return{buffs:buffs,debuffs:debuffs};
@@ -2063,14 +2075,14 @@ function showResult(){
   h+='<div class="stl" style="color:var(--bad)">◇ Drawbacks</div>';
   h+=col.debuffs.length?col.debuffs.map(function(b,k){return ei('e-d',b,k)}).join(''):'<div class="empty">Flawless construction.</div>';
   h+='<div class="stl" style="color:var(--ora)">⚠ Risks</div>';
-  h+=rk.length?rk.map(function(L,k){return ei(L.s.st==='contained'?'e-x':'e-r',{t:L.b.n,eff:L.b.e+(L.s.st==='contained'?' (Contained: only manifests when you roll a natural 1 with the item.)':''),lore:L.b.lore,src:L.solo?L.A.row.name:L.A.row.name+' + '+L.B.row.name,pb:L.s.lbl.toUpperCase()+(L.s.pts?' '+L.s.pts:'')},k)}).join(''):'<div class="empty">No risks triggered.</div>';
-  if((D.gifts||[]).length||(D.scars||[]).length){h+='<div class="stl" style="color:#fde68a">⚑ Crossroads</div>';(D.gifts||[]).forEach(function(g,k){h+=ei('e-s',{t:'Gift: '+g.n,eff:SCX(g.e),pb:'GIFT'},k)});(D.scars||[]).forEach(function(g,k){h+=ei('e-r',{t:'Scar: '+g.n,eff:g.e,pb:'SCAR'},k)})}
+  h+=rk.length?rk.map(function(L,k){return ei(L.s.st==='contained'?'e-x':'e-r',{t:L.b.n,eff:SCB(L.b.e)+(L.s.st==='contained'?' (Contained: only manifests when you roll a natural 1 with the item.)':''),lore:L.b.lore,src:L.solo?L.A.row.name:L.A.row.name+' + '+L.B.row.name,pb:L.s.lbl.toUpperCase()+(L.s.pts?' '+L.s.pts:'')},k)}).join(''):'<div class="empty">No risks triggered.</div>';
+  if((D.gifts||[]).length||(D.scars||[]).length){h+='<div class="stl" style="color:#fde68a">⚑ Crossroads</div>';(D.gifts||[]).forEach(function(g,k){h+=ei('e-s',{t:'Gift: '+g.n,eff:SCX(g.e),pb:'GIFT'},k)});(D.scars||[]).forEach(function(g,k){h+=ei('e-r',{t:'Scar: '+g.n,eff:SCB(g.e),pb:'SCAR'},k)})}
   if((D.hired||[]).length){h+='<div class="stl" style="color:#c4b5fd">✋ Forge hands</div>';D.hired.forEach(function(id,k){var N=npc(id),hl=(D.helpLog||[]).filter(function(x){return x.id===id});h+=ei('e-p',{t:N.n,eff:hl.length?hl.map(function(x){return x.st+': '+(x.ok?'helped (advantage'+(x.plus?' +2':'')+')':'no help')}).join(' · '):'Watched and kept the coals going.',src:N.t+' · trust '+hearts(trustOf(id)),pb:'HELPER'},k,'border-color:'+N.c)})}
-  if(D.curse)h+='<div class="stl" style="color:#ef4444">☠ Curse</div>'+ei('e-d',{t:D.curse.n,eff:D.curse.e,lore:'To lift it: '+D.curse.lift,src:'Born of a Critical forge',pb:'CURSED'},0);
+  if(D.curse)h+='<div class="stl" style="color:#ef4444">☠ Curse</div>'+ei('e-d',{t:D.curse.n,eff:SCB(D.curse.e),lore:'To lift it: '+D.curse.lift,src:'Born of a Critical forge',pb:'CURSED'},0);
   if(D.rival){var RVr=RIVALS.find(function(r){return r.id===D.rival.id});h+='<div class="stl" style="color:'+RVr.c+'">⚔ Rivalry</div>'+ei(D.rival.won?'e-s':'e-r',{t:(D.rival.won?'You beat ':'You lost to ')+RVr.n,eff:'Their item scored '+D.rival.total+' against your '+D.total+'. '+(D.rival.won?RVr.lose:RVr.win),src:RVr.t,pb:D.rival.won?'WON':'LOST'},0)}
   if(D.credits&&Object.keys(D.credits).length){h+='<div class="stl" style="color:#a5f3fc">✋ Many hands</div>'+ei('e-p',{t:'Forged together',eff:Object.keys(D.credits).map(function(k){return k+': '+D.credits[k]}).join(' · ')},0)}
   var cmR=COMMISSIONS.find(function(c){return c.id===D.commission});if(cmR)h+='<div class="stl" style="color:#fde68a">✒ Commission</div>'+ei(D.cmDone?'e-s':'e-x',{t:cmR.n,eff:(D.cmDone?'Fulfilled: +'+cmR.r+' renown. ':'Not met. ')+cmR.want,src:cmR.who,pb:D.cmDone?'PAID':'UNPAID'},0);
-  if(D.quirk)h+='<div class="stl" style="color:#fb923c">☢ Volatile Quirk</div>'+ei('e-r',{eff:D.quirk,src:'Instability '+D.instFinal,pb:'QUIRK'},0);
+  if(D.quirk)h+='<div class="stl" style="color:#fb923c">☢ Volatile Quirk</div>'+ei('e-r',{eff:SCB(D.quirk),src:'Instability '+D.instFinal,pb:'QUIRK'},0);
   h+='</div><div class="ir"><div class="stl" style="color:var(--muted)">Forge Record</div><ul class="hl">'+S.hist.map(function(x){return'<li><span class="hs">'+esc(x.s)+'</span><span class="'+(x.t==='go'?'cb':x.t==='bd'?'cf':x.t==='my'?'cm':'')+'">'+esc(x.r)+'</span></li>'}).join('')+'</ul>';
   h+='<div class="acts"><button class="b" onclick="openCard()">Item card picture</button><button class="b" onclick="copyMd()">Copy stat block</button><button class="b" onclick="saveArmory()">Save to Armory</button><button class="b" onclick="closeO(\'resO\')">Close</button><button class="b pr" onclick="newForge()">Forge Again</button></div></div></div>';
   var m=document.getElementById('resM');m.innerHTML=h;m.style.borderColor=ts.b;m.style.boxShadow='0 0 80px '+ts.b+'55';
@@ -2107,12 +2119,12 @@ function toMd(){
   if(syn.length){L.push('','### Bonds');syn.forEach(function(x){L.push('- **'+x.b.n+'** ('+x.s.lbl+'). '+SCX(x.b.e))})}
   if(col.buffs.length){L.push('','### Enchantments');col.buffs.forEach(function(b){L.push('- '+(b.t?'**'+b.t+'.** ':'')+b.eff+' _('+b.src+')_')})}
   if(col.debuffs.length){L.push('','### Drawbacks');col.debuffs.forEach(function(b){L.push('- '+(b.t?'**'+b.t+'.** ':'')+b.eff+' _('+b.src+')_')})}
-  if(rk.length){L.push('','### Risks');rk.forEach(function(x){L.push('- **'+x.b.n+'** ('+x.s.lbl+'). '+x.b.e+(x.s.st==='contained'?' Only on a natural 1 with the item.':''))})}
-  if(D.curse)L.push('','**Curse, '+D.curse.n+':** '+D.curse.e+' *To lift it: '+D.curse.lift+'*');
+  if(rk.length){L.push('','### Risks');rk.forEach(function(x){L.push('- **'+x.b.n+'** ('+x.s.lbl+'). '+SCB(x.b.e)+(x.s.st==='contained'?' Only on a natural 1 with the item.':''))})}
+  if(D.curse)L.push('','**Curse, '+D.curse.n+':** '+SCB(D.curse.e)+' *To lift it: '+D.curse.lift+'*');
   if(D.credits)L.push('','*Forged together: '+Object.keys(D.credits).map(function(k){return k+', '+D.credits[k]}).join('; ')+'.*');
   if((D.hired||[]).length)L.push('','*Forged with the help of '+D.hired.map(function(id){return npc(id).n}).join(' and ')+'.*');
-  (D.gifts||[]).forEach(function(g){L.push('','**Gift ('+g.n+'):** '+SCX(g.e))});(D.scars||[]).forEach(function(g){L.push('','**Scar ('+g.n+'):** '+g.e)});
-  if(D.quirk)L.push('','**Volatile quirk:** '+D.quirk);
+  (D.gifts||[]).forEach(function(g){L.push('','**Gift ('+g.n+'):** '+SCX(g.e))});(D.scars||[]).forEach(function(g){L.push('','**Scar ('+g.n+'):** '+SCB(g.e))});
+  if(D.quirk)L.push('','**Volatile quirk:** '+SCB(D.quirk));
   L.push('','### Forge record');S.hist.forEach(function(x){L.push('- '+x.s+': '+x.r)});
   return L.join('\n');
 }
@@ -2200,7 +2212,7 @@ function renderCodex(){
     h+='<h4>Naming ceremony</h4><p>When an item of the third tier or higher awakens, the result shows three other names to choose from, or you can write your own. Players see the new name on the anvil.</p>';
   }else if(CX==='dcs'){
     var chance=function(need){return Math.max(5,Math.min(95,(21-need)*5))};
-    h+='<h4>Power by stage</h4><p>Items get stronger as the campaign goes on, so the forge stays worth using. Every power on an item (enchantments, essence powers, Signatures, Fusions, Paradoxes, synergy bonds, Gifts and Echoes) scales with the stage it was forged at. Drawbacks and risks do not. An older item can be <b>tempered up</b> in the Armory: pay coin (4 per stage) and land a Hammer Rhythm of +1 or better.</p><table><thead><tr><th>Stage</th><th>Work</th><th>Dice</th><th>Flat bonuses</th><th>Save DCs</th><th>Example: +1d4 fire, +1 AC, DC 14</th></tr></thead><tbody>'+CAMPAIGN.map(function(c,i){var k=SCALE[i];return'<tr><td class="nm'+(i===S.tier?' on':'')+'">'+c.n+'</td><td>'+esc(k.n)+'</td><td>'+(k.s?k.s+' step'+(k.s>1?'s':'')+' up':'as printed')+'</td><td>'+(k.f?'+'+k.f:'as printed')+'</td><td>'+(k.dc?'+'+k.dc:'as printed')+'</td><td>'+esc(scaleFx('+1d4 fire, +1 AC, DC 14',i))+'</td></tr>'}).join('')+'</tbody></table>';
+    h+='<h4>Power by stage</h4><p>Items get stronger as the campaign goes on, so the forge stays worth using. Every power on an item (enchantments, essence powers, Signatures, Fusions, Paradoxes, synergy bonds, Gifts and Echoes) scales with the stage it was forged at. Its drawbacks scale too: a broken risk, a failed step\'s penalty, a Scar, a quirk or a curse grows worse the later it is forged, so a high-stage forging is a bigger gamble. An older item can be <b>tempered up</b> in the Armory: pay coin (4 per stage) and land a Hammer Rhythm of +1 or better.</p><table><thead><tr><th>Stage</th><th>Work</th><th>Dice</th><th>Flat bonuses</th><th>Save DCs</th><th>Example: +1d4 fire, +1 AC, DC 14</th><th>Drawback: Burn 1d6, -1 Hit, DC 12</th></tr></thead><tbody>'+CAMPAIGN.map(function(c,i){var k=SCALE[i];return'<tr><td class="nm'+(i===S.tier?' on':'')+'">'+c.n+'</td><td>'+esc(k.n)+'</td><td>'+(k.s?k.s+' step'+(k.s>1?'s':'')+' up':'as printed')+'</td><td>'+(k.f?'+'+k.f:'as printed')+'</td><td>'+(k.dc?'+'+k.dc:'as printed')+'</td><td>'+esc(scaleFx('+1d4 fire, +1 AC, DC 14',i))+'</td><td style="color:#fca5a5">'+esc(scaleBad('Burn 1d6, -1 Hit, DC 12',i))+'</td></tr>'}).join('')+'</tbody></table>';
     h+='<h4>DC lists</h4>';
     h+='<p>Each campaign stage has its own DC list, built from the first DC printed for every technique. DCs rise more slowly than characters improve, so smiths get better at the forge as they level: an average technique fails about 35% of the time for a new character and about 20% at Mythic. Pick the stage and the <b>Checks</b> setting ('+CHECKS[CHK].n+' now) in the top bar; the highlighted column is the one in use.</p><table class="dct"><thead><tr><th>Stage</th><th>Levels</th><th>Rule</th><th>Typical bonus</th><th>Average technique (DC I 14)</th></tr></thead><tbody>'+CAMPAIGN.map(function(c,i){var dc=Math.max(5,c.f({dcs:[14,17,20]})+CHECKS[CHK].v),need=dc-c.m;return'<tr><td class="nm'+(i===S.tier?' on':'')+'">'+c.n+'</td><td>'+c.lv+'</td><td>'+c.d+(CHECKS[CHK].v?' '+(CHECKS[CHK].v>0?'+':'−')+' '+Math.abs(CHECKS[CHK].v):'')+'</td><td class="fmv">+'+c.m+'</td><td>DC '+dc+': success '+chance(need)+'%, Great '+chance(need+5)+'%, Legendary '+chance(need+10)+'%</td></tr>'}).join('')+'</tbody></table>';
     h+='<div class="row" style="margin-top:12px">'+Object.keys(DATA).map(function(k){return'<button class="tab'+((CXF||S.forge)===k?' on':'')+'" onclick="CXF=\''+k+'\';renderCodex()">'+DATA[k].icon+' '+esc(DATA[k].title)+'</button>'}).join('')+'</div>';
