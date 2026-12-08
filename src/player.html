@@ -416,6 +416,18 @@ body.player #plv{display:block}
 .turn{border-color:var(--gold);box-shadow:0 0 40px -10px var(--gold)}
 .turn .big{color:#fde68a}
 .offl{border:1px dashed #44444c;border-radius:10px;padding:10px 12px;color:var(--muted);font-size:.82rem;line-height:1.5;margin-bottom:16px}
+@media(max-width:600px){
+  .tray2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .tray2>div:last-child{grid-column:1/-1}
+  .step input{min-width:56px;font-size:1.1rem}
+  .step button{width:46px;min-height:44px}
+  .seg button{min-height:42px;font-size:.85rem}
+  .pnav .nb{min-height:40px}
+  .prow{flex-wrap:wrap}.prow>div{flex:1 1 100%!important}.prow .b{flex:1 1 100%!important}
+  .callrow>div{flex:1 1 100%}.callrow .b{min-width:0;width:100%}
+  .mac span button{min-height:44px}
+  .pcard{padding:14px}
+}
 @media(max-width:860px){.pwrap{grid-template-columns:minmax(0,1fr)}.dice6{grid-template-columns:repeat(4,minmax(0,1fr))}.pname{margin-left:0;width:100%}.pname input{flex:1;width:auto}}
 @media(max-width:900px){body{overflow:auto;height:auto}main{flex-direction:column;overflow:visible}.lp{width:100%;min-width:0;border-right:none;order:2}.lps{overflow:visible}.rp{order:1;max-height:62vh}.ibd{flex-direction:column;overflow:auto}.il,.ir{overflow:visible}.it{font-size:1.6rem}.navr{margin-left:0}.ih{flex-direction:column}#splash .sp{font-size:2.4rem}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -1224,7 +1236,7 @@ function plRender(){
     if(k==='rhythm')ch+='<div class="sub">Take the hammer. Strike three times as the spark crosses the gold band.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">Take the hammer</button></div>';
     else if(k==='check'){
       var hm=PL.hammer[str(q.id,24)],Gq=MINIGAMES[str(q.g,10)]||MINIGAMES.hammer;
-      if(q.adv&&q.help)ch+='<div class="pend" style="margin-bottom:8px;color:#c4b5fd">✋ '+esc(str(q.help,32))+' is helping you: roll with <b>advantage</b> (two d20, keep the higher).</div>';
+      if(q.adv&&q.help)ch+='<div style="margin-bottom:8px;color:#c4b5fd;font-size:.9rem;line-height:1.45">✋ '+esc(str(q.help,32))+' is helping you: roll with <b>advantage</b> (two d20, keep the higher).</div>';
       ch+='<div class="sub">First, '+esc(Gq.verb)+' ('+esc(Gq.n)+', up to +2). Then roll the d20 and add your modifier.</div>';
       ch+=hm?'<div class="pend" style="margin-bottom:10px;color:'+(hm.b?'#fde68a':'#fca5a5')+'">'+Gq.i+' '+esc(Gq.n)+': '+esc(hm.hits.join(' · '))+' → <b>'+(hm.b?'+'+hm.b+' to the check':'no bonus')+'</b></div>':'<div class="callrow" style="margin-bottom:10px"><button class="b gd" onclick="plHammer()">'+Gq.i+' Play '+esc(Gq.n)+'</button></div>';
       ch+='<div class="callrow"><div><div class="fl">Your modifier</div><input type="number" id="cMod" value="'+PL.mod+'"></div><button class="b '+(hm?'pr':'')+'" onclick="plAnswer()">'+(hm?'Roll the d20'+(q.adv?' (advantage)':''):'Skip it and roll')+'</button></div>';
