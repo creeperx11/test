@@ -9,7 +9,7 @@ Two pages:
 
 | | Old forges | Grand Forge |
 |---|---|---|
-| Rolling | You clicked the outcome button yourself | Enter the natural d20 and your modifier, or press Roll. The forge compares the total with the DC (Basic / +5 Great / +10 Legendary, nat 1/20). Manual mode is still there. |
+| Rolling | You clicked the outcome button yourself | Enter the natural d20 and your modifier, or press Roll. The forge compares the total with the DC (Basic / +4 Great / +8 Legendary, nat 1/20). Manual mode is still there. |
 | DCs | Shown but never used | Campaign tier (Apprentice / Journeyman / Master) picks DC I / II / III |
 | Choice | Only which row to pick | **Approach** (Careful / Standard / Reckless) and three **Reagents** (Quicksilver +3, Tempering Salt -3 Instability, Fate Ember to reroll an event). Unspent reagents add +1 at awakening. |
 | Risk | None | **Instability** builds from reckless work, demanding techniques, failures and bad events. It drags down event rolls and sets the forge state at awakening (Serene / Tempered / Volatile / Critical). |

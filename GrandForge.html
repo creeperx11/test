@@ -3032,6 +3032,8 @@ function scaleBad(t,st){
 function SCB(t){return scaleBad(t,STG())}
 function STG(){return S&&S.done&&S.done.stage!=null?S.done.stage:(S?S.tier:1)}
 function SCX(t){return scaleFx(t,STG())}
+// Result bands: Great at DC + 4, Legendary at DC + 8. A natural 20 is its own, higher result.
+var BAND={great:4,leg:8};
 function dcOf(r,t){return Math.max(5,CAMPAIGN[t==null?S.tier:t].f(r)+CHECKS[CHK].v)}
 // Smith Renown: experience and achievements, kept in this browser.
 var RANKS=[[0,'Apprentice','⚒'],[60,'Journeyman','⚔'],[180,'Artisan','✦'],[400,'Master Smith','❂'],[800,'Grandmaster','✪'],[1500,'Legend of the Anvil','☀']];
@@ -3127,7 +3129,7 @@ var OMENS=[
  {n:'Frozen Dawn',g:'❄',c:'#38bdf8',d:'Frost gains +1 on every success. Careful work has no roll penalty.',ess:['frost'],careFree:true},
  {n:'The Hanged Smith',g:'☥',c:'#f97316',d:'Momentum builds twice as fast, but every failure costs 1 extra point.',mom2:true,failX:1},
  {n:'Verdant Bloom',g:'✿',c:'#4ade80',d:'Life gains +1 on every success. The forge stays Serene up to 6 Instability.',ess:['life'],sereneMax:6},
- {n:'Starfall',g:'✦',c:'#e879f9',d:'Aether gains +1 on every success. Legendary needs only DC + 8.',ess:['aether'],leg:8},
+ {n:'Starfall',g:'✦',c:'#e879f9',d:'Aether gains +1 on every success. Legendary needs only DC + 6.',ess:['aether'],leg:6},
  {n:'Iron Veil',g:'◆',c:'#94a3b8',d:'Iron and Stone gain +1 on every success. Demanding techniques add no Instability.',ess:['iron','stone'],noHard:true},
  {n:'The Convergence',g:'✺',c:'#fbbf24',d:'Every essence gains +1 on every success, but each technique adds +1 Instability.',all:true,instTech:1}
 ];
@@ -3182,12 +3184,12 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
    ENGINE: checks
    ===================================================================== */
 function resolveCheck(nat,total,dc,approach){
-  var o=omen(),lo=o&&o.natLow||1,hi=S&&S.patron==='marrow'?19:20,lg2=o&&o.leg||10;
+  var o=omen(),lo=o&&o.natLow||1,hi=S&&S.patron==='marrow'?19:20,lg2=o&&o.leg||BAND.leg;
   if(nat<=lo)return approach==='careful'?'fail':'nat1';
   if(nat>=hi)return'nat20';
   if(total<dc)return'fail';
   if(total>=dc+lg2)return'legendary';
-  if(total>=dc+5)return'great';
+  if(total>=dc+BAND.great)return'great';
   return'basic';
 }
 function fpFor(outcome,approach){var v=OUT[outcome].fp,o=omen();if(approach==='careful'&&outcome==='fail')v=-1;if(S&&S.patron==='rust'&&outcome==='fail')v=0;if(OUT[outcome].bad&&o&&o.failX)v-=o.failX;return v}
@@ -3824,7 +3826,7 @@ function rival(){return S.rival?RIVALS.find(function(r){return r.id===S.rival.id
 function setRival(id){if(S.si>0)return;S.rival=S.rival&&S.rival.id===id?null:{id:id,fp:0,log:[],reroll:false};sfx('chime');render()}
 function rivalStep(st,row){
   var R2=rival();if(!R2)return;var dc=dcOf(row),roll=function(){return d(20)},n=roll(),bonus=R2.sk+(R2.style==='reckless'?2:0);
-  function oc(n){var t=n+bonus;if(n===1||(R2.style==='brute'&&n===2))return R2.style==='careful'?'fail':'nat1';if(n===20)return'nat20';if(t<dc)return'fail';if(t>=dc+10)return'legendary';if(t>=dc+5)return'great';return'basic'}
+  function oc(n){var t=n+bonus;if(n===1||(R2.style==='brute'&&n===2))return R2.style==='careful'?'fail':'nat1';if(n===20)return'nat20';if(t<dc)return'fail';if(t>=dc+BAND.leg)return'legendary';if(t>=dc+BAND.great)return'great';return'basic'}
   var o=oc(n);if(OUT[o].bad&&R2.style==='cunning'&&!S.rival.reroll){S.rival.reroll=true;n=roll();o=oc(n)}
   var p=OUT[o].fp;if(R2.style==='careful'&&o==='fail')p=-1;if(R2.style==='reckless'&&OUT[o].bad)p-=1;if(R2.style==='brute'&&!OUT[o].bad)p+=1;
   S.rival.fp+=p;var line=st.name+': '+OUT[o].l+' ('+(p>=0?'+':'')+p+')';S.rival.log.push(line);lg(R2.n+' — '+line,OUT[o].bad?'go':'bd');
@@ -4262,8 +4264,8 @@ function prev(){
   var el=document.getElementById('pv');if(!el)return;
   var st=cur(),row=st.rows[S.picks[st.id]],dc=dcOf(row);
   var nat=parseInt(document.getElementById('natI').value,10),mod=parseInt(document.getElementById('modI').value,10)||0;
-  var adj=mod+apMod(UI.approach)+(UI.qs?3:0)+momBonus()+(S.nextMod||0)+(S.help&&S.help.sid===st.id?S.help.plus:0)+(UI.rh&&UI.rh.sid===st.id?UI.rh.b:0),lgx=omen()&&omen().leg||10;
-  var th='Need <b>'+(dc-adj)+'+</b> basic · <b>'+(dc+5-adj)+'+</b> great · <b>'+(dc+lgx-adj)+'+</b> legendary';
+  var adj=mod+apMod(UI.approach)+(UI.qs?3:0)+momBonus()+(S.nextMod||0)+(S.help&&S.help.sid===st.id?S.help.plus:0)+(UI.rh&&UI.rh.sid===st.id?UI.rh.b:0),lgx=omen()&&omen().leg||BAND.leg;
+  var th='Need <b>'+(dc-adj)+'+</b> basic · <b>'+(dc+BAND.great-adj)+'+</b> great · <b>'+(dc+lgx-adj)+'+</b> legendary';
   if(nat>=1&&nat<=20){var oc=resolveCheck(nat,nat+adj,dc,UI.approach);if(!OUT[oc].bad&&S.mom>=3&&UPG[oc])oc=UPG[oc];th+='<br>'+nat+' '+(adj>=0?'+':'')+adj+' = <b>'+(nat+adj)+'</b> → <b class="'+OUT[oc].cls+'">'+OUT[oc].l+'</b>'}
   el.innerHTML=th;
 }
@@ -4274,7 +4276,7 @@ function essUpNote(row){
 }
 function renderTable(){
   var st=cur(),el=document.getElementById('tbl'),h='';
-  var desc={material:'Every forge begins with a material. Its essences count double toward Resonance, and most bonds hinge on it.',method:'Pick a technique, then roll its check. Beat the DC for Basic, by 5 for Great, by 10 for Legendary. Natural 1s and 20s are extreme. Badges under each name show the bonds it would form.',event:'Something happens while the work cools. Roll a d10; high Instability drags the roll down.',awaken:'Your total decides the item\'s tier. The highlighted band is where a d20 can land from here.'};
+  var desc={material:'Every forge begins with a material. Its essences count double toward Resonance, and most bonds hinge on it.',method:'Pick a technique, then roll its check. Beat the DC for Basic, by 4 for Great, by 8 for Legendary. Natural 1s and 20s are extreme. Badges under each name show the bonds it would form.',event:'Something happens while the work cools. Roll a d10; high Instability drags the roll down.',awaken:'Your total decides the item\'s tier. The highlighted band is where a d20 can land from here.'};
   if(S.done)st=stages()[stages().length-1];
   h+='<div class="sh"><h2>'+esc(st.title||st.name)+'</h2><p>'+desc[st.kind]+'</p></div>';
   if(st.kind==='material'){
@@ -4484,7 +4486,7 @@ function renderCodex(){
   var h='<div class="ctabs">'+tabs.map(function(t){return'<button class="tab'+(CX===t[0]?' on':'')+'" onclick="CX=\''+t[0]+'\';renderCodex()">'+t[1]+'</button>'}).join('')+'</div>';
   if(CX==='rules'){
     h+='<h4>The loop</h4><p>Choose a <b>Material</b>, then work through each technique stage: pick a method, choose an <b>Approach</b>, and roll its check. Most stages are followed by a d10 <b>event</b>, then comes a <b>Chaos</b> roll and the d20 <b>Awakening</b>. Your points, plus essence and bond bonuses, plus the d20 decide the tier.</p>';
-    h+='<h4>Checks</h4><table><thead><tr><th>Result</th><th>Condition</th><th>Points</th></tr></thead><tbody>'+OUT_KEYS.map(function(k){var c={nat1:'Natural 1',fail:'Total below DC',basic:'Meets DC',great:'DC + 5',legendary:'DC + 10',nat20:'Natural 20'}[k];return'<tr><td class="'+OUT[k].cls+'">'+OUT[k].l+'</td><td>'+c+'</td><td class="fmv">'+(OUT[k].fp>0?'+':'')+OUT[k].fp+'</td></tr>'}).join('')+'</tbody></table><p>"Set outcome manually" still lets you pick the result directly.</p>';
+    h+='<h4>Checks</h4><table><thead><tr><th>Result</th><th>Condition</th><th>Points</th></tr></thead><tbody>'+OUT_KEYS.map(function(k){var c={nat1:'Natural 1',fail:'Total below DC',basic:'Meets DC',great:'DC + 4',legendary:'DC + 8',nat20:'Natural 20'}[k];return'<tr><td class="'+OUT[k].cls+'">'+OUT[k].l+'</td><td>'+c+'</td><td class="fmv">'+(OUT[k].fp>0?'+':'')+OUT[k].fp+'</td></tr>'}).join('')+'</tbody></table><p>"Set outcome manually" still lets you pick the result directly.</p>';
     h+='<h4>Approach</h4><ul>'+Object.keys(APPROACH).map(function(k){return'<li><b>'+APPROACH[k].l+':</b> '+APPROACH[k].d+'</li>'}).join('')+'</ul>';
     h+='<h4>Momentum</h4><p>Each success in a row adds a flame (a natural 20 fills all three). At 2 flames you are on a <b>Hot Streak</b>: +1 to checks. At 3 you are <b>In the Zone</b>: your next success climbs one tier (Basic → Great → Legendary), then the streak cools to 1. Any failure resets it.</p>';
     h+='<h4>Instability</h4><p>Heat in the work. It rises from Reckless work, demanding techniques (base DC 15+: +1, 18+: +2, marked ⚠), failures (+1), natural 1s (+3), bad events (+1), essence Discord and Paradox, and broken risks. Every 4 points lowers event rolls by 1. At awakening:</p><ul>'+STATES.map(function(s,i){return'<li><b style="color:'+s.c+'">'+s.n+'</b> ('+(i?STATES[i-1].max+1:0)+(s.max<999?'–'+s.max:'+')+'): '+s.d+'</li>'}).join('')+'</ul>';
@@ -4519,7 +4521,7 @@ function renderCodex(){
     var chance=function(need){return Math.max(5,Math.min(95,(21-need)*5))};
     h+='<h4>Power by stage</h4><p>Items get stronger as the campaign goes on, so the forge stays worth using. Every power on an item (enchantments, essence powers, Signatures, Fusions, Paradoxes, synergy bonds, Gifts and Echoes) scales with the stage it was forged at. Its drawbacks scale too: a broken risk, a failed step\'s penalty, a Scar, a quirk or a curse grows worse the later it is forged, so a high-stage forging is a bigger gamble. An older item can be <b>tempered up</b> in the Armory: pay coin (4 per stage) and land a Hammer Rhythm of +1 or better.</p><table><thead><tr><th>Stage</th><th>Work</th><th>Dice</th><th>Flat bonuses</th><th>Save DCs</th><th>Example: +1d4 fire, +1 AC, DC 14</th><th>Drawback: Burn 1d6, -1 Hit, DC 12</th></tr></thead><tbody>'+CAMPAIGN.map(function(c,i){var k=SCALE[i];return'<tr><td class="nm'+(i===S.tier?' on':'')+'">'+c.n+'</td><td>'+esc(k.n)+'</td><td>'+(k.s?k.s+' step'+(k.s>1?'s':'')+' up':'as printed')+'</td><td>'+(k.f?'+'+k.f:'as printed')+'</td><td>'+(k.dc?'+'+k.dc:'as printed')+'</td><td>'+esc(scaleFx('+1d4 fire, +1 AC, DC 14',i))+'</td><td style="color:#fca5a5">'+esc(scaleBad('Burn 1d6, -1 Hit, DC 12',i))+'</td></tr>'}).join('')+'</tbody></table>';
     h+='<h4>DC lists</h4>';
-    h+='<p>Each campaign stage has its own DC list, built from the first DC printed for every technique. DCs rise more slowly than characters improve, so smiths get better at the forge as they level: an average technique fails about 35% of the time for a new character and about 20% at Mythic. Pick the stage and the <b>Checks</b> setting ('+CHECKS[CHK].n+' now) in the top bar; the highlighted column is the one in use.</p><table class="dct"><thead><tr><th>Stage</th><th>Levels</th><th>Rule</th><th>Typical bonus</th><th>Average technique (DC I 14)</th></tr></thead><tbody>'+CAMPAIGN.map(function(c,i){var dc=Math.max(5,c.f({dcs:[14,17,20]})+CHECKS[CHK].v),need=dc-c.m;return'<tr><td class="nm'+(i===S.tier?' on':'')+'">'+c.n+'</td><td>'+c.lv+'</td><td>'+c.d+(CHECKS[CHK].v?' '+(CHECKS[CHK].v>0?'+':'−')+' '+Math.abs(CHECKS[CHK].v):'')+'</td><td class="fmv">+'+c.m+'</td><td>DC '+dc+': success '+chance(need)+'%, Great '+chance(need+5)+'%, Legendary '+chance(need+10)+'%</td></tr>'}).join('')+'</tbody></table>';
+    h+='<p>Each campaign stage has its own DC list, built from the first DC printed for every technique. DCs rise more slowly than characters improve, so smiths get better at the forge as they level: an average technique fails about 35% of the time for a new character and about 20% at Mythic. Pick the stage and the <b>Checks</b> setting ('+CHECKS[CHK].n+' now) in the top bar; the highlighted column is the one in use.</p><table class="dct"><thead><tr><th>Stage</th><th>Levels</th><th>Rule</th><th>Typical bonus</th><th>Average technique (DC I 14)</th></tr></thead><tbody>'+CAMPAIGN.map(function(c,i){var dc=Math.max(5,c.f({dcs:[14,17,20]})+CHECKS[CHK].v),need=dc-c.m;return'<tr><td class="nm'+(i===S.tier?' on':'')+'">'+c.n+'</td><td>'+c.lv+'</td><td>'+c.d+(CHECKS[CHK].v?' '+(CHECKS[CHK].v>0?'+':'−')+' '+Math.abs(CHECKS[CHK].v):'')+'</td><td class="fmv">+'+c.m+'</td><td>DC '+dc+': success '+chance(need)+'%, Great '+chance(need+BAND.great)+'%, Legendary '+chance(need+BAND.leg)+'%</td></tr>'}).join('')+'</tbody></table>';
     h+='<div class="row" style="margin-top:12px">'+Object.keys(DATA).map(function(k){return'<button class="tab'+((CXF||S.forge)===k?' on':'')+'" onclick="CXF=\''+k+'\';renderCodex()">'+DATA[k].icon+' '+esc(DATA[k].title)+'</button>'}).join('')+'</div>';
     var fk=CXF||S.forge;
     DATA[fk].stages.forEach(function(st){if(st.kind!=='method')return;
