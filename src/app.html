@@ -361,6 +361,10 @@ td.nm{font-weight:800;white-space:nowrap}
 .gr .nb{padding:3px 8px;font-size:.7rem}
 .lvl{display:inline-block;padding:1px 7px;border-radius:999px;background:#4c1d95;color:#ede9fe;font-size:.66rem;font-weight:800;margin-left:6px}
 .pw{font-size:.78rem;line-height:1.5;color:#d4d4d8;max-height:180px;overflow:auto;background:#000;border:1px solid #27272a;border-radius:8px;padding:8px 10px}.pw div{margin-bottom:3px}.pw b{color:#fde68a}.pw .bad,.pw .bad b{color:#fca5a5}
+.dcr{font-family:ui-monospace,monospace;font-size:.78rem;font-weight:800;color:#fde68a;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.07);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.dcsum{max-width:1320px;margin:0 auto 10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:.84rem;color:var(--muted);background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.25);border-radius:10px;padding:9px 14px}
+.dcsum b{color:#fde68a;font-family:ui-monospace,monospace;font-size:1rem}
+.easy{display:inline-block;margin-left:5px;font-size:.6rem;font-weight:900;letter-spacing:.5px;color:#052e16;background:#34d399;border-radius:4px;padding:1px 5px;vertical-align:middle}
 .rc{white-space:pre-wrap;font-size:.8rem;background:#000;border:1px solid #33333a;border-radius:8px;padding:12px;max-height:55vh;overflow:auto;color:#d4d4d8;font-family:ui-monospace,monospace}
 .voice{font-family:Georgia,serif;font-style:italic;font-size:1rem;color:#fde68a;border-left:3px solid var(--gold);padding:4px 12px;margin:0 0 14px}
 .ech{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;margin-bottom:6px;border-radius:8px;border:1px dashed #44444c;background:#0d0d10;font-size:.82rem;line-height:1.4}
@@ -461,6 +465,7 @@ td.nm{font-weight:800;white-space:nowrap}
     <label style="font-size:.72rem;color:var(--muted)" title="Make every check easier or harder for your table">Checks
       <select id="chkSel" onchange="setChecks(this.value)"><option value="gentle">Gentle (−2)</option><option value="standard">Standard</option><option value="tough">Tough (+2)</option></select>
     </label>
+    <span class="dcr" id="dcR" title="The lowest and highest check DC in this forge at the stage and difficulty you picked"></span>
     <button class="nb" id="sndB" onclick="toggleSound()" title="Sound"></button>
     <button class="nb renb" id="renB" onclick="openRenown()" title="Your smith rank and achievements">Renown<b id="renN"></b></button>
     <button class="nb invb" id="invBtn" onclick="openInvite()" title="Link your players to this forge">Players<b id="invN">0</b></button>
@@ -1769,6 +1774,8 @@ function render(){
   if(typeof syncTrophyRows==='function')syncTrophyRows();
   renderTabs();renderTrack();renderMeters();renderEss();renderAct();renderBonds();renderTable();
   var ts2=document.getElementById('tierSel');if(!ts2.options.length)ts2.innerHTML=CAMPAIGN.map(function(c,i){return'<option value="'+i+'">'+c.n+' · '+c.lv+'</option>'}).join('');ts2.value=S.tier;var cks=document.getElementById('chkSel');if(cks)cks.value=CHK;
+  var all=[];stages().forEach(function(x){if(x.kind==='method')x.rows.forEach(function(r){all.push(dcOf(r))})});
+  var dr=document.getElementById('dcR');if(dr&&all.length)dr.textContent='DC '+Math.min.apply(null,all)+'–'+Math.max.apply(null,all);
   var a=armory().length;document.getElementById('armN').textContent=a?'('+a+')':'';
   var an=analyzeEss();var g=an.dom?ESS[an.dom.e].c:'#e11d48';
   document.documentElement.style.setProperty('--glow',g);AMB.col=g;
@@ -1985,10 +1992,12 @@ function renderTable(){
     h+='</tbody></table></div>';
   }else if(st.kind==='method'){
     var pi=S.picks[st.id],rr=S.res[st.id];
+    var sdc=st.rows.map(function(r){return dcOf(r)}),lo2=Math.min.apply(null,sdc),hi2=Math.max.apply(null,sdc),easy=st.rows.filter(function(r,i){return sdc[i]===lo2}).map(function(r){return r.name});
+    h+='<div class="dcsum"><span>'+esc(CAMPAIGN[S.tier].n)+' · '+esc(CHECKS[CHK].n)+' checks</span><span>Lowest DC <b>'+lo2+'</b></span><span>Highest DC <b>'+hi2+'</b></span><span>Easiest: '+esc(easy.slice(0,3).join(', '))+(easy.length>3?' and '+(easy.length-3)+' more':'')+'</span></div>';
     h+='<div class="tw"><table><thead><tr><th>Method</th><th>Check</th><th>DC</th><th>Essence</th>'+OUT_KEYS.map(function(k){return'<th class="'+OUT[k].cls+'">'+OUT[k].l.replace(' Success','')+' <span style="opacity:.6">'+(OUT[k].fp>0?'+':'')+OUT[k].fp+'</span></th>'}).join('')+'</tr></thead><tbody>';
     st.rows.forEach(function(r,i){
       var dc=dcOf(r),hd=hardness(r);
-      h+='<tr class="'+(rr?'':'ck')+(pi===i?' ar':'')+'"'+(rr?'':' onclick="pick('+i+')"')+'><td class="nm">'+esc(r.name)+'<div class="tb">'+(rr?'':bondHintHtml(st,i))+'</div></td><td style="white-space:nowrap">'+esc(r.check)+'</td><td class="fmv">'+dc+(hd?' <span style="color:#fdba74;font-size:.66rem" title="Adds Instability">⚠+'+hd+'</span>':'')+'</td><td>'+r.ess.map(chip).join('')+(rr?'':essUpNote(r))+'</td>';
+      h+='<tr class="'+(rr?'':'ck')+(pi===i?' ar':'')+'"'+(rr?'':' onclick="pick('+i+')"')+'><td class="nm">'+esc(r.name)+'<div class="tb">'+(rr?'':bondHintHtml(st,i))+'</div></td><td style="white-space:nowrap">'+esc(r.check)+'</td><td class="fmv">'+dc+(dc===lo2?'<span class="easy">EASIEST</span>':'')+(hd?' <span style="color:#fdba74;font-size:.66rem" title="Adds Instability">⚠+'+hd+'</span>':'')+'</td><td>'+r.ess.map(chip).join('')+(rr?'':essUpNote(r))+'</td>';
       OUT_KEYS.forEach(function(k){var lo=r.lore&&r.lore[k];h+='<td class="'+OUT[k].cls+(rr&&pi===i&&rr.outcome===k?' oh':'')+'"'+(lo?' title="'+esc(lo.n+': '+lo.e)+'"':'')+'>'+(lo&&(k==='legendary'||k==='nat20')?'<b style="display:block;font-size:.7rem;opacity:.85">'+esc(lo.n)+'</b>':'')+esc(r.out[k])+'</td>'});
       h+='</tr>';
     });
@@ -2639,7 +2648,7 @@ function askRoll(kind){
   if(kind==='check'||kind==='rhythm'){var row=st.rows[S.picks[st.id]];h=hardness(row);label=kind==='rhythm'?'Hammer Rhythm for '+row.name:row.name+': '+row.check+' check'}
   else if(kind==='event'){die=10;label=st.title||st.name}
   else label='The Awakening';
-  NET.req={id:rid(),kind:kind,g:mgForStage(st.name),ess:(kind==='check'||kind==='rhythm')?essOf(st.rows[S.picks[st.id]]).e:'',label:str(label,48),die:die,h:h,hot:S.inst>9,adv:(kind==='awaken'&&S.adv)||(kind==='check'&&!!(S.help&&S.help.sid===st.id)),help:kind==='check'&&S.help&&S.help.sid===st.id?npc(S.help.id).n:'',to:str(to,32),stage:st.id,ts:Date.now()};
+  NET.req={id:rid(),dc:kind==='check'||kind==='rhythm'?dcOf(st.rows[S.picks[st.id]]):0,kind:kind,g:mgForStage(st.name),ess:(kind==='check'||kind==='rhythm')?essOf(st.rows[S.picks[st.id]]).e:'',label:str(label,48),die:die,h:h,hot:S.inst>9,adv:(kind==='awaken'&&S.adv)||(kind==='check'&&!!(S.help&&S.help.sid===st.id)),help:kind==='check'&&S.help&&S.help.sid===st.id?npc(S.help.id).n:'',to:str(to,32),stage:st.id,ts:Date.now()};
   if(kind==='check'){var rw=st.rows[S.picks[st.id]];NET.req.cat=S.cat;NET.req.chs=rw.ess.length>1?rw.ess.slice(0,3):[];NET.req.apx={careful:[apMod('careful'),apInst('careful')],reckless:[apMod('reckless'),apInst('reckless')]}}
   lg('Called '+(to||'the table')+' to roll: '+NET.req.label,'au');sfx('chime');render();
 }

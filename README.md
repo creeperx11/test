@@ -142,6 +142,7 @@ The MQTT client is a few dozen lines written for this project.
   - They rise more slowly than characters improve, so smiths get better at the forge as they level. With a typical bonus, an average technique fails about a third of the time for a new character and about a fifth at Mythic.
   - A **Checks** setting in the top bar (Gentle −2, Standard, Tough +2) tunes every check for your table.
   - The Codex **DC lists** tab shows every technique's DC at every stage, plus the odds for an average technique.
+  - **Seeing the DCs:** a badge in the top bar shows the forge's lowest and highest DC (for example DC 8–15) for the stage and difficulty picked. It updates the moment either changes. Each technique table opens with its own lowest and highest DC and marks the easiest technique, and a player's call card shows the DC they are rolling against.
 - **Power by stage.** As checks get harder, items get stronger. Every power on an item scales with the stage it was forged at: enchantments, essence powers, Signatures, Fusions, Paradoxes, synergy bonds, Gifts and Echoes. Drawbacks and risks do not.
   - **Dice step up:** Journeyman one step (d4 → d6), Master two, Mythic three (past d12, an extra die).
   - **Flat bonuses rise:** +1 at Veteran and Master, +2 at Mythic.

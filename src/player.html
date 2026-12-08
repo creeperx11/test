@@ -1245,7 +1245,7 @@ function plRender(){
   }else if(mine){
     var k=str(q.kind,10);
     call.className='pcard call';
-    ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">The forge calls on you</div><div class="big">'+esc(str(q.label,48))+'</div>';
+    ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">The forge calls on you</div><div class="big">'+esc(str(q.label,48))+(num(q.dc,0,40)?' <span style="font-family:ui-monospace,monospace;font-size:.7em;color:#fde68a;white-space:nowrap">DC '+num(q.dc,0,40)+'</span>':'')+'</div>';
     if(k==='rhythm')ch+='<div class="sub">Take the hammer. Strike three times as the spark crosses the gold band.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">Take the hammer</button></div>';
     else if(k==='check'){
       var hm=PL.hammer[str(q.id,24)],Gq=MINIGAMES[str(q.g,10)]||MINIGAMES.hammer;
