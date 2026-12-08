@@ -1094,7 +1094,7 @@ function analyzeBonds(sels){
   var live=liveBonds(sels||selections()),pts=0,inst=0;
   live.forEach(function(L){
     L.s=bondState(L);
-    if(S.patron==='moss'&&L.b.t==='syn'&&L.s.st==='dormant')L.s={st:'active',lbl:'Kindled',pts:1,inst:0,moss:true};
+    if((S.patron==='moss'||S.starBond)&&L.b.t==='syn'&&L.s.st==='dormant')L.s={st:'active',lbl:'Kindled',pts:1,inst:0,moss:true};
     if(S.ward&&L.b.t==='risk'&&(L.s.st==='fractured'||L.s.st==='catastrophic'))L.s={st:'contained',lbl:'Contained',pts:0,inst:0,warded:true};
     if(S.patron==='thessaly'&&L.s.st==='active')L.s.pts+=1;
     pts+=L.s.pts;inst+=L.s.inst});
@@ -1210,6 +1210,7 @@ function strike(nat,manual){
   var oc=manual||resolveCheck(nat,total,dc,ap),proph=false;
   if((S.charm||S.rankCharm)&&!manual&&!FROM_PLAYER&&OUT[oc].bad){if(S.charm)S.charm=0;else{S.rankCharm=false;lg('Master\'s Touch','my')}var n2=d(20);lg('Reroll Charm: '+nat+' becomes '+n2,'my');total+=n2-nat;nat=n2;oc=resolveCheck(nat,total,dc,ap)}
   if((S.ward1||S.rankWard)&&oc==='nat1'){if(S.ward1)S.ward1=0;else S.rankWard=false;oc='fail';lg('The Warding Rune holds: the natural 1 is only a failure','my')}
+  if(S.starfall&&!manual){S.starfall=0;if(oc!=='nat20'){oc='legendary';lg('Starfall Strike: the work lands as a Legendary','my')}}
   if(S.prophecy&&!manual){oc='great';proph=true}
   var before=analyzeBonds().live.filter(function(L){return L.s.st==='active'}).map(function(L){return L.b.n});
   save();
@@ -1234,7 +1235,7 @@ function strike(nat,manual){
   if(!manual&&!FROM_PLAYER)sessRoll('DM',row.name,nat,total);
   if(nm){S.nextMod=0;lg('Crossroads: '+(nm>0?'+':'')+nm+' applied to this check','au')}
   if(S.stake){var sk=S.stake;S.stake=0;S.fp+=OUT[oc].bad?-sk:sk;lg('The bet: '+(OUT[oc].bad?'lost (−':'won (+')+sk+' points)',OUT[oc].bad?'bd':'go')}
-  if(oc==='nat1'&&!manual){REN.shards=(REN.shards||0)+1;saveRen();lg('A Star Shard chips off the work (+1 shard)','my')}
+  if(oc==='nat1'&&!manual){if(FROM_PLAYER){var wf=walletOf(FROM_PLAYER);wf.shards=(wf.shards||0)+1;saveRen();lg('A Star Shard chips off the work: '+FROM_PLAYER+' keeps it','my');setTimeout(walletPush,0)}else{REN.shards=(REN.shards||0)+1;saveRen();lg('A Star Shard chips off the work (+1 shard)','my')}}
   if(oc==='nat20'&&!manual&&!proph)unlock('nat20');if(zone)unlock('zone');
   bump('fpV');render();
 }
@@ -1532,6 +1533,7 @@ function dmSet(field){
 function dmPurse(k,mode){
   if(!DM_OK)return;var el=document.getElementById('pv_'+k),v=Math.round(+el.value);if(!isFinite(v)){toast('Enter a number',true);return}
   REN.wallet=REN.wallet||{};var w=REN.wallet[k];if(!w)return;var name=w.name||k;
+  if(mode==='shards'){w.shards=Math.max(0,(+w.shards||0)+v);saveRen();lg('DM tools: '+name+' now has '+w.shards+' Star Shards','au');walletPush();renderNet();openDmTools();return}
   if(mode==='set')w.coin=Math.max(0,v);else w.coin=Math.max(0,(+w.coin||0)+v);
   saveRen();lg('DM tools: '+name+'\'s purse is now '+w.coin+' coin','au');sessEvent(name+'\'s purse set to '+w.coin+' coin');walletPush();renderNet();openDmTools();
 }
@@ -1552,7 +1554,7 @@ function openDmTools(){
     REN.wallet=REN.wallet||{};players().forEach(function(p){var n=str(p.presence.name,32);if(n){var w=walletOf(n);if(!w.name)w.name=n}});
     var keys=Object.keys(REN.wallet);
     h+='<div class="fl" style="margin-top:14px">Players\' purses</div>';
-    h+=keys.length?'<table><tbody>'+keys.map(function(k2){var w=REN.wallet[k2];return'<tr><td class="nm">'+esc(w.name||k2)+'</td><td class="fmv" style="color:#fbbf24">'+(+w.coin||0)+'¢</td><td style="width:330px"><div class="row" style="margin:0"><input type="number" id="pv_'+esc(k2)+'" value="5" style="font-size:.9rem;padding:6px"><button class="b sm" style="flex:0 0 70px" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'add\')">Add</button><button class="b sm" style="flex:0 0 70px" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'set\')">Set to</button></div></td></tr>'}).join('')+'</tbody></table><p class="hint">Add takes a negative number to take coin back.</p>':'<div class="empty">No purses yet.</div>';
+    h+=keys.length?'<table><tbody>'+keys.map(function(k2){var w=REN.wallet[k2];return'<tr><td class="nm">'+esc(w.name||k2)+'</td><td class="fmv" style="color:#fbbf24">'+(+w.coin||0)+'¢ <span style="color:#c4b5fd">'+(+w.shards||0)+'✧</span></td><td style="width:330px"><div class="row" style="margin:0"><input type="number" id="pv_'+esc(k2)+'" value="5" style="font-size:.9rem;padding:6px"><button class="b sm" style="flex:0 0 70px" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'add\')">Add</button><button class="b sm" style="flex:0 0 70px" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'set\')">Set to</button><button class="b sm" style="flex:0 0 74px;border-color:#a78bfa;color:#ddd6fe" title="Add this many Star Shards" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'shards\')">+ ✧</button></div></td></tr>'}).join('')+'</tbody></table><p class="hint">Add takes a negative number to take coin back.</p>':'<div class="empty">No purses yet.</div>';
     h+='<div class="fl" style="margin-top:10px">Give coin to a player (connected or not)</div><div class="row"><input type="text" id="dm_newName" list="ownL2" maxlength="32" placeholder="Character name" style="text-align:left;font-size:.9rem"><input type="number" id="dm_newCoin" value="10" style="flex:0 0 80px;font-size:.9rem"><button class="b pr" style="flex:0 0 120px" onclick="dmAddPurse()">Give coin</button></div><datalist id="ownL2">'+players().map(function(p){return'<option value="'+esc(str(p.presence.name,32))+'">'}).join('')+'</datalist>';
   }
   document.getElementById('dmtB').innerHTML=h;document.getElementById('dmtO').classList.add('vi');
@@ -1561,6 +1563,7 @@ function openDmTools(){
 function openWorkshop(){
   var h='<div class="pl" style="margin-bottom:10px"><span class="coin">'+(REN.coin||0)+' coin</span><span>✧ '+(REN.shards||0)+' Star Shards</span></div><p class="hint">Coin comes from every forging (more for higher tiers), from fulfilled commissions and from beating rivals. Upgrades last for good, in this browser.</p><div class="ws">';
   UPGRADES.forEach(function(u){var own=hasUp(u.id);h+='<div class="'+(own?'own':'')+'"><b>'+esc(u.n)+'</b>'+esc(u.d)+'<br>'+(own?'<span style="color:#34d399;font-weight:800">Built</span>':'<button class="b sm" style="width:auto;margin-top:6px" '+((REN.coin||0)<u.cost?'disabled':'')+' onclick="buyUp(\''+u.id+'\')">Build · '+u.cost+' coin</button>')+'</div>'});
+  h+='</div><h4 style="margin:16px 0 6px;color:#c4b5fd">✧ The Star Altar <span style="font-size:.8rem;color:var(--muted)">('+(REN.shards||0)+' shards)</span></h4><p class="hint">Rare uses that coin cannot buy. Shards come from natural 1s and shattered items, or from a Stardust Pouch.</p><div class="ws">'+STARS.filter(function(u){return!u.check}).map(function(u){return'<div><b>'+u.i+' '+esc(u.n)+'</b>'+esc(u.d)+'<br>'+(u.id==='starEss'?'<select id="dmStarEss" style="margin-top:6px;width:100%">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'<button class="b sm" style="width:auto;margin-top:6px;border-color:#a78bfa;color:#ddd6fe" '+((REN.shards||0)<u.p||S.si===0||S.done?'disabled':'')+' onclick="dmStar(\''+u.id+'\')">Use · '+u.p+' ✧</button></div>'}).join('')+'<div><b>☄ Starfall Strike</b>'+'Your next check you roll lands as a Legendary, whatever the die says (a natural 20 stays a natural 20).'+'<br><button class="b sm" style="width:auto;margin-top:6px;border-color:#a78bfa;color:#ddd6fe" '+((REN.shards||0)<3||S.si===0||S.done?'disabled':'')+' onclick="dmStar(\'starfall\')">Use · 3 ✧</button></div>';
   REN.dmInv=REN.dmInv||{};var inv=REN.dmInv;
   h+='</div><h4 style="margin:16px 0 6px;color:var(--gold)">The Market: forging supplies</h4><p class="hint">Single-use supplies for your own forging. Players buy the same ones in their own Workshop with the coin you give them.</p>'+['check','any','now'].map(function(w){return'<div class="fl" style="margin:10px 0 4px;color:#a5f3fc">'+WHEN_LABEL[w]+'</div><div class="ws">'+MARKET.filter(function(m){return m.when===w}).map(function(m){var n=inv[m.id]||0;return'<div><b>'+m.i+' '+esc(m.n)+'</b>'+esc(m.d)+'<br><button class="b sm" style="width:auto;margin-top:6px" '+((REN.coin||0)<m.p?'disabled':'')+' onclick="dmBuy(\''+m.id+'\')">Buy · '+m.p+' coin</button>'+(n?' <button class="b sm" style="width:auto;margin-top:6px;border-color:#a78bfa;color:#ddd6fe" onclick="dmUse(\''+m.id+'\')">Use ('+n+')</button>':'')+(n&&m.id==='vial'?'<select id="dmVial" style="margin-top:6px;width:100%">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'</div>'}).join('')+'</div>'}).join('');
   if(S.insightTxt&&S.insight&&!S.done)h+='<div class="cmn on" style="margin-top:12px"><b>✦ Insight for '+esc(S.insightTxt.stage)+'</b>'+S.insightTxt.top.map(function(x){return'<small><b style="color:#ddd6fe">'+esc(x.name)+':</b> '+esc(x.why)+'</small>'}).join('')+'</div>';
@@ -1674,12 +1677,17 @@ function armXp(i,n){
   if(l1>l0){var g=GROWTH[x.dom]||GROWTH.iron;splash(x.name.split(',')[0],'#c4b5fd','Level '+l1+': '+g[l1-2]);sparks(1,'#a78bfa');sfx('awaken',.8);if(l1>=5)unlock('level5')}else sfx('tick');
   openArmory();
 }
+function armStar(i,what){var a=armory(),x=a[i];if(!x)return;var cost=what==='echo'?4:3;if((REN.shards||0)<cost){toast('Needs '+cost+' Star Shards',true);return}
+  if(what==='echo'){var e=(x.ech||[]).find(function(q){return!q.done});if(!e){toast('No dormant Echo',true);return}e.done=true;splash(e.n,ESS[e.e].c,'Woken by starlight')}
+  else{x.xp=(x.xp||0)+10;splash(x.name.split(',')[0],'#c4b5fd','+10 xp from starlight')}
+  REN.shards-=cost;saveRen();try{localStorage.setItem(AK,JSON.stringify(a))}catch(e2){}sfx('myth');openArmory()}
 function armMend(i){var a=armory(),x=a[i];if(!x||!(x.scars||[]).length)return;if((REN.shards||0)<2){toast('Mending a Scar costs 2 Star Shards',true);return}REN.shards-=2;saveRen();var sc=x.scars.shift();try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}toast('Re-tempered: the Scar "'+sc.n+'" is gone');sfx('myth');openArmory()}
 function armLift(i){var a=armory(),x=a[i];if(!x||!x.curse)return;x.curse.lifted=!x.curse.lifted;try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}if(x.curse.lifted){splash('Curse lifted','#fde68a',x.curse.n);sfx('myth')}openArmory()}
 function armGrowth(x,i){
   var l=levelOf(x.xp||0),g=GROWTH[x.dom]||GROWTH.iron,nx=LEVELS[l];
   var h='<div style="margin-top:8px"><div class="fl">Growth · level '+l+(nx!=null?' · '+((x.xp||0))+' / '+nx+' xp':' · max')+'</div>';
   for(var k=0;k<l-1;k++)h+='<div class="ech done" style="padding:6px 10px"><div><div class="et" style="color:#c4b5fd">Level '+(k+2)+'</div>'+esc(g[k])+'</div></div>';
+  h+='<div class="gr"><button class="nb" style="border-color:#a78bfa;color:#ddd6fe" onclick="armStar('+i+',\'xp\')">✧ +10 xp (3 shards)</button>'+((x.ech||[]).some(function(q){return!q.done})?'<button class="nb" style="border-color:#a78bfa;color:#ddd6fe" onclick="armStar('+i+',\'echo\')">✧ Wake an Echo (4 shards)</button>':'')+'</div>';
   h+='<div class="gr"><button class="nb" onclick="armXp('+i+',1)">+1 xp: used in a fight</button><button class="nb" onclick="armXp('+i+',3)">+3 xp: a great deed</button><button class="nb" onclick="armXp('+i+',5)">+5 xp: a legendary moment</button></div>';
   if((x.scars||[]).length)h+='<div class="gr">'+x.scars.map(function(sc){return'<span class="bd2 r" title="'+esc(sc.e)+'">Scar: '+esc(sc.n)+'</span>'}).join('')+'<button class="nb" onclick="armMend('+i+')">Re-temper: mend a Scar (2 shards)</button></div>';
   if(x.curse)h+='<label class="tg" style="color:'+(x.curse.lifted?'#34d399':'#fca5a5')+'"><input type="checkbox" '+(x.curse.lifted?'checked':'')+' onchange="armLift('+i+')">Curse: '+esc(x.curse.n)+(x.curse.lifted?' (lifted)':'. To lift it: '+esc(x.curse.lift))+'</label>';
@@ -1754,7 +1762,7 @@ function newSession(ok){if(!ok){askConfirm('Start a new session? The current rec
 function seedRand(seed){var h=2166136261;for(var i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}return function(){h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%100000)/100000}}
 function awakenPreview(){
   var an=analyzeEss(),bo=analyzeBonds(),fi=Math.max(0,S.inst+an.instAdd+bo.inst-(hasUp('hearth')?2:0)-(rk()>=4?2:0)),st=stateFor(fi);
-  var base=S.fp+an.bonus+bo.pts+S.cat+(st.n==='Serene'?2:0)+(S.patron==='none'?2:0)+(S.awBonus||0)+(rk()>=5?3:0);
+  var base=S.fp+an.bonus+bo.pts+S.cat+(st.n==='Serene'?2:0)+(S.patron==='none'?2:0)+(S.awBonus||0)+(S.wish||0)+(rk()>=5?3:0);
   return{an:an,bo:bo,instFinal:fi,state:st,base:base};
 }
 function awaken(nat){
@@ -1767,6 +1775,7 @@ function awaken(nat){
   var tier;
   if(shattered)tier=f.awaken[0];
   else{tier=f.awaken.find(function(t){return total>=t.min&&total<=t.max});if(!tier)tier=total<f.awaken[0].min?f.awaken[0]:f.awaken[f.awaken.length-1]}
+  if(S.starTier&&!shattered){var ti0=f.awaken.indexOf(tier);if(ti0<f.awaken.length-1){tier=f.awaken[ti0+1];lg('Ascension: the item rises a tier','my')}}
   var tIdx=f.awaken.indexOf(tier),tFrac=tIdx/(f.awaken.length-1);
   var mat=selections()[0].row;
   var matShort=mat.name.replace(/\s*\(.*\)$/,'').replace(/\s+(Staff|Rod)$/,'');
@@ -1794,13 +1803,14 @@ function awaken(nat){
   }
   var voice=sentient&&an.dom?VOICE[an.dom.e][Math.floor(rnd()*3)]:null;
   var gen=S.heir?(S.heir.gen||1)+1:1;
-  var curse=null;if(!shattered&&stn==='Critical'&&(nat<=5||an.par.length))curse=CURSES[Math.floor(rnd()*CURSES.length)];
+  var curse=null;if(!S.noCurse&&!shattered&&stn==='Critical'&&(nat<=5||an.par.length))curse=CURSES[Math.floor(rnd()*CURSES.length)];
   var rv=null;if(S.rival){var RV=rival(),rn=d(20),rt=S.rival.fp+rn+4+S.tier;rv={id:RV.id,n:RV.n,t:RV.t,total:rt,roll:rn,won:!shattered&&total>rt}}
   S.done={nat:nat,total:total,tier:tier,tIdx:tIdx,tFrac:tFrac,name:name,an:an,bo:P.bo,instFinal:P.instFinal,state:stn,unspent:S.cat,serene:stn==='Serene'?2:0,surge:surge,extra:extra,shattered:shattered,quirk:quirk,
     curse:curse,rival:rv,credits:S.credits||null,trophy:S.usedTrophy||null,
     hired:(S.hired||[]).slice(),helpLog:(S.helpLog||[]).slice(),
     stage:S.tier,awb:S.awBonus||0,legend:rk()>=5,
-    gifts:(S.gifts||[]).slice(),scars:(S.scars||[]).slice(),commission:S.commission,
+    wish:S.wish||0,
+    gifts:(S.gifts||[]).slice().concat(S.starSig&&an.dom&&an.dom.t<3&&!shattered?[{n:'Starlight Signature',e:SIG[S.forge][an.dom.e][0]+': '+SIG[S.forge][an.dom.e][1]}]:[]),scars:(S.scars||[]).slice(),commission:S.commission,
     mood:sentient&&an.dom?ESS[an.dom.e].mood:null,voice:voice,echoes:echoes,gen:gen,heir:S.heir?S.heir.name:null,patron:S.patron,omen:S.omen,adv:S.adv?S.advRolls:null,date:new Date().toISOString()};
   lg('AWAKENING: d20 '+nat+' → total '+total+' → '+tier.tier+(shattered?' (SHATTERED)':''),'my');
   render();
@@ -2184,7 +2194,7 @@ function echoHtml(x,ai,k){
   return'<div class="ech '+(x.done?'done':'lock')+'">'+ck+'<span class="eg" style="color:'+e.c+'">'+e.g+'</span><div><div class="et" style="color:'+(x.done?e.c:'var(--text)')+'">'+esc(x.n)+(x.done?' · awakened':' · dormant')+'</div><div class="rw">'+esc(scaleFx(x.r,x.st))+'</div><div class="tr"><b>Trial:</b> '+esc(x.t)+'</div></div></div>';
 }
 function scoreLine(D){
-  var p=[S.fp+' pts'];if(D.an.bonus)p.push('+'+D.an.bonus+' essence');if(D.bo.pts)p.push((D.bo.pts>0?'+':'')+D.bo.pts+' bonds');if(D.unspent)p.push('+'+D.unspent+' reagents');if(D.serene)p.push('+2 serene');if(D.patron==='none')p.push('+2 unbeholden');if(D.awb)p.push('+'+D.awb+' horseshoe');if(D.legend)p.push('+3 legend');if(D.extra)p.push('+5 volatile');if(D.surge)p.push((D.surge>0?'+':'')+D.surge+' surge');p.push('d20 '+D.nat+(D.adv?' (best of '+D.adv.join(', ')+')':''));
+  var p=[S.fp+' pts'];if(D.an.bonus)p.push('+'+D.an.bonus+' essence');if(D.bo.pts)p.push((D.bo.pts>0?'+':'')+D.bo.pts+' bonds');if(D.unspent)p.push('+'+D.unspent+' reagents');if(D.serene)p.push('+2 serene');if(D.patron==='none')p.push('+2 unbeholden');if(D.awb)p.push('+'+D.awb+' horseshoe');if(D.wish)p.push('+'+D.wish+' wish');if(D.legend)p.push('+3 legend');if(D.extra)p.push('+5 volatile');if(D.surge)p.push((D.surge>0?'+':'')+D.surge+' surge');p.push('d20 '+D.nat+(D.adv?' (best of '+D.adv.join(', ')+')':''));
   return p.join(' ')+' = '+D.total;
 }
 function toMd(){
@@ -2274,7 +2284,7 @@ function walletOf(n){REN.wallet=REN.wallet||{};var k=pkey(n);if(!k)return null;v
 function spend(n,sku){var w=walletOf(n);if(w&&(w.inv[sku]||0)>0){w.inv[sku]--;saveRen();return true}return false}
 function walletPush(){
   if(!NET.room||!NET.room.emit||!isDM())return;
-  players().forEach(function(p){var n=str(p.presence.name,32);if(!n)return;var w=walletOf(n);NET.room.emit('wallet',{to:n,coin:w.coin,inv:w.inv,v:Date.now()}).catch(function(){})});
+  players().forEach(function(p){var n=str(p.presence.name,32);if(!n)return;var w=walletOf(n);NET.room.emit('wallet',{to:n,coin:w.coin,shards:w.shards||0,inv:w.inv,v:Date.now()}).catch(function(){})});
 }
 function giveCoin(n,amt){
   n=str(n,32).trim();amt=Math.round(+amt)||0;if(!n||!amt){toast('Pick a player and an amount',true);return}
@@ -2294,6 +2304,7 @@ function insightFor(){
 // Apply a supply on the forge. who: a player's name, or 'DM'. Returns false if it could not be used.
 function applySupply(sku,arg,who){
   var m=mkt(sku);if(!m)return false;
+  if(sku==='stardust'&&who!=='DM'){var wd=walletOf(who);wd.shards=(wd.shards||0)+2;saveRen();lg(who+' gathers 2 Star Shards','my');splash('✧ Stardust','#c4b5fd',who);sfx('myth');walletPush();return true}
   if(sku==='stardust'){REN.shards=(REN.shards||0)+2;saveRen();lg(who+' brings 2 Star Shards','my');splash('✧ Stardust','#c4b5fd',who);sfx('myth');return true}
   if(sku==='trophy'){var t=TROPHIES[Math.floor(Math.random()*TROPHIES.length)];giveTrophy(t.id,1);lg(who+' brings back a trophy: '+t.n,'my');splash(t.n,'#fde68a',who+'\'s trophy hunt');sfx('myth');return true}
   if(S.done||S.si===0){toast(m.n+' needs a forging in progress',true);return false}
@@ -2323,6 +2334,28 @@ function applySupply(sku,arg,who){
   if(sku!=='insight')lg(who+' uses '+m.n+(arg?' ('+ESS[arg].n+')':''),'my');
   S.hist.push({s:'Supply',r:m.n+(arg?' ('+ESS[arg].n+')':'')+' from '+who,t:'my'});
   splash(m.i+' '+m.n,'#fde68a',who);sfx('chime');render();return true;
+}
+function applyStar(id,arg,who){
+  var u=starU(id);if(!u)return false;
+  if(S.done||S.si===0){toast(u.n+' needs a forging in progress',true);return false}
+  save();var undo=function(msg){S=JSON.parse(SH.pop());if(msg)toast(msg,true);return false};
+  if(id==='rewind'){var last=null;stages().forEach(function(st){var r=S.res[st.id];if(st.kind==='method'&&r&&OUT[r.outcome].bad)last=st});if(!last)return undo('No failed technique to rewind');
+    var r0=S.res[last.id],row=last.rows[S.picks[last.id]];S.fp+=OUT.basic.fp-r0.fp;r0.fp=OUT.basic.fp;r0.outcome='basic';r0.eff=row.out.basic;r0.star=1;S.hist.push({s:last.name+' — '+row.name,r:'Rewound by starlight: Basic Success: '+(row.out.basic||'-'),t:'go'})}
+  else if(id==='starEss'){if(!ESS[arg])return undo('Pick an essence');S.xess=S.xess||{};S.xess[arg]=(S.xess[arg]||0)+2}
+  else if(id==='starfall')S.starfall=1;
+  else if(id==='starBond')S.starBond=1;
+  else if(id==='starWard'){S.phoenix=1;S.noCurse=1}
+  else if(id==='starWish')S.wish=(S.wish||0)+5;
+  else if(id==='starSig')S.starSig=1;
+  else if(id==='starTier')S.starTier=1;
+  lg('✧ '+who+' spends Star Shards: '+u.n+(arg&&ESS[arg]?' ('+ESS[arg].n+')':''),'my');S.hist.push({s:'Star Altar',r:u.n+' ('+who+')',t:'my'});
+  splash(u.i+' '+u.n,'#c4b5fd',who+' · Star Altar');sparks(1.2,'#c4b5fd');sfx('myth');render();return true;
+}
+function dmStar(id){if((REN.shards||0)<starU(id).p){toast('Not enough Star Shards',true);return}var arg=id==='starEss'?(document.getElementById('dmStarEss')||{}).value:'';if(applyStar(id,arg,'DM')){REN.shards-=starU(id).p;saveRen()}openWorkshop()}
+function gotStar(r){
+  var u=starU(r.sku),w=walletOf(r.who);if(!u||!w||u.check)return;
+  if((w.shards||0)<u.p){lg(r.who+' tried '+u.n+' without enough Star Shards','bd');walletPush();return}
+  if(applyStar(u.id,r.arg,r.who)){w.shards-=u.p;saveRen()}walletPush();renderNet();
 }
 function gotBuy(r){
   var m=mkt(r.sku),w=walletOf(r.who);if(!m||!w)return;
@@ -2556,6 +2589,18 @@ var MARKET=[
  {id:'candle',n:'Omen Candle',i:'☾',p:5,when:'any',d:'Snuff the sky: the omen is read again.'},
  {id:'stardust',n:'Stardust Pouch',i:'✧',p:6,when:'now',d:'Two Star Shards for the forge.'}
 ];
+// ---- The Star Altar: rare uses for Star Shards ----------------------------
+var STARS=[
+ {id:'rewind',n:'Rewind',i:'↺',p:2,d:'The last failed technique of this forging becomes a Basic success.'},
+ {id:'starEss',n:'Star-touched',i:'✧',p:2,d:'+2 to an essence of your choice, any time during a forging.'},
+ {id:'starfall',n:'Starfall Strike',i:'☄',p:3,check:1,d:'On a called check: it lands as a Legendary, whatever the die says (a natural 20 stays a natural 20).'},
+ {id:'starBond',n:'Starbinding',i:'⚭',p:3,d:'Every dormant synergy in this forging wakes as Kindled (+1).'},
+ {id:'starWard',n:'Star Ward',i:'⛨',p:3,d:'This item can neither shatter nor wake cursed.'},
+ {id:'starWish',n:'Wish',i:'✶',p:4,d:'+5 to this forging\'s Awakening total.'},
+ {id:'starSig',n:'Starlight Signature',i:'✺',p:6,d:'The item gains the Signature power of its strongest essence, even below tier III.'},
+ {id:'starTier',n:'Ascension',i:'⇧',p:8,d:'The item awakens one tier higher (unless it shatters).'}
+];
+function starU(id){return STARS.find(function(x){return x.id===id})}
 var WHEN_LABEL={check:'On a called check',any:'During a forging',now:'Takes effect on purchase'};
 function mkt(id){return MARKET.find(function(m){return m.id===id})}
 var MG_ORDER=['hammer','bellows','quench','aim','runes','rivets','essence','polish'];
@@ -2803,7 +2848,7 @@ function num(v,a,b){v=Math.round(+v);return isFinite(v)?clamp(v,a,b):a}
 function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
-  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)?r.sku:'',arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,4).filter(function(x){var m=mkt(x);return m&&m.when==='check'}):[],label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use','star'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)||starU(r.sku)?r.sku:'',arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,5).filter(function(x){var m=mkt(x);return(m&&m.when==='check')||x==='starfall'}):[],label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
     total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),rb:num(r.rb,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,24)}):[],g:str(r.g,10),sc:num(r.sc,0,99),fl:!!r.fl,ap:['careful','standard','reckless'].indexOf(r.ap)>=0?r.ap:'',qs:!!r.qs,ch:ESS[r.ch]?r.ch:'',reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 async function netInit(){
@@ -2887,6 +2932,7 @@ function cancelAsk(){NET.req=null;render()}
 function dmGotRoll(r){
   if(r.kind==='buy'){gotBuy(r);return}
   if(r.kind==='use'){gotUse(r);return}
+  if(r.kind==='star'){gotStar(r);return}
   if(r.kind!=='vote'&&r.kind!=='item'&&r.kind!=='rhythm'&&r.die===20)sessRoll(r.who,r.label||'d20',r.nat,r.total);
   if(r.kind==='vote'){if(NET.req&&NET.req.kind==='vote'&&r.reqId===NET.req.id)gotVote(r);return}
   if(r.kind==='item'){lg('★ '+r.who+' forged '+r.label+' ('+r.tier+', score '+r.total+')','my');toast(r.who+' forged '+r.label);splash(r.tier,'#fbbf24',r.who+' forged an item');sparks(1,'#fbbf24');sfx('awaken',.7);renderNet();return}
@@ -2916,7 +2962,8 @@ function applyNet(){
   if(S.done||q.stage!==st.id){lg('That roll arrived after the forge moved on; not applied.','bd');render();return}
   splash(r.who,'#67e8f9',r.kind==='rhythm'?'Hammer Rhythm +'+r.bonus:'rolls '+r.nat+(r.mod&&q.kind==='check'?(r.mod>0?' +':' ')+r.mod:'')+(r.hits.length&&q.kind==='check'?' · '+(MINIGAMES[r.g]||MINIGAMES.hammer).n.toLowerCase()+' +'+r.rb:''));
   if(q.kind==='check'){if(S.res[st.id]){render();return}
-    var used=r.use.filter(function(u){return spend(r.who,u)});
+    if(r.use.indexOf('starfall')>=0){var ws=walletOf(r.who);if(ws&&(ws.shards||0)>=3){ws.shards-=3;saveRen();S.starfall=1;lg('✧ '+r.who+' calls down a Starfall Strike','my')}}
+    var used=r.use.filter(function(u){return u!=='starfall'&&spend(r.who,u)});
     if(used.indexOf('whet')>=0)S.nextMod=(S.nextMod||0)+2;if(used.indexOf('ward')>=0)S.ward1=1;
     if(used.indexOf('twin')>=0)lg(r.who+' rolled with a Twin Hammer (advantage)','au');
     if(used.length){lg(r.who+' used '+used.map(function(u){return mkt(u).n}).join(', '),'my');walletPush()}
@@ -2962,7 +3009,7 @@ function setAuto(v){NET.auto=v;try{localStorage.setItem('grandforge.auto',v?'on'
 function feedRows(n){
   if(!NET.feed.length)return'<div class="empty">No rolls yet.</div>';
   return NET.feed.slice(0,n).map(function(r){
-    if(r.kind==='buy'||r.kind==='use')return'';
+    if(r.kind==='buy'||r.kind==='use'||r.kind==='star')return'';
     if(false){var mm=mkt(r.sku);return'<div class="fr"><span class="tot">'+(mm?mm.i:'◈')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+(r.kind==='buy'?'bought':'used')+' '+esc(mm?mm.n:'a supply')+(r.arg?' ('+esc(ESS[r.arg].n)+')':'')+'</span></div></div>'}
     if(r.kind==='vote')return'<div class="fr"><span class="tot">⚑</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">voted on '+esc(r.label)+'</span></div></div>';
     if(r.kind==='item')return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">forged</span> <b>'+esc(r.label)+'</b><div class="dd2">'+esc(r.tier)+' · score '+r.total+'</div></div></div>';

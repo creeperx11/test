@@ -593,6 +593,18 @@ var MARKET=[
  {id:'candle',n:'Omen Candle',i:'☾',p:5,when:'any',d:'Snuff the sky: the omen is read again.'},
  {id:'stardust',n:'Stardust Pouch',i:'✧',p:6,when:'now',d:'Two Star Shards for the forge.'}
 ];
+// ---- The Star Altar: rare uses for Star Shards ----------------------------
+var STARS=[
+ {id:'rewind',n:'Rewind',i:'↺',p:2,d:'The last failed technique of this forging becomes a Basic success.'},
+ {id:'starEss',n:'Star-touched',i:'✧',p:2,d:'+2 to an essence of your choice, any time during a forging.'},
+ {id:'starfall',n:'Starfall Strike',i:'☄',p:3,check:1,d:'On a called check: it lands as a Legendary, whatever the die says (a natural 20 stays a natural 20).'},
+ {id:'starBond',n:'Starbinding',i:'⚭',p:3,d:'Every dormant synergy in this forging wakes as Kindled (+1).'},
+ {id:'starWard',n:'Star Ward',i:'⛨',p:3,d:'This item can neither shatter nor wake cursed.'},
+ {id:'starWish',n:'Wish',i:'✶',p:4,d:'+5 to this forging\'s Awakening total.'},
+ {id:'starSig',n:'Starlight Signature',i:'✺',p:6,d:'The item gains the Signature power of its strongest essence, even below tier III.'},
+ {id:'starTier',n:'Ascension',i:'⇧',p:8,d:'The item awakens one tier higher (unless it shatters).'}
+];
+function starU(id){return STARS.find(function(x){return x.id===id})}
 var WHEN_LABEL={check:'On a called check',any:'During a forging',now:'Takes effect on purchase'};
 function mkt(id){return MARKET.find(function(m){return m.id===id})}
 var MG_ORDER=['hammer','bellows','quench','aim','runes','rivets','essence','polish'];
@@ -785,13 +797,13 @@ function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
-  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)?r.sku:'',arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,4).filter(function(x){var m=mkt(x);return m&&m.when==='check'}):[],label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use','star'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)||starU(r.sku)?r.sku:'',arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,5).filter(function(x){var m=mkt(x);return(m&&m.when==='check')||x==='starfall'}):[],label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
     total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),rb:num(r.rb,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,24)}):[],g:str(r.g,10),sc:num(r.sc,0,99),fl:!!r.fl,ap:['careful','standard','reckless'].indexOf(r.ap)>=0?r.ap:'',qs:!!r.qs,ch:ESS[r.ch]?r.ch:'',reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 function feedRows(n){
   if(!NET.feed.length)return'<div class="empty">No rolls yet.</div>';
   return NET.feed.slice(0,n).map(function(r){
-    if(r.kind==='buy'||r.kind==='use')return'';
+    if(r.kind==='buy'||r.kind==='use'||r.kind==='star')return'';
     if(false){var mm=mkt(r.sku);return'<div class="fr"><span class="tot">'+(mm?mm.i:'◈')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+(r.kind==='buy'?'bought':'used')+' '+esc(mm?mm.n:'a supply')+(r.arg?' ('+esc(ESS[r.arg].n)+')':'')+'</span></div></div>'}
     if(r.kind==='vote')return'<div class="fr"><span class="tot">⚑</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">voted on '+esc(r.label)+'</span></div></div>';
     if(r.kind==='item')return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">forged</span> <b>'+esc(r.label)+'</b><div class="dd2">'+esc(r.tier)+' · score '+r.total+'</div></div></div>';
@@ -1228,16 +1240,18 @@ function itemsHtml(){
 }
 // The player's purse and supplies, as the forge's ledger reports them.
 var WAL={coin:0,inv:{},v:0},INS=null;try{var w0=JSON.parse(localStorage.getItem('grandforge.wallet')||'null');if(w0&&sameName(w0.to,PL.name))WAL=w0}catch(e){}
-function gotWallet(msg){var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name))return;var v=num(o.v,0,9e15);if(v<WAL.v)return;var inv={};MARKET.forEach(function(m){var n=o.inv&&num(o.inv[m.id],0,99);if(n)inv[m.id]=n});var before=WAL.coin;WAL={to:str(o.to,32),coin:num(o.coin,0,99999),inv:inv,v:v};try{localStorage.setItem('grandforge.wallet',JSON.stringify(WAL))}catch(e){}if(WAL.coin>before&&before!==undefined&&WAL.v){sfx('chime')}plRender()}
+function gotWallet(msg){var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name))return;var v=num(o.v,0,9e15);if(v<WAL.v)return;var inv={};MARKET.forEach(function(m){var n=o.inv&&num(o.inv[m.id],0,99);if(n)inv[m.id]=n});var before=WAL.coin;var sh0=WAL.shards||0;WAL={to:str(o.to,32),coin:num(o.coin,0,99999),shards:num(o.shards,0,999),inv:inv,v:v};if(WAL.shards>sh0&&sh0!==undefined)setTimeout(function(){splash('✧ Star Shard','#c4b5fd','+'+(WAL.shards-sh0))},0);try{localStorage.setItem('grandforge.wallet',JSON.stringify(WAL))}catch(e){}if(WAL.coin>before&&before!==undefined&&WAL.v){sfx('chime')}plRender()}
 function gotInsight(msg){var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name))return;INS={stage:str(o.stage,40),list:(Array.isArray(o.list)?o.list.slice(0,3):[]).map(function(x){return[str(x&&x[0],60),str(x&&x[1],200)]})};splash('✦ Insight','#c4b5fd',INS.stage);sfx('myth');plRender()}
 function plBuy(id){var m=mkt(id);if(!m||WAL.coin<m.p||!dmPeer())return;plSend({kind:'buy',sku:id,label:'bought '+m.n,die:2,res:[],nat:0,mod:0,total:0});toast('Buying '+m.n+'…')}
 function plUseSupply(id){var m=mkt(id);if(!m||!(WAL.inv[id]>0)||!dmPeer())return;var arg=id==='vial'?(document.getElementById('pVial')||{}).value||'':'';plSend({kind:'use',sku:id,arg:arg,label:'used '+m.n,die:2,res:[],nat:0,mod:0,total:0});toast('Using '+m.n+'…')}
+function plStar(id){var u=starU(id);if(!u||(WAL.shards||0)<u.p||!dmPeer())return;var arg=id==='starEss'?(document.getElementById('pStarEss')||{}).value||'':'';plSend({kind:'star',sku:id,arg:arg,label:u.n,die:2,res:[],nat:0,mod:0,total:0});toast('Calling on the stars: '+u.n+'…')}
 function shopHtml(){
   var live=!!dmPeer(),h='<h3 style="display:flex;justify-content:space-between;align-items:center">Workshop <span style="font-family:ui-monospace,monospace;color:#fbbf24;font-size:1rem">'+WAL.coin+' coin</span></h3>';
   h+='<div class="hint">Buy supplies for the forge with coin the DM gives you. Check supplies are offered when the forge calls on you; the others you use here.'+(live?'':' Connect to the forge to buy or use them.')+'</div>';
   var own=MARKET.filter(function(m){return WAL.inv[m.id]>0});
   if(own.length){h+='<div class="fl">Your supplies</div><div class="mkt">'+own.map(function(m){return'<div><b>'+m.i+' '+esc(m.n)+' ×'+WAL.inv[m.id]+'</b><small>'+esc(m.d)+'</small>'+(m.when==='any'?(m.id==='vial'?'<select id="pVial">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'<button class="b sm" '+(live?'':'disabled')+' onclick="plUseSupply(\''+m.id+'\')">Use now</button>':'<small style="color:#a5f3fc">Offered on your next called check</small>')+'</div>'}).join('')+'</div>'}
   if(INS)h+='<div class="fl" style="color:#c4b5fd">✦ Insight: '+esc(INS.stage)+'</div><ul class="myl">'+INS.list.map(function(x){return'<li><b>'+esc(x[0])+'.</b> '+esc(x[1])+'</li>'}).join('')+'</ul>';
+  h+='<details'+((WAL.shards||0)?' open':'')+'><summary class="fl" style="cursor:pointer;color:#c4b5fd">✧ The Star Altar · '+(WAL.shards||0)+' Star Shard'+((WAL.shards||0)===1?'':'s')+'</summary><div class="hint" style="margin:6px 0">Rare and strong. You earn a shard when you roll a natural 1 on a called check; a Stardust Pouch gives two.</div><div class="mkt">'+STARS.map(function(u){return'<div style="border-color:rgba(167,139,250,.35)"><b style="color:#ddd6fe">'+u.i+' '+esc(u.n)+'</b><small>'+esc(u.d)+'</small>'+(u.check?'<small style="color:#a5f3fc">Offered on your next called check</small>':(u.id==='starEss'?'<select id="pStarEss">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'<button class="b sm" style="border-color:#a78bfa;color:#ddd6fe" '+(live&&(WAL.shards||0)>=u.p?'':'disabled')+' onclick="plStar(\''+u.id+'\')">Use · '+u.p+' ✧</button>')+'</div>'}).join('')+'</div></details>';
   h+='<details'+(own.length?'':' open')+'><summary class="fl" style="cursor:pointer">The market ('+MARKET.length+' supplies)</summary>'+['check','any','now'].map(function(w){return'<div class="fl" style="margin-top:8px;color:#a5f3fc">'+WHEN_LABEL[w]+'</div><div class="mkt">'+MARKET.filter(function(m){return m.when===w}).map(function(m){return'<div><b>'+m.i+' '+esc(m.n)+'</b><small>'+esc(m.d)+'</small><button class="b sm" '+(live&&WAL.coin>=m.p?'':'disabled')+' onclick="plBuy(\''+m.id+'\')">Buy · '+m.p+' coin</button></div>'}).join('')+'</div>'}).join('')+'</details>';
   return h;
 }
@@ -1297,7 +1311,7 @@ function plAnswer(){
     plRender();return;
   }
   var die=kind==='event'?10:20,mod=kind==='check'?num((document.getElementById('cMod')||{}).value,-50,50):0,adv=(kind==='awaken'||kind==='check')&&!!q.adv;
-  var cs0=kind==='check'&&PL.choice[id]||{},uses=kind==='check'?Object.keys(cs0.use||{}).filter(function(k){return cs0.use[k]&&WAL.inv[k]>0}):[];
+  var cs0=kind==='check'&&PL.choice[id]||{},uses=kind==='check'?Object.keys(cs0.use||{}).filter(function(k){return cs0.use[k]&&(WAL.inv[k]>0||(k==='starfall'&&(WAL.shards||0)>=3))}):[];
   if(uses.indexOf('incense')>=0&&!(PL.hammer[id]&&PL.hammer[id].inc))uses=uses.filter(function(u){return u!=='incense'});
   if(uses.indexOf('twin')>=0)adv=true;
   showDice(die,function(first){
@@ -1365,8 +1379,8 @@ function plRender(){
       var qid=str(q.id,24),cs=PL.choice[qid]||(PL.choice[qid]={ap:'standard',qs:false,ch:''}),apx=q.apx&&typeof q.apx==='object'?q.apx:{},cat=num(q.cat,0,9),chs=Array.isArray(q.chs)?q.chs.filter(function(e){return ESS[e]}).slice(0,3):[];
       function apd(k){var v=Array.isArray(apx[k])?apx[k]:[k==='careful'?-2:2,k==='careful'?-1:2];return(num(v[0],-9,9)>=0?'+':'')+num(v[0],-9,9)+' to the roll, '+(num(v[1],-9,9)>=0?'+':'')+num(v[1],-9,9)+' Instability'}
       ch+='<div class="fl" style="margin-top:4px">Your approach</div><div class="seg">'+['careful','standard','reckless'].map(function(k){return'<button class="'+(cs.ap===k?'on '+k[0]:'')+'" onclick="plChoose(\'ap\',\''+k+'\')">'+k.charAt(0).toUpperCase()+k.slice(1)+'</button>'}).join('')+'</div><div class="sub" style="margin:0 0 8px;font-size:.82rem">'+(cs.ap==='standard'?'No modifiers.':esc(apd(cs.ap))+(cs.ap==='careful'?'. A natural 1 counts as a plain failure.':'.'))+'</div>';
-      var chk=MARKET.filter(function(m){return m.when==='check'&&WAL.inv[m.id]>0});cs.use=cs.use||{};
-      if(chk.length)ch+='<div class="fl">Your supplies</div>'+chk.map(function(m){return'<label class="tg" style="font-size:.85rem;min-height:40px"><input type="checkbox" '+(cs.use[m.id]?'checked':'')+' onchange="plUse(\''+m.id+'\',this.checked)"> '+m.i+' '+esc(m.n)+' ('+WAL.inv[m.id]+'): '+esc(m.d.replace(/^On a check: /,''))+'</label>'}).join('');
+      var chk=MARKET.filter(function(m){return m.when==='check'&&WAL.inv[m.id]>0});if((WAL.shards||0)>=3)chk=chk.concat([{id:'starfall',n:'Starfall Strike (3 Star Shards)',i:'☄',d:starU('starfall').d}]);cs.use=cs.use||{};
+      if(chk.length)ch+='<div class="fl">Your supplies</div>'+chk.map(function(m){return'<label class="tg" style="font-size:.85rem;min-height:40px"><input type="checkbox" '+(cs.use[m.id]?'checked':'')+' onchange="plUse(\''+m.id+'\',this.checked)"> '+m.i+' '+esc(m.n)+' ('+(m.id==='starfall'?(WAL.shards||0)+' ✧':WAL.inv[m.id])+'): '+esc(m.d.replace(/^On a check: /,''))+'</label>'}).join('');
       if(cat>0)ch+='<label class="tg" style="font-size:.85rem;min-height:40px"><input type="checkbox" '+(cs.qs?'checked':'')+' onchange="plChoose(\'qs\',this.checked)"> Spend a Quicksilver from the forge: +3 to this roll ('+cat+' reagent'+(cat>1?'s':'')+' left)</label>';
       if(chs.length>1)ch+='<div class="fl">Channel the essence</div><div class="seg"><button class="'+(!cs.ch?'on s':'')+'" onclick="plChoose(\'ch\',\'\')">Balanced</button>'+chs.map(function(e){return'<button class="'+(cs.ch===e?'on':'')+'" style="'+(cs.ch===e?'color:'+ESS[e].c:'')+'" onclick="plChoose(\'ch\',\''+e+'\')">'+ESS[e].g+' '+ESS[e].n+'</button>'}).join('')+'</div><div class="sub" style="margin:0 0 8px;font-size:.82rem">'+(cs.ch?'All of it pours into '+ESS[cs.ch].n+' (+1 extra); the other essence gets nothing.':'Every essence of this technique gains the full amount.')+'</div>';
       ch+='<div class="callrow"><div><div class="fl">Your modifier</div><input type="number" id="cMod" value="'+(PL.cmod!=null?PL.cmod:PL.mod)+'" oninput="PL.cmod=this.value"></div><button class="b '+(hm?'pr':'')+'" onclick="plAnswer()">'+(hm?'Roll the d20'+(q.adv?' (advantage)':''):'Skip it and roll')+'</button></div>';

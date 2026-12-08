@@ -124,6 +124,29 @@ Libraries bundled into the pages, both MIT licensed:
 
 The MQTT client is a few dozen lines written for this project.
 
+## Star Shards and the Star Altar
+
+Star Shards are the rare currency. Players now have their own, and both sides spend them at the **Star Altar**.
+
+**Earning shards:**
+- **Players:** a natural 1 on a check the DM called gives the shard to that player; a Stardust Pouch they buy gives them two; the DM can grant shards in ⚿ DM tools.
+- **The forge:** the DM's own natural 1s and shattered items still feed the forge.
+
+**The Star Altar** (on the player page, and in the DM's Workshop):
+
+| Shards | Use | Effect |
+|---|---|---|
+| 2 | Rewind | the last failed technique becomes a Basic success |
+| 2 | Star-touched | +2 to an essence, any time |
+| 3 | Starfall Strike | a check lands as a Legendary (players tick it on the call card) |
+| 3 | Starbinding | dormant synergies wake as Kindled |
+| 3 | Star Ward | the item can neither shatter nor wake cursed |
+| 4 | Wish | +5 to the Awakening |
+| 6 | Starlight Signature | the item gains its strongest essence's Signature, even below tier III |
+| 8 | Ascension | the item awakens one tier higher |
+
+**In the Armory**, forge shards can grant an item +10 xp (3) or wake a dormant Echo without its trial (4). The material-step uses (+2 essence for 2, +1 reagent for 1) and mending a Scar (2) remain.
+
 ## DM tools
 
 The **⚿ DM tools** button in the forge's top bar opens a panel locked by the DM's code. The pages keep only a SHA-256 fingerprint of the code, never the code itself. Once unlocked for the browser session, it lets the DM:
