@@ -2195,6 +2195,7 @@ function showResult(){
   var cmR=COMMISSIONS.find(function(c){return c.id===D.commission});if(cmR)h+='<div class="stl" style="color:#fde68a">✒ Commission</div>'+ei(D.cmDone?'e-s':'e-x',{t:cmR.n,eff:(D.cmDone?'Fulfilled: +'+cmR.r+' renown. ':'Not met. ')+cmR.want,src:cmR.who,pb:D.cmDone?'PAID':'UNPAID'},0);
   if(D.quirk)h+='<div class="stl" style="color:#fb923c">☢ Volatile Quirk</div>'+ei('e-r',{eff:SCB(D.quirk),src:'Instability '+D.instFinal,pb:'QUIRK'},0);
   h+='</div><div class="ir"><div class="stl" style="color:var(--muted)">Forge Record</div><ul class="hl">'+S.hist.map(function(x){return'<li><span class="hs">'+esc(x.s)+'</span><span class="'+(x.t==='go'?'cb':x.t==='bd'?'cf':x.t==='my'?'cm':'')+'">'+esc(x.r)+'</span></li>'}).join('')+'</ul>';
+  h+=giveRowHtml();
   h+='<div class="acts"><button class="b" onclick="openCard()">Item card picture</button><button class="b" onclick="copyMd()">Copy stat block</button><button class="b" onclick="saveArmory()">Save to Armory</button><button class="b" onclick="closeO(\'resO\')">Close</button><button class="b pr" onclick="newForge()">Forge Again</button></div></div></div>';
   var m=document.getElementById('resM');m.innerHTML=h;m.style.borderColor=ts.b;m.style.boxShadow='0 0 80px '+ts.b+'55';
   document.getElementById('resO').classList.add('vi');
@@ -2387,6 +2388,41 @@ function gotUse(r){
 // The DM's own supplies, bought with the forge's coin in the Workshop.
 function dmBuy(id){var m=mkt(id);if(!m||(REN.coin||0)<m.p)return;REN.coin-=m.p;REN.dmInv=REN.dmInv||{};if(m.when==='now')applySupply(id,'','DM');else REN.dmInv[id]=(REN.dmInv[id]||0)+1;saveRen();renderCoin();openWorkshop()}
 function dmUse(id,arg){REN.dmInv=REN.dmInv||{};if(!(REN.dmInv[id]>0))return;if(id==='vial'&&!arg){arg=document.getElementById('dmVial').value}if(applySupply(id,arg,'DM')){REN.dmInv[id]--;saveRen()}openWorkshop()}
+// Handing the finished item over, right from the result screen.
+function tableNames(){var out=[],seen={};var add=function(n){n=str(n,32).trim();if(n&&!seen[n.toLowerCase()]){seen[n.toLowerCase()]=1;out.push(n)}};
+  var r=S&&S.rollers||{};Object.keys(r).sort(function(a,b){return r[b]-r[a]}).forEach(add);players().forEach(function(p){add(p.presence.name)});Object.keys(REN.wallet||{}).forEach(function(k){add(REN.wallet[k].name)});return out}
+function resOwner(){var D=S&&S.done;if(!D)return'';var x=armory().find(function(q){return q.date===D.date});return x?x.owner||'':''}
+function giveRowHtml(){
+  var cur=resOwner(),names=tableNames(),def=cur||names[0]||'';
+  return'<div class="gv" style="margin:14px 0 0;padding:10px 12px;border:1px solid rgba(251,191,36,.35);border-radius:10px;background:rgba(251,191,36,.05)"><div class="fl" style="margin:0 0 6px;color:var(--gold)">Give it to a player</div><div class="row" style="margin:0;flex-wrap:wrap"><input type="text" id="resOwn" list="resOwnL" maxlength="32" value="'+esc(def)+'" placeholder="Character name" style="flex:1;min-width:140px;text-align:left"><datalist id="resOwnL">'+names.map(function(n){return'<option value="'+esc(n)+'">'}).join('')+'</datalist><button class="b gd sm" id="resGiveB" style="flex:0 0 auto;width:auto" onclick="resGive()">'+(cur?'Given to '+esc(cur)+' · change':'Save and give')+'</button></div><div class="hint" style="margin:6px 0 0">It goes into their <b>Your items</b> card with everything it does, and they can ask you to reforge or temper it from there.'+(S.rollers&&names[0]&&!cur?' Suggested: '+esc(names[0])+', who rolled the most checks on it.':'')+'</div></div>';
+}
+function resGive(){
+  var n=str((document.getElementById('resOwn')||{}).value,32).trim();if(!n){toast('Type the character\'s name',true);return}
+  var D=S.done;if(!D)return;if(!armory().some(function(x){return x.date===D.date}))saveArmory();
+  var i=armory().findIndex(function(x){return x.date===D.date});if(i<0)return;armGive(i,n,true);
+  var b=document.getElementById('resGiveB');if(b)b.textContent='Given to '+n+' · change';
+}
+// Players asking for work on an item they hold.
+function gotAsk(r){
+  var ak=ASKS[r.sku];if(!ak)return;var a=armory(),i=a.findIndex(function(x){return String(x.date)===r.item});
+  if(i<0||!a[i].owner||a[i].owner.trim().toLowerCase()!==str(r.who,32).trim().toLowerCase())return;
+  NET.asks=NET.asks||[];if(NET.asks.some(function(q){return q.id===r.id}))return;
+  NET.asks=NET.asks.filter(function(q){return!(q.item===r.item&&q.sku===r.sku)});
+  NET.asks.push({id:r.id,who:r.who,sku:r.sku,item:r.item,name:a[i].name});
+  lg(ak.i+' '+r.who+' asks: '+ak.n+' ('+a[i].name+')','au');toast(r.who+' asks: '+ak.n);splash(ak.i+' '+ak.n,'#fde68a',r.who+' · '+a[i].name.split(',')[0]);sfx('chime');renderNet();
+}
+function asksHtml(){
+  if(!(NET.asks||[]).length)return'';
+  return'<div class="fl" style="margin-top:8px;color:var(--gold)">Requests</div>'+NET.asks.map(function(q){var ak=ASKS[q.sku];return'<div class="inc" style="margin:4px 0"><b>'+esc(q.who)+'</b> asks: '+ak.i+' '+ak.n+'<div style="font-size:.78rem;color:var(--muted)">'+esc(q.name)+'</div><div class="row" style="margin:6px 0 0"><button class="b gd sm" onclick="askDo(\''+q.id+'\')">Do it</button><button class="b sm" onclick="openArmory()">Armory</button><button class="b sm" onclick="askDrop(\''+q.id+'\')">Dismiss</button></div></div>'}).join('');
+}
+function askDrop(id){NET.asks=(NET.asks||[]).filter(function(q){return q.id!==id});renderNet()}
+function askDo(id){
+  var q=(NET.asks||[]).find(function(x){return x.id===id});if(!q)return;var a=armory(),i=a.findIndex(function(x){return String(x.date)===q.item});if(i<0){toast('That item is no longer in the Armory',true);askDrop(id);return}var x=a[i];
+  if(q.sku==='reforge'){askDrop(id);armReforge(i);return}
+  if(q.sku==='temper'){var from=x.st!=null?x.st:1,cost=4*(S.tier-from);if(S.tier<=from){toast('It already works at '+SCALE[from].n+'. Raise the campaign stage first.',true);return}if((REN.coin||0)<cost){toast('Tempering costs '+cost+' coin',true);return}askDrop(id);armTemper(i);return}
+  if(q.sku==='echo'){if(!(x.ech||[]).some(function(e){return!e.done})){toast('No dormant Echo',true);askDrop(id);return}if((REN.shards||0)<4){toast('Waking an Echo costs 4 Star Shards',true);return}askDrop(id);armStar(i,'echo');return}
+  if(q.sku==='lift'){if(!x.curse||x.curse.lifted){toast('Its curse is already lifted',true);askDrop(id);return}askDrop(id);armLift(i);return}
+}
 function itemsPush(){
   if(!NET.room||!NET.room.emit||!isDM())return;
   armory().forEach(function(x){if(x.owner)NET.room.emit('item',itemPayload(x)).catch(function(){})});
@@ -2396,7 +2432,7 @@ function armGive(i,name){
   if(old&&old!==name&&NET.room&&NET.room.emit)NET.room.emit('item',{id:String(x.date),to:'',removed:1,v:Date.now()}).catch(function(){});
   x.owner=name;try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}
   if(name){toast(x.name.split(',')[0]+' now belongs to '+name);sfx('chime')}
-  openArmory();
+  if(arguments[2])itemsPush();else openArmory();
 }
 function armOwnerHtml(x,i){
   var names=players().map(function(p){return str(p.presence.name,32)}).filter(Boolean);
@@ -2604,6 +2640,7 @@ var MARKET=[
  {id:'stardust',n:'Stardust Pouch',i:'✧',p:6,when:'now',d:'Two Star Shards for the forge.'}
 ];
 // ---- The Star Altar: rare uses for Star Shards ----------------------------
+var ASKS={reforge:{n:'Reforge it',i:'⚜',d:'Melt it into a new forging as an heirloom core: half its essences carry over and the lineage grows.'},temper:{n:'Temper it',i:'⚒',d:'Bring its powers up to the campaign stage the forge works at now (the forge pays coin).'},echo:{n:'Wake an Echo',i:'✧',d:'Ask the DM to spend Star Shards to wake a dormant Echo.'},lift:{n:'Lift the curse',i:'☩',d:'Tell the DM you have met the condition that lifts its curse.'}};
 var STARS=[
  {id:'rewind',n:'Rewind',i:'↺',p:2,d:'The last failed technique of this forging becomes a Basic success.'},
  {id:'starEss',n:'Star-touched',i:'✧',p:2,d:'+2 to an essence of your choice, any time during a forging.'},
@@ -2862,7 +2899,7 @@ function num(v,a,b){v=Math.round(+v);return isFinite(v)?clamp(v,a,b):a}
 function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
-  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use','star'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)||starU(r.sku)?r.sku:'',arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,5).filter(function(x){var m=mkt(x);return(m&&m.when==='check')||x==='starfall'}):[],label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use','star','ask'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)||starU(r.sku)||ASKS[r.sku]?r.sku:'',item:str(r.item,40),arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,5).filter(function(x){var m=mkt(x);return(m&&m.when==='check')||x==='starfall'}):[],label:str(r.label,r.kind==='item'?90:r.kind==='ask'?70:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
     total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),rb:num(r.rb,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,24)}):[],g:str(r.g,10),sc:num(r.sc,0,99),fl:!!r.fl,ap:['careful','standard','reckless'].indexOf(r.ap)>=0?r.ap:'',qs:!!r.qs,ch:ESS[r.ch]?r.ch:'',reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 async function netInit(){
@@ -2947,6 +2984,7 @@ function dmGotRoll(r){
   if(r.kind==='buy'){gotBuy(r);return}
   if(r.kind==='use'){gotUse(r);return}
   if(r.kind==='star'){gotStar(r);return}
+  if(r.kind==='ask'){gotAsk(r);return}
   if(r.kind!=='vote'&&r.kind!=='item'&&r.kind!=='rhythm'&&r.die===20)sessRoll(r.who,r.label||'d20',r.nat,r.total);
   if(r.kind==='vote'){if(NET.req&&NET.req.kind==='vote'&&r.reqId===NET.req.id)gotVote(r);return}
   if(r.kind==='item'){lg('★ '+r.who+' forged '+r.label+' ('+r.tier+', score '+r.total+')','my');toast(r.who+' forged '+r.label);splash(r.tier,'#fbbf24',r.who+' forged an item');sparks(1,'#fbbf24');sfx('awaken',.7);renderNet();return}
@@ -2958,6 +2996,7 @@ function dmGotRoll(r){
     render();return;
   }
   var q=NET.req,match=q&&r.reqId===q.id;
+  if(match&&r.who&&S&&!S.done){S.rollers=S.rollers||{};S.rollers[r.who]=(S.rollers[r.who]||0)+1}
   var txt=r.kind==='rhythm'?'Hammer Rhythm +'+r.bonus:(r.label||('d'+r.die))+': '+r.total;
   lg('⚄ '+r.who+' — '+txt+(r.res.length>1?' ['+r.res.join(', ')+']':''),'au');
   toast(r.who+': '+txt);
@@ -3025,6 +3064,7 @@ function feedRows(n){
   return NET.feed.slice(0,n).map(function(r){
     if(r.kind==='buy'||r.kind==='use'||r.kind==='star')return'';
     if(false){var mm=mkt(r.sku);return'<div class="fr"><span class="tot">'+(mm?mm.i:'◈')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+(r.kind==='buy'?'bought':'used')+' '+esc(mm?mm.n:'a supply')+(r.arg?' ('+esc(ESS[r.arg].n)+')':'')+'</span></div></div>'}
+    if(r.kind==='ask'){var ak=ASKS[r.sku];return'<div class="fr"><span class="tot" style="color:#fde68a">'+(ak?ak.i:'?')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">asks:</span> <b>'+esc(r.label)+'</b></div></div>'}
     if(r.kind==='vote')return'<div class="fr"><span class="tot">⚑</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">voted on '+esc(r.label)+'</span></div></div>';
     if(r.kind==='item')return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">forged</span> <b>'+esc(r.label)+'</b><div class="dd2">'+esc(r.tier)+' · score '+r.total+'</div></div></div>';
     var c=r.die===20&&r.kind!=='rhythm'?(r.nat===20?' c20':r.nat===1?' c1':''):'';
@@ -3056,6 +3096,7 @@ function renderNet(){
   if(!ps.length)h+='<div class="hint" style="margin:8px 0 0">Purses: give coin to players from ⚿ DM tools, even when they are not connected.</div>';
   if(ps.length){var opt=ps.map(function(p){var n=str(p.presence.name,32);return n?'<option value="'+esc(n)+'">'+esc(n)+' · '+walletOf(n).coin+'¢</option>':''}).join('');
     h+='<div class="fl" style="margin-top:8px">Purses</div><div class="row" style="margin:0 0 6px"><select id="gcTo" style="flex:1">'+opt+'</select><input type="number" id="gcN" value="5" style="flex:0 0 64px;font-size:.85rem;padding:6px"><button class="b sm" style="flex:0 0 auto;width:auto" onclick="giveCoin(document.getElementById(\'gcTo\').value,document.getElementById(\'gcN\').value)">Give coin</button></div><div class="hint" style="margin:0 0 6px">A negative amount takes coin back. Players spend coin in their own Workshop.</div>'}
+  h+=asksHtml();
   h+='<div class="feed">'+feedRows(10)+'</div>'+encHtml();
   h+='<div class="row" style="margin:10px 0 0"><button class="b sm" style="border-color:#22d3ee;color:#a5f3fc" onclick="openInvite()">Link players: link, QR code and steps</button></div>';
   document.getElementById('netP').innerHTML=h;

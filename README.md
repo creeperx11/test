@@ -212,6 +212,12 @@ The **⚿ DM tools** button in the forge's top bar opens a panel locked by the D
 - **Stat blocks stay current.** Copying or viewing an Armory item includes its current powers, level and grown powers, so tempering up is reflected.
 - **Tests** live in `tests/`; see `tests/README.md`.
 
+**Handing an item over:** when an item is finished, the result screen has a **Give it to a player** box. It suggests the player who rolled the most checks on it; **Save and give** saves it to the Armory and sends it to that player at once. You can still change the owner later under "Wielded by" in the Armory.
+
+**The player's inventory:** the **Your items** card sits at the top of the player page, even when it's empty, and lists every item they hold with what it does.
+
+**Requests:** under each item, players can ask the forge to ⚜ reforge it, ⚒ temper it, ✧ wake an Echo or ☩ lift its curse. Requests show up in the DM's Table card under **Requests**, with **Do it**, **Armory** and **Dismiss**. Only the item's owner can ask. Tempering needs the campaign stage to be above the item's, and enough coin.
+
 ## Fifth pass: patrons, campaign DCs and a forge for every player
 
 - **Eleven patrons.** Six new spirits join the five:
