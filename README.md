@@ -142,6 +142,25 @@ The MQTT client is a few dozen lines written for this project.
   | ⚗ Essence Vial | 6 | any time | +1 to an essence of your choice |
   | ★ Trophy Hunt | 15 | on purchase | a random trophy material for the vault |
 
+  Twelve more, each doing something different:
+
+  | Supply | Coin | When | Effect |
+  |---|---|---|---|
+  | ⚒ Twin Hammer | 6 | on a check | roll with advantage |
+  | ☁ Focus Incense | 3 | on a check | the minigame is one difficulty easier (tick it before playing) |
+  | ♩ Tempo Drum | 4 | any time | momentum jumps to Hot Streak |
+  | ⌖ Lodestone | 4 | any time | +3 to the next event roll |
+  | ≋ Tempering Oil | 5 | any time | the next failed technique costs no points and adds less Instability |
+  | ¤ Forge-hand's Wage | 4 | any time | the next forge hand helps at +5 and cannot fumble |
+  | ☠ Sabotage Oil | 5 | any time | the rival loses 3 points |
+  | ∩ Lucky Horseshoe | 7 | any time | +2 to the Awakening total |
+  | ♆ Phoenix Ash | 9 | any time | the item cannot shatter |
+  | ♫ Echo Bell | 8 | any time | one more Echo at the Awakening |
+  | ☾ Omen Candle | 5 | any time | read a new omen |
+  | ✧ Stardust Pouch | 6 | on purchase | two Star Shards for the forge |
+
+  Supplies that need something (a hired hand, a rival, a forging in progress) are refused and kept if it is missing. The market is sorted by when each supply is used.
+
   Check supplies appear as tick boxes on the player's call card; the others have a **Use now** button.
 - **The DM's Market.** The DM can buy and use the same supplies for their own forging from the Workshop, with the forge's coin.
 
