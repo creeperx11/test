@@ -142,6 +142,11 @@ The MQTT client is a few dozen lines written for this project.
   - They rise more slowly than characters improve, so smiths get better at the forge as they level. With a typical bonus, an average technique fails about a third of the time for a new character and about a fifth at Mythic.
   - A **Checks** setting in the top bar (Gentle −2, Standard, Tough +2) tunes every check for your table.
   - The Codex **DC lists** tab shows every technique's DC at every stage, plus the odds for an average technique.
+- **Power by stage.** As checks get harder, items get stronger. Every power on an item scales with the stage it was forged at: enchantments, essence powers, Signatures, Fusions, Paradoxes, synergy bonds, Gifts and Echoes. Drawbacks and risks do not.
+  - **Dice step up:** Journeyman one step (d4 → d6), Master two, Mythic three (past d12, an extra die).
+  - **Flat bonuses rise:** +1 at Veteran and Master, +2 at Mythic.
+  - **Save DCs rise:** +1 to +4.
+  - **Temper up:** an older item can be raised to the current stage from the Armory, for 4 coin per stage plus a Hammer Rhythm of +1 or better. It is worth keeping a favourite weapon.
 - **Only the DM forges.** Players have the player page alone; the forge is the DM's. On a website, the front page opens the player page, and the DM opens `GrandForge.html` directly.
 - **Smith Renown.** Every forging earns renown, climbing from Apprentice to Legend of the Anvil, and 20 achievements unlock along the way (Touched by Fate, Paradox Walker, Four Fires and more). Renown is kept per browser, for the DM and for each player.
 
