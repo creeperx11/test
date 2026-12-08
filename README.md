@@ -124,6 +124,15 @@ Libraries bundled into the pages, both MIT licensed:
 
 The MQTT client is a few dozen lines written for this project.
 
+## DM tools
+
+The **⚿ DM tools** button in the forge's top bar opens a panel locked by the DM's code. The pages keep only a SHA-256 fingerprint of the code, never the code itself. Once unlocked for the browser session, it lets the DM:
+- set the forge's renown, coin and Star Shards;
+- add to, take from or set any player's purse;
+- give coin to a player who is not connected (they see it when they join).
+
+**Lock** ends it early. Players never get this panel: it is not in Player.html.
+
 ## Purses and the Workshop on both sides
 
 - **Purses.** Each player has a coin purse kept in the DM forge's ledger. The DM gives coin (or takes it back with a negative amount) from the **Purses** row in the Table card. The forge's own coin still comes from forging.

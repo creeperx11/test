@@ -150,7 +150,7 @@ td.nm{font-weight:800;white-space:nowrap}
 /* modals */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.84);backdrop-filter:blur(7px);z-index:100;display:none;justify-content:center;align-items:center;padding:16px}
 .ov.vi{display:flex}
-#cdxO,#armO,#renO,#invO,#wsO,#rcO,#cardO{z-index:110}#xrO{z-index:105}#askO,#cpO{z-index:120}
+#cdxO,#armO,#renO,#invO,#wsO,#rcO,#cardO,#dmtO{z-index:110}#xrO{z-index:105}#askO,#cpO{z-index:120}
 .mo{background:#0f0f12;width:100%;max-width:1000px;max-height:94vh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--bdr);animation:cr .6s cubic-bezier(.16,1,.3,1)}
 @keyframes cr{from{transform:translateY(40px) scale(.95);opacity:0}to{transform:none;opacity:1}}
 .mh{padding:14px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px}
@@ -469,6 +469,7 @@ td.nm{font-weight:800;white-space:nowrap}
     <button class="nb" id="sndB" onclick="toggleSound()" title="Sound"></button>
     <button class="nb renb" id="renB" onclick="openRenown()" title="Your smith rank and achievements">Renown<b id="renN"></b></button>
     <button class="nb invb" id="invBtn" onclick="openInvite()" title="Link your players to this forge">Players<b id="invN">0</b></button>
+    <button class="nb" onclick="openDmTools()" title="Edit renown, coin and purses (needs your DM code)">⚿ DM tools</button>
     <button class="nb" onclick="openWorkshop()" title="Spend coin on forge upgrades">Workshop <span class="coin" id="coinN"></span></button>
     <button class="nb" onclick="openRecap()" title="What happened this session">Recap</button>
     <button class="nb" onclick="openCodex()">Codex</button>
@@ -503,6 +504,7 @@ td.nm{font-weight:800;white-space:nowrap}
 </main>
 
 <div class="ov" id="xrO"><div class="xr" id="xrB"></div></div>
+<div class="ov" id="dmtO"><div class="mo" style="max-width:720px"><div class="mh"><h3>DM tools</h3><button class="mx" onclick="closeO('dmtO')">Close</button></div><div class="mb" id="dmtB"></div></div></div>
 <div class="ov" id="wsO"><div class="mo" style="max-width:900px"><div class="mh"><h3>The Workshop</h3><button class="mx" onclick="closeO('wsO')">Close</button></div><div class="mb" id="wsB"></div></div></div>
 <div class="ov" id="rcO"><div class="mo" style="max-width:760px"><div class="mh"><h3>Session recap</h3><button class="mx" onclick="closeO('rcO')">Close</button></div><div class="mb" id="rcB"></div></div></div>
 <div class="ov" id="cardO"><div class="mo" style="max-width:720px"><div class="mh"><h3>Item card</h3><button class="mx" onclick="closeO('cardO')">Close</button></div><div class="mb" id="cardB" style="text-align:center"></div></div></div>
@@ -1491,6 +1493,58 @@ function upMg(g){return UPGRADES.some(function(u){return u.mg===g&&hasUp(u.id)})
 function addCoin(n,why){if(!n)return;REN.coin=(REN.coin||0)+n;saveRen();lg('+'+n+' coin: '+why,'au');renderCoin()}
 function renderCoin(){var e=document.getElementById('coinN');if(e)e.textContent=(REN.coin||0)+'¢'}
 function buyUp(id){var u=UPGRADES.find(function(x){return x.id===id});if(!u||hasUp(id)||(REN.coin||0)<u.cost)return;REN.coin-=u.cost;REN.up=REN.up||{};REN.up[id]=1;saveRen();unlock('upgrade');splash(u.n,'#fbbf24','Workshop upgrade');sfx('myth');renderCoin();openWorkshop()}
+// ---- DM tools, behind the DM's code ---------------------------------------
+// Only a SHA-256 fingerprint of the code is kept here, never the code itself.
+var DM_KEY='a114f1d4917a4e833c2e314bf9f3f52f6d71f7aa0ae97ec8b0490738673cb216';
+function sha256hex(str){
+  function R(n,x){return(x>>>n)|(x<<(32-n))}
+  var K=[],H=[],i,j,isP=function(n){for(var f=2;f*f<=n;f++)if(n%f===0)return false;return true},n=2,c=0;
+  while(c<64){if(isP(n)){if(c<8)H[c]=(Math.pow(n,1/2)*4294967296)|0;K[c]=(Math.pow(n,1/3)*4294967296)|0;c++}n++}
+  var b=unescape(encodeURIComponent(str)),w=[],l=b.length*8;for(i=0;i<b.length;i++)w[i>>2]|=b.charCodeAt(i)<<((3-i)%4*8);
+  w[l>>5]|=0x80<<(24-l%32);w[((l+64>>9)<<4)+15]=l;
+  for(j=0;j<w.length;j+=16){var a=H.slice(0),W=[];for(i=0;i<64;i++){if(i<16)W[i]=w[j+i]|0;else{var s0=R(7,W[i-15])^R(18,W[i-15])^(W[i-15]>>>3),s1=R(17,W[i-2])^R(19,W[i-2])^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0}
+    var t1=(a[7]+(R(6,a[4])^R(11,a[4])^R(25,a[4]))+((a[4]&a[5])^(~a[4]&a[6]))+K[i]+W[i])|0,t2=((R(2,a[0])^R(13,a[0])^R(22,a[0]))+((a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2])))|0;a=[(t1+t2)|0].concat(a);a[4]=(a[4]+t1)|0;a.length=8}
+    for(i=0;i<8;i++)H[i]=(H[i]+a[i])|0}
+  return H.map(function(h){return('00000000'+(h>>>0).toString(16)).slice(-8)}).join('');
+}
+var DM_OK=false;try{DM_OK=sessionStorage.getItem('grandforge.dmok')===DM_KEY}catch(e){}
+function dmUnlock(){var v=(document.getElementById('dmCode').value||'').trim();if(sha256hex('dndforge-dm:'+v)===DM_KEY){DM_OK=true;try{sessionStorage.setItem('grandforge.dmok',DM_KEY)}catch(e){}sfx('chime');openDmTools()}else{toast('That is not the DM code',true);sfx('fail')}}
+function dmLock(){DM_OK=false;try{sessionStorage.removeItem('grandforge.dmok')}catch(e){}openDmTools()}
+function dmSet(field){
+  if(!DM_OK)return;var v=Math.round(+document.getElementById('dm_'+field).value);if(!isFinite(v)||v<0){toast('Enter a number of 0 or more',true);return}
+  var before=rankOf(REN.xp);
+  if(field==='xp')REN.xp=v;else if(field==='coin')REN.coin=v;else if(field==='shards')REN.shards=v;
+  saveRen();renderCoin();renderRenB();lg('DM tools: '+field+' set to '+v,'au');toast('Saved');if(field==='xp'&&rankOf(REN.xp)!==before)toast('Rank is now '+RANKS[rankOf(REN.xp)][1]);openDmTools();
+}
+function dmPurse(k,mode){
+  if(!DM_OK)return;var el=document.getElementById('pv_'+k),v=Math.round(+el.value);if(!isFinite(v)){toast('Enter a number',true);return}
+  REN.wallet=REN.wallet||{};var w=REN.wallet[k];if(!w)return;var name=w.name||k;
+  if(mode==='set')w.coin=Math.max(0,v);else w.coin=Math.max(0,(+w.coin||0)+v);
+  saveRen();lg('DM tools: '+name+'\'s purse is now '+w.coin+' coin','au');sessEvent(name+'\'s purse set to '+w.coin+' coin');walletPush();renderNet();openDmTools();
+}
+function dmAddPurse(){
+  if(!DM_OK)return;var n=str(document.getElementById('dm_newName').value,32).trim(),v=Math.max(0,Math.round(+document.getElementById('dm_newCoin').value)||0);if(!n){toast('Type the character\'s name',true);return}
+  var w=walletOf(n);w.name=n;w.coin+=v;saveRen();lg('DM tools: gave '+v+' coin to '+n,'au');walletPush();renderNet();openDmTools();
+}
+function openDmTools(){
+  var h='';
+  if(!DM_OK){
+    h='<p class="hint">Enter your DM code to edit renown, coin, Star Shards and players\' purses.</p><div class="row"><input type="password" id="dmCode" autocomplete="off" placeholder="DM code" style="text-align:left;font-size:16px" onkeydown="if(event.key===\'Enter\')dmUnlock()"><button class="b pr" style="flex:0 0 120px" onclick="dmUnlock()">Unlock</button></div>';
+  }else{
+    var k=rankOf(REN.xp);
+    h+='<div class="pl" style="margin-bottom:10px"><span style="color:#34d399">Unlocked for this browser session</span><button class="nb" onclick="dmLock()">Lock</button></div>';
+    h+='<div class="fl">The forge</div><table><tbody>'+
+      [['xp','Renown',REN.xp,RANKS[k][2]+' '+RANKS[k][1]],['coin','Coin',REN.coin||0,'spent in the Workshop'],['shards','Star Shards',REN.shards||0,'spent at the material step']].map(function(r){return'<tr><td class="nm">'+r[1]+'</td><td style="color:var(--muted)">'+esc(String(r[3]))+'</td><td style="width:240px"><div class="row" style="margin:0"><input type="number" id="dm_'+r[0]+'" min="0" value="'+r[2]+'" style="font-size:.9rem;padding:6px"><button class="b sm" style="flex:0 0 70px" onclick="dmSet(\''+r[0]+'\')">Set</button></div></td></tr>'}).join('')+'</tbody></table>';
+    h+='<p class="hint" style="margin-top:6px">Ranks: '+RANKS.map(function(r){return r[1]+' '+r[0]}).join(' · ')+'.</p>';
+    REN.wallet=REN.wallet||{};players().forEach(function(p){var n=str(p.presence.name,32);if(n){var w=walletOf(n);if(!w.name)w.name=n}});
+    var keys=Object.keys(REN.wallet);
+    h+='<div class="fl" style="margin-top:14px">Players\' purses</div>';
+    h+=keys.length?'<table><tbody>'+keys.map(function(k2){var w=REN.wallet[k2];return'<tr><td class="nm">'+esc(w.name||k2)+'</td><td class="fmv" style="color:#fbbf24">'+(+w.coin||0)+'¢</td><td style="width:330px"><div class="row" style="margin:0"><input type="number" id="pv_'+esc(k2)+'" value="5" style="font-size:.9rem;padding:6px"><button class="b sm" style="flex:0 0 70px" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'add\')">Add</button><button class="b sm" style="flex:0 0 70px" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'set\')">Set to</button></div></td></tr>'}).join('')+'</tbody></table><p class="hint">Add takes a negative number to take coin back.</p>':'<div class="empty">No purses yet.</div>';
+    h+='<div class="fl" style="margin-top:10px">Give coin to a player (connected or not)</div><div class="row"><input type="text" id="dm_newName" list="ownL2" maxlength="32" placeholder="Character name" style="text-align:left;font-size:.9rem"><input type="number" id="dm_newCoin" value="10" style="flex:0 0 80px;font-size:.9rem"><button class="b pr" style="flex:0 0 120px" onclick="dmAddPurse()">Give coin</button></div><datalist id="ownL2">'+players().map(function(p){return'<option value="'+esc(str(p.presence.name,32))+'">'}).join('')+'</datalist>';
+  }
+  document.getElementById('dmtB').innerHTML=h;document.getElementById('dmtO').classList.add('vi');
+  var c=document.getElementById('dmCode');if(c)c.focus();
+}
 function openWorkshop(){
   var h='<div class="pl" style="margin-bottom:10px"><span class="coin">'+(REN.coin||0)+' coin</span><span>✧ '+(REN.shards||0)+' Star Shards</span></div><p class="hint">Coin comes from every forging (more for higher tiers), from fulfilled commissions and from beating rivals. Upgrades last for good, in this browser.</p><div class="ws">';
   UPGRADES.forEach(function(u){var own=hasUp(u.id);h+='<div class="'+(own?'own':'')+'"><b>'+esc(u.n)+'</b>'+esc(u.d)+'<br>'+(own?'<span style="color:#34d399;font-weight:800">Built</span>':'<button class="b sm" style="width:auto;margin-top:6px" '+((REN.coin||0)<u.cost?'disabled':'')+' onclick="buyUp(\''+u.id+'\')">Build · '+u.cost+' coin</button>')+'</div>'});
@@ -2211,7 +2265,7 @@ function walletPush(){
 }
 function giveCoin(n,amt){
   n=str(n,32).trim();amt=Math.round(+amt)||0;if(!n||!amt){toast('Pick a player and an amount',true);return}
-  var w=walletOf(n);w.coin=Math.max(0,w.coin+amt);saveRen();lg((amt>0?'Gave ':'Took ')+Math.abs(amt)+' coin '+(amt>0?'to ':'from ')+n+' (now '+w.coin+')','au');sessEvent(n+(amt>0?' received ':' paid ')+Math.abs(amt)+' coin');sfx('chime');walletPush();renderNet();
+  var w=walletOf(n);w.name=w.name||n;w.coin=Math.max(0,w.coin+amt);saveRen();lg((amt>0?'Gave ':'Took ')+Math.abs(amt)+' coin '+(amt>0?'to ':'from ')+n+' (now '+w.coin+')','au');sessEvent(n+(amt>0?' received ':' paid ')+Math.abs(amt)+' coin');sfx('chime');walletPush();renderNet();
 }
 // Insight: rank the techniques of the next unworked step by what they would bond with.
 function insightFor(){
@@ -2925,6 +2979,7 @@ function renderNet(){
   h+='<label class="tg"><input type="checkbox" '+(NET.auto?'checked':'')+' onchange="setAuto(this.checked)">Apply a called roll automatically</label>';
   h+='<label class="tg"><input type="checkbox" '+(NET.relay?'checked':'')+' onchange="setRelay(this.checked)">Group forging: pass each technique to the next player</label>';
   if(NET.inc&&!NET.auto)h+='<div class="inc"><b>'+esc(NET.inc.who)+'</b> answered your call: <b>'+(NET.inc.kind==='rhythm'?'+'+NET.inc.bonus:NET.inc.nat)+'</b><div class="row" style="margin:6px 0 0"><button class="b gd sm" onclick="applyNet()">Apply it</button><button class="b sm" onclick="NET.inc=null;renderNet()">Ignore</button></div></div>';
+  if(!ps.length)h+='<div class="hint" style="margin:8px 0 0">Purses: give coin to players from ⚿ DM tools, even when they are not connected.</div>';
   if(ps.length){var opt=ps.map(function(p){var n=str(p.presence.name,32);return n?'<option value="'+esc(n)+'">'+esc(n)+' · '+walletOf(n).coin+'¢</option>':''}).join('');
     h+='<div class="fl" style="margin-top:8px">Purses</div><div class="row" style="margin:0 0 6px"><select id="gcTo" style="flex:1">'+opt+'</select><input type="number" id="gcN" value="5" style="flex:0 0 64px;font-size:.85rem;padding:6px"><button class="b sm" style="flex:0 0 auto;width:auto" onclick="giveCoin(document.getElementById(\'gcTo\').value,document.getElementById(\'gcN\').value)">Give coin</button></div><div class="hint" style="margin:0 0 6px">A negative amount takes coin back. Players spend coin in their own Workshop.</div>'}
   h+='<div class="feed">'+feedRows(10)+'</div>'+encHtml();
