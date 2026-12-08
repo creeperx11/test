@@ -150,7 +150,8 @@ td.nm{font-weight:800;white-space:nowrap}
 /* modals */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.84);backdrop-filter:blur(7px);z-index:100;display:none;justify-content:center;align-items:center;padding:16px}
 .ov.vi{display:flex}
-#cdxO,#armO,#renO,#invO,#wsO,#rcO,#cardO,#dmtO,#altO{z-index:110}#xrO{z-index:105}#askO,#cpO{z-index:120}
+#cdxO,#armO,#renO,#invO,#wsO,#rcO,#cardO,#dmtO,#altO{z-index:110}
+.bench{padding:10px 12px 2px}.bnr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.bt{display:inline-flex;border:1px solid var(--bdr);border-radius:9px;overflow:hidden;background:rgba(0,0,0,.3)}.bt.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.bt button{background:none;border:0;color:inherit;font:inherit;font-size:.8rem;padding:6px 9px;cursor:pointer}.bt button small{color:var(--muted);margin-left:4px}.bt .x{border-left:1px solid var(--bdr);color:var(--muted);padding:6px 8px}.bwr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}.bwr input{flex:1;min-width:110px;font-size:.82rem;padding:5px 8px;text-align:left}#xrO{z-index:105}#askO,#cpO{z-index:120}
 .mo{background:#0f0f12;width:100%;max-width:1000px;max-height:94vh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--bdr);animation:cr .6s cubic-bezier(.16,1,.3,1)}
 @keyframes cr{from{transform:translateY(40px) scale(.95);opacity:0}to{transform:none;opacity:1}}
 .mh{padding:14px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px}
@@ -479,6 +480,7 @@ td.nm{font-weight:800;white-space:nowrap}
 </nav>
 <main id="main">
   <div class="lp">
+    <div id="benchB"></div>
     <div class="track" id="track"></div>
     <div class="lps">
       <div class="cd">
@@ -882,6 +884,7 @@ var BOND_LV={1:['Kindled',1],2:['Forged',1],3:['Resonant',2],4:['Mythic',3]};
    STATE
    ===================================================================== */
 var S,SH=[],UI={approach:'standard',qs:false};
+var BENCH={list:[null],cur:0};
 function fresh(fk){return{forge:fk,tier:S?S.tier:1,si:0,fp:0,inst:0,cat:3+(typeof REN!=='undefined'&&REN.up&&REN.up.shelf?1:0),mom:rk()>=1?1:0,rankCharm:rk()>=3,rankWard:rk()>=4,picks:{},res:{},hist:[],mod:S?S.mod:0,done:null,
   patron:S&&S.patron?S.patron:'none',omen:null,boonUsed:false,whisper:null,ward:false,adv:false,heir:null,devour:null,prophecy:false,overgrow:false,xess:null,nextMod:0,stake:0,gifts:[],scars:[],hired:[],help:null,helpsUsed:{},helpLog:[],tavSeed:Math.floor(Math.random()*NPCS.length),commission:null,offerSeed:Math.floor(Math.random()*12),xrCount:0,xrSeen:[]}}
 function omen(){return S&&S.omen!=null?OMENS[S.omen]:null}
@@ -1126,12 +1129,39 @@ function hintsFor(st,i){
 function setForge(k){
   if(S&&S.forge===k)return;
   if(S&&S.si>0&&!S.done&&!arguments[1]){askConfirm('Abandon the current forging and switch to '+DATA[k].title+'?',function(){setForge(k,true)});return}
-  S=fresh(k);SH=[];UI={approach:'standard',qs:false};
+  var o=S&&S.owner;if(S)offerDrop(S);S=fresh(k);S.owner=o;SH=[];UI={approach:'standard',qs:false};
   document.getElementById('log').innerHTML='';
   lg('The '+F().title+' forge is lit.','au');render();
 }
 function setTier(v){S.tier=+v;render()}
-function newForge(){var k=S.forge;closeO('resO');S=fresh(k);SH=[];document.getElementById('log').innerHTML='';lg('The '+F().title+' forge is relit.','au');render()}
+// ---- Benches: several forgings at once, one per player ---------------------
+function benchAll(){return BENCH.list.map(function(b,i){return i===BENCH.cur?S:b&&b.S}).filter(Boolean)}
+function benchSnap(){return{S:S,SH:SH,log:document.getElementById('log').innerHTML,req:NET.req||null}}
+function benchLoad(i){var b=BENCH.list[i];S=b.S;SH=b.SH||[];document.getElementById('log').innerHTML=b.log||'';NET.req=b.req||null;BENCH.cur=i;UI={approach:'standard',qs:false}}
+function benchGo(i){if(i===BENCH.cur||!BENCH.list[i])return;if(XR){toast('Finish the crossroads first',true);return}BENCH.list[BENCH.cur]=benchSnap();closeO('resO');benchLoad(i);sfx('tick');render()}
+function benchNew(who){
+  if(XR){toast('Finish the crossroads first',true);return}
+  BENCH.list[BENCH.cur]=benchSnap();var ns=fresh(S.forge);ns.owner=str(who||'',32).trim();BENCH.list.push({S:ns,SH:[],log:'',req:null});closeO('resO');benchLoad(BENCH.list.length-1);
+  lg('A new bench is lit'+(S.owner?' for '+S.owner:'')+'. The '+F().title+' forge waits.','au');sfx('chime');render();
+}
+function benchClose(i,ok){
+  if(BENCH.list.length<2)return;var s=i===BENCH.cur?S:BENCH.list[i].S;
+  var saved=s.done&&armory().some(function(x){return x.date===s.done.date});
+  if(!ok&&s.si>0&&!saved){askConfirm('Close this bench? '+(s.done?'Its item is not in the Armory yet.':'Its forging is not finished.'),function(){benchClose(i,true)});return}
+  offerDrop(s);
+  if(i===BENCH.cur){BENCH.list.splice(i,1);benchLoad(Math.max(0,i-1))}else{BENCH.list[BENCH.cur]=benchSnap();BENCH.list.splice(i,1);if(i<BENCH.cur)BENCH.cur--}
+  render();
+}
+function benchWho(v){S.owner=str(v,32).trim();if(S.done&&S.done.rec)offerPush(S);render()}
+function renderBench(){
+  var el=document.getElementById('benchB');if(!el)return;var L=benchAll(),names=tableNames();
+  var h='<div class="bench">';
+  if(L.length>1)h+='<div class="bnr">'+L.map(function(s,i){var st=s.done?(s.done.shattered?'shattered':'done ★'):s.si===0?'not started':'step '+(s.si+1);return'<span class="bt'+(i===BENCH.cur?' on':'')+'"><button onclick="benchGo('+i+')">⚒ '+esc(s.owner||'Bench '+(i+1))+' <small>'+st+'</small></button><button class="x" title="Close this bench" onclick="benchClose('+i+')">×</button></span>'}).join('')+'</div>';
+  h+='<div class="bwr"><span>Forging for</span><input type="text" list="benchL" maxlength="32" value="'+esc(S.owner||'')+'" placeholder="Anyone (type a name)" onchange="benchWho(this.value)"><datalist id="benchL">'+names.map(function(n){return'<option value="'+esc(n)+'">'}).join('')+'</datalist><button class="nb" onclick="benchNew()" title="Forge another item at the same time, for another player">+ Another bench</button></div>';
+  h+='</div>';
+  if(el.dataset.h!==h&&!(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')){el.dataset.h=h;el.innerHTML=h}
+}
+function newForge(){var k=S.forge,o=S.owner;offerDrop(S);closeO('resO');S=fresh(k);S.owner=o;SH=[];document.getElementById('log').innerHTML='';lg('The '+F().title+' forge is relit.','au');render()}
 function pick(idx){
   var st=cur();if(st.kind!=='material'&&st.kind!=='method')return;
   if(S.res[st.id])return;
@@ -1834,6 +1864,7 @@ function awaken(nat){
   setTimeout(showResult,RM?0:900);
   renownForge(S.done);
   if(SOLO)soloItem(S.done);
+  if(!shattered){try{S.done.rec=armRecord();offerPush(S)}catch(e){}}
 }
 function awakenFromInput(){var v=parseInt(document.getElementById('awI').value,10);if(!(v>=1&&v<=20)){toast('Enter the natural d20 (1-20)',true);return}save();awaken(v)}
 function rollAwaken(){
@@ -1875,7 +1906,7 @@ function render(){
   var ts2=document.getElementById('tierSel');if(!ts2.options.length)ts2.innerHTML=CAMPAIGN.map(function(c,i){return'<option value="'+i+'">'+c.n+' · '+c.lv+'</option>'}).join('');ts2.value=S.tier;var cks=document.getElementById('chkSel');if(cks)cks.value=CHK;
   var all=[];stages().forEach(function(x){if(x.kind==='method')x.rows.forEach(function(r){all.push(dcOf(r))})});
   var dr=document.getElementById('dcR');if(dr&&all.length)dr.textContent='DC '+Math.min.apply(null,all)+'–'+Math.max.apply(null,all);
-  renderStarN();var a=armory().length;document.getElementById('armN').textContent=a?'('+a+')':'';
+  renderStarN();renderBench();var a=armory().length;document.getElementById('armN').textContent=a?'('+a+')':'';
   var an=analyzeEss();var g=an.dom?ESS[an.dom.e].c:'#e11d48';
   document.documentElement.style.setProperty('--glow',g);AMB.col=g;
   netPush();renderNet();renderRival();renderCoin();ambLevel();
@@ -1973,6 +2004,7 @@ function renderAct(){
     var p=S.picks[st.id];
     if(p!=null){var r=st.rows[p];h+='<div class="sel"><div class="nm">'+esc(r.name)+'</div><div class="sb">'+r.ess.map(chip).join('')+'</div><div class="sb" style="margin-top:5px">'+esc(r.passive)+'</div></div><div class="bh">'+bondHintHtml(st,p)+'</div>'}
     else h+='<div class="hint">Pick a material from the table, or let fate choose. Its essences set the direction of the whole forging.</div>';
+    if(p==null)h+=askHtml('mat');
     h+='<div class="fl">Pledge to a patron</div><div class="pgrid">'+PATRON_ORDER.map(function(k){var x=PATRONS[k];return'<button class="'+(S.patron===k?'on':'')+'" style="'+(S.patron===k?'color:'+x.c+';border-color:'+x.c:'')+'" onclick="setPatron(\''+k+'\')" title="'+esc(x.p)+'"><b>'+x.g+'</b>'+esc(x.n.split(',')[0])+'</button>'}).join('')+'</div>';
     var PP=PATRONS[S.patron];
     h+='<div class="pdesc"><b style="color:'+PP.c+'">'+esc(PP.n)+'.</b> '+esc(PP.p)+(PP.b?'<br><b>Boon, '+esc(PP.b)+':</b> '+esc(PP.bd):'')+'</div>';
@@ -2247,10 +2279,11 @@ function copyMd(){var t=toMd();(navigator.clipboard?navigator.clipboard.writeTex
    ===================================================================== */
 var AK='grandforge.armory.v1';
 function armory(){try{return JSON.parse(localStorage.getItem(AK)||'[]')}catch(e){return[]}}
+function armRecord(){var D=S.done;return{name:D.name,tier:D.tier.tier,forge:F().title,total:D.total,date:D.date,md:toMd(),c:D.an.c,ech:D.echoes||[],gen:D.gen||1,heir:D.heir||null,st:D.stage!=null?D.stage:1,pw:rawPowers(D),dom:D.an.dom?D.an.dom.e:selections()[0].row.ess[0],xp:0,scars:(D.scars||[]).slice(),curse:D.curse?{n:D.curse.n,e:D.curse.e,lift:D.curse.lift,lifted:false}:null}}
 function saveArmory(){
   var a=armory(),D=S.done;
   if(a.some(function(x){return x.date===D.date})){toast('Already in the Armory');return}
-  a.unshift({name:D.name,tier:D.tier.tier,forge:F().title,total:D.total,date:D.date,md:toMd(),c:D.an.c,ech:D.echoes||[],gen:D.gen||1,heir:D.heir||null,st:D.stage!=null?D.stage:1,pw:rawPowers(D),dom:D.an.dom?D.an.dom.e:selections()[0].row.ess[0],xp:0,scars:(D.scars||[]).slice(),curse:D.curse?{n:D.curse.n,e:D.curse.e,lift:D.curse.lift,lifted:false}:null});
+  a.unshift(D.rec?JSON.parse(JSON.stringify(D.rec)):armRecord());
   try{localStorage.setItem(AK,JSON.stringify(a));toast('Saved to the Armory');render()}catch(e){toast('Could not save (storage blocked)',true)}
 }
 function openArmory(){
@@ -2274,7 +2307,7 @@ function armEcho(i,k){
 }
 function armReforge(i){
   if(S.si>0&&!S.done&&!arguments[1]){askConfirm('Abandon the current forging and start a new one with this heirloom?',function(){armReforge(i,true)});return}
-  var k=S.forge;closeO('armO');closeO('resO');S=fresh(k);SH=[];document.getElementById('log').innerHTML='';setHeir(i);lg('The '+F().title+' forge is relit around an heirloom.','au');render();
+  var k=S.forge,o=S.owner;offerDrop(S);closeO('armO');closeO('resO');S=fresh(k);S.owner=o;SH=[];document.getElementById('log').innerHTML='';setHeir(i);lg('The '+F().title+' forge is relit around an heirloom.','au');render();
 }
 // ---- Items in players' hands -------------------------------------------
 // The DM's Armory is the record; a wielded item is sent to its player as a
@@ -2390,10 +2423,10 @@ function dmBuy(id){var m=mkt(id);if(!m||(REN.coin||0)<m.p)return;REN.coin-=m.p;R
 function dmUse(id,arg){REN.dmInv=REN.dmInv||{};if(!(REN.dmInv[id]>0))return;if(id==='vial'&&!arg){arg=document.getElementById('dmVial').value}if(applySupply(id,arg,'DM')){REN.dmInv[id]--;saveRen()}openWorkshop()}
 // Handing the finished item over, right from the result screen.
 function tableNames(){var out=[],seen={};var add=function(n){n=str(n,32).trim();if(n&&!seen[n.toLowerCase()]){seen[n.toLowerCase()]=1;out.push(n)}};
-  var r=S&&S.rollers||{};Object.keys(r).sort(function(a,b){return r[b]-r[a]}).forEach(add);players().forEach(function(p){add(p.presence.name)});Object.keys(REN.wallet||{}).forEach(function(k){add(REN.wallet[k].name)});return out}
+  if(S&&S.owner)add(S.owner);var r=S&&S.rollers||{};Object.keys(r).sort(function(a,b){return r[b]-r[a]}).forEach(add);players().forEach(function(p){add(p.presence.name)});Object.keys(REN.wallet||{}).forEach(function(k){add(REN.wallet[k].name)});return out}
 function resOwner(){var D=S&&S.done;if(!D)return'';var x=armory().find(function(q){return q.date===D.date});return x?x.owner||'':''}
 function giveRowHtml(){
-  var cur=resOwner(),names=tableNames(),def=cur||names[0]||'';
+  var cur=resOwner(),names=tableNames(),def=cur||S.owner||names[0]||'';
   return'<div class="gv" style="margin:14px 0 0;padding:10px 12px;border:1px solid rgba(251,191,36,.35);border-radius:10px;background:rgba(251,191,36,.05)"><div class="fl" style="margin:0 0 6px;color:var(--gold)">Give it to a player</div><div class="row" style="margin:0;flex-wrap:wrap"><input type="text" id="resOwn" list="resOwnL" maxlength="32" value="'+esc(def)+'" placeholder="Character name" style="flex:1;min-width:140px;text-align:left"><datalist id="resOwnL">'+names.map(function(n){return'<option value="'+esc(n)+'">'}).join('')+'</datalist><button class="b gd sm" id="resGiveB" style="flex:0 0 auto;width:auto" onclick="resGive()">'+(cur?'Given to '+esc(cur)+' · change':'Save and give')+'</button></div><div class="hint" style="margin:6px 0 0">It goes into their <b>Your items</b> card with everything it does, and they can ask you to reforge or temper it from there.'+(S.rollers&&names[0]&&!cur?' Suggested: '+esc(names[0])+', who rolled the most checks on it.':'')+'</div></div>';
 }
 function resGive(){
@@ -2418,19 +2451,33 @@ function asksHtml(){
 function askDrop(id){NET.asks=(NET.asks||[]).filter(function(q){return q.id!==id});renderNet()}
 function askDo(id){
   var q=(NET.asks||[]).find(function(x){return x.id===id});if(!q)return;var a=armory(),i=a.findIndex(function(x){return String(x.date)===q.item});if(i<0){toast('That item is no longer in the Armory',true);askDrop(id);return}var x=a[i];
-  if(q.sku==='reforge'){askDrop(id);armReforge(i);return}
+  if(q.sku==='reforge'){askDrop(id);if(S.si>0&&!S.done)benchNew(q.who);var ix=armory().findIndex(function(z){return String(z.date)===q.item});armReforge(ix,true);S.owner=q.who;render();return}
   if(q.sku==='temper'){var from=x.st!=null?x.st:1,cost=4*(S.tier-from);if(S.tier<=from){toast('It already works at '+SCALE[from].n+'. Raise the campaign stage first.',true);return}if((REN.coin||0)<cost){toast('Tempering costs '+cost+' coin',true);return}askDrop(id);armTemper(i);return}
   if(q.sku==='echo'){if(!(x.ech||[]).some(function(e){return!e.done})){toast('No dormant Echo',true);askDrop(id);return}if((REN.shards||0)<4){toast('Waking an Echo costs 4 Star Shards',true);return}askDrop(id);armStar(i,'echo');return}
   if(q.sku==='lift'){if(!x.curse||x.curse.lifted){toast('Its curse is already lifted',true);askDrop(id);return}askDrop(id);armLift(i);return}
 }
+// A finished item is offered to the table: its player sees what it does and can keep it.
+function offerPush(s){if(!NET.room||!NET.room.emit||!isDM()||!s||!s.done||!s.done.rec||s.done.given)return;var o=itemPayload(s.done.rec);o.to=s.owner||'';o.offer=1;NET.room.emit('item',o).catch(function(){})}
+function offerDrop(s){if(!s||!s.done||!s.done.rec||s.done.given||!NET.room||!NET.room.emit)return;NET.room.emit('item',{id:String(s.done.date),offer:1,removed:1,v:Date.now()}).catch(function(){})}
+function gotClaim(r){
+  var s=benchAll().find(function(b){return b.done&&b.done.rec&&String(b.done.date)===r.item});if(!s)return;
+  var who=str(r.who,32).trim(),nm=s.done.name.split(',')[0];
+  if(s.done.given){lg(who+' asked to keep '+nm+', but it already has an owner','bd');return}
+  if(s.owner&&s.owner.toLowerCase()!==who.toLowerCase()){lg(who+' asked to keep '+nm+', but it is being forged for '+s.owner,'bd');toast(who+' wants '+nm+' (forged for '+s.owner+')');return}
+  var a=armory(),i=a.findIndex(function(x){return x.date===s.done.date});
+  if(i<0){a.unshift(JSON.parse(JSON.stringify(s.done.rec)));i=0;try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}}
+  armGive(i,who,true);lg('★ '+who+' keeps '+s.done.name,'my');splash(nm,'#fde68a',who+' keeps it');sparks(1,'#fbbf24');renderNet();render();
+}
 function itemsPush(){
   if(!NET.room||!NET.room.emit||!isDM())return;
+  benchAll().forEach(offerPush);
   armory().forEach(function(x){if(x.owner)NET.room.emit('item',itemPayload(x)).catch(function(){})});
 }
 function armGive(i,name){
   var a=armory(),x=a[i];if(!x)return;name=str(name,32).trim();var old=x.owner||'';
   if(old&&old!==name&&NET.room&&NET.room.emit)NET.room.emit('item',{id:String(x.date),to:'',removed:1,v:Date.now()}).catch(function(){});
   x.owner=name;try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}
+  if(name)benchAll().forEach(function(s){if(s.done&&s.done.date===x.date&&s.done.rec&&!s.done.given){offerDrop(s);s.done.given=1}});
   if(name){toast(x.name.split(',')[0]+' now belongs to '+name);sfx('chime')}
   if(arguments[2])itemsPush();else openArmory();
 }
@@ -2899,7 +2946,7 @@ function num(v,a,b){v=Math.round(+v);return isFinite(v)?clamp(v,a,b):a}
 function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
-  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use','star','ask'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)||starU(r.sku)||ASKS[r.sku]?r.sku:'',item:str(r.item,40),arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,5).filter(function(x){var m=mkt(x);return(m&&m.when==='check')||x==='starfall'}):[],label:str(r.label,r.kind==='item'?90:r.kind==='ask'?70:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use','star','ask','mat','claim'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)||starU(r.sku)||ASKS[r.sku]?r.sku:'',item:str(r.item,40),arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,5).filter(function(x){var m=mkt(x);return(m&&m.when==='check')||x==='starfall'}):[],label:str(r.label,r.kind==='item'?90:r.kind==='ask'?70:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
     total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),rb:num(r.rb,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,24)}):[],g:str(r.g,10),sc:num(r.sc,0,99),fl:!!r.fl,ap:['careful','standard','reckless'].indexOf(r.ap)>=0?r.ap:'',qs:!!r.qs,ch:ESS[r.ch]?r.ch:'',reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 async function netInit(){
@@ -2913,7 +2960,7 @@ async function netInit(){
   if(user){try{NET.owner=await user.isOwner()}catch(e){NET.owner=null}}
   if(NET.owner===false&&!SOLO){toPlayer();return}
   if(!room){renderNet();return}
-  NET.on=true;wireRoom(room);
+  NET.on=true;wireRoom(room);try{renderAct()}catch(e){}
   renderNet();
 }
 // Who is DM here? Only the artifact's owner (or anyone, offline) broadcasts forge state.
@@ -2941,14 +2988,14 @@ function netPeers(ch){
     });
   });
   NET.feed.sort(function(a,b){return b.got-a.got||b.ts-a.ts});NET.feed=NET.feed.slice(0,40);
-  var pk=players().map(function(p){return p.peer}).sort().join(',');if(pk!==NET.lastPk){NET.lastPk=pk;clearTimeout(NET.itT);NET.itT=setTimeout(function(){itemsPush();walletPush()},1500)}
+  var pk=players().map(function(p){return p.peer}).sort().join(',');if(pk!==NET.lastPk){NET.lastPk=pk;try{renderAct();renderBench()}catch(e){}clearTimeout(NET.itT);NET.itT=setTimeout(function(){itemsPush();walletPush()},1500)}
   renderNet();
 }
 /* ---------- DM side ---------- */
 function tableState(){
   var an=analyzeEss(),st=cur(),ss=stateFor(S.inst),mp=S.picks.material;
   return{forge:F().title,stage:S.done?'Awakened':st.name,kind:S.done?'done':st.kind,step:S.si+1,steps:stages().length,fp:S.fp,inst:S.inst,state:ss.n,mom:S.mom,c:an.c,
-    mat:mp!=null?stages()[0].rows[mp].name:'',omen:S.omen,patron:S.patron,tier:S.tier,
+    mat:mp!=null?stages()[0].rows[mp].name:'',bench:[BENCH.cur+1,BENCH.list.length,S.owner||''],omen:S.omen,patron:S.patron,tier:S.tier,
     item:S.done?{name:S.done.name,tier:S.done.tier.tier,frac:Math.round(S.done.tFrac*100)/100,shat:!!S.done.shattered,date:S.done.date}:null};
 }
 function netPush(force){
@@ -2964,9 +3011,10 @@ function askHtml(kind,row){
     return'<div class="ask"><div class="pend"><i class="dot wait"></i>Waiting for '+(NET.req.to?esc(NET.req.to):'any player')+' to roll: <b>'+esc(NET.req.label)+'</b></div><div class="row"><button class="b sm" onclick="cancelAsk()">Cancel the call</button></div></div>';
   }
   var ps=players(),nx=NET.relay&&kind==='check'?relayNext():'',opts='<option value="">Any player</option>'+ps.map(function(p){var n=str(p.presence.name,32);return n?'<option value="'+esc(n)+'"'+(n===nx?' selected':'')+'>'+esc(n)+'</option>':''}).join('');
-  var h='<div class="ask"><div class="fl">Call a player to roll'+(nx?' · group forging: <b style="color:#a5f3fc">'+esc(nx)+'\'s turn</b>':'')+'</div><div class="row"><select id="askTo">'+opts+'</select>';
+  var h='<div class="ask"><div class="fl">'+(kind==='mat'?'Let a player choose':'Call a player to roll')+(nx?' · group forging: <b style="color:#a5f3fc">'+esc(nx)+'\'s turn</b>':'')+'</div><div class="row"><select id="askTo">'+opts+'</select>';
   if(kind==='check')h+='<button class="b sm" onclick="askRoll(\'check\')">Ask for the '+esc(row.check)+' check</button></div><div class="hint" style="margin:6px 0 0">They swing the hammer, then roll the d20.</div><div class="row" style="display:none">';
   else if(kind==='event')h+='<button class="b sm" onclick="askRoll(\'event\')">Ask for the d10</button>';
+  else if(kind==='mat')h+='<button class="b sm" onclick="askRoll(\'mat\')">Let them choose the material</button>';
   else h+='<button class="b sm" onclick="askRoll(\'awaken\')">Ask for the Awakening d20</button>';
   return h+'</div>'+(ps.length?'':'<div class="hint" style="margin:6px 0 0">No players connected yet.</div>')+'</div>';
 }
@@ -2974,9 +3022,11 @@ function askRoll(kind){
   var st=cur(),to=(document.getElementById('askTo')||{}).value||'',label,die=20,h=0;
   if(kind==='check'||kind==='rhythm'){var row=st.rows[S.picks[st.id]];h=hardness(row);label=kind==='rhythm'?'Hammer Rhythm for '+row.name:row.name+': '+row.check+' check'}
   else if(kind==='event'){die=10;label=st.title||st.name}
+  else if(kind==='mat'){die=2;label='Choose the material'}
   else label='The Awakening';
   NET.req={id:rid(),dc:kind==='check'||kind==='rhythm'?dcOf(st.rows[S.picks[st.id]]):0,kind:kind,g:mgForStage(st.name),ess:(kind==='check'||kind==='rhythm')?essOf(st.rows[S.picks[st.id]]).e:'',label:str(label,48),die:die,h:h,hot:S.inst>9,adv:(kind==='awaken'&&S.adv)||(kind==='check'&&!!(S.help&&S.help.sid===st.id)),help:kind==='check'&&S.help&&S.help.sid===st.id?npc(S.help.id).n:'',to:str(to,32),stage:st.id,ts:Date.now()};
   if(kind==='check'){var rw=st.rows[S.picks[st.id]];NET.req.cat=S.cat;NET.req.chs=rw.ess.length>1?rw.ess.slice(0,3):[];NET.req.apx={careful:[apMod('careful'),apInst('careful')],reckless:[apMod('reckless'),apInst('reckless')]}}
+  if(kind==='mat'){NET.req.dc=0;NET.req.mats=st.rows.map(function(r){return[str(r.name,28),r.ess.join(','),str(r.passive,44)]});NET.req.label='Choose the material'}
   lg('Called '+(to||'the table')+' to roll: '+NET.req.label,'au');sfx('chime');render();
 }
 function cancelAsk(){NET.req=null;render()}
@@ -2985,6 +3035,8 @@ function dmGotRoll(r){
   if(r.kind==='use'){gotUse(r);return}
   if(r.kind==='star'){gotStar(r);return}
   if(r.kind==='ask'){gotAsk(r);return}
+  if(r.kind==='claim'){gotClaim(r);return}
+  if(r.kind==='mat'){var qm=NET.req,stm=cur();if(!qm||qm.kind!=='mat'||r.reqId!==qm.id||stm.kind!=='material'||S.si>0)return;var mi=r.nat-1;if(!stm.rows[mi])return;NET.req=null;if(!S.owner)S.owner=str(r.who,32);pick(mi);lg('⛏ '+r.who+' chose the material: '+stm.rows[mi].name,'my');splash(stm.rows[mi].name,'#a5f3fc',r.who+' chose the material');renderNet();return}
   if(r.kind!=='vote'&&r.kind!=='item'&&r.kind!=='rhythm'&&r.die===20)sessRoll(r.who,r.label||'d20',r.nat,r.total);
   if(r.kind==='vote'){if(NET.req&&NET.req.kind==='vote'&&r.reqId===NET.req.id)gotVote(r);return}
   if(r.kind==='item'){lg('★ '+r.who+' forged '+r.label+' ('+r.tier+', score '+r.total+')','my');toast(r.who+' forged '+r.label);splash(r.tier,'#fbbf24',r.who+' forged an item');sparks(1,'#fbbf24');sfx('awaken',.7);renderNet();return}
@@ -3064,6 +3116,8 @@ function feedRows(n){
   return NET.feed.slice(0,n).map(function(r){
     if(r.kind==='buy'||r.kind==='use'||r.kind==='star')return'';
     if(false){var mm=mkt(r.sku);return'<div class="fr"><span class="tot">'+(mm?mm.i:'◈')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+(r.kind==='buy'?'bought':'used')+' '+esc(mm?mm.n:'a supply')+(r.arg?' ('+esc(ESS[r.arg].n)+')':'')+'</span></div></div>'}
+    if(r.kind==='mat')return'<div class="fr"><span class="tot" style="color:#a5f3fc">⛏</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">chose the material:</span> <b>'+esc(r.label)+'</b></div></div>';
+    if(r.kind==='claim')return'<div class="fr"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+esc(r.label)+'</span></div></div>';
     if(r.kind==='ask'){var ak=ASKS[r.sku];return'<div class="fr"><span class="tot" style="color:#fde68a">'+(ak?ak.i:'?')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">asks:</span> <b>'+esc(r.label)+'</b></div></div>'}
     if(r.kind==='vote')return'<div class="fr"><span class="tot">⚑</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">voted on '+esc(r.label)+'</span></div></div>';
     if(r.kind==='item')return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">forged</span> <b>'+esc(r.label)+'</b><div class="dd2">'+esc(r.tier)+' · score '+r.total+'</div></div></div>';
@@ -3355,7 +3409,7 @@ function startP2P(){
   NET.mode='p2p';NET.owner=SOLO?false:true;NET.peers=[];NET.last='';
   var code=SOLO?joinCode():tableCode();
   if(!code){NET.on=false;renderNet();return}
-  NET.room=bothRoutes([relayRoom(code,true),peerRoom(code,true)]);NET.on=true;wireRoom(NET.room);renderNet();
+  NET.room=bothRoutes([relayRoom(code,true),peerRoom(code,true)]);NET.on=true;wireRoom(NET.room);renderNet();try{renderAct()}catch(e){}
   if(!startP2P.tick)startP2P.tick=setInterval(function(){if(NET.mode==='p2p'&&!document.hidden)renderNet()},3000);
 }
 function newTable(ok){

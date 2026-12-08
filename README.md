@@ -310,3 +310,13 @@ node tools/build.js --report   # also prints the essence each row was tagged wit
 ```
 
 `tools/build.js` tags essences automatically from names and effect text. To change a tag, add an entry to `OVERRIDE` in that file. Edit the DM forge in `src/app.html` and the player page in `src/player.html`.
+
+## Several players at the forge
+
+**Players choose the material.** On the material step, the left panel has **Let a player choose**: pick a player (or anyone) and they get the whole material table on their screen, with each material's essences and passive. Their choice is picked on your forge; you still press Begin Forging. The bench is then marked as forged for that player.
+
+**Benches: several items at once.** Above the step track, **Forging for** names who the current item is for, and **+ Another bench** starts a second forging beside the first. Each bench keeps its own forging, log and pending call; the tabs at the top switch between them (× closes one, and asks first if its item isn't saved). Calls go out from the bench on screen. A player's reforge request opens a new bench for them if the current one is busy. Players see which bench is on the anvil.
+
+**Players keep their own items.** When an item awakens, it's offered on the player page under **Fresh from the forge**, with everything it does. The player it was forged for (or anyone, if the bench is for no one) presses **★ Keep it**: the forge saves it to your Armory with them as owner and it moves into their **Your items**. Each held item has **⤓ Save a copy** (a text file) and **Copy text**, so players can keep their own record.
+
+**Minimizing.** On the player page, tap the title of **Your items**, **Star Altar** or **Workshop** to fold it away; it stays folded next time.
