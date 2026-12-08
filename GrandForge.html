@@ -457,6 +457,9 @@ td.nm{font-weight:800;white-space:nowrap}
     <label style="font-size:.72rem;color:var(--muted)">Campaign
       <select id="tierSel" onchange="setTier(this.value)"></select>
     </label>
+    <label style="font-size:.72rem;color:var(--muted)" title="Make every check easier or harder for your table">Checks
+      <select id="chkSel" onchange="setChecks(this.value)"><option value="gentle">Gentle (−2)</option><option value="standard">Standard</option><option value="tough">Tough (+2)</option></select>
+    </label>
     <button class="nb" id="sndB" onclick="toggleSound()" title="Sound"></button>
     <button class="nb renb" id="renB" onclick="openRenown()" title="Your smith rank and achievements">Renown<b id="renN"></b></button>
     <button class="nb invb" id="invBtn" onclick="openInvite()" title="Link your players to this forge">Players<b id="invN">0</b></button>
@@ -2982,15 +2985,23 @@ var PATRONS={
 };
 var PATRON_ORDER=['none','vulkar','ysolde','choir','marrow','thessaly','oona','kethra','rust','hollis','cartographer','moss'];
 // Campaign stages: each has its own DC list, built from a technique's three printed DCs (I / II / III).
+// Campaign stages. DCs rise more slowly than characters grow, so a smith gets
+// better at the forge as they level: an average technique fails about 35% of the
+// time for a new character and about 20% at Mythic. The printed DC I is the anchor.
+// m: a typical bonus for a proficient character at that level.
 var CAMPAIGN=[
- {n:'Novice',lv:'Levels 1–2',d:'DC I − 2',f:function(r){return r.dcs[0]-2}},
- {n:'Apprentice',lv:'Levels 3–4',d:'DC I',f:function(r){return r.dcs[0]}},
- {n:'Journeyman',lv:'Levels 5–8',d:'DC II',f:function(r){return r.dcs[1]}},
- {n:'Veteran',lv:'Levels 9–12',d:'DC II + 2',f:function(r){return r.dcs[1]+2}},
- {n:'Master',lv:'Levels 13–16',d:'DC III',f:function(r){return r.dcs[2]}},
- {n:'Mythic',lv:'Levels 17–20',d:'DC III + 3',f:function(r){return r.dcs[2]+3}}
+ {n:'Novice',lv:'Levels 1–2',d:'DC I − 3',m:4,f:function(r){return r.dcs[0]-3}},
+ {n:'Apprentice',lv:'Levels 3–4',d:'DC I − 3',m:5,f:function(r){return r.dcs[0]-3}},
+ {n:'Journeyman',lv:'Levels 5–8',d:'DC I − 2',m:6,f:function(r){return r.dcs[0]-2}},
+ {n:'Veteran',lv:'Levels 9–12',d:'DC I − 2',m:7,f:function(r){return r.dcs[0]-2}},
+ {n:'Master',lv:'Levels 13–16',d:'DC I − 1',m:8,f:function(r){return r.dcs[0]-1}},
+ {n:'Mythic',lv:'Levels 17–20',d:'DC I',m:10,f:function(r){return r.dcs[0]}}
 ];
-function dcOf(r,t){return CAMPAIGN[t==null?S.tier:t].f(r)}
+// The DM's own dial for the whole table: Gentle, Standard or Tough.
+var CHECKS={gentle:{n:'Gentle',v:-2},standard:{n:'Standard',v:0},tough:{n:'Tough',v:2}};
+var CHK='standard';try{CHK=CHECKS[localStorage.getItem('grandforge.checks')]?localStorage.getItem('grandforge.checks'):'standard'}catch(e){}
+function setChecks(v){CHK=CHECKS[v]?v:'standard';try{localStorage.setItem('grandforge.checks',CHK)}catch(e){}render();if(document.getElementById('cdxO').classList.contains('vi'))renderCodex()}
+function dcOf(r,t){return Math.max(5,CAMPAIGN[t==null?S.tier:t].f(r)+CHECKS[CHK].v)}
 // Smith Renown: experience and achievements, kept in this browser.
 var RANKS=[[0,'Apprentice','⚒'],[60,'Journeyman','⚔'],[180,'Artisan','✦'],[400,'Master Smith','❂'],[800,'Grandmaster','✪'],[1500,'Legend of the Anvil','☀']];
 var ACH=[
@@ -3996,7 +4007,7 @@ function sigil(c,size){
 function render(){
   if(typeof syncTrophyRows==='function')syncTrophyRows();
   renderTabs();renderTrack();renderMeters();renderEss();renderAct();renderBonds();renderTable();
-  var ts2=document.getElementById('tierSel');if(!ts2.options.length)ts2.innerHTML=CAMPAIGN.map(function(c,i){return'<option value="'+i+'">'+c.n+' · '+c.lv+'</option>'}).join('');ts2.value=S.tier;
+  var ts2=document.getElementById('tierSel');if(!ts2.options.length)ts2.innerHTML=CAMPAIGN.map(function(c,i){return'<option value="'+i+'">'+c.n+' · '+c.lv+'</option>'}).join('');ts2.value=S.tier;var cks=document.getElementById('chkSel');if(cks)cks.value=CHK;
   var a=armory().length;document.getElementById('armN').textContent=a?'('+a+')':'';
   var an=analyzeEss();var g=an.dom?ESS[an.dom.e].c:'#e11d48';
   document.documentElement.style.setProperty('--glow',g);AMB.col=g;
@@ -4441,7 +4452,8 @@ function renderCodex(){
     h+='<h4>Star Shards</h4><p>A natural 1 on a technique chips off one Star Shard; a shattered item leaves three. At the material step, spend 2 shards for +2 to an essence (twice per forging) or 1 shard for an extra reagent (once per forging). Shards are kept with your Renown.</p>';
     h+='<h4>Naming ceremony</h4><p>When an item of the third tier or higher awakens, the result shows three other names to choose from, or you can write your own. Players see the new name on the anvil.</p>';
   }else if(CX==='dcs'){
-    h+='<p>Each campaign stage has its own DC list, built from the three DCs printed for every technique. Pick the stage in the top bar; the highlighted column is the one in use.</p><table class="dct"><thead><tr><th>Stage</th><th>Levels</th><th>Rule</th></tr></thead><tbody>'+CAMPAIGN.map(function(c,i){return'<tr><td class="nm'+(i===S.tier?' on':'')+'">'+c.n+'</td><td>'+c.lv+'</td><td>'+c.d+'</td></tr>'}).join('')+'</tbody></table>';
+    var chance=function(need){return Math.max(5,Math.min(95,(21-need)*5))};
+    h+='<p>Each campaign stage has its own DC list, built from the first DC printed for every technique. DCs rise more slowly than characters improve, so smiths get better at the forge as they level: an average technique fails about 35% of the time for a new character and about 20% at Mythic. Pick the stage and the <b>Checks</b> setting ('+CHECKS[CHK].n+' now) in the top bar; the highlighted column is the one in use.</p><table class="dct"><thead><tr><th>Stage</th><th>Levels</th><th>Rule</th><th>Typical bonus</th><th>Average technique (DC I 14)</th></tr></thead><tbody>'+CAMPAIGN.map(function(c,i){var dc=Math.max(5,c.f({dcs:[14,17,20]})+CHECKS[CHK].v),need=dc-c.m;return'<tr><td class="nm'+(i===S.tier?' on':'')+'">'+c.n+'</td><td>'+c.lv+'</td><td>'+c.d+(CHECKS[CHK].v?' '+(CHECKS[CHK].v>0?'+':'−')+' '+Math.abs(CHECKS[CHK].v):'')+'</td><td class="fmv">+'+c.m+'</td><td>DC '+dc+': success '+chance(need)+'%, Great '+chance(need+5)+'%, Legendary '+chance(need+10)+'%</td></tr>'}).join('')+'</tbody></table>';
     h+='<div class="row" style="margin-top:12px">'+Object.keys(DATA).map(function(k){return'<button class="tab'+((CXF||S.forge)===k?' on':'')+'" onclick="CXF=\''+k+'\';renderCodex()">'+DATA[k].icon+' '+esc(DATA[k].title)+'</button>'}).join('')+'</div>';
     var fk=CXF||S.forge;
     DATA[fk].stages.forEach(function(st){if(st.kind!=='method')return;

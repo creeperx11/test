@@ -137,7 +137,11 @@ The MQTT client is a few dozen lines written for this project.
   | The Cartographer | You may skip any event | **Redraw the Sky:** read a new omen |
   | Mother Moss | Dormant synergies still wake as Kindled | **Overgrowth:** every essence you have grows by 1 |
 
-- **Campaign stages with their own DC lists.** Novice (levels 1–2), Apprentice (3–4), Journeyman (5–8), Veteran (9–12), Master (13–16) and Mythic (17–20). Each stage builds its DCs from a technique's three printed DCs. The Codex has a **DC lists** tab with every technique's DC at every stage.
+- **Campaign stages with their own DC lists.** There are six stages: Novice (levels 1–2), Apprentice (3–4), Journeyman (5–8), Veteran (9–12), Master (13–16) and Mythic (17–20).
+  - DCs are built from a technique's first printed DC: DC I − 3, −3, −2, −2, −1 and ±0.
+  - They rise more slowly than characters improve, so smiths get better at the forge as they level. With a typical bonus, an average technique fails about a third of the time for a new character and about a fifth at Mythic.
+  - A **Checks** setting in the top bar (Gentle −2, Standard, Tough +2) tunes every check for your table.
+  - The Codex **DC lists** tab shows every technique's DC at every stage, plus the odds for an average technique.
 - **Only the DM forges.** Players have the player page alone; the forge is the DM's. On a website, the front page opens the player page, and the DM opens `GrandForge.html` directly.
 - **Smith Renown.** Every forging earns renown, climbing from Apprentice to Legend of the Anvil, and 20 achievements unlock along the way (Touched by Fate, Paradox Walker, Four Fires and more). Renown is kept per browser, for the DM and for each player.
 
