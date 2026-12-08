@@ -153,6 +153,9 @@ Players roll on their own phones or laptops, and the rolls land on the DM's scre
   - Live view of the anvil: stage, sigil, essences, points, Instability, momentum, and the finished item's reveal.
   - Feed of everyone's rolls.
 - **The hammer is the player's:** when the DM calls a technique check, the player swings the Hammer Rhythm on their own screen (up to +2), then rolls the d20. The forge applies the bonus with the roll. While players are connected, the DM's own hammer button gives way to theirs.
+- **Players make their own choices on a called check:** their approach (Careful, Standard or Reckless), whether to spend a Quicksilver (+3) from the forge's shared reagents, and which essence to channel when the technique has two. The forge applies their choices with the roll.
+- **Rules before every minigame:** a card explains what to do, the controls, the scoring and this time's difficulty, then "I'm ready" starts a 3-2-1 countdown. "Don't explain this minigame again" hides the card for that minigame.
+- **One player, one entry:** on the no-login table a player reaches the forge by two routes at once (relay and direct link). The forge counts them once, by browser id and character name, so they don't appear twice and their rolls aren't counted twice.
 - **What the DM side gets:**
   - A "Table" card showing who is connected and a live roll feed.
   - Call buttons on every check, event and Awakening, aimed at any player or a named one.

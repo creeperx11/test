@@ -6,7 +6,7 @@
 <title>DnD Forge</title>
 <style>
 :root{--bg:#09090b;--panel:#121215;--card:#1a1a1f;--card2:#24242a;--accent:#e11d48;--accent2:#be123c;--text:#f4f4f5;--muted:#a1a1aa;--dim:#71717a;--ok:#10b981;--bad:#ef4444;--myth:#8b5cf6;--bdr:#2e2e35;--gold:#fbbf24;--ora:#f97316;--glow:#e11d48}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
 button{font-family:inherit}
@@ -295,6 +295,7 @@ td.nm{font-weight:800;white-space:nowrap}
 .mggr{display:flex;align-items:center;justify-content:center;gap:14px;animation:cdp .45s cubic-bezier(.16,1,.3,1)}
 .mggr b{font-family:Georgia,serif;font-size:3rem;line-height:1}
 .mgt.low i{background:linear-gradient(90deg,#ef4444,#f97316);animation:blink .5s infinite}
+.mgi{text-align:left;font-size:.9rem;line-height:1.55;color:#d4d4d8}.mgi p{margin:4px 0 8px;font-size:1rem;color:#f4f4f5}.mgi ul{margin:0 0 6px;padding-left:18px}.mgi li{margin-bottom:4px}.mgi .b{width:100%}
 .anvs{display:block;width:100%;max-width:420px;height:auto;margin:0 auto 6px}
 .anvs .ham{transform-box:view-box;transform-origin:262px 104px;transform:rotate(28deg);transition:transform .18s ease-in}
 .anvs .ham.hit{transform:rotate(-2deg);transition:transform .06s ease-out}
@@ -2236,6 +2237,8 @@ var MINIGAMES={
  essence:{n:'Essence Catch',i:'✦',c:'#e879f9',verb:'gather the essence',how:'Tap the rising motes of the item\'s essence. Golden motes count double. Leave the others alone.'},
  polish:{n:'Polish',i:'◇',c:'#94a3b8',verb:'polish the work',how:'Rub back and forth across the dull surface until it shines, before time runs out.'}
 };
+var MG_CTL={hammer:'Tap the bar or the anvil, or press Space.',bellows:'Press and hold the big button, or hold Space.',quench:'Tap the bar or the blade, or press Space.',aim:'Tap anywhere on the target area, or press Space.',runes:'Tap the runes.',rivets:'Tap the rivets.',essence:'Tap the motes.',polish:'Press and drag back and forth across the metal.'};
+function mgKnown(){try{return JSON.parse(localStorage.getItem('grandforge.mgknown')||'{}')||{}}catch(e){return{}}}
 var MG_ORDER=['hammer','bellows','quench','aim','runes','rivets','essence','polish'];
 function mgForStage(name){var n=String(name||'').toLowerCase();
   if(/heat/.test(n))return'bellows';if(/quench|temper/.test(n))return'quench';if(/fletch/.test(n))return'aim';if(/engrav|rune/.test(n))return'runes';
@@ -2251,8 +2254,16 @@ function openMG(o){
   $mg('mgT').textContent=G.i+' '+G.n;$mg('mgS').textContent=G.how;$mg('mgR').innerHTML='';
   var A=$mg('mgA'),M=MG,n=3;
   $mg('mgO').classList.add('vi');
-  (function tick(){if(MG!==M)return;A.innerHTML='<div class="mgcd">'+(n?n:'GO!')+'</div>';sfx(n?'tick':'clang',n?1:.7);
-    if(n-->0)M.tm.push(setTimeout(tick,RM?120:420));else M.tm.push(setTimeout(function(){if(MG!==M)return;A.innerHTML='';A.insertAdjacentHTML('beforebegin','');MG_GAMES[g](M,A)},RM?60:300))})();
+  function go(){if(MG!==M)return;M.key=null;$mg('mgS').textContent=G.how;
+    (function tick(){if(MG!==M)return;A.innerHTML='<div class="mgcd">'+(n?n:'GO!')+'</div>';sfx(n?'tick':'clang',n?1:.7);
+      if(n-->0)M.tm.push(setTimeout(tick,RM?120:420));else M.tm.push(setTimeout(function(){if(MG!==M)return;A.innerHTML='';MG_GAMES[g](M,A)},RM?60:300))})();}
+  if(o.noIntro||mgKnown()[g]){go();return}
+  // The rules first: what to do, the controls, the scoring and how hard it is this time.
+  var dif=['Normal','Hard','Very hard'][M.h]+(M.hot?'. The forge is Critical, so everything moves faster.':'.');
+  $mg('mgS').textContent='';
+  A.innerHTML='<div class="mgi"><div class="fl">How to play</div><p>'+esc(G.how)+'</p><ul><li><b>Controls:</b> '+esc(MG_CTL[g])+'</li><li><b>Scoring:</b> 85% or better adds +2 to the check, half or better +1, less adds nothing.</li><li><b>Difficulty:</b> '+esc(dif)+'</li><li>There is a 3-2-1 countdown before it starts. You can skip the minigame at any time.</li></ul><label class="tg"><input type="checkbox" id="mgKnow"> Don\'t explain this minigame again</label><button class="b gd" id="mgGo" style="margin-top:10px;min-height:48px">I\'m ready: start</button></div>';
+  function start(){var kb=document.getElementById('mgKnow');if(kb&&kb.checked){var k=mgKnown();k[g]=1;try{localStorage.setItem('grandforge.mgknown',JSON.stringify(k))}catch(e){}}go()}
+  $mg('mgGo').onclick=start;M.key=function(t){if(t==='keydown')start()};
 }
 function mgLoop(fn){var M=MG,last=0;function step(t){if(MG!==M||M.done)return;var dt=last?Math.min(50,t-last):16;last=t;fn(dt,t);M.raf=requestAnimationFrame(step)}M.raf=requestAnimationFrame(step)}
 function mgLater(fn,ms){var M=MG;M.tm.push(setTimeout(function(){if(MG===M&&!M.done)fn()},ms))}
@@ -2474,7 +2485,7 @@ function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
   return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote'].indexOf(r.kind)>=0?r.kind:'free',label:str(r.label,r.kind==='item'?90:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
-    total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),rb:num(r.rb,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,24)}):[],g:str(r.g,10),sc:num(r.sc,0,99),fl:!!r.fl,reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
+    total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),rb:num(r.rb,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,24)}):[],g:str(r.g,10),sc:num(r.sc,0,99),fl:!!r.fl,ap:['careful','standard','reckless'].indexOf(r.ap)>=0?r.ap:'',qs:!!r.qs,ch:ESS[r.ch]?r.ch:'',reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 async function netInit(){
   if(!window.claude||typeof claude.use!=='function'){startP2P();return}
@@ -2492,7 +2503,13 @@ async function netInit(){
 }
 // Who is DM here? Only the artifact's owner (or anyone, offline) broadcasts forge state.
 function isDM(){return VIEW==='dm'&&!SOLO&&NET.owner!==false}
-function players(){return NET.peers.filter(function(p){return p.presence&&p.presence.role==='player'&&!p.sameTab})}
+// A player reaches the forge by more than one route on the no-login table, so count each once: same browser id and same character name.
+function players(){
+  // Keep each player's latest entry, in the order they first joined (so group forging keeps a steady turn order).
+  var best={},first=NET.firstSeen||(NET.firstSeen={}),now=Date.now();
+  NET.peers.forEach(function(p){if(!p.presence||p.presence.role!=='player'||p.sameTab)return;var nm=str(p.presence.name,32),k=str(p.presence.pid,16)?str(p.presence.pid,16)+'|'+nm:(nm?'n:'+nm:p.peer);if(!first[k])first[k]=now;if(!best[k]||p.updatedAt>best[k].updatedAt)best[k]=p});
+  return Object.keys(best).sort(function(a,b){return first[a]-first[b]}).map(function(k){return best[k]});
+}
 function dmPeer(){var d=NET.peers.filter(function(p){return p.presence&&p.presence.role==='dm'&&p.presence.st&&(NET.mode!=='p2p'||p.host)});d.sort(function(a,b){return b.updatedAt-a.updatedAt});return d[0]||null}
 function netPeers(ch){
   if(SOLO&&S.si===0&&!S.tierFromDm){var dp=NET.peers.filter(function(p){return p.presence&&p.presence.role==='dm'&&p.presence.st})[0];if(dp&&dp.presence.st.tier!=null){S.tier=num(dp.presence.st.tier,0,5);S.tierFromDm=1;render()}}
@@ -2501,7 +2518,7 @@ function netPeers(ch){
     var name=str(pr.name,32)||'A player';
     pr.rolls.forEach(function(raw){
       var r=cleanRoll(raw);if(!r||!r.id)return;
-      var key=p.peer+':'+r.id;if(NET.seen[key])return;NET.seen[key]=1;
+      var key=(str(pr.pid,16)||p.peer)+':'+r.id;if(NET.seen[key])return;NET.seen[key]=1;
       r.who=name;r.mine=!!p.sameTab;r.got=Date.now();
       var fresh=r.ts>NET.boot-4000||p.sameTab;
       NET.feed.unshift(r);
@@ -2543,6 +2560,7 @@ function askRoll(kind){
   else if(kind==='event'){die=10;label=st.title||st.name}
   else label='The Awakening';
   NET.req={id:rid(),kind:kind,g:mgForStage(st.name),ess:(kind==='check'||kind==='rhythm')?essOf(st.rows[S.picks[st.id]]).e:'',label:str(label,48),die:die,h:h,hot:S.inst>9,adv:(kind==='awaken'&&S.adv)||(kind==='check'&&!!(S.help&&S.help.sid===st.id)),help:kind==='check'&&S.help&&S.help.sid===st.id?npc(S.help.id).n:'',to:str(to,32),stage:st.id,ts:Date.now()};
+  if(kind==='check'){var rw=st.rows[S.picks[st.id]];NET.req.cat=S.cat;NET.req.chs=rw.ess.length>1?rw.ess.slice(0,3):[];NET.req.apx={careful:[apMod('careful'),apInst('careful')],reckless:[apMod('reckless'),apInst('reckless')]}}
   lg('Called '+(to||'the table')+' to roll: '+NET.req.label,'au');sfx('chime');render();
 }
 function cancelAsk(){NET.req=null;render()}
@@ -2578,6 +2596,8 @@ function applyNet(){
   if(q.kind==='check'){if(S.res[st.id]){render();return}
     S.credits=S.credits||{};S.credits[st.name]=r.who;if(NET.relay)NET.relayIdx=(NET.relayIdx||0)+1;
     if(r.hits.length){var hb=r.rb+(S.patron==='hollis'&&(r.sc>0||r.hits.some(function(x){return x==='perfect'||x==='good'}))?1:0),Gn=(MINIGAMES[r.g]||MINIGAMES.hammer).n;hb+=(r.sc>0||r.hits.some(function(x){return x==='perfect'||x==='good'}))?specBonus(st)+upMg(r.g||'hammer'):0;UI.rh={sid:st.id,b:hb,g:r.g};lg(Gn+' by '+r.who+': '+r.hits.join(', ')+' → +'+hb,'go');if(r.fl)unlock('rhythm')}
+    var rw2=st.rows[S.picks[st.id]];UI.approach=APPROACH[r.ap]?r.ap:'standard';UI.qs=!!r.qs&&S.cat>0;UI.ch=r.ch&&rw2.ess.indexOf(r.ch)>=0?r.ch:null;
+    var chose=[];if(UI.approach!=='standard')chose.push(APPROACH[UI.approach].l);if(UI.qs)chose.push('a Quicksilver');if(UI.ch)chose.push('channel '+ESS[UI.ch].n);if(chose.length)lg(r.who+' chose: '+chose.join(', '),'au');
     var m=document.getElementById('modI');if(m)m.value=r.mod;setTimeout(function(){FROM_PLAYER=r.who;try{strike(clamp(r.nat,1,20))}finally{FROM_PLAYER=''}},RM?0:500)}
   else if(q.kind==='rhythm'){save();UI.rh={sid:st.id,b:r.bonus+(S.patron==='hollis'&&r.hits.some(function(x){return x!=='miss'})?1:0)};lg('Hammer Rhythm by '+r.who+': +'+r.bonus,'go');render()}
   else if(q.kind==='event'){if(S.res[st.id]){render();return}setTimeout(function(){applyEvent(clamp(r.nat,1,10))},RM?0:500)}
@@ -2618,7 +2638,7 @@ function feedRows(n){
     if(r.kind==='vote')return'<div class="fr"><span class="tot">⚑</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">voted on '+esc(r.label)+'</span></div></div>';
     if(r.kind==='item')return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">forged</span> <b>'+esc(r.label)+'</b><div class="dd2">'+esc(r.tier)+' · score '+r.total+'</div></div></div>';
     var c=r.die===20&&r.kind!=='rhythm'?(r.nat===20?' c20':r.nat===1?' c1':''):'';
-    var dd=r.hits.length&&r.kind==='check'?'d20 ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:'')+' · '+(MINIGAMES[r.g]||MINIGAMES.hammer).n.toLowerCase()+' '+r.hits.join(', ')+' +'+r.rb:r.e?r.e+' ['+r.res.join(', ')+']':r.kind==='rhythm'?(r.hits||[]).join(' · '):(r.res.length>1||r.mod?r.res.length+'d'+r.die+(r.mode?' '+r.mode:'')+' ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:''):'d'+r.die);
+    var dd=r.hits.length&&r.kind==='check'?'d20 ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:'')+' · '+(MINIGAMES[r.g]||MINIGAMES.hammer).n.toLowerCase()+' '+r.hits.join(', ')+' +'+r.rb+(r.ap&&r.ap!=='standard'?' · '+r.ap:'')+(r.qs?' · quicksilver':''):r.e?r.e+' ['+r.res.join(', ')+']':r.kind==='rhythm'?(r.hits||[]).join(' · '):(r.res.length>1||r.mod?r.res.length+'d'+r.die+(r.mode?' '+r.mode:'')+' ['+r.res.join(', ')+']'+(r.mod?(r.mod>0?' +':' ')+r.mod:''):'d'+r.die);
     return'<div class="fr'+(Date.now()-r.got<2000?' fresh':'')+'"><span class="tot'+c+'">'+(r.kind==='rhythm'?'+'+r.bonus:r.total)+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+esc(r.label||'Roll')+'</span><div class="dd2">'+esc(dd)+'</div></div></div>';
   }).join('');
 }
