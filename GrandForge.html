@@ -3041,7 +3041,18 @@ function STG(){return S&&S.done&&S.done.stage!=null?S.done.stage:(S?S.tier:1)}
 function SCX(t){return scaleFx(t,STG())}
 // Result bands: Great at DC + 4, Legendary at DC + 8. A natural 20 is its own, higher result.
 var BAND={great:4,leg:8};
-function dcOf(r,t){return Math.max(5,CAMPAIGN[t==null?S.tier:t].f(r)+CHECKS[CHK].v)}
+// Renown rank perks (they stack). Reputation also raises the stakes: higher DCs from Master Smith up.
+var RANK_PERKS=[
+ {n:'No perk yet',d:'Earn renown by forging to unlock perks.'},
+ {n:'Practised Hands',d:'Every forging starts with momentum warmed up.'},
+ {n:'Smith\'s Eye',d:'+1 to every technique check.'},
+ {n:'Master\'s Touch',d:'Once per forging, a failed technique you roll yourself is rolled again.',dc:1},
+ {n:'Forge-Born',d:'Once per forging a natural 1 counts as a plain failure; −2 Instability at the Awakening.',dc:2},
+ {n:'Living Legend',d:'+3 to the Awakening total and one extra Echo.',dc:2}
+];
+function rk(){return typeof REN!=='undefined'?rankOf(REN.xp):0}
+function rankDc(){var k=rk();return k>=4?2:k>=3?1:0}
+function dcOf(r,t){return Math.max(5,CAMPAIGN[t==null?S.tier:t].f(r)+CHECKS[CHK].v+rankDc())}
 // Smith Renown: experience and achievements, kept in this browser.
 var RANKS=[[0,'Apprentice','⚒'],[60,'Journeyman','⚔'],[180,'Artisan','✦'],[400,'Master Smith','❂'],[800,'Grandmaster','✪'],[1500,'Legend of the Anvil','☀']];
 var ACH=[
@@ -3089,7 +3100,7 @@ function unlock(id){
   rankCheck(before);renderRenB();
 }
 function rankCheck(before){var now=rankOf(REN.xp);if(now>before)setTimeout(function(){splash(RANKS[now][1],'#fde68a','New rank');sparks(1.4,'#fbbf24');sfx('awaken',1)},RM?0:3400)}
-function renderRenB(){var e=document.getElementById('renN');if(e)e.textContent=RANKS[rankOf(REN.xp)][2]}
+function renderRenB(){var bt=document.getElementById('renB');if(bt){var k0=rankOf(REN.xp);bt.title=RANKS[k0][1]+': '+RANK_PERKS.slice(1,k0+1).map(function(p){return p.n}).join(', ')+(rankDc()?' · DCs +'+rankDc():'')}var e=document.getElementById('renN');if(e)e.textContent=RANKS[rankOf(REN.xp)][2]}
 function renownForge(D){
   var before=rankOf(REN.xp);
   REN.npc=REN.npc||{};(S.hired||[]).forEach(function(id){var t=trustOf(id),nt=clamp(t+(D.shattered?-1:D.tFrac>=.45?1:0),0,5);REN.npc[id]=nt;if(nt!==t)lg(npc(id).n+': trust '+(nt>t?'rises':'falls')+' to '+nt+(nt===3&&nt>t?' (now adds '+ESS[npc(id).e].n+' when helping)':'')+(nt===5&&nt>t?' (devoted: helps twice per forging)':''),nt>t?'my':'bd')});
@@ -3119,6 +3130,7 @@ function openRenown(){
   var k=rankOf(REN.xp),nx=RANKS[k+1],cur0=RANKS[k][0],h='';
   var pct=nx?Math.round((REN.xp-cur0)/(nx[0]-cur0)*100):100;
   h+='<div class="rk"><div class="rg">'+RANKS[k][2]+'</div><div style="flex:1"><div class="rn">'+RANKS[k][1]+'</div><div class="rx">'+REN.xp+' renown · '+REN.count+' forgings'+(nx?' · '+(nx[0]-REN.xp)+' more for '+nx[1]:' · the highest rank')+'</div><div class="bar" style="height:8px"><i style="width:'+pct+'%;background:linear-gradient(90deg,#f59e0b,#fde68a)"></i></div></div></div>';
+  h+='<div class="fl" style="margin-top:4px">Rank perks (they stack)</div><table><tbody>'+RANKS.map(function(r,i){var on=i<=k,P=RANK_PERKS[i];return'<tr style="opacity:'+(on?1:.5)+'"><td class="nm" style="color:'+(on?'#fde68a':'var(--muted)')+'">'+r[2]+' '+r[1]+'</td><td style="color:var(--muted)">'+r[0]+'</td><td>'+(on?'<b style="color:#34d399">✓</b> ':'')+'<b>'+esc(P.n)+'.</b> '+esc(P.d)+'</td><td style="white-space:nowrap;color:'+(P.dc?'#fca5a5':'var(--dim)')+'">'+(P.dc?'DCs +'+P.dc:'')+'</td></tr>'}).join('')+'</tbody></table><p class="hint">Reputation raises the stakes: from Master Smith up, every check DC is higher, shown in the DC badge in the top bar.</p>';
   h+='<p class="hint">Every forging earns renown equal to its final score (5 to 120). Each achievement adds 25, and a fulfilled commission adds its reward. Renown is kept in this browser.</p><div class="pl"><span class="shd">✧ '+(REN.shards||0)+' Star Shards</span><span>✒ '+(REN.contracts||0)+' commissions fulfilled</span></div>';
   var got=ACH.filter(function(a){return REN.ach[a[0]]}).length;
   h+='<div class="fl">Achievements '+got+' / '+ACH.length+'</div><div class="achs">'+ACH.map(function(a){var on=REN.ach[a[0]];return'<div class="ach'+(on?' on':'')+'"><b>'+(on?'★ ':'☆ ')+esc(a[1])+'</b>'+esc(a[2])+'</div>'}).join('')+'</div>';
@@ -3172,7 +3184,7 @@ var BOND_LV={1:['Kindled',1],2:['Forged',1],3:['Resonant',2],4:['Mythic',3]};
    STATE
    ===================================================================== */
 var S,SH=[],UI={approach:'standard',qs:false};
-function fresh(fk){return{forge:fk,tier:S?S.tier:1,si:0,fp:0,inst:0,cat:3+(typeof REN!=='undefined'&&REN.up&&REN.up.shelf?1:0),mom:0,picks:{},res:{},hist:[],mod:S?S.mod:0,done:null,
+function fresh(fk){return{forge:fk,tier:S?S.tier:1,si:0,fp:0,inst:0,cat:3+(typeof REN!=='undefined'&&REN.up&&REN.up.shelf?1:0),mom:rk()>=1?1:0,rankCharm:rk()>=3,rankWard:rk()>=4,picks:{},res:{},hist:[],mod:S?S.mod:0,done:null,
   patron:S&&S.patron?S.patron:'none',omen:null,boonUsed:false,whisper:null,ward:false,adv:false,heir:null,devour:null,prophecy:false,overgrow:false,xess:null,nextMod:0,stake:0,gifts:[],scars:[],hired:[],help:null,helpsUsed:{},helpLog:[],tavSeed:Math.floor(Math.random()*NPCS.length),commission:null,offerSeed:Math.floor(Math.random()*12),xrCount:0,xrSeen:[]}}
 function omen(){return S&&S.omen!=null?OMENS[S.omen]:null}
 function apMod(ap){var o=omen();if(ap==='careful'&&o&&o.careFree)return 0;return APPROACH[ap].mod}
@@ -3498,10 +3510,11 @@ function strike(nat,manual){
   var qs=UI.qs&&S.cat>0,mb=momBonus();
   var rb=UI.rh&&UI.rh.sid===st.id?UI.rh.b:0,ch=UI.ch&&row.ess.indexOf(UI.ch)>=0?UI.ch:null;
   var nm=S.nextMod||0,hp=S.help&&S.help.sid===st.id?S.help.plus:0;nm+=hp;
-  var total=nat+mod+apMod(ap)+(qs?3:0)+mb+rb+nm;
+  var eye=rk()>=2?1:0;
+  var total=nat+mod+apMod(ap)+(qs?3:0)+mb+rb+nm+eye;
   var oc=manual||resolveCheck(nat,total,dc,ap),proph=false;
-  if(S.charm&&!manual&&!FROM_PLAYER&&OUT[oc].bad){S.charm=0;var n2=d(20);lg('Reroll Charm: '+nat+' becomes '+n2,'my');total+=n2-nat;nat=n2;oc=resolveCheck(nat,total,dc,ap)}
-  if(S.ward1&&oc==='nat1'){S.ward1=0;oc='fail';lg('The Warding Rune holds: the natural 1 is only a failure','my')}
+  if((S.charm||S.rankCharm)&&!manual&&!FROM_PLAYER&&OUT[oc].bad){if(S.charm)S.charm=0;else{S.rankCharm=false;lg('Master\'s Touch','my')}var n2=d(20);lg('Reroll Charm: '+nat+' becomes '+n2,'my');total+=n2-nat;nat=n2;oc=resolveCheck(nat,total,dc,ap)}
+  if((S.ward1||S.rankWard)&&oc==='nat1'){if(S.ward1)S.ward1=0;else S.rankWard=false;oc='fail';lg('The Warding Rune holds: the natural 1 is only a failure','my')}
   if(S.prophecy&&!manual){oc='great';proph=true}
   var before=analyzeBonds().live.filter(function(L){return L.s.st==='active'}).map(function(L){return L.b.n});
   save();
@@ -3819,7 +3832,7 @@ function dmSet(field){
   if(!DM_OK)return;var v=Math.round(+document.getElementById('dm_'+field).value);if(!isFinite(v)||v<0){toast('Enter a number of 0 or more',true);return}
   var before=rankOf(REN.xp);
   if(field==='xp')REN.xp=v;else if(field==='coin')REN.coin=v;else if(field==='shards')REN.shards=v;
-  saveRen();renderCoin();renderRenB();lg('DM tools: '+field+' set to '+v,'au');toast('Saved');if(field==='xp'&&rankOf(REN.xp)!==before)toast('Rank is now '+RANKS[rankOf(REN.xp)][1]);openDmTools();
+  saveRen();renderCoin();renderRenB();render();lg('DM tools: '+field+' set to '+v,'au');toast('Saved');if(field==='xp'&&rankOf(REN.xp)!==before)toast('Rank is now '+RANKS[rankOf(REN.xp)][1]);openDmTools();
 }
 function dmPurse(k,mode){
   if(!DM_OK)return;var el=document.getElementById('pv_'+k),v=Math.round(+el.value);if(!isFinite(v)){toast('Enter a number',true);return}
@@ -4045,8 +4058,8 @@ function newSession(ok){if(!ok){askConfirm('Start a new session? The current rec
    ===================================================================== */
 function seedRand(seed){var h=2166136261;for(var i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}return function(){h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%100000)/100000}}
 function awakenPreview(){
-  var an=analyzeEss(),bo=analyzeBonds(),fi=Math.max(0,S.inst+an.instAdd+bo.inst-(hasUp('hearth')?2:0)),st=stateFor(fi);
-  var base=S.fp+an.bonus+bo.pts+S.cat+(st.n==='Serene'?2:0)+(S.patron==='none'?2:0)+(S.awBonus||0);
+  var an=analyzeEss(),bo=analyzeBonds(),fi=Math.max(0,S.inst+an.instAdd+bo.inst-(hasUp('hearth')?2:0)-(rk()>=4?2:0)),st=stateFor(fi);
+  var base=S.fp+an.bonus+bo.pts+S.cat+(st.n==='Serene'?2:0)+(S.patron==='none'?2:0)+(S.awBonus||0)+(rk()>=5?3:0);
   return{an:an,bo:bo,instFinal:fi,state:st,base:base};
 }
 function awaken(nat){
@@ -4076,7 +4089,7 @@ function awaken(nat){
   var sentient=/sentien|soul/i.test(tier.props+' '+tier.tier)||(an.dom&&an.dom.t===3)||(tFrac>=.85&&!shattered);
   var echoes=[];
   if(!shattered&&tIdx>1){
-    var ne=Math.min(4,(tFrac<.5?1:tFrac<.8?2:3)+(S.bell?1:0)),srcs=an.res.map(function(r){return r.e});if(!srcs.length)srcs=mat.ess.slice();
+    var ne=Math.min(4,(tFrac<.5?1:tFrac<.8?2:3)+(S.bell?1:0)+(rk()>=5?1:0)),srcs=an.res.map(function(r){return r.e});if(!srcs.length)srcs=mat.ess.slice();
     for(var k=0;k<ne*2&&echoes.length<ne;k++){
       var e=srcs[k%srcs.length],v=ECHOES[e][(Math.floor(rnd()*2)+k)%2];
       if(echoes.some(function(x){return x.n===v[1]}))v=ECHOES[e][1-ECHOES[e].indexOf(v)];
@@ -4091,7 +4104,7 @@ function awaken(nat){
   S.done={nat:nat,total:total,tier:tier,tIdx:tIdx,tFrac:tFrac,name:name,an:an,bo:P.bo,instFinal:P.instFinal,state:stn,unspent:S.cat,serene:stn==='Serene'?2:0,surge:surge,extra:extra,shattered:shattered,quirk:quirk,
     curse:curse,rival:rv,credits:S.credits||null,trophy:S.usedTrophy||null,
     hired:(S.hired||[]).slice(),helpLog:(S.helpLog||[]).slice(),
-    stage:S.tier,awb:S.awBonus||0,
+    stage:S.tier,awb:S.awBonus||0,legend:rk()>=5,
     gifts:(S.gifts||[]).slice(),scars:(S.scars||[]).slice(),commission:S.commission,
     mood:sentient&&an.dom?ESS[an.dom.e].mood:null,voice:voice,echoes:echoes,gen:gen,heir:S.heir?S.heir.name:null,patron:S.patron,omen:S.omen,adv:S.adv?S.advRolls:null,date:new Date().toISOString()};
   lg('AWAKENING: d20 '+nat+' → total '+total+' → '+tier.tier+(shattered?' (SHATTERED)':''),'my');
@@ -4333,7 +4346,7 @@ function prev(){
   var el=document.getElementById('pv');if(!el)return;
   var st=cur(),row=st.rows[S.picks[st.id]],dc=dcOf(row);
   var nat=parseInt(document.getElementById('natI').value,10),mod=parseInt(document.getElementById('modI').value,10)||0;
-  var adj=mod+apMod(UI.approach)+(UI.qs?3:0)+momBonus()+(S.nextMod||0)+(S.help&&S.help.sid===st.id?S.help.plus:0)+(UI.rh&&UI.rh.sid===st.id?UI.rh.b:0),lgx=omen()&&omen().leg||BAND.leg;
+  var adj=mod+apMod(UI.approach)+(UI.qs?3:0)+momBonus()+(rk()>=2?1:0)+(S.nextMod||0)+(S.help&&S.help.sid===st.id?S.help.plus:0)+(UI.rh&&UI.rh.sid===st.id?UI.rh.b:0),lgx=omen()&&omen().leg||BAND.leg;
   var th='Need <b>'+(dc-adj)+'+</b> basic · <b>'+(dc+BAND.great-adj)+'+</b> great · <b>'+(dc+lgx-adj)+'+</b> legendary';
   if(nat>=1&&nat<=20){var oc=resolveCheck(nat,nat+adj,dc,UI.approach);if(!OUT[oc].bad&&S.mom>=3&&UPG[oc])oc=UPG[oc];th+='<br>'+nat+' '+(adj>=0?'+':'')+adj+' = <b>'+(nat+adj)+'</b> → <b class="'+OUT[oc].cls+'">'+OUT[oc].l+'</b>'}
   el.innerHTML=th;
@@ -4476,7 +4489,7 @@ function echoHtml(x,ai,k){
   return'<div class="ech '+(x.done?'done':'lock')+'">'+ck+'<span class="eg" style="color:'+e.c+'">'+e.g+'</span><div><div class="et" style="color:'+(x.done?e.c:'var(--text)')+'">'+esc(x.n)+(x.done?' · awakened':' · dormant')+'</div><div class="rw">'+esc(scaleFx(x.r,x.st))+'</div><div class="tr"><b>Trial:</b> '+esc(x.t)+'</div></div></div>';
 }
 function scoreLine(D){
-  var p=[S.fp+' pts'];if(D.an.bonus)p.push('+'+D.an.bonus+' essence');if(D.bo.pts)p.push((D.bo.pts>0?'+':'')+D.bo.pts+' bonds');if(D.unspent)p.push('+'+D.unspent+' reagents');if(D.serene)p.push('+2 serene');if(D.patron==='none')p.push('+2 unbeholden');if(D.awb)p.push('+'+D.awb+' horseshoe');if(D.extra)p.push('+5 volatile');if(D.surge)p.push((D.surge>0?'+':'')+D.surge+' surge');p.push('d20 '+D.nat+(D.adv?' (best of '+D.adv.join(', ')+')':''));
+  var p=[S.fp+' pts'];if(D.an.bonus)p.push('+'+D.an.bonus+' essence');if(D.bo.pts)p.push((D.bo.pts>0?'+':'')+D.bo.pts+' bonds');if(D.unspent)p.push('+'+D.unspent+' reagents');if(D.serene)p.push('+2 serene');if(D.patron==='none')p.push('+2 unbeholden');if(D.awb)p.push('+'+D.awb+' horseshoe');if(D.legend)p.push('+3 legend');if(D.extra)p.push('+5 volatile');if(D.surge)p.push((D.surge>0?'+':'')+D.surge+' surge');p.push('d20 '+D.nat+(D.adv?' (best of '+D.adv.join(', ')+')':''));
   return p.join(' ')+' = '+D.total;
 }
 function toMd(){

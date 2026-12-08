@@ -212,6 +212,15 @@ The **⚿ DM tools** button in the forge's top bar opens a panel locked by the D
   - **Temper up:** an older item can be raised to the current stage from the Armory, for 4 coin per stage plus a Hammer Rhythm of +1 or better. It is worth keeping a favourite weapon.
 - **Only the DM forges.** Players have the player page alone; the forge is the DM's. On a website, the front page opens the player page, and the DM opens `GrandForge.html` directly.
 - **Smith Renown.** Every forging earns renown, climbing from Apprentice to Legend of the Anvil, and 20 achievements unlock along the way (Touched by Fate, Paradox Walker, Four Fires and more). Renown is kept per browser, for the DM and for each player.
+- **Rank perks.** Renown ranks now come with perks that stack. From Master Smith up, reputation also raises every check DC:
+
+  | Rank | Perk | DCs |
+  |---|---|---|
+  | Journeyman | Practised Hands: every forging starts with momentum warmed up | |
+  | Artisan | Smith's Eye: +1 to every technique check | |
+  | Master Smith | Master's Touch: once per forging, a failed technique you roll yourself is rolled again | +1 |
+  | Grandmaster | Forge-Born: once per forging a natural 1 counts as a plain failure; −2 Instability at the Awakening | +2 |
+  | Legend of the Anvil | Living Legend: +3 to the Awakening total and one extra Echo | +2 |
 
 ## Fourth pass: the connected table
 
