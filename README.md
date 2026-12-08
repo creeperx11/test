@@ -124,6 +124,18 @@ Libraries bundled into the pages, both MIT licensed:
 
 The MQTT client is a few dozen lines written for this project.
 
+## Items in players' hands, backups and tests
+
+- **Give items to players.** In the Armory, type a character name under "Wielded by" and press **Give to player**. The item appears in a **Your items** card on that player's page, showing:
+  - what it does at its stage: powers in gold, drawbacks in red;
+  - grown powers and xp to the next level;
+  - Echoes and their trials, and any curse with how to lift it.
+
+  It updates live when the DM awards xp, ticks an Echo, tempers it up or lifts a curse. It reaches players who join later, works on both no-login routes and on Claude's hosting, and the player's browser keeps a copy for offline viewing. **Take back** removes it from their page.
+- **Back up and restore progress.** In the Armory, **Back up progress** saves everything kept in this browser to one file: renown, coin, Workshop, Armory, trophies, NPC trust, the session recap and settings. **Restore a backup** loads such a file. Use it before clearing your browser or to move to another computer, and between the Claude link and the files.
+- **Stat blocks stay current.** Copying or viewing an Armory item includes its current powers, level and grown powers, so tempering up is reflected.
+- **Tests** live in `tests/`; see `tests/README.md`.
+
 ## Fifth pass: patrons, campaign DCs and a forge for every player
 
 - **Eleven patrons.** Six new spirits join the five:

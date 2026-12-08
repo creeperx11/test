@@ -1,0 +1,17 @@
+const __P=require('path');const ROOT=__P.join(__dirname,'..','..')+'/';const OUT=__P.join(__dirname,'..','out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const {ExpressPeerServer}=require('peer');const http=require('http');const express=require('express');const aedes=require('aedes')();const {WebSocketServer,createWebSocketStream}=require('ws');const {chromium}=require('playwright');const fs=require('fs');
+const html=fs.readFileSync(ROOT+'GrandForge.html','utf8'),phtml=fs.readFileSync(ROOT+'Player.html','utf8');
+const mode=process.argv[2]||'both';
+const app=express();app.get('/GrandForge.html',(q,r)=>r.type('html').send(html));app.get('/Player.html',(q,r)=>r.type('html').send(phtml));const srv=http.createServer(app);app.use('/',ExpressPeerServer(srv,{path:'/'}));srv.listen(9141,'127.0.0.1');
+const wss=new WebSocketServer({host:'127.0.0.1',port:9241,handleProtocols:()=> 'mqtt'});wss.on('connection',ws=>aedes.handle(createWebSocketStream(ws)));
+(async()=>{const b=await chromium.launch({args:['--disable-features=WebRtcHideLocalIpsWithMdns,LocalNetworkAccessChecks','--no-proxy-server']});const errs=[];
+const mk=async()=>{const c=await b.newContext({reducedMotion:'reduce'});await c.addInitScript(m=>{window.FORGE_PEER_OPTS={host:'127.0.0.1',port:m==='relay'?9199:9141,path:'/',secure:false,config:{iceServers:[]}};window.FORGE_MQTT_BROKERS=[m==='direct'?'ws://127.0.0.1:9298':'ws://127.0.0.1:9241']},mode);return c};
+const dm=await (await mk()).newPage();dm.on('pageerror',e=>errs.push('dm '+e.message));await dm.goto('http://127.0.0.1:9141/GrandForge.html');
+await dm.evaluate(()=>{SND.on=false;S.xrCount=2;pick(9);confirmMaterial();let g=0;while(!S.done&&g++<80){const st=cur();if(st.kind==='method'){if(S.picks[st.id]==null)S.picks[st.id]=2;if(!S.res[st.id])strike(16);else next()}else if(st.kind==='event'){if(!S.res[st.id])applyEvent(6);else next()}else awaken(15)}});
+await dm.waitForTimeout(1200);await dm.evaluate(()=>{closeO('resO');saveArmory()});await dm.waitForFunction(()=>NET.conn===true,null,{timeout:20000});const code=await dm.evaluate(()=>NET.room.code);
+const pl=await (await mk()).newPage();pl.on('pageerror',e=>errs.push('pl '+e.message));await pl.goto('http://127.0.0.1:9141/Player.html#'+code);await pl.evaluate(()=>{SND.on=false});await pl.fill('#pName','Aria');
+await dm.waitForFunction(()=>players().length>0,null,{timeout:25000});
+await dm.evaluate(()=>armGive(0,'Aria'));await pl.waitForFunction(()=>Object.keys(MYI).length>0,null,{timeout:15000});
+console.log(mode,'route: player got',await pl.evaluate(()=>MYI[Object.keys(MYI)[0]].name));
+await dm.evaluate(()=>armXp(0,5));await pl.waitForFunction(()=>MYI[Object.keys(MYI)[0]].lv===2,null,{timeout:15000});console.log(mode,'route: level-up arrived');
+console.log('errs',errs);await b.close();process.exit(0)})().catch(e=>{console.log('FAIL',e.message.slice(0,300));process.exit(1)});

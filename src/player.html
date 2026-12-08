@@ -416,6 +416,8 @@ body.player #plv{display:block}
 .stats b{color:var(--text);font-family:ui-monospace,monospace}
 .turn{border-color:var(--gold);box-shadow:0 0 40px -10px var(--gold)}
 .turn .big{color:#fde68a}
+.myi{border:1px solid var(--bdr);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#0d0d10}.myi summary{cursor:pointer;list-style:none}.myi summary::-webkit-details-marker{display:none}.myi small{color:var(--muted)}
+.myl{margin:4px 0 8px;padding-left:18px;font-size:.86rem;line-height:1.5;color:#d4d4d8}.myl li{margin-bottom:4px}.myl b{color:#fde68a}.myl li.bad,.myl li.bad b{color:#fca5a5}.myl li.dim{opacity:.6}
 .offl{border:1px dashed #44444c;border-radius:10px;padding:10px 12px;color:var(--muted);font-size:.82rem;line-height:1.5;margin-bottom:16px}
 @media(max-width:600px){
   .tray2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -459,6 +461,7 @@ body.player #plv{display:block}
     </div>
     <div>
       <div class="pcard" id="pInit" style="display:none"></div>
+      <div class="pcard" id="pItems" style="display:none"></div>
       <div class="pcard" id="pAnvil"></div>
       <div class="pcard"><h3>Table rolls</h3><div class="feed" id="pFeed" style="max-height:420px"></div></div>
     </div>
@@ -872,6 +875,7 @@ function peerRoom(code,host){
     var c=conn;
     c.on('open',function(){if(c!==conn)return;R.err='';R.missing=0;setLive(true);send(c,{t:'p',p:mine})});
     c.on('data',function(m){if(c!==conn||!ok(m))return;
+      if(m.t==='ev'&&typeof m.topic==='string'){(evh[m.topic]||[]).forEach(function(h){try{h({data:m.data})}catch(e){}});return}
       if(m.t==='all'&&m.pres&&typeof m.pres==='object'){var keep=pres[me];pres={};Object.keys(m.pres).slice(0,64).forEach(function(k){if(m.pres[k]&&typeof m.pres[k]==='object')pres[k]={p:m.pres[k],t:Date.now()}});if(keep)pres[me]=keep}
       else if(m.t==='p'&&typeof m.k==='string'&&m.p&&typeof m.p==='object'){if(m.k!==me)pres[m.k]={p:m.p,t:Date.now()}}
       else if(m.t==='left'&&typeof m.k==='string'&&m.k!==me)delete pres[m.k];
@@ -916,6 +920,9 @@ function peerRoom(code,host){
     else out.push([null,'Looking for table '+code+'…']);
     return out;
   };
+  var evh={};
+  R.emit=function(topic,data){if(host)bcast({t:'ev',topic:topic,data:data});return Promise.resolve()};
+  R.on=function(topic,h){(evh[topic]=evh[topic]||[]).push(h);return function(){}};
   R.presence=function(patch){mine=Object.assign({},mine,patch);Object.keys(mine).forEach(function(k){if(mine[k]===null)delete mine[k]});pres[me]={p:mine,t:Date.now()};if(host)bcast({t:'p',k:me,p:mine});else send(conn,{t:'p',p:mine});fire();return Promise.resolve()};
   R.onPeers=function(h){ph.push(h);setTimeout(fire,0);return function(){}};
   R.onConnection=function(h){ch.push(h);setTimeout(function(){h(live)},0);return function(){}};
@@ -988,8 +995,12 @@ function relayRoom(code,host){
   function setLive(v){if(live===v)return;live=v;ch.forEach(function(h){try{h(v)}catch(e){}})}
   function recalc(){R.server=conns.some(function(c){return c.live});setLive(R.server);fire()}
   function myTopic(){return K.topic+'/'+(host?'dm':'p/'+me.slice(2))}
+  var evh={};
+  R.emit=function(topic,data){if(!K||!host)return Promise.resolve();seal(K,{ev:topic,d:data}).then(function(b){conns.forEach(function(c){if(c.live)c.publish(K.topic+'/ev',b,false)})});return Promise.resolve()};
+  R.on=function(topic,h){(evh[topic]=evh[topic]||[]).push(h);return function(){}};
   function onmsg(topic,bytes){
     if(!K||topic.indexOf(K.topic+'/')!==0)return;
+    if(topic===K.topic+'/ev'){if(!host&&bytes.length)unseal(K,bytes).then(function(o){if(o&&typeof o.ev==='string')(evh[o.ev]||[]).forEach(function(h){try{h({data:o.d})}catch(e){}})});return}
     var tail=topic.slice(K.topic.length+1),k=tail==='dm'?'dm':/^p\/[a-z0-9]{10}$/.test(tail)?'p-'+tail.slice(2):null;
     if(!k||k===me)return;
     if(!bytes.length){if(pres[k]){delete pres[k];fire()}return}
@@ -1039,6 +1050,8 @@ function bothRoutes(list){
     r.onPeers(function(c){r._peers=c.peers;var ps=merged();ph.forEach(function(h){try{h({peers:ps,joined:[],left:[],updated:[]})}catch(e){}})});
     r.onConnection(function(){var v=list.some(function(x){return x.connected()});ch.forEach(function(h){try{h(v)}catch(e){}})});
   });
+  R.emit=function(t,d){list.forEach(function(r){r.emit&&r.emit(t,d)});return Promise.resolve()};
+  R.on=function(t,h){list.forEach(function(r){r.on&&r.on(t,h)});return function(){}};
   R.presence=function(p){list.forEach(function(r){r.presence(p)});return Promise.resolve()};
   R.onPeers=function(h){ph.push(h);return function(){}};
   R.onConnection=function(h){ch.push(h);setTimeout(function(){h(R.connected())},0);return function(){}};
@@ -1055,6 +1068,7 @@ function bothRoutes(list){
 }
 
 function wireRoom(room){
+  if(room.on)room.on('item',gotItem);
   room.onConnection(function(c){NET.conn=c;plRender()},function(){NET.conn=false;plRender()});
   room.onPeers(function(ch){NET.peers=ch.peers;netPeers()},function(){NET.conn=false;plRender()});
   plPresence();plRender();
@@ -1138,6 +1152,39 @@ function plInit(){
   n.addEventListener('input',function(){PL.name=str(n.value,32);try{localStorage.setItem('grandforge.pname',PL.name)}catch(e){}plPresence();plRender()});
   document.getElementById('pMod').value=PL.mod;
   plRender();
+}
+// Items the DM has given this character. Kept in this browser so they show even offline.
+var MYI={};try{MYI=JSON.parse(localStorage.getItem('grandforge.myitems')||'{}')||{}}catch(e){MYI={}}
+function saveMyI(){try{localStorage.setItem('grandforge.myitems',JSON.stringify(MYI))}catch(e){}}
+function sameName(a,b){return str(a,32).trim().toLowerCase()===str(b,32).trim().toLowerCase()&&!!str(a,32).trim()}
+function gotItem(msg){
+  var o=msg&&msg.data;if(!o||typeof o!=='object')return;var id=str(o.id,40);if(!id)return;
+  var had=!!MYI[id];
+  if(o.removed||!sameName(o.to,PL.name)){if(had){delete MYI[id];saveMyI();plRender()}return}
+  var rows=function(a,n){return Array.isArray(a)?a.slice(0,n):[]};
+  var it={id:id,name:str(o.name,90),tier:str(o.tier,30),forge:str(o.forge,20),work:str(o.work,30),lv:num(o.lv,1,5),xp:num(o.xp,0,9999),next:o.next==null?null:num(o.next,0,9999),c:null,
+    pw:rows(o.pw,40).map(function(r){return[str(r&&r[0],60),str(r&&r[1],160),r&&r[2]?1:0]}),gr:rows(o.gr,4).map(function(t){return str(t,160)}),
+    ech:rows(o.ech,3).map(function(r){return[str(r&&r[0],40),str(r&&r[1],160),str(r&&r[2],160),r&&r[3]?1:0]}),
+    curse:Array.isArray(o.curse)?[str(o.curse[0],40),str(o.curse[1],160),str(o.curse[2],160),o.curse[3]?1:0]:null,v:num(o.v,0,9e15)};
+  if(o.c&&typeof o.c==='object'){it.c={};ESS_ORDER.forEach(function(e){it.c[e]=num(o.c[e],0,30)})}
+  var prev=MYI[id];if(prev&&prev.v>=it.v)return;
+  var lvUp=prev&&it.lv>prev.lv,echUp=prev&&it.ech.filter(function(e){return e[3]}).length>prev.ech.filter(function(e){return e[3]}).length;
+  MYI[id]=it;saveMyI();
+  if(!prev){splash(it.name.split(',')[0],'#fde68a','Is now yours');sparks(1,'#fbbf24');sfx('awaken',.6)}
+  else if(lvUp){splash(it.name.split(',')[0],'#c4b5fd','Level '+it.lv);sfx('myth')}
+  else if(echUp){splash('Echo awakened','#fde68a',it.name.split(',')[0]);sfx('myth')}
+  plRender();
+}
+function itemsHtml(){
+  var ids=Object.keys(MYI);if(!ids.length)return'';
+  return'<h3>Your items</h3>'+ids.map(function(id){var it=MYI[id];
+    var h='<details class="myi"'+(ids.length===1?' open':'')+'><summary><span style="display:flex;gap:10px;align-items:center">'+(it.c?sigil(it.c,40):'')+'<span><b>'+esc(it.name)+'</b><br><small>'+esc(it.tier)+' · '+esc(it.forge)+' · '+esc(it.work)+' · level '+it.lv+'</small></span></span></summary>';
+    if(it.pw.length)h+='<div class="fl">What it does</div><ul class="myl">'+it.pw.map(function(p){return'<li class="'+(p[2]?'bad':'')+'"><b>'+esc(p[0])+'.</b> '+esc(p[1])+'</li>'}).join('')+'</ul>';
+    if(it.gr.length)h+='<div class="fl">Grown powers</div><ul class="myl">'+it.gr.map(function(g,k){return'<li><b>Level '+(k+2)+'.</b> '+esc(g)+'</li>'}).join('')+'</ul>';
+    h+='<div class="sub" style="font-size:.8rem;margin:6px 0">'+(it.next!=null?it.xp+' / '+it.next+' xp to level '+(it.lv+1)+'. The DM awards xp when it does great things.':'Fully grown.')+'</div>';
+    if(it.ech.length)h+='<div class="fl">Echoes</div><ul class="myl">'+it.ech.map(function(e){return'<li class="'+(e[3]?'':'dim')+'"><b>'+esc(e[0])+(e[3]?' (awakened)':' (dormant)')+'.</b> '+esc(e[1])+'<br><small>Trial: '+esc(e[2])+'</small></li>'}).join('')+'</ul>';
+    if(it.curse)h+='<div class="fl" style="color:#fca5a5">Curse</div><ul class="myl"><li class="'+(it.curse[3]?'dim':'bad')+'"><b>'+esc(it.curse[0])+(it.curse[3]?' (lifted)':'')+'.</b> '+esc(it.curse[1])+'<br><small>To lift it: '+esc(it.curse[2])+'</small></li></ul>';
+    return h+'</details>'}).join('');
 }
 function plPresence(){if(NET.room)NET.room.presence({role:'player',pid:myPid(),name:PL.name||'',rolls:PL.rolls.slice(-6)}).catch(function(){})}
 function plSet(){PL.count=num(document.getElementById('pCount').value,1,10);PL.mod=num(document.getElementById('pMod').value,-50,50);try{localStorage.setItem('grandforge.pmod',PL.mod)}catch(e){}}
@@ -1301,6 +1348,7 @@ function plRender(){
     document.documentElement.style.setProperty('--glow',dom?ESS[dom].c:'#e11d48');
   }
   a.innerHTML=ah;
+  var pi2=document.getElementById('pItems'),ih=itemsHtml();pi2.style.display=ih?'':'none';if(pi2.dataset.h!==ih){pi2.dataset.h=ih;var open=[].map.call(pi2.querySelectorAll('details[open]'),function(d){return d.querySelector('b').textContent});pi2.innerHTML=ih;[].forEach.call(pi2.querySelectorAll('details'),function(d){if(open.indexOf(d.querySelector('b').textContent)>=0)d.open=true})}
   document.getElementById('pFeed').innerHTML=feedRows(25);
 }
 

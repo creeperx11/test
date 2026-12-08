@@ -2155,8 +2155,10 @@ function saveArmory(){
 function openArmory(){
   var a=armory(),h='';
   if(!a.length)h='<div class="empty">Nothing saved yet. Forge an item and press "Save to Armory".</div>';
-  a.forEach(function(x,i){h+='<div class="ae"><div class="at"><div style="display:flex;gap:10px;align-items:center">'+(x.c?sigil(x.c,46):'')+'<div><b>'+esc(x.name)+'</b><span class="lvl">Lv '+levelOf(x.xp||0)+'</span><div style="font-size:.74rem;color:var(--muted)">'+esc(x.forge)+' · '+esc(x.tier)+' · score '+x.total+' · '+new Date(x.date).toLocaleDateString()+'</div></div></div><div style="display:flex;gap:5px"><button class="nb" onclick="armView('+i+')">View</button><button class="nb" onclick="armCopy('+i+')">Copy</button><button class="nb" onclick="armReforge('+i+')" title="Use as the heirloom core of a new forging">⚜ Reforge</button><button class="nb" onclick="armDel('+i+')">Delete</button></div></div><pre id="arm'+i+'" style="display:none">'+esc(x.md)+'</pre>'+armPowers(x,i)+armEchoes(x,i)+armGrowth(x,i)+'</div>'});
+  a.forEach(function(x,i){h+='<div class="ae"><div class="at"><div style="display:flex;gap:10px;align-items:center">'+(x.c?sigil(x.c,46):'')+'<div><b>'+esc(x.name)+'</b><span class="lvl">Lv '+levelOf(x.xp||0)+'</span><div style="font-size:.74rem;color:var(--muted)">'+esc(x.forge)+' · '+esc(x.tier)+' · score '+x.total+' · '+new Date(x.date).toLocaleDateString()+'</div></div></div><div style="display:flex;gap:5px"><button class="nb" onclick="armView('+i+')">View</button><button class="nb" onclick="armCopy('+i+')">Copy</button><button class="nb" onclick="armReforge('+i+')" title="Use as the heirloom core of a new forging">⚜ Reforge</button><button class="nb" onclick="armDel('+i+')">Delete</button></div></div><pre id="arm'+i+'" style="display:none">'+esc(armMd(x))+'</pre>'+armOwnerHtml(x,i)+armPowers(x,i)+armEchoes(x,i)+armGrowth(x,i)+'</div>'});
+  h='<div class="pl" style="margin-bottom:10px;align-items:center"><span style="color:var(--muted)">Your progress lives in this browser. Back it up now and then.</span><button class="nb" onclick="exportProgress()">⤓ Back up progress</button><label class="nb" style="cursor:pointer">⤒ Restore a backup<input type="file" accept=".json,application/json" style="display:none" onchange="importProgress(this.files[0])"></label></div><datalist id="ownL">'+players().map(function(p){return'<option value="'+esc(str(p.presence.name,32))+'">'}).join('')+'</datalist>'+h;
   document.getElementById('armB').innerHTML=h;document.getElementById('armO').classList.add('vi');
+  itemsPush();
 }
 function armEchoes(x,i){
   if(!x.ech||!x.ech.length)return'';
@@ -2173,9 +2175,61 @@ function armReforge(i){
   if(S.si>0&&!S.done&&!arguments[1]){askConfirm('Abandon the current forging and start a new one with this heirloom?',function(){armReforge(i,true)});return}
   var k=S.forge;closeO('armO');closeO('resO');S=fresh(k);SH=[];document.getElementById('log').innerHTML='';setHeir(i);lg('The '+F().title+' forge is relit around an heirloom.','au');render();
 }
+// ---- Items in players' hands -------------------------------------------
+// The DM's Armory is the record; a wielded item is sent to its player as a
+// compact, already-scaled summary (under 4 KB, the room's message limit).
+function armMd(x){var md=x.md||'';if(x.pw&&x.pw.length){var st=x.st!=null?x.st:1;md+='\n\n### Current powers ('+SCALE[st].n+', level '+levelOf(x.xp||0)+')\n'+x.pw.map(function(p){return'- **'+p.t+'.** '+(p.bad?scaleBad(p.e,st):scaleFx(p.e,st))}).join('\n');var g=GROWTH[x.dom]||GROWTH.iron,l=levelOf(x.xp||0);for(var k=0;k<l-1;k++)md+='\n- **Level '+(k+2)+'.** '+g[k]}return md}
+function itemPayload(x){
+  var st=x.st!=null?x.st:1,l=levelOf(x.xp||0),g=GROWTH[x.dom]||GROWTH.iron;
+  var o={id:String(x.date),to:x.owner||'',name:x.name,tier:x.tier,forge:x.forge,work:SCALE[st].n,lv:l,xp:x.xp||0,next:LEVELS[l]!=null?LEVELS[l]:null,c:x.c||null,
+    pw:(x.pw||[]).map(function(p){return[p.t,p.bad?scaleBad(p.e,st):scaleFx(p.e,st),p.bad?1:0]}),
+    gr:g.slice(0,l-1),
+    ech:(x.ech||[]).map(function(e){return[e.n,scaleFx(e.r,e.st!=null?e.st:st),e.t,e.done?1:0]}),
+    curse:x.curse?[x.curse.n,x.curse.e,x.curse.lift,x.curse.lifted?1:0]:null,v:Date.now()};
+  var cut=function(a,n){return a.map(function(r){return r.map(function(v){return typeof v==='string'&&v.length>n?v.slice(0,n-1)+'…':v})})};
+  o.pw=cut(o.pw,140);o.ech=cut(o.ech,140);
+  while(JSON.stringify(o).length>3700&&(o.pw.length>4||o.gr.length))if(o.pw.length>4)o.pw.pop();else o.gr.shift();
+  if(JSON.stringify(o).length>3700){o.c=null;o.pw=cut(o.pw,70);o.ech=cut(o.ech,70)}
+  return o;
+}
+function itemsPush(){
+  if(!NET.room||!NET.room.emit||!isDM())return;
+  armory().forEach(function(x){if(x.owner)NET.room.emit('item',itemPayload(x)).catch(function(){})});
+}
+function armGive(i,name){
+  var a=armory(),x=a[i];if(!x)return;name=str(name,32).trim();var old=x.owner||'';
+  if(old&&old!==name&&NET.room&&NET.room.emit)NET.room.emit('item',{id:String(x.date),to:'',removed:1,v:Date.now()}).catch(function(){});
+  x.owner=name;try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}
+  if(name){toast(x.name.split(',')[0]+' now belongs to '+name);sfx('chime')}
+  openArmory();
+}
+function armOwnerHtml(x,i){
+  var names=players().map(function(p){return str(p.presence.name,32)}).filter(Boolean);
+  return'<div class="gr" style="align-items:center"><span class="fl" style="margin:0">Wielded by</span><input type="text" id="own'+i+'" list="ownL" maxlength="32" value="'+esc(x.owner||'')+'" placeholder="Character name" style="width:170px;font-size:.8rem;text-align:left;padding:5px 8px"><button class="nb" onclick="armGive('+i+',document.getElementById(\'own'+i+'\').value)">'+(x.owner?'Update':'Give to player')+'</button>'+(x.owner?'<button class="nb" onclick="armGive('+i+',\'\')">Take back</button><span class="hint" style="margin:0">'+(names.indexOf(x.owner)>=0?'On '+esc(x.owner)+'\'s screen now':esc(x.owner)+' sees it when they connect')+'</span>':'')+'</div>';
+}
+// ---- Backup and restore ---------------------------------------------------
+function backupData(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('grandforge.')===0)d[k]=localStorage.getItem(k)}return{app:'grand-forge',v:1,saved:new Date().toISOString(),data:d}}
+function exportProgress(){
+  var t;try{t=JSON.stringify(backupData(),null,1)}catch(e){toast('Could not read this browser\'s storage',true);return}
+  var name='grand-forge-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  if(HOSTED){if(DLS)DLS.save({filename:name,data:t}).then(function(){toast('Backup saved')},function(e){if(e&&e.code!=='declined')copyBox('Backup (save this text as a .json file)',t)});else copyBox('Backup (save this text as a .json file)',t);return}
+  var u=URL.createObjectURL(new Blob([t],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1500);toast('Backup downloaded');
+}
+function importProgress(file){
+  if(!file)return;var r=new FileReader();
+  r.onload=function(){var o;try{o=JSON.parse(r.result)}catch(e){toast('That file is not a Grand Forge backup',true);return}
+    if(!o||o.app!=='grand-forge'||!o.data||typeof o.data!=='object'){toast('That file is not a Grand Forge backup',true);return}
+    var keys=Object.keys(o.data).filter(function(k){return k.indexOf('grandforge.')===0&&typeof o.data[k]==='string'});
+    askConfirm('Restore the backup from '+(o.saved?new Date(o.saved).toLocaleString():'an unknown date')+'? It replaces the renown, coin, Workshop, Armory, trophies and trust in this browser ('+keys.length+' saved parts). The page reloads.',function(){
+      try{Object.keys(localStorage).filter(function(k){return k.indexOf('grandforge.')===0}).forEach(function(k){localStorage.removeItem(k)});keys.forEach(function(k){localStorage.setItem(k,o.data[k])})}catch(e){toast('Could not write to this browser\'s storage',true);return}
+      location.reload();
+    });
+  };
+  r.readAsText(file);
+}
 function armView(i){var e=document.getElementById('arm'+i);e.style.display=e.style.display==='none'?'block':'none'}
-function armCopy(i){var t=armory()[i].md;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied')},function(){copyBox('Stat block',t)})}
-function armDel(i,ok){if(!ok){askConfirm('Delete this item from the Armory?',function(){armDel(i,true)});return}var a=armory();a.splice(i,1);try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}openArmory();render()}
+function armCopy(i){var t=armMd(armory()[i]);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied')},function(){copyBox('Stat block',t)})}
+function armDel(i,ok){if(!ok){askConfirm('Delete this item from the Armory?',function(){armDel(i,true)});return}var a=armory();if(a[i]&&a[i].owner&&NET.room&&NET.room.emit)NET.room.emit('item',{id:String(a[i].date),to:'',removed:1,v:Date.now()}).catch(function(){});a.splice(i,1);try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}openArmory();render()}
 function exportArmory(){var t=JSON.stringify(armory(),null,2);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Armory JSON copied')},function(){copyBox('Armory JSON',t)})}
 function askConfirm(msg,yes){document.getElementById('askT').textContent=msg;document.getElementById('askY').onclick=function(){closeO('askO');yes()};document.getElementById('askO').classList.add('vi')}
 function copyBox(h,t){document.getElementById('cpH').textContent=h;var a=document.getElementById('cpT');a.value=t;document.getElementById('cpO').classList.add('vi');a.focus();a.select()}
@@ -2615,6 +2669,7 @@ function netPeers(ch){
     });
   });
   NET.feed.sort(function(a,b){return b.got-a.got||b.ts-a.ts});NET.feed=NET.feed.slice(0,40);
+  var pk=players().map(function(p){return p.peer}).sort().join(',');if(pk!==NET.lastPk){NET.lastPk=pk;clearTimeout(NET.itT);NET.itT=setTimeout(itemsPush,1500)}
   renderNet();
 }
 /* ---------- DM side ---------- */
@@ -2805,6 +2860,7 @@ function peerRoom(code,host){
     var c=conn;
     c.on('open',function(){if(c!==conn)return;R.err='';R.missing=0;setLive(true);send(c,{t:'p',p:mine})});
     c.on('data',function(m){if(c!==conn||!ok(m))return;
+      if(m.t==='ev'&&typeof m.topic==='string'){(evh[m.topic]||[]).forEach(function(h){try{h({data:m.data})}catch(e){}});return}
       if(m.t==='all'&&m.pres&&typeof m.pres==='object'){var keep=pres[me];pres={};Object.keys(m.pres).slice(0,64).forEach(function(k){if(m.pres[k]&&typeof m.pres[k]==='object')pres[k]={p:m.pres[k],t:Date.now()}});if(keep)pres[me]=keep}
       else if(m.t==='p'&&typeof m.k==='string'&&m.p&&typeof m.p==='object'){if(m.k!==me)pres[m.k]={p:m.p,t:Date.now()}}
       else if(m.t==='left'&&typeof m.k==='string'&&m.k!==me)delete pres[m.k];
@@ -2849,6 +2905,9 @@ function peerRoom(code,host){
     else out.push([null,'Looking for table '+code+'…']);
     return out;
   };
+  var evh={};
+  R.emit=function(topic,data){if(host)bcast({t:'ev',topic:topic,data:data});return Promise.resolve()};
+  R.on=function(topic,h){(evh[topic]=evh[topic]||[]).push(h);return function(){}};
   R.presence=function(patch){mine=Object.assign({},mine,patch);Object.keys(mine).forEach(function(k){if(mine[k]===null)delete mine[k]});pres[me]={p:mine,t:Date.now()};if(host)bcast({t:'p',k:me,p:mine});else send(conn,{t:'p',p:mine});fire();return Promise.resolve()};
   R.onPeers=function(h){ph.push(h);setTimeout(fire,0);return function(){}};
   R.onConnection=function(h){ch.push(h);setTimeout(function(){h(live)},0);return function(){}};
@@ -2921,8 +2980,12 @@ function relayRoom(code,host){
   function setLive(v){if(live===v)return;live=v;ch.forEach(function(h){try{h(v)}catch(e){}})}
   function recalc(){R.server=conns.some(function(c){return c.live});setLive(R.server);fire()}
   function myTopic(){return K.topic+'/'+(host?'dm':'p/'+me.slice(2))}
+  var evh={};
+  R.emit=function(topic,data){if(!K||!host)return Promise.resolve();seal(K,{ev:topic,d:data}).then(function(b){conns.forEach(function(c){if(c.live)c.publish(K.topic+'/ev',b,false)})});return Promise.resolve()};
+  R.on=function(topic,h){(evh[topic]=evh[topic]||[]).push(h);return function(){}};
   function onmsg(topic,bytes){
     if(!K||topic.indexOf(K.topic+'/')!==0)return;
+    if(topic===K.topic+'/ev'){if(!host&&bytes.length)unseal(K,bytes).then(function(o){if(o&&typeof o.ev==='string')(evh[o.ev]||[]).forEach(function(h){try{h({data:o.d})}catch(e){}})});return}
     var tail=topic.slice(K.topic.length+1),k=tail==='dm'?'dm':/^p\/[a-z0-9]{10}$/.test(tail)?'p-'+tail.slice(2):null;
     if(!k||k===me)return;
     if(!bytes.length){if(pres[k]){delete pres[k];fire()}return}
@@ -2972,6 +3035,8 @@ function bothRoutes(list){
     r.onPeers(function(c){r._peers=c.peers;var ps=merged();ph.forEach(function(h){try{h({peers:ps,joined:[],left:[],updated:[]})}catch(e){}})});
     r.onConnection(function(){var v=list.some(function(x){return x.connected()});ch.forEach(function(h){try{h(v)}catch(e){}})});
   });
+  R.emit=function(t,d){list.forEach(function(r){r.emit&&r.emit(t,d)});return Promise.resolve()};
+  R.on=function(t,h){list.forEach(function(r){r.on&&r.on(t,h)});return function(){}};
   R.presence=function(p){list.forEach(function(r){r.presence(p)});return Promise.resolve()};
   R.onPeers=function(h){ph.push(h);return function(){}};
   R.onConnection=function(h){ch.push(h);setTimeout(function(){h(R.connected())},0);return function(){}};
@@ -2989,6 +3054,7 @@ function bothRoutes(list){
 
 function tableCode(){var c='';try{c=localStorage.getItem('grandforge.code')||''}catch(e){}if(!CODE_RE.test(c)){c=newCode();try{localStorage.setItem('grandforge.code',c)}catch(e){}}return c}
 function joinCode(){var c='';try{c=localStorage.getItem('grandforge.join')||''}catch(e){}return CODE_RE.test(c)?c:''}
+setInterval(function(){if(NET.on&&!document.hidden)itemsPush()},30000);
 function wireRoom(room){
   room.onConnection(function(c){NET.conn=c;renderNet()},function(){NET.conn=false;renderNet()});
   room.onPeers(function(ch){NET.peers=ch.peers;netPeers(ch)},function(){NET.conn=false;renderNet()});

@@ -1,0 +1,2 @@
+const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();for(const f of ['GrandForge.html','Player.html']){const p=await b.newPage();p.on('pageerror',e=>console.log(f,'ERR',e.message.slice(0,300)));await p.goto('file://'+ROOT+''+f);await p.waitForTimeout(500);console.log(f,'loaded',await p.evaluate(()=>typeof SND))}await b.close()})();

@@ -1,0 +1,13 @@
+const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const {chromium,devices}=require('playwright');const fs=require('fs');const D=OUT;
+const html=fs.readFileSync(ROOT+'GrandForge.html','utf8'),phtml=fs.readFileSync(ROOT+'Player.html','utf8');const mock=fs.readFileSync(__P.join(__dirname,'mockroom.js'),'utf8');
+(async()=>{const b=await chromium.launch();const errs=[];const ctx=await b.newContext({viewport:{width:1280,height:850},reducedMotion:'reduce'});
+await ctx.route('http://forge.test/**',r=>r.fulfill({body:r.request().url().includes('Player.html')?phtml:html,contentType:'text/html'}));await ctx.addInitScript(mock);
+const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('http://forge.test/');await p.evaluate(()=>{SND.on=false;S.xrCount=2;pick(0);confirmMaterial()});
+const show=async l=>console.log(l.padEnd(22),'| top bar:',await p.textContent('#dcR'),'| summary:',await p.evaluate(()=>document.querySelector('.dcsum').innerText.replace(/\s+/g,' ')),'| tagged:',await p.evaluate(()=>[...document.querySelectorAll('.easy')].map(e=>e.closest('tr').cells[0].firstChild.textContent).join(',')));
+await show('Apprentice standard');await p.selectOption('#tierSel','5');await show('Mythic standard');await p.selectOption('#chkSel','tough');await show('Mythic tough');await p.selectOption('#tierSel','0');await p.selectOption('#chkSel','gentle');await show('Novice gentle');
+await p.selectOption('#tierSel','1');await p.selectOption('#chkSel','standard');await p.screenshot({path:D+'dv2.png'});
+const pl=await ctx.newPage();pl.on('pageerror',e=>errs.push(e.message));await pl.goto('http://forge.test/?guest#player');await pl.waitForURL('**/Player.html');await pl.fill('#pName','Aria');await p.waitForTimeout(400);
+await p.evaluate(()=>{S.picks[cur().id]=1;render();askRoll('check')});await pl.waitForTimeout(500);console.log('player call:',await pl.evaluate(()=>document.querySelector('#pCall .big').textContent));
+const m=await b.newContext({...devices['iPhone 13']});const mp=await m.newPage();await mp.goto('file://'+ROOT+'GrandForge.html');await mp.evaluate(()=>{SND.on=false;S.xrCount=2;pick(0);confirmMaterial()});console.log('phone width ok:',await mp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+console.log('errs',errs);await b.close()})();
