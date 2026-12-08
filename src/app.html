@@ -150,7 +150,7 @@ td.nm{font-weight:800;white-space:nowrap}
 /* modals */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.84);backdrop-filter:blur(7px);z-index:100;display:none;justify-content:center;align-items:center;padding:16px}
 .ov.vi{display:flex}
-#cdxO,#armO,#renO,#invO,#wsO,#rcO,#cardO,#dmtO{z-index:110}#xrO{z-index:105}#askO,#cpO{z-index:120}
+#cdxO,#armO,#renO,#invO,#wsO,#rcO,#cardO,#dmtO,#altO{z-index:110}#xrO{z-index:105}#askO,#cpO{z-index:120}
 .mo{background:#0f0f12;width:100%;max-width:1000px;max-height:94vh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--bdr);animation:cr .6s cubic-bezier(.16,1,.3,1)}
 @keyframes cr{from{transform:translateY(40px) scale(.95);opacity:0}to{transform:none;opacity:1}}
 .mh{padding:14px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px}
@@ -469,6 +469,7 @@ td.nm{font-weight:800;white-space:nowrap}
     <button class="nb" id="sndB" onclick="toggleSound()" title="Sound"></button>
     <button class="nb renb" id="renB" onclick="openRenown()" title="Your smith rank and achievements">Renown<b id="renN"></b></button>
     <button class="nb invb" id="invBtn" onclick="openInvite()" title="Link your players to this forge">Players<b id="invN">0</b></button>
+    <button class="nb" id="starB" onclick="openAltar()" title="Spend Star Shards on rare effects" style="border-color:#a78bfa;color:#ddd6fe">✧ Star Altar <span id="starN" style="font-family:ui-monospace,monospace">0</span></button>
     <button class="nb" onclick="openDmTools()" title="Edit renown, coin and purses (needs your DM code)">⚿ DM tools</button>
     <button class="nb" onclick="openWorkshop()" title="Spend coin on forge upgrades">Workshop <span class="coin" id="coinN"></span></button>
     <button class="nb" onclick="openRecap()" title="What happened this session">Recap</button>
@@ -492,6 +493,7 @@ td.nm{font-weight:800;white-space:nowrap}
         <div class="sky" id="sky"></div>
       </div>
       <div class="cd solo" id="soloC" style="display:none"></div>
+      <div class="cd" id="starC" style="display:none;border-color:rgba(167,139,250,.45)"></div>
       <div class="cd rv" id="rivC" style="display:none"></div>
       <div class="cd net" id="netC"><div class="ch">The Table <span id="netN" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)"></span></div><div id="netP"></div></div>
       <div class="cd"><div class="ch">Essence Resonance <span style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)">I / II / III at 3 / 5 / 7</span></div><div id="essP"></div></div>
@@ -504,6 +506,7 @@ td.nm{font-weight:800;white-space:nowrap}
 </main>
 
 <div class="ov" id="xrO"><div class="xr" id="xrB"></div></div>
+<div class="ov" id="altO"><div class="mo" style="max-width:820px"><div class="mh"><h3>✧ The Star Altar</h3><button class="mx" onclick="closeO('altO')">Close</button></div><div class="mb" id="altB"></div></div></div>
 <div class="ov" id="dmtO"><div class="mo" style="max-width:720px"><div class="mh"><h3>DM tools</h3><button class="mx" onclick="closeO('dmtO')">Close</button></div><div class="mb" id="dmtB"></div></div></div>
 <div class="ov" id="wsO"><div class="mo" style="max-width:900px"><div class="mh"><h3>The Workshop</h3><button class="mx" onclick="closeO('wsO')">Close</button></div><div class="mb" id="wsB"></div></div></div>
 <div class="ov" id="rcO"><div class="mo" style="max-width:760px"><div class="mh"><h3>Session recap</h3><button class="mx" onclick="closeO('rcO')">Close</button></div><div class="mb" id="rcB"></div></div></div>
@@ -786,7 +789,7 @@ var ACH=[
 ];
 var RK='grandforge.renown';
 var REN=(function(){var r;try{r=JSON.parse(localStorage.getItem(RK)||'{}')}catch(e){r={}}r=r&&typeof r==='object'?r:{};['ach','forges','patrons','omens'].forEach(function(k){if(!r[k]||typeof r[k]!=='object')r[k]={}});r.xp=+r.xp||0;r.count=+r.count||0;return r})();
-function saveRen(){try{localStorage.setItem(RK,JSON.stringify(REN))}catch(e){}}
+function saveRen(){try{localStorage.setItem(RK,JSON.stringify(REN))}catch(e){}if(typeof renderStarN==='function'&&typeof S!=='undefined'&&S)try{renderStarN()}catch(e){}}
 function rankOf(xp){var k=0;RANKS.forEach(function(r,i){if(xp>=r[0])k=i});return k}
 function unlock(id){
   if(REN.ach[id])return;var a=ACH.find(function(x){return x[0]===id});if(!a)return;
@@ -1505,7 +1508,18 @@ var UPGRADES=[
 function hasUp(id){return!!(REN.up&&REN.up[id])}
 function upMg(g){return UPGRADES.some(function(u){return u.mg===g&&hasUp(u.id)})?1:0}
 function addCoin(n,why){if(!n)return;REN.coin=(REN.coin||0)+n;saveRen();lg('+'+n+' coin: '+why,'au');renderCoin()}
-function renderCoin(){var e=document.getElementById('coinN');if(e)e.textContent=(REN.coin||0)+'¢'}
+function renderCoin(){var e=document.getElementById('coinN');if(e)e.textContent=(REN.coin||0)+'¢';renderStarN()}
+function renderStarN(){var n=document.getElementById('starN');if(n)n.textContent=(REN.shards||0);var c=document.getElementById('starC');if(!c)return;var on=S.si>0&&!S.done;c.style.display=on?'':'none';if(!on)return;
+  var act=[];if(S.starfall)act.push('☄ Starfall waits for the next check');if(S.starBond)act.push('⚭ Starbinding');if(S.phoenix||S.noCurse)act.push('⛨ Star Ward');if(S.wish)act.push('✶ Wish +'+S.wish);if(S.starSig)act.push('✺ Starlight Signature');if(S.starTier)act.push('⇧ Ascension');
+  var h='<div class="ch" style="color:#c4b5fd">✧ Star Shards <span style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)">'+(REN.shards||0)+' in hand</span></div>'+(act.length?'<div class="hint" style="color:#ddd6fe;margin:4px 0">Active: '+act.join(' · ')+'</div>':'')+'<button class="b sm" style="border-color:#a78bfa;color:#ddd6fe" onclick="openAltar()">Open the Star Altar</button>';
+  if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}}
+function openAltar(){
+  var n=REN.shards||0,why=S.si===0?'Begin a forging first (pick a material).':S.done?'This forging is finished. Start a new one to use the altar.':'';
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div style="font-size:1.6rem;color:#ddd6fe;font-family:ui-monospace,monospace">✧ '+n+' <span style="font-size:.9rem;color:var(--muted)">Star Shard'+(n===1?'':'s')+'</span></div>'+(why?'<div class="hint" style="color:#fbbf24;margin:0">'+why+'</div>':'<div class="hint" style="color:#86efac;margin:0">A forging is in progress: the altar is open.</div>')+'</div>';
+  h+='<p class="hint">How you get shards: a natural 1 on a check chips one off, a shattered item leaves three, and a Stardust Pouch from the Workshop gives two. Players have their own shards and their own altar on their page.</p><div class="ws">';
+  h+=STARS.map(function(u){var dis=n<u.p||!!why;var note=why?'':n<u.p?'Needs '+u.p+' shards':'';return'<div><b>'+u.i+' '+esc(u.n)+' · '+u.p+' ✧</b>'+esc(u.d)+(u.check?' Applies to the next check you roll.':'')+'<br>'+(u.id==='starEss'?'<select id="dmStarEss" style="margin-top:6px;width:100%">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'<button class="b sm" style="width:auto;margin-top:6px;border-color:#a78bfa;color:#ddd6fe" '+(dis?'disabled':'')+' onclick="dmStar(\''+u.id+'\')">Use · '+u.p+' ✧</button>'+(note?'<div class="hint" style="margin:4px 0 0">'+note+'</div>':'')+'</div>'}).join('');
+  h+='</div><h4 style="margin:16px 0 6px;color:#c4b5fd">Other places shards are used</h4><ul class="hint" style="margin:0 0 0 18px"><li><b>Material step</b> of a forging: 2 shards for +2 to an essence (twice per forging), or 1 shard for an extra reagent.</li><li><b>Armory</b>, on any finished item: +10 xp (3), wake a dormant Echo (4), or mend a Scar (2).</li></ul><div class="row" style="margin-top:10px"><button class="b sm" style="width:auto" onclick="closeO(\'altO\');openArmory()">Open the Armory</button></div>';
+  document.getElementById('altB').innerHTML=h;document.getElementById('altO').classList.add('vi');renderStarN()}
 function buyUp(id){var u=UPGRADES.find(function(x){return x.id===id});if(!u||hasUp(id)||(REN.coin||0)<u.cost)return;REN.coin-=u.cost;REN.up=REN.up||{};REN.up[id]=1;saveRen();unlock('upgrade');splash(u.n,'#fbbf24','Workshop upgrade');sfx('myth');renderCoin();openWorkshop()}
 // ---- DM tools, behind the DM's code ---------------------------------------
 // Only a SHA-256 fingerprint of the code is kept here, never the code itself.
@@ -1563,7 +1577,7 @@ function openDmTools(){
 function openWorkshop(){
   var h='<div class="pl" style="margin-bottom:10px"><span class="coin">'+(REN.coin||0)+' coin</span><span>✧ '+(REN.shards||0)+' Star Shards</span></div><p class="hint">Coin comes from every forging (more for higher tiers), from fulfilled commissions and from beating rivals. Upgrades last for good, in this browser.</p><div class="ws">';
   UPGRADES.forEach(function(u){var own=hasUp(u.id);h+='<div class="'+(own?'own':'')+'"><b>'+esc(u.n)+'</b>'+esc(u.d)+'<br>'+(own?'<span style="color:#34d399;font-weight:800">Built</span>':'<button class="b sm" style="width:auto;margin-top:6px" '+((REN.coin||0)<u.cost?'disabled':'')+' onclick="buyUp(\''+u.id+'\')">Build · '+u.cost+' coin</button>')+'</div>'});
-  h+='</div><h4 style="margin:16px 0 6px;color:#c4b5fd">✧ The Star Altar <span style="font-size:.8rem;color:var(--muted)">('+(REN.shards||0)+' shards)</span></h4><p class="hint">Rare uses that coin cannot buy. Shards come from natural 1s and shattered items, or from a Stardust Pouch.</p><div class="ws">'+STARS.filter(function(u){return!u.check}).map(function(u){return'<div><b>'+u.i+' '+esc(u.n)+'</b>'+esc(u.d)+'<br>'+(u.id==='starEss'?'<select id="dmStarEss" style="margin-top:6px;width:100%">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'<button class="b sm" style="width:auto;margin-top:6px;border-color:#a78bfa;color:#ddd6fe" '+((REN.shards||0)<u.p||S.si===0||S.done?'disabled':'')+' onclick="dmStar(\''+u.id+'\')">Use · '+u.p+' ✧</button></div>'}).join('')+'<div><b>☄ Starfall Strike</b>'+'Your next check you roll lands as a Legendary, whatever the die says (a natural 20 stays a natural 20).'+'<br><button class="b sm" style="width:auto;margin-top:6px;border-color:#a78bfa;color:#ddd6fe" '+((REN.shards||0)<3||S.si===0||S.done?'disabled':'')+' onclick="dmStar(\'starfall\')">Use · 3 ✧</button></div>';
+  h+='</div><h4 style="margin:16px 0 6px;color:#c4b5fd">✧ The Star Altar <span style="font-size:.8rem;color:var(--muted)">('+(REN.shards||0)+' shards)</span></h4><p class="hint">The altar has its own window now: the ✧ Star Altar button in the top bar.</p><button class="b sm" style="width:auto;border-color:#a78bfa;color:#ddd6fe" onclick="closeO(\'wsO\');openAltar()">Open the Star Altar</button><div class="ws" style="display:none">';
   REN.dmInv=REN.dmInv||{};var inv=REN.dmInv;
   h+='</div><h4 style="margin:16px 0 6px;color:var(--gold)">The Market: forging supplies</h4><p class="hint">Single-use supplies for your own forging. Players buy the same ones in their own Workshop with the coin you give them.</p>'+['check','any','now'].map(function(w){return'<div class="fl" style="margin:10px 0 4px;color:#a5f3fc">'+WHEN_LABEL[w]+'</div><div class="ws">'+MARKET.filter(function(m){return m.when===w}).map(function(m){var n=inv[m.id]||0;return'<div><b>'+m.i+' '+esc(m.n)+'</b>'+esc(m.d)+'<br><button class="b sm" style="width:auto;margin-top:6px" '+((REN.coin||0)<m.p?'disabled':'')+' onclick="dmBuy(\''+m.id+'\')">Buy · '+m.p+' coin</button>'+(n?' <button class="b sm" style="width:auto;margin-top:6px;border-color:#a78bfa;color:#ddd6fe" onclick="dmUse(\''+m.id+'\')">Use ('+n+')</button>':'')+(n&&m.id==='vial'?'<select id="dmVial" style="margin-top:6px;width:100%">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'</div>'}).join('')+'</div>'}).join('');
   if(S.insightTxt&&S.insight&&!S.done)h+='<div class="cmn on" style="margin-top:12px"><b>✦ Insight for '+esc(S.insightTxt.stage)+'</b>'+S.insightTxt.top.map(function(x){return'<small><b style="color:#ddd6fe">'+esc(x.name)+':</b> '+esc(x.why)+'</small>'}).join('')+'</div>';
@@ -1861,7 +1875,7 @@ function render(){
   var ts2=document.getElementById('tierSel');if(!ts2.options.length)ts2.innerHTML=CAMPAIGN.map(function(c,i){return'<option value="'+i+'">'+c.n+' · '+c.lv+'</option>'}).join('');ts2.value=S.tier;var cks=document.getElementById('chkSel');if(cks)cks.value=CHK;
   var all=[];stages().forEach(function(x){if(x.kind==='method')x.rows.forEach(function(r){all.push(dcOf(r))})});
   var dr=document.getElementById('dcR');if(dr&&all.length)dr.textContent='DC '+Math.min.apply(null,all)+'–'+Math.max.apply(null,all);
-  var a=armory().length;document.getElementById('armN').textContent=a?'('+a+')':'';
+  renderStarN();var a=armory().length;document.getElementById('armN').textContent=a?'('+a+')':'';
   var an=analyzeEss();var g=an.dom?ESS[an.dom.e].c:'#e11d48';
   document.documentElement.style.setProperty('--glow',g);AMB.col=g;
   netPush();renderNet();renderRival();renderCoin();ambLevel();
@@ -2351,7 +2365,7 @@ function applyStar(id,arg,who){
   lg('✧ '+who+' spends Star Shards: '+u.n+(arg&&ESS[arg]?' ('+ESS[arg].n+')':''),'my');S.hist.push({s:'Star Altar',r:u.n+' ('+who+')',t:'my'});
   splash(u.i+' '+u.n,'#c4b5fd',who+' · Star Altar');sparks(1.2,'#c4b5fd');sfx('myth');render();return true;
 }
-function dmStar(id){if((REN.shards||0)<starU(id).p){toast('Not enough Star Shards',true);return}var arg=id==='starEss'?(document.getElementById('dmStarEss')||{}).value:'';if(applyStar(id,arg,'DM')){REN.shards-=starU(id).p;saveRen()}openWorkshop()}
+function dmStar(id){if((REN.shards||0)<starU(id).p){toast('Not enough Star Shards',true);return}var arg=id==='starEss'?(document.getElementById('dmStarEss')||{}).value:'';if(applyStar(id,arg,'DM')){REN.shards-=starU(id).p;saveRen()}renderStarN();if(document.getElementById('altO').classList.contains('vi'))openAltar();else openWorkshop()}
 function gotStar(r){
   var u=starU(r.sku),w=walletOf(r.who);if(!u||!w||u.check)return;
   if((w.shards||0)<u.p){lg(r.who+' tried '+u.n+' without enough Star Shards','bd');walletPush();return}

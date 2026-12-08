@@ -128,6 +128,10 @@ The MQTT client is a few dozen lines written for this project.
 
 Star Shards are the rare currency. Players now have their own, and both sides spend them at the **Star Altar**.
 
+**Where to find the altar:**
+- **On the forge:** the **✧ Star Altar** button in the top bar shows your shard count and opens the altar window with every use. Uses that can't be spent yet say why, for example "Begin a forging first". During a forging, a **Star Shards** card in the left panel shows your count and any active star effects, with a button that opens the altar.
+- **On the player page:** the **✧ Star Altar** card sits at the top of the right column, always open, above the Workshop.
+
 **Earning shards:**
 - **Players:** a natural 1 on a check the DM called gives the shard to that player; a Stardust Pouch they buy gives them two; the DM can grant shards in ⚿ DM tools.
 - **The forge:** the DM's own natural 1s and shattered items still feed the forge.

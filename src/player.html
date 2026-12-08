@@ -462,6 +462,7 @@ body.player #plv{display:block}
     </div>
     <div>
       <div class="pcard" id="pInit" style="display:none"></div>
+      <div class="pcard" id="pStar" style="border-color:rgba(167,139,250,.45)"></div>
       <div class="pcard" id="pShop"></div>
       <div class="pcard" id="pItems" style="display:none"></div>
       <div class="pcard" id="pAnvil"></div>
@@ -1237,13 +1238,20 @@ function gotInsight(msg){var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name))retu
 function plBuy(id){var m=mkt(id);if(!m||WAL.coin<m.p||!dmPeer())return;plSend({kind:'buy',sku:id,label:'bought '+m.n,die:2,res:[],nat:0,mod:0,total:0});toast('Buying '+m.n+'…')}
 function plUseSupply(id){var m=mkt(id);if(!m||!(WAL.inv[id]>0)||!dmPeer())return;var arg=id==='vial'?(document.getElementById('pVial')||{}).value||'':'';plSend({kind:'use',sku:id,arg:arg,label:'used '+m.n,die:2,res:[],nat:0,mod:0,total:0});toast('Using '+m.n+'…')}
 function plStar(id){var u=starU(id);if(!u||(WAL.shards||0)<u.p||!dmPeer())return;var arg=id==='starEss'?(document.getElementById('pStarEss')||{}).value||'':'';plSend({kind:'star',sku:id,arg:arg,label:u.n,die:2,res:[],nat:0,mod:0,total:0});toast('Calling on the stars: '+u.n+'…')}
+function starHtml(){
+  var live=!!dmPeer(),n=WAL.shards||0;
+  var h='<h3 style="display:flex;justify-content:space-between;align-items:center;color:#ddd6fe">✧ Star Altar <span style="font-family:ui-monospace,monospace;color:#c4b5fd;font-size:1rem">'+n+' shard'+(n===1?'':'s')+'</span></h3>';
+  h+='<div class="hint">Rare and strong. You earn a shard when you roll a natural 1 on a called check; a Stardust Pouch from the Workshop gives two, and the DM can grant them.'+(live?' Uses work while the DM is forging an item.':' Connect to the forge to use them.')+'</div>';
+  h+='<div class="mkt">'+STARS.map(function(u){var ok=live&&n>=u.p;return'<div style="border-color:rgba(167,139,250,.35)"><b style="color:#ddd6fe">'+u.i+' '+esc(u.n)+' · '+u.p+' ✧</b><small>'+esc(u.d)+'</small>'+(u.check?'<small style="color:#a5f3fc">Offered as a choice on your next called check</small>':(u.id==='starEss'?'<select id="pStarEss">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'<button class="b sm" style="border-color:#a78bfa;color:#ddd6fe" '+(ok?'':'disabled')+' onclick="plStar(\''+u.id+'\')">Use · '+u.p+' ✧</button>'+(live&&n<u.p?'<small>Needs '+u.p+' shards</small>':''))+'</div>'}).join('')+'</div>';
+  return h;
+}
 function shopHtml(){
   var live=!!dmPeer(),h='<h3 style="display:flex;justify-content:space-between;align-items:center">Workshop <span style="font-family:ui-monospace,monospace;color:#fbbf24;font-size:1rem">'+WAL.coin+' coin</span></h3>';
   h+='<div class="hint">Buy supplies for the forge with coin the DM gives you. Check supplies are offered when the forge calls on you; the others you use here.'+(live?'':' Connect to the forge to buy or use them.')+'</div>';
   var own=MARKET.filter(function(m){return WAL.inv[m.id]>0});
   if(own.length){h+='<div class="fl">Your supplies</div><div class="mkt">'+own.map(function(m){return'<div><b>'+m.i+' '+esc(m.n)+' ×'+WAL.inv[m.id]+'</b><small>'+esc(m.d)+'</small>'+(m.when==='any'?(m.id==='vial'?'<select id="pVial">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'<button class="b sm" '+(live?'':'disabled')+' onclick="plUseSupply(\''+m.id+'\')">Use now</button>':'<small style="color:#a5f3fc">Offered on your next called check</small>')+'</div>'}).join('')+'</div>'}
   if(INS)h+='<div class="fl" style="color:#c4b5fd">✦ Insight: '+esc(INS.stage)+'</div><ul class="myl">'+INS.list.map(function(x){return'<li><b>'+esc(x[0])+'.</b> '+esc(x[1])+'</li>'}).join('')+'</ul>';
-  h+='<details'+((WAL.shards||0)?' open':'')+'><summary class="fl" style="cursor:pointer;color:#c4b5fd">✧ The Star Altar · '+(WAL.shards||0)+' Star Shard'+((WAL.shards||0)===1?'':'s')+'</summary><div class="hint" style="margin:6px 0">Rare and strong. You earn a shard when you roll a natural 1 on a called check; a Stardust Pouch gives two.</div><div class="mkt">'+STARS.map(function(u){return'<div style="border-color:rgba(167,139,250,.35)"><b style="color:#ddd6fe">'+u.i+' '+esc(u.n)+'</b><small>'+esc(u.d)+'</small>'+(u.check?'<small style="color:#a5f3fc">Offered on your next called check</small>':(u.id==='starEss'?'<select id="pStarEss">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'<button class="b sm" style="border-color:#a78bfa;color:#ddd6fe" '+(live&&(WAL.shards||0)>=u.p?'':'disabled')+' onclick="plStar(\''+u.id+'\')">Use · '+u.p+' ✧</button>')+'</div>'}).join('')+'</div></details>';
+  h+='<div class="hint" style="color:#c4b5fd">✧ Your Star Shards are used at the Star Altar card.</div>';
   h+='<details'+(own.length?'':' open')+'><summary class="fl" style="cursor:pointer">The market ('+MARKET.length+' supplies)</summary>'+['check','any','now'].map(function(w){return'<div class="fl" style="margin-top:8px;color:#a5f3fc">'+WHEN_LABEL[w]+'</div><div class="mkt">'+MARKET.filter(function(m){return m.when===w}).map(function(m){return'<div><b>'+m.i+' '+esc(m.n)+'</b><small>'+esc(m.d)+'</small><button class="b sm" '+(live&&WAL.coin>=m.p?'':'disabled')+' onclick="plBuy(\''+m.id+'\')">Buy · '+m.p+' coin</button></div>'}).join('')+'</div>'}).join('')+'</details>';
   return h;
 }
@@ -1419,6 +1427,7 @@ function plRender(){
     document.documentElement.style.setProperty('--glow',dom?ESS[dom].c:'#e11d48');
   }
   a.innerHTML=ah;
+  var pst=document.getElementById('pStar'),sth=starHtml();if(pst.dataset.h!==sth&&!(pst.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){pst.dataset.h=sth;pst.innerHTML=sth}
   var psh=document.getElementById('pShop'),sh=shopHtml();if(psh.dataset.h!==sh&&!(psh.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){var op=psh.querySelector('details')&&psh.querySelector('details').open;psh.dataset.h=sh;psh.innerHTML=sh;var d2=psh.querySelector('details');if(d2&&op!=null)d2.open=op}
   var pi2=document.getElementById('pItems'),ih=itemsHtml();pi2.style.display=ih?'':'none';if(pi2.dataset.h!==ih){pi2.dataset.h=ih;var open=[].map.call(pi2.querySelectorAll('details[open]'),function(d){return d.querySelector('b').textContent});pi2.innerHTML=ih;[].forEach.call(pi2.querySelectorAll('details'),function(d){if(open.indexOf(d.querySelector('b').textContent)>=0)d.open=true})}
   document.getElementById('pFeed').innerHTML=feedRows(25);
