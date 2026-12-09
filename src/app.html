@@ -739,8 +739,8 @@ function scaleBad(t,st){
 function SCB(t){return scaleBad(t,STG())}
 function STG(){return S&&S.done&&S.done.stage!=null?S.done.stage:(S?S.tier:1)}
 function SCX(t){return scaleFx(t,STG())}
-// Result bands: Great at DC + 4, Legendary at DC + 8. A natural 20 is its own, higher result.
-var BAND={great:4,leg:8};
+// Result bands: Great at DC + 4, Legendary at DC + 9. A natural 20 is its own, higher result.
+var BAND={great:4,leg:9};
 // Renown rank perks (they stack). Reputation also raises the stakes: higher DCs from Master Smith up.
 var RANK_PERKS=[
  {n:'No perk yet',d:'Earn renown by forging to unlock perks.'},
@@ -848,7 +848,7 @@ var OMENS=[
  {n:'Frozen Dawn',g:'❄',c:'#38bdf8',d:'Frost gains +1 on every success. Careful work has no roll penalty.',ess:['frost'],careFree:true},
  {n:'The Hanged Smith',g:'☥',c:'#f97316',d:'Momentum builds twice as fast, but every failure costs 1 extra point.',mom2:true,failX:1},
  {n:'Verdant Bloom',g:'✿',c:'#4ade80',d:'Life gains +1 on every success. The forge stays Serene up to 6 Instability.',ess:['life'],sereneMax:6},
- {n:'Starfall',g:'✦',c:'#e879f9',d:'Aether gains +1 on every success. Legendary needs only DC + 6.',ess:['aether'],leg:6},
+ {n:'Starfall',g:'✦',c:'#e879f9',d:'Aether gains +1 on every success. Legendary needs only DC + 7.',ess:['aether'],leg:7},
  {n:'Iron Veil',g:'◆',c:'#94a3b8',d:'Iron and Stone gain +1 on every success. Demanding techniques add no Instability.',ess:['iron','stone'],noHard:true},
  {n:'The Convergence',g:'✺',c:'#fbbf24',d:'Every essence gains +1 on every success, but each technique adds +1 Instability.',all:true,instTech:1}
 ];
@@ -2110,7 +2110,7 @@ function essUpNote(row){
 function renderTable(){
   var st=cur(),el=document.getElementById('tbl'),h='';
   if(S.insight&&S.insightTxt&&S.insight.sid===st.id&&!S.res[st.id])h+='<div class="dcsum" style="border-color:rgba(167,139,250,.5);background:rgba(167,139,250,.07)"><span>✦ <b style="color:#ddd6fe;font-family:inherit;font-size:.9rem">Insight</b></span>'+S.insightTxt.top.map(function(x){return'<span><b style="color:#ddd6fe;font-family:inherit;font-size:.85rem">'+esc(x.name)+'</b>: '+esc(x.why)+'</span>'}).join('')+'</div>';
-  var desc={material:'Every forge begins with a material. Its essences count double toward Resonance, and most bonds hinge on it.',method:'Pick a technique, then roll its check. Beat the DC for Basic, by 4 for Great, by 8 for Legendary. Natural 1s and 20s are extreme. Badges under each name show the bonds it would form.',event:'Something happens while the work cools. Roll a d10; high Instability drags the roll down.',awaken:'Your total decides the item\'s tier. The highlighted band is where a d20 can land from here.'};
+  var desc={material:'Every forge begins with a material. Its essences count double toward Resonance, and most bonds hinge on it.',method:'Pick a technique, then roll its check. Beat the DC for Basic, by 4 for Great, by 9 for Legendary. Natural 1s and 20s are extreme. Badges under each name show the bonds it would form.',event:'Something happens while the work cools. Roll a d10; high Instability drags the roll down.',awaken:'Your total decides the item\'s tier. The highlighted band is where a d20 can land from here.'};
   if(S.done)st=stages()[stages().length-1];
   h+='<div class="sh"><h2>'+esc(st.title||st.name)+'</h2><p>'+desc[st.kind]+'</p></div>';
   if(st.kind==='material'){
@@ -2522,7 +2522,7 @@ function renderCodex(){
   var h='<div class="ctabs">'+tabs.map(function(t){return'<button class="tab'+(CX===t[0]?' on':'')+'" onclick="CX=\''+t[0]+'\';renderCodex()">'+t[1]+'</button>'}).join('')+'</div>';
   if(CX==='rules'){
     h+='<h4>The loop</h4><p>Choose a <b>Material</b>, then work through each technique stage: pick a method, choose an <b>Approach</b>, and roll its check. Most stages are followed by a d10 <b>event</b>, then comes a <b>Chaos</b> roll and the d20 <b>Awakening</b>. Your points, plus essence and bond bonuses, plus the d20 decide the tier.</p>';
-    h+='<h4>Checks</h4><table><thead><tr><th>Result</th><th>Condition</th><th>Points</th></tr></thead><tbody>'+OUT_KEYS.map(function(k){var c={nat1:'Natural 1',fail:'Total below DC',basic:'Meets DC',great:'DC + 4',legendary:'DC + 8',nat20:'Natural 20'}[k];return'<tr><td class="'+OUT[k].cls+'">'+OUT[k].l+'</td><td>'+c+'</td><td class="fmv">'+(OUT[k].fp>0?'+':'')+OUT[k].fp+'</td></tr>'}).join('')+'</tbody></table><p>"Set outcome manually" still lets you pick the result directly.</p>';
+    h+='<h4>Checks</h4><table><thead><tr><th>Result</th><th>Condition</th><th>Points</th></tr></thead><tbody>'+OUT_KEYS.map(function(k){var c={nat1:'Natural 1',fail:'Total below DC',basic:'Meets DC',great:'DC + 4',legendary:'DC + 9',nat20:'Natural 20'}[k];return'<tr><td class="'+OUT[k].cls+'">'+OUT[k].l+'</td><td>'+c+'</td><td class="fmv">'+(OUT[k].fp>0?'+':'')+OUT[k].fp+'</td></tr>'}).join('')+'</tbody></table><p>"Set outcome manually" still lets you pick the result directly.</p>';
     h+='<h4>Approach</h4><ul>'+Object.keys(APPROACH).map(function(k){return'<li><b>'+APPROACH[k].l+':</b> '+APPROACH[k].d+'</li>'}).join('')+'</ul>';
     h+='<h4>Momentum</h4><p>Each success in a row adds a flame (a natural 20 fills all three). At 2 flames you are on a <b>Hot Streak</b>: +1 to checks. At 3 you are <b>In the Zone</b>: your next success climbs one tier (Basic → Great → Legendary), then the streak cools to 1. Any failure resets it.</p>';
     h+='<h4>Instability</h4><p>Heat in the work. It rises from Reckless work, demanding techniques (base DC 15+: +1, 18+: +2, marked ⚠), failures (+1), natural 1s (+3), bad events (+1), essence Discord and Paradox, and broken risks. Every 4 points lowers event rolls by 1. At awakening:</p><ul>'+STATES.map(function(s,i){return'<li><b style="color:'+s.c+'">'+s.n+'</b> ('+(i?STATES[i-1].max+1:0)+(s.max<999?'–'+s.max:'+')+'): '+s.d+'</li>'}).join('')+'</ul>';
