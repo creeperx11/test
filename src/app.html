@@ -1157,7 +1157,7 @@ function renderBench(){
   var el=document.getElementById('benchB');if(!el)return;var L=benchAll(),names=tableNames();
   var h='<div class="bench">';
   if(L.length>1)h+='<div class="bnr">'+L.map(function(s,i){var st=s.done?(s.done.shattered?'shattered':'done ★'):s.si===0?'not started':'step '+(s.si+1);return'<span class="bt'+(i===BENCH.cur?' on':'')+'"><button onclick="benchGo('+i+')">⚒ '+esc(s.owner||'Bench '+(i+1))+' <small>'+st+'</small></button><button class="x" title="Close this bench" onclick="benchClose('+i+')">×</button></span>'}).join('')+'</div>';
-  h+='<div class="bwr"><span>Forging for</span><input type="text" list="benchL" maxlength="32" value="'+esc(S.owner||'')+'" placeholder="Anyone (type a name)" onchange="benchWho(this.value)"><datalist id="benchL">'+names.map(function(n){return'<option value="'+esc(n)+'">'}).join('')+'</datalist><button class="nb" onclick="benchNew()" title="Forge another item at the same time, for another player">+ Another bench</button></div>';
+  h+='<div class="bwr"><span>Forging for</span><input type="text" list="benchL" maxlength="32" value="'+esc(S.owner||'')+'" placeholder="Anyone (type a name)" onchange="benchWho(this.value)"><datalist id="benchL">'+names.map(function(n){return'<option value="'+esc(n)+'">'}).join('')+'</datalist><button class="nb" onclick="benchNew()" title="Forge another item at the same time, for another player">+ Another bench</button>'+(S.owner?'<label style="display:flex;align-items:center;justify-content:flex-start;gap:6px;cursor:pointer;color:#fde68a;font-size:.78rem;flex:1 1 100%"><input type="checkbox" style="width:auto;min-width:0;flex:0 0 auto;margin:0;padding:0" '+(S.unlock?'':'checked')+' onchange="benchLock(this.checked)">🔒 Only '+esc(benchOnline()||S.owner)+' rolls for this bench</label>':'')+'</div>';
   h+='</div>';
   if(el.dataset.h!==h&&!(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')){el.dataset.h=h;el.innerHTML=h}
 }
@@ -3010,6 +3010,13 @@ function askHtml(kind,row){
   if(NET.req&&NET.req.stage===st.id){
     return'<div class="ask"><div class="pend"><i class="dot wait"></i>Waiting for '+(NET.req.to?esc(NET.req.to):'any player')+' to roll: <b>'+esc(NET.req.label)+'</b></div><div class="row"><button class="b sm" onclick="cancelAsk()">Cancel the call</button></div></div>';
   }
+  var lk=benchRoller();
+  if(lk){var lh='<div class="ask"><div class="fl">'+(kind==='mat'?'Let them choose':'Call for the roll')+' · <b style="color:#fde68a">🔒 '+esc(lk)+'</b> rolls for this bench'+(benchOnline()?'':' <span style="color:#fdba74">(not connected yet)</span>')+'</div><div class="row"><input type="hidden" id="askTo" value="'+esc(lk)+'">';
+    if(kind==='check')lh+='<button class="b sm" onclick="askRoll(\'check\')">Ask '+esc(lk)+' for the '+esc(row.check)+' check</button>';
+    else if(kind==='event')lh+='<button class="b sm" onclick="askRoll(\'event\')">Ask '+esc(lk)+' for the d10</button>';
+    else if(kind==='mat')lh+='<button class="b sm" onclick="askRoll(\'mat\')">Let '+esc(lk)+' choose the '+(st.kind==='material'?'material':'technique')+'</button>';
+    else lh+='<button class="b sm" onclick="askRoll(\'awaken\')">Ask '+esc(lk)+' for the Awakening d20</button>';
+    return lh+'</div></div>'}
   var ps=players(),nx=NET.relay&&kind==='check'?relayNext():'',opts='<option value="">Any player</option>'+ps.map(function(p){var n=str(p.presence.name,32);return n?'<option value="'+esc(n)+'"'+(n===nx?' selected':'')+'>'+esc(n)+'</option>':''}).join('');
   var h='<div class="ask"><div class="fl">'+(kind==='mat'?'Let a player choose':'Call a player to roll')+(nx?' · group forging: <b style="color:#a5f3fc">'+esc(nx)+'\'s turn</b>':'')+'</div><div class="row"><select id="askTo">'+opts+'</select>';
   if(kind==='check')h+='<button class="b sm" onclick="askRoll(\'check\')">Ask for the '+esc(row.check)+' check</button></div><div class="hint" style="margin:6px 0 0">They swing the hammer, then roll the d20.</div><div class="row" style="display:none">';
@@ -3018,8 +3025,12 @@ function askHtml(kind,row){
   else h+='<button class="b sm" onclick="askRoll(\'awaken\')">Ask for the Awakening d20</button>';
   return h+'</div>'+(ps.length?'':'<div class="hint" style="margin:6px 0 0">No players connected yet.</div>')+'</div>';
 }
+// A bench set to a player sends every call to them (the DM can unlock it on the bench bar).
+function benchOnline(){if(!S||!S.owner)return'';var o=S.owner.toLowerCase(),m=players().map(function(p){return str(p.presence.name,32)}).find(function(n){return n&&n.toLowerCase()===o});return m||''}
+function benchRoller(){if(!S||!S.owner||S.unlock)return'';return benchOnline()||S.owner}
+function benchLock(v){S.unlock=!v;render()}
 function askRoll(kind){
-  var st=cur(),to=(document.getElementById('askTo')||{}).value||'',label,die=20,h=0;
+  var st=cur(),to=benchRoller()||(document.getElementById('askTo')||{}).value||'',label,die=20,h=0;
   if(kind==='check'||kind==='rhythm'){var row=st.rows[S.picks[st.id]];h=hardness(row);label=kind==='rhythm'?'Hammer Rhythm for '+row.name:row.name+': '+row.check+' check'}
   else if(kind==='event'){die=10;label=st.title||st.name}
   else if(kind==='mat'){die=2;label='Choose the material'}
