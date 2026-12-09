@@ -168,12 +168,12 @@ The **⚿ DM tools** button in the forge's top bar opens a panel locked by the D
 
   | Supply | Coin | When | Effect |
   |---|---|---|---|
-  | ✦ Scroll of Insight | 6 | any time | Shows which techniques in the next step bond with the item or raise an essence tier; the DM's table tags them ✦ INSIGHT |
-  | ⚄ Reroll Charm | 5 | on a check | if the roll fails, roll again and keep the new roll |
-  | ◆ Whetstone | 3 | on a check | +2 to the roll |
-  | ✋ Steady Gloves | 4 | on a check | +1 to the minigame result |
-  | ᛉ Warding Rune | 5 | on a check | a natural 1 counts as a plain failure |
-  | ♨ Ember Flask | 4 | any time | one more reagent for the forge |
+  | ✦ Scroll of Insight | 9 | any time | Shows which techniques in the next step bond with the item or raise an essence tier; the DM's table tags them ✦ INSIGHT |
+  | ⚄ Reroll Charm | 6 | on a check | if the roll fails, roll again and keep the new roll |
+  | ◆ Whetstone | 4 | on a check | +2 to the roll |
+  | ✋ Steady Gloves | 3 | on a check | +1 to the minigame result |
+  | ᛉ Warding Rune | 3 | on a check | a natural 1 counts as a plain failure |
+  | ♨ Ember Flask | 5 | any time | one more reagent for the forge |
   | ❄ Cooling Salts | 4 | any time | −2 Instability |
   | ⚗ Essence Vial | 6 | any time | +1 to an essence of your choice |
   | ★ Trophy Hunt | 15 | on purchase | a random trophy material for the vault |
@@ -182,18 +182,18 @@ The **⚿ DM tools** button in the forge's top bar opens a panel locked by the D
 
   | Supply | Coin | When | Effect |
   |---|---|---|---|
-  | ⚒ Twin Hammer | 6 | on a check | roll with advantage |
+  | ⚒ Twin Hammer | 7 | on a check | roll with advantage |
   | ☁ Focus Incense | 3 | on a check | the minigame is one difficulty easier (tick it before playing) |
-  | ♩ Tempo Drum | 4 | any time | momentum jumps to Hot Streak |
+  | ♩ Tempo Drum | 5 | any time | momentum jumps to Hot Streak |
   | ⌖ Lodestone | 4 | any time | +3 to the next event roll |
   | ≋ Tempering Oil | 5 | any time | the next failed technique costs no points and adds less Instability |
   | ¤ Forge-hand's Wage | 4 | any time | the next forge hand helps at +5 and cannot fumble |
   | ☠ Sabotage Oil | 5 | any time | the rival loses 3 points |
   | ∩ Lucky Horseshoe | 7 | any time | +2 to the Awakening total |
-  | ♆ Phoenix Ash | 9 | any time | the item cannot shatter |
-  | ♫ Echo Bell | 8 | any time | one more Echo at the Awakening |
-  | ☾ Omen Candle | 5 | any time | read a new omen |
-  | ✧ Stardust Pouch | 6 | on purchase | two Star Shards for the forge |
+  | ♆ Phoenix Ash | 10 | any time | the item cannot shatter |
+  | ♫ Echo Bell | 10 | any time | one more Echo at the Awakening |
+  | ☾ Omen Candle | 4 | any time | read a new omen |
+  | ✧ Stardust Pouch | 15 | on purchase | two Star Shards for the forge |
 
   Supplies that need something (a hired hand, a rival, a forging in progress) are refused and kept if it is missing. The market is sorted by when each supply is used.
 

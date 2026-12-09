@@ -4969,27 +4969,27 @@ function mgKnown(){try{return JSON.parse(localStorage.getItem('grandforge.mgknow
 // 'check' supplies are spent on a called check; 'any' supplies can be used any
 // time during a forging; 'now' takes effect on purchase.
 var MARKET=[
- {id:'insight',n:'Scroll of Insight',i:'✦',p:6,when:'any',d:'Reveals which techniques in the next step will bond with the item, and which fit its essences.'},
- {id:'charm',n:'Reroll Charm',i:'⚄',p:5,when:'check',d:'On a check: if the roll fails, roll again and keep the new roll.'},
- {id:'whet',n:'Whetstone',i:'◆',p:3,when:'check',d:'On a check: +2 to the roll.'},
- {id:'gloves',n:'Steady Gloves',i:'✋',p:4,when:'check',d:'On a check: +1 to your minigame result.'},
- {id:'ward',n:'Warding Rune',i:'ᛉ',p:5,when:'check',d:'On a check: a natural 1 counts as a plain failure.'},
- {id:'flask',n:'Ember Flask',i:'♨',p:4,when:'any',d:'Gives the forge one more reagent.'},
+ {id:'insight',n:'Scroll of Insight',i:'✦',p:9,when:'any',d:'Reveals which techniques in the next step will bond with the item, and which fit its essences.'},
+ {id:'charm',n:'Reroll Charm',i:'⚄',p:6,when:'check',d:'On a check: if the roll fails, roll again and keep the new roll.'},
+ {id:'whet',n:'Whetstone',i:'◆',p:4,when:'check',d:'On a check: +2 to the roll.'},
+ {id:'gloves',n:'Steady Gloves',i:'✋',p:3,when:'check',d:'On a check: +1 to your minigame result.'},
+ {id:'ward',n:'Warding Rune',i:'ᛉ',p:3,when:'check',d:'On a check: a natural 1 counts as a plain failure.'},
+ {id:'flask',n:'Ember Flask',i:'♨',p:5,when:'any',d:'Gives the forge one more reagent.'},
  {id:'salts',n:'Cooling Salts',i:'❄',p:4,when:'any',d:'−2 Instability on the forge.'},
  {id:'vial',n:'Essence Vial',i:'⚗',p:6,when:'any',d:'+1 to an essence of your choice in the current forging.'},
  {id:'trophy',n:'Trophy Hunt',i:'★',p:15,when:'now',d:'A random trophy material goes into the forge\'s vault.'},
- {id:'twin',n:'Twin Hammer',i:'⚒',p:6,when:'check',d:'On a check: roll with advantage (two d20, keep the higher).'},
+ {id:'twin',n:'Twin Hammer',i:'⚒',p:7,when:'check',d:'On a check: roll with advantage (two d20, keep the higher).'},
  {id:'incense',n:'Focus Incense',i:'☁',p:3,when:'check',d:'On a check: the minigame is one difficulty easier. Tick it before you play.'},
- {id:'drum',n:'Tempo Drum',i:'♩',p:4,when:'any',d:'Your momentum jumps to Hot Streak (+1 to checks) right away.'},
+ {id:'drum',n:'Tempo Drum',i:'♩',p:5,when:'any',d:'Your momentum jumps to Hot Streak (+1 to checks) right away.'},
  {id:'lodestone',n:'Lodestone',i:'⌖',p:4,when:'any',d:'The next event roll gets +3, steering it toward the good results.'},
  {id:'oil',n:'Tempering Oil',i:'≋',p:5,when:'any',d:'The next failed technique costs no points and adds less Instability.'},
  {id:'wage',n:'Forge-hand\'s Wage',i:'¤',p:4,when:'any',d:'The next forge hand you ask helps at +5 and cannot fumble. Needs a hired hand.'},
  {id:'sabotage',n:'Sabotage Oil',i:'☠',p:5,when:'any',d:'Your rival\'s work slips: they lose 3 points. Needs a rival.'},
  {id:'horseshoe',n:'Lucky Horseshoe',i:'∩',p:7,when:'any',d:'+2 to this forging\'s Awakening total.'},
- {id:'phoenix',n:'Phoenix Ash',i:'♆',p:9,when:'any',d:'This forging\'s item cannot shatter at the Awakening.'},
- {id:'bell',n:'Echo Bell',i:'♫',p:8,when:'any',d:'The item awakens with one more Echo (if it reaches the third tier).'},
- {id:'candle',n:'Omen Candle',i:'☾',p:5,when:'any',d:'Snuff the sky: the omen is read again.'},
- {id:'stardust',n:'Stardust Pouch',i:'✧',p:6,when:'now',d:'Two Star Shards for the forge.'}
+ {id:'phoenix',n:'Phoenix Ash',i:'♆',p:10,when:'any',d:'This forging\'s item cannot shatter at the Awakening.'},
+ {id:'bell',n:'Echo Bell',i:'♫',p:10,when:'any',d:'The item awakens with one more Echo (if it reaches the third tier).'},
+ {id:'candle',n:'Omen Candle',i:'☾',p:4,when:'any',d:'Snuff the sky: the omen is read again.'},
+ {id:'stardust',n:'Stardust Pouch',i:'✧',p:15,when:'now',d:'Two Star Shards for the forge.'}
 ];
 // ---- The Star Altar: rare uses for Star Shards ----------------------------
 var ASKS={reforge:{n:'Reforge it',i:'⚜',d:'Melt it into a new forging as an heirloom core: half its essences carry over and the lineage grows.'},temper:{n:'Temper it',i:'⚒',d:'Bring its powers up to the campaign stage the forge works at now (the forge pays coin).'},echo:{n:'Wake an Echo',i:'✧',d:'Ask the DM to spend Star Shards to wake a dormant Echo.'},lift:{n:'Lift the curse',i:'☩',d:'Tell the DM you have met the condition that lifts its curse.'}};
