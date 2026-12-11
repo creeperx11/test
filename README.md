@@ -418,7 +418,7 @@ The Practice Yard lists the games by forge.
 ## More supplies, Star Altar uses and ranks
 
 - **37 supplies.** New: Sandglass of Patience (next event rolled twice, keep the better) 7, Runeward Stone (cannot wake cursed) 8, Forge-hand's Salve (every hand can help once more) 5, Fusion Catalyst (four Fusions) 11, Paradox Anchor (Paradoxes and Discord add no Instability) 9, Bag of Live Embers (+2 points) 6, Echo Tuning Fork (an Echo wakes at once) 12.
-- **13 Star Altar uses.** New: Star-Called Help (2), Rewrite the Sky (2), Starquench (Instability to 0, 3), Star Fusion (four Fusions, each needing only 3 and 3, 4), Echo of Stars (one more Echo, one already awake, 5).
+- **13 Star Altar uses.** New: Star-Called Help (2), Rewrite the Sky (2), Starquench (halves Instability and mends a scar, 3), Star Fusion (four Fusions, each needing only 3 and 3, 4), Echo of Stars (one more Echo, one already awake, 5).
 - **Ten forge ranks**: Mythsmith 2500 (one more reagent each forging), Star-Forger 4000 (four Fusions), Eternal Smith 6000 (each finished item leaves a Star Shard), Hand of the Forge God 9000 (+2 more at every Awakening). DCs rise by 3 from Star-Forger on.
 - **Ten player ranks**: Hero 1100 (+2 instead of +1 on called checks), Paragon 1600 (Star Altar uses cost 1 shard less), Mythic 2300 (natural 20s on called checks leave a Star Shard), Immortal 3200 (once per forging, a failed check becomes a Basic Success).
 
@@ -460,3 +460,16 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
   - 3 bearers: also, once per long rest, a bearer can give another advantage on an attack, check or save.
   - 4 or more: also, once per long rest each, a bearer can keep another from dropping to 0 HP (they drop to 1).
   The Armory lists every Kindred group, and each player's item shows who it resonates with.
+
+## LootStash, DndPlaybook, commissions, deeds and a harder forge
+
+- **LootStash JSON.** Every item can be downloaded on its own as LootStash JSON (D&D 5.5e item format): from the finished-item screen (**📦 LootStash JSON**), from each Armory item (**📦 LootStash**), and from each item on a player's page. The Armory and the player page also offer all items at once. Rarity follows the item's tier; strong items need attunement.
+- **DndPlaybook.** On the Claude-hosted page, with the DndPlaybook connector, the Armory can send items straight to your DndPlaybook library (and into a campaign, if you have one). The GitHub site can't reach DndPlaybook.
+- **📜 Commission board.** Post requests from people of the world (or roll a random one): a forge, a minimum tier, optionally an essence, and a reward. Players take a commission from their Renown tab. When a matching item is in the Armory, deliver it: the item goes to the buyer, and the player who took it earns the coin and renown.
+- **✍ Deeds (item memory).** Record great things an item did, from the Armory or as a player's report the DM confirms. Each deed adds experience. 3 deeds: the item earns a title. 6: a dormant Echo wakes. 9: it becomes a Legend (a reroll once per long rest). Deeds and the title show on the player's page and in the LootStash export.
+- **◐ Focus mode.** One button hides the sky, rivals, Star Shards, essences, bonds and the log, leaving the step, the meters and the Table.
+- **Harder forging.**
+  - Instability now hurts: Volatile is −1 to every check, Critical −2 (and minigames one step harder).
+  - Each time the forge climbs into Volatile or Critical, the work takes a **scar**, a debuff that lasts until the item is finished even if Instability comes back down: Hairline Crack, Warped Metal, Shaking Hands, Sputtering Coals, Cold Spot, Choking Fumes, Discordant Hum or Wild Embers.
+  - Cooling is weaker: Tempering Salt −2, Frostwater Cask −3, Gorran's Bedrock −3, and Starquench halves Instability (and mends one scar) instead of zeroing it.
+  - Minigames: a Masterful result (+2) needs 92% (was 85%), Steady (+1) needs 62% (was 50%). Techniques with DC 13+ play Hard and DC 17+ Very hard. Bonuses on one minigame are capped at +3.

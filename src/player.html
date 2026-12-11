@@ -631,7 +631,7 @@ var PATRONS={
  hollis:{n:'Brother Hollis, the Bell-Ringer',g:'♫',c:'#fcd34d',p:'Your crafting minigames are worth +1 more, if you land anything at all.',b:'Great Bell',bd:'Once: your momentum jumps straight to In the Zone.'},
  cartographer:{n:'The Cartographer',g:'⌖',c:'#93c5fd',p:'You may chart around any event: skip it, with no roll and no points.',b:'Redraw the Sky',bd:'Once: read a new omen, undoing the old one.'},
  moss:{n:'Mother Moss',g:'❦',c:'#86efac',p:'Dormant synergy bonds still wake as Kindled (+1).',b:'Overgrowth',bd:'Once: every essence you already have grows by 1.'},
- gorran:{n:'Gorran Deepdelve, the Mountain King',g:'⛰',c:'#a8a29e',p:'Stone and Iron gain +1 on every success.',pess:['stone','iron'],b:'Bedrock',bd:'Once: remove 4 Instability.'},
+ gorran:{n:'Gorran Deepdelve, the Mountain King',g:'⛰',c:'#a8a29e',p:'Stone and Iron gain +1 on every success.',pess:['stone','iron'],b:'Bedrock',bd:'Once: remove 3 Instability.'},
  seraphel:{n:'Seraphel, the Dawn Warden',g:'☀',c:'#fde047',p:'A Great Success needs only DC + 3.',great:3,b:'Dawnlight',bd:'Once, at Awakening: +4 to the total.'},
  nyx:{n:'Nyx, the Velvet Thief',g:'☾',c:'#6366f1',p:'Shadow and Void gain +1 on every success.',pess:['shadow','void'],b:'Pickpocket',bd:'Once: the forge gains 2 Star Shards.'},
  tom:{n:'Old Tom Bellwether, Shepherd of Sparks',g:'❈',c:'#fdba74',p:'A failure drops your momentum by one step instead of all the way to Cold.',momKeep:true,b:'Second Wind',bd:'Once: gain 2 reagents.'},
@@ -641,7 +641,7 @@ var PATRONS={
  calla:{n:'Ember-Saint Calla',g:'♨',c:'#ef4444',p:'Flame gains +1 on every success, and the forge stays Serene up to 2 more Instability.',pess:['flame'],serene:2,b:'Purifying Fire',bd:'Once: this item cannot shatter at the Awakening.'},
  echoqueen:{n:'The Echo Queen',g:'❖',c:'#f0abfc',p:'Items of the third tier and up awaken with one more Echo.',echoPlus:1,b:'Resonant Chord',bd:'Once: +1 to each of your two strongest essences.'}
 };
-var STATES=[{max:4,n:'Serene',c:'#10b981',d:'+2 to the Awakening roll.'},{max:9,n:'Tempered',c:'#a1a1aa',d:'No effect.'},{max:14,n:'Volatile',c:'#f97316',d:'Gains a Volatile Quirk. Awakening natural 1 shatters the item; natural 20 adds +5.'},{max:999,n:'Critical',c:'#ef4444',d:'As Volatile, plus a random surge of ±1d10 on the Awakening.'}];
+var STATES=[{max:4,n:'Serene',c:'#10b981',d:'+2 to the Awakening roll.'},{max:9,n:'Tempered',c:'#a1a1aa',d:'No effect.'},{max:14,n:'Volatile',c:'#f97316',d:'Gains a Volatile Quirk. Awakening natural 1 shatters the item; natural 20 adds +5.'},{max:999,n:'Critical',c:'#ef4444',d:'−2 to every check, minigames are one step harder and faster, and another scar on the way in. As Volatile, plus a random surge of ±1d10 on the Awakening.'}];
 var RM=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 var FX={c:document.getElementById('fx'),p:[],run:false};
 var SGN=0;
@@ -697,7 +697,7 @@ var MARKET=[
  {id:'bell',n:'Echo Bell',i:'♫',p:10,when:'any',d:'The item awakens with one more Echo (if it reaches the third tier).'},
  {id:'candle',n:'Omen Candle',i:'☾',p:4,when:'any',d:'Snuff the sky: the omen is read again.'},
  {id:'stardust',n:'Stardust Pouch',i:'✧',p:15,when:'now',d:'Two Star Shards for the forge.'},
- {id:'coolant',n:'Frostwater Cask',i:'❅',p:8,when:'any',d:'−4 Instability on the forge.'},
+ {id:'coolant',n:'Frostwater Cask',i:'❅',p:8,when:'any',d:'−3 Instability on the forge.'},
  {id:'brazier',n:'Patron\'s Brazier',i:'♨',p:9,when:'any',d:'Your patron\'s boon can be invoked once more this forging.'},
  {id:'chalk',n:'Bonding Chalk',i:'⚭',p:14,when:'any',d:'Every dormant synergy bond in this forging wakes as Kindled (+1).'},
  {id:'anvil',n:'Spirit Anvil',i:'⚒',p:9,when:'any',d:'Your next technique cannot end below a Basic Success (a natural 1 still fails).'},
@@ -721,7 +721,7 @@ var PPERKS=['','1 coin off every supply in the shop (never below 1)','+1 to ever
 var PEARN=[['A check you roll','1 (failure) to 10 (natural 20): Basic 3, Great 5, Legendary 8'],['An event or Awakening you roll','1 and 3'],['An item you keep','2 or more, by how strong it is']];
 function prankOf(x){var k=0;PRANKS.forEach(function(r,i){if(x>=r[0])k=i});return k}
 function pPrice(m,k){return Math.max(1,m.p-(k>=1?1:0))}
-var ASKS={reforge:{n:'Reforge it',i:'⚜',d:'Melt it into a new forging as an heirloom core: half its essences carry over and the lineage grows.'},temper:{n:'Temper it',i:'⚒',d:'Bring its powers up to the campaign stage the forge works at now (the forge pays coin).'},echo:{n:'Wake an Echo',i:'✧',d:'Ask the DM to spend Star Shards to wake a dormant Echo.'},lift:{n:'Lift the curse',i:'☩',d:'Tell the DM you have met the condition that lifts its curse.'},salvage:{n:'Salvage it',i:'♻',d:'Break it down for parts: coin, and a Star Shard from strong items.'},trial:{n:'I met a trial',i:'✓',d:'Tell the DM you met an Echo\'s trial so it can wake.'}};
+var ASKS={reforge:{n:'Reforge it',i:'⚜',d:'Melt it into a new forging as an heirloom core: half its essences carry over and the lineage grows.'},temper:{n:'Temper it',i:'⚒',d:'Bring its powers up to the campaign stage the forge works at now (the forge pays coin).'},echo:{n:'Wake an Echo',i:'✧',d:'Ask the DM to spend Star Shards to wake a dormant Echo.'},lift:{n:'Lift the curse',i:'☩',d:'Tell the DM you have met the condition that lifts its curse.'},salvage:{n:'Salvage it',i:'♻',d:'Break it down for parts: coin, and a Star Shard from strong items.'},trial:{n:'I met a trial',i:'✓',d:'Tell the DM you met an Echo\'s trial so it can wake.'},deed:{n:'Record a deed',i:'✍',d:'Tell the DM something great this item did.'}};
 var STARS=[
  {id:'rewind',n:'Rewind',i:'↺',p:2,d:'The last failed technique of this forging becomes a Basic success.'},
  {id:'starEss',n:'Star-touched',i:'✧',p:2,d:'+2 to an essence of your choice, any time during a forging.'},
@@ -733,7 +733,7 @@ var STARS=[
  {id:'starTier',n:'Ascension',i:'⇧',p:8,d:'The item awakens one tier higher (unless it shatters).'},
  {id:'starHands',n:'Star-Called Help',i:'✋',p:2,d:'Every hired forge hand can help once more this forging.'},
  {id:'starOmen',n:'Rewrite the Sky',i:'☾',p:2,d:'The omen is read again, undoing the old one.'},
- {id:'starCalm',n:'Starquench',i:'❅',p:3,d:'The forge\'s Instability drops to 0.'},
+ {id:'starCalm',n:'Starquench',i:'❅',p:3,d:'Halves the forge\'s Instability and mends one scar.'},
  {id:'starFuse',n:'Star Fusion',i:'⚛',p:4,d:'The item can hold four Fusions, and each Fusion needs only 3 and 3.'},
  {id:'starEcho',n:'Echo of Stars',i:'♫',p:5,d:'The item awakens with one more Echo, and one of its Echoes is already awake.'}
 ];
@@ -784,7 +784,7 @@ function centerOf(el){var r=el.getBoundingClientRect();return[r.left+r.width/2,r
 // score/max decides the bonus: 85% and up +2, half and up +1.
 function mgEnd(score,max,details){
   var M=MG;if(!M||M.done)return;M.done=true;cancelAnimationFrame(M.raf);
-  var f=max?Math.min(1,score/max):0,b=f>=.85?2:f>=.5?1:0,fl=f>=.999;
+  var f=max?Math.min(1,score/max):0,b=f>=.92?2:f>=.62?1:0,fl=f>=.999;
   var gr=fl?['S','#fde68a','Flawless']:b===2?['A','#fbbf24','Masterful']:b===1?['B','#34d399','Steady']:['C','#f87171',score>0?'Not quite':'Nothing landed'];
   $mg('mgR').innerHTML='<div class="mggr"><b style="color:'+gr[1]+';text-shadow:0 0 24px '+gr[1]+'">'+gr[0]+'</b><span style="color:'+gr[1]+'">'+gr[2]+(b?': +'+b+' to the check':': no bonus')+'<br><small style="color:var(--muted);font-weight:600">'+esc(details.join(' · '))+'</small></span></div>';
   sfx(b===2?'myth':b?'chime':'fail');if(b===2)sparks(1.1,'#fbbf24');
@@ -1502,16 +1502,23 @@ function parseItem(o,id){
     ech:rows(o.ech,3).map(function(r){return[str(r&&r[0],40),str(r&&r[1],160),str(r&&r[2],160),r&&r[3]?1:0]}),
     rar:['common','uncommon','rare','very-rare','legendary','artifact','unknown'].indexOf(o.rar)>=0?o.rar:'unknown',att:!!o.att,
     kin:Array.isArray(o.kin)?[str(o.kin[0],20),num(o.kin[1],0,20),str(o.kin[2],300),str(o.kin[3],300)]:null,
-    curse:Array.isArray(o.curse)?[str(o.curse[0],40),str(o.curse[1],160),str(o.curse[2],160),o.curse[3]?1:0]:null,v:num(o.v,0,9e15)};
+    curse:Array.isArray(o.curse)?[str(o.curse[0],40),str(o.curse[1],160),str(o.curse[2],160),o.curse[3]?1:0]:null,ti:str(o.ti,40),mn:num(o.mn,0,999),mem:rows(o.mem,3).map(function(t){return str(t,80)}),v:num(o.v,0,9e15)};
   if(o.c&&typeof o.c==='object'){it.c={};ESS_ORDER.forEach(function(e){it.c[e]=num(o.c[e],0,30)})}
   return it;
 }
+
+function cmHtml(){var dm=dmPeer(),st=dm&&dm.presence.st,L=st&&Array.isArray(st.cm)?st.cm.slice(0,8):[];if(!L.length)return'';
+  return'<div class="fl" style="margin-top:12px">📜 Commission board</div><div class="mkt">'+L.map(function(c){var id=String(c[0]||'').replace(/[^\w]/g,'').slice(0,16),by=str(c[5],32),mine=by&&sameName(by,PL.name);
+    return'<div><b>'+esc(str(c[1],40))+'</b><small>Wants: '+esc(str(c[2],120))+'<br>Reward: '+num(c[3],0,9999)+' coin, '+num(c[4],0,999)+' renown'+(by?'<br>'+(mine?'You took this.':'Taken by '+esc(by)):'')+'</small><button class="b sm" '+(!by&&PL.name?'':'disabled')+' onclick="plCm(\''+id+'\')">'+(mine?'Yours ✓':by?'Taken':'Take it')+'</button></div>'}).join('')+'</div><div class="hint">Take one, forge something that fits, and the DM delivers it: the coin and renown are yours.</div>'}
+function plCm(id){if(!dmPeer()){toast('Not connected to the forge',true);return}if(!PL.name){toast('Type your character name first',true);return}plSend({kind:'cm',item:id,label:'takes a commission',die:2,res:[],nat:0,mod:0,total:0});toast('Told the DM you take it')}
+function plDeed(id){var el=document.getElementById('dd_'+id),t=el&&el.value.trim();if(!t){toast('Write what it did first',true);return}if(!dmPeer()){toast('Not connected to the forge',true);return}plSend({kind:'ask',sku:'deed',item:id,label:t.slice(0,70),die:2,res:[],nat:0,mod:0,total:0});el.value='';toast('Told the DM: '+t.slice(0,40))}
 function plTrial(id,k){var it=MYI[id],e=it&&it.ech[k];if(!e||!dmPeer())return;plSend({kind:'ask',sku:'trial',item:id,sc:k,label:'met the trial of '+e[0],die:2,res:[],nat:0,mod:0,total:0});PL.asked=PL.asked||{};PL.asked[id+':trial'+k]=1;toast('Told the DM: '+e[0]);plRender()}
 function plAsk(id,sku){var it=MYI[id],ak=ASKS[sku];if(!it||!ak||!dmPeer())return;plSend({kind:'ask',sku:sku,item:id,label:ak.n+': '+it.name.split(',')[0],die:2,res:[],nat:0,mod:0,total:0});PL.asked=PL.asked||{};PL.asked[id+':'+sku]=1;toast('Asked the DM: '+ak.n);plRender()}
 function askRow(id,it){
   var live=!!dmPeer(),asked=PL.asked||{},ks=['reforge','temper','salvage'];if(it.ech.some(function(e){return!e[3]}))ks.push('echo');if(it.curse&&!it.curse[3])ks.push('lift');
   var tr=it.ech.map(function(e,k){return e[3]?'':'<div><b>✓ '+esc(e[0])+'</b><small>Trial: '+esc(e[2])+'</small><button class="b sm" '+(live&&!asked[id+':trial'+k]?'':'disabled')+' onclick="plTrial(\''+id+'\','+k+')">'+(asked[id+':trial'+k]?'Reported ✓':'I met this trial')+'</button></div>'}).join('');
-  return(tr?'<div class="fl">Echo trials</div><div class="mkt">'+tr+'</div>':'')+'<div class="fl">Ask the forge</div><div class="mkt">'+ks.map(function(k){var ak=ASKS[k],done=asked[id+':'+k];return'<div><b>'+ak.i+' '+ak.n+'</b><small>'+esc(ak.d)+'</small><button class="b sm" '+(live&&!done?'':'disabled')+' onclick="plAsk(\''+id+'\',\''+k+'\')">'+(done?'Asked ✓':'Ask the DM')+'</button></div>'}).join('')+'</div>'+(live?'':'<div class="hint">Connect to the forge to send a request.</div>');
+  var dd='<div class="fl">Report a deed</div><div class="callrow" style="margin:0 0 6px"><input type="text" id="dd_'+id+'" maxlength="70" placeholder="What did it do? e.g. Slew the troll king" style="flex:1;text-align:left"><button class="b sm" '+(live?'':'disabled')+' onclick="plDeed(\''+id+'\')">Tell the DM</button></div><div class="hint" style="margin:0 0 6px">3 deeds earn it a title, 6 wake an Echo, 9 make it a Legend.</div>';
+  return dd+(tr?'<div class="fl">Echo trials</div><div class="mkt">'+tr+'</div>':'')+'<div class="fl">Ask the forge</div><div class="mkt">'+ks.map(function(k){var ak=ASKS[k],done=asked[id+':'+k];return'<div><b>'+ak.i+' '+ak.n+'</b><small>'+esc(ak.d)+'</small><button class="b sm" '+(live&&!done?'':'disabled')+' onclick="plAsk(\''+id+'\',\''+k+'\')">'+(done?'Asked ✓':'Ask the DM')+'</button></div>'}).join('')+'</div>'+(live?'':'<div class="hint">Connect to the forge to send a request.</div>');
 }
 function plClaim(id){var it=OFFERS[id];if(!it||!dmPeer())return;if(!PL.name){toast('Type your character name first',true);return}plSend({kind:'claim',item:id,label:'keeps '+it.name.split(',')[0],die:2,res:[],nat:0,mod:0,total:0});PL.claimed=PL.claimed||{};PL.claimed[id]=1;toast('Asked to keep '+it.name.split(',')[0]+'…');plRender()}
 function itemText(it){var L=[it.name,it.tier+' · '+it.forge+' · '+it.work+' · level '+it.lv,''];if(it.pw.length){L.push('What it does:');it.pw.forEach(function(p){L.push('- '+p[0]+'. '+p[1]+(p[2]?' (drawback)':''))})}if(it.gr.length){L.push('','Grown powers:');it.gr.forEach(function(g,k){L.push('- Level '+(k+2)+'. '+g)})}if(it.ech.length){L.push('','Echoes:');it.ech.forEach(function(e){L.push('- '+e[0]+(e[3]?' (awakened)':' (dormant)')+'. '+e[1]+' Trial: '+e[2])})}if(it.curse)L.push('','Curse: '+it.curse[0]+(it.curse[3]?' (lifted)':'')+'. '+it.curse[1]+' To lift it: '+it.curse[2]);L.push('','Forged at the Grand Forge.');return L.join('\n')}
@@ -1543,6 +1550,8 @@ function plSaveCopy(id){var it=MYI[id];if(!it)return;var txt=itemText(it),fn=it.
 function plCopyItem(id){var it=MYI[id];if(!it)return;var t=itemText(it);if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('Copied')},function(){toast('Could not copy',true)})}
 function itemBody(it){
     var h='';
+    if(it.ti)h+='<div style="color:#fde68a;font-style:italic;margin:2px 0 6px">Known as “'+esc(it.ti)+'”</div>';
+    if(it.mn)h+='<div class="fl">📜 Deeds ('+it.mn+')</div><ul class="myl">'+it.mem.map(function(m){return'<li>'+esc(m)+'</li>'}).join('')+'</ul><div class="hint" style="margin:0 0 6px">'+(it.mn<3?(3-it.mn)+' more for a title':it.mn<6?(6-it.mn)+' more to wake an Echo':it.mn<9?(9-it.mn)+' more to become a Legend':'A Legend of the table')+'.</div>';
     if(it.kin)h+='<div class="fl" style="color:#67e8f9">🔗 Kindred '+esc(it.kin[0])+' · '+it.kin[1]+' bearers</div><div style="font-size:.88rem;line-height:1.45;margin-bottom:6px">Resonates with '+esc(it.kin[2])+'. '+esc(it.kin[3])+'</div>';
     if(it.pw.length)h+='<div class="fl">What it does</div><ul class="myl">'+it.pw.map(function(p){return'<li class="'+(p[2]?'bad':'')+'"><b>'+esc(p[0])+'.</b> '+esc(p[1])+'</li>'}).join('')+'</ul>';
     if(it.gr.length)h+='<div class="fl">Grown powers</div><ul class="myl">'+it.gr.map(function(g,k){return'<li><b>Level '+(k+2)+'.</b> '+esc(g)+'</li>'}).join('')+'</ul>';
@@ -1803,7 +1812,7 @@ function plRender(){
     document.documentElement.style.setProperty('--glow',dom?ESS[dom].c:'#e11d48');
   }
   a.innerHTML=ah;
-  var prn=document.getElementById('pRen'),rnh=renHtml();if(prn&&prn.dataset.h!==rnh){prn.dataset.h=rnh;prn.innerHTML=rnh}
+  var prn=document.getElementById('pRen'),rnh=renHtml()+cmHtml();if(prn&&prn.dataset.h!==rnh){prn.dataset.h=rnh;prn.innerHTML=rnh}
   var pst=document.getElementById('pStar'),sth=starHtml();if(pst.dataset.h!==sth&&!(pst.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){pst.dataset.h=sth;pst.innerHTML=sth}
   var psh=document.getElementById('pShop'),sh=shopHtml();if(psh.dataset.h!==sh&&!(psh.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){var op=psh.querySelector('details')&&psh.querySelector('details').open;psh.dataset.h=sh;psh.innerHTML=sh;var d2=psh.querySelector('details');if(d2&&op!=null)d2.open=op}
   var pi2=document.getElementById('pItems'),ih=itemsHtml();if(pi2.dataset.h!==ih){pi2.dataset.h=ih;var open=[].map.call(pi2.querySelectorAll('details[open]'),function(d){return d.querySelector('b').textContent});pi2.innerHTML=ih;[].forEach.call(pi2.querySelectorAll('details'),function(d){if(open.indexOf(d.querySelector('b').textContent)>=0)d.open=true})}
