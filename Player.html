@@ -364,6 +364,9 @@ body.player #plv{display:block}
 .pcard.mn>h3{cursor:pointer;user-select:none;position:relative;padding-right:30px}.pcard.mn>h3::after{content:'▾';position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1rem}.pcard.mn.min>h3::after{content:'▸'}.pcard.mn.min>h3{margin-bottom:0}.pcard.mn.min>*:not(h3){display:none!important}
 .matl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:62vh;overflow:auto}.matl button{display:flex;flex-direction:column;gap:2px;text-align:left;background:rgba(0,0,0,.35);border:1px solid var(--bdr);border-radius:10px;padding:8px 10px;color:inherit;font:inherit;cursor:pointer;min-height:44px}.matl button:hover,.matl button:focus{border-color:#67e8f9}.matl b{color:#fde68a;font-size:.92rem}.matl i{font-style:normal;font-size:.75rem;font-weight:600}.matl small{color:var(--muted);font-size:.74rem;line-height:1.3}
 .chl{display:flex;flex-wrap:wrap;gap:5px}.chl span{font-size:.78rem;padding:3px 9px;border:1px solid var(--bdr);border-radius:999px;color:var(--muted);background:rgba(0,0,0,.3)}.chl span.on{color:#fde68a;border-color:rgba(251,191,36,.55)}
+.ptabs{display:none}
+@media (max-width:760px){.ptabs{display:flex;gap:6px;position:sticky;top:64px;z-index:5;background:rgba(9,9,11,.92);padding:6px 0;margin-bottom:10px}.ptabs button{flex:1;background:#18181b;border:1px solid var(--bdr);color:var(--muted);border-radius:10px;padding:9px 4px;font:inherit;font-size:.8rem;font-weight:700}.ptabs button.on{color:#fde68a;border-color:#fbbf24}
+ body.pt-items #pRen,body.pt-items #pStar,body.pt-items #pShop,body.pt-ren #pItems,body.pt-ren #pStar,body.pt-ren #pShop,body.pt-star #pItems,body.pt-star #pRen,body.pt-star #pShop,body.pt-shop #pItems,body.pt-shop #pRen,body.pt-shop #pStar{display:none!important}}
 .offer{border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.06);border-radius:12px;padding:10px 12px;margin:0 0 12px}
 .pcard h3{margin:0 0 10px;font-family:Georgia,serif;font-weight:400;font-size:1.25rem;letter-spacing:.5px}
 .call{position:relative;overflow:hidden;border-color:rgba(34,211,238,.55);box-shadow:0 0 40px -12px #22d3ee}
@@ -466,6 +469,7 @@ body.player #plv{display:block}
     </div>
     <div>
       <div class="pcard" id="pInit" style="display:none"></div>
+      <div class="ptabs" id="pTabs"></div>
       <div class="pcard" id="pItems"></div>
       <div class="pcard" id="pRen" style="border-color:rgba(251,191,36,.35)"></div>
       <div class="pcard" id="pStar" style="border-color:rgba(167,139,250,.45)"></div>
@@ -713,7 +717,7 @@ var PPERKS=['','1 coin off every supply in the shop (never below 1)','+1 to ever
 var PEARN=[['A check you roll','1 (failure) to 10 (natural 20): Basic 3, Great 5, Legendary 8'],['An event or Awakening you roll','1 and 3'],['An item you keep','2 or more, by how strong it is']];
 function prankOf(x){var k=0;PRANKS.forEach(function(r,i){if(x>=r[0])k=i});return k}
 function pPrice(m,k){return Math.max(1,m.p-(k>=1?1:0))}
-var ASKS={reforge:{n:'Reforge it',i:'⚜',d:'Melt it into a new forging as an heirloom core: half its essences carry over and the lineage grows.'},temper:{n:'Temper it',i:'⚒',d:'Bring its powers up to the campaign stage the forge works at now (the forge pays coin).'},echo:{n:'Wake an Echo',i:'✧',d:'Ask the DM to spend Star Shards to wake a dormant Echo.'},lift:{n:'Lift the curse',i:'☩',d:'Tell the DM you have met the condition that lifts its curse.'}};
+var ASKS={reforge:{n:'Reforge it',i:'⚜',d:'Melt it into a new forging as an heirloom core: half its essences carry over and the lineage grows.'},temper:{n:'Temper it',i:'⚒',d:'Bring its powers up to the campaign stage the forge works at now (the forge pays coin).'},echo:{n:'Wake an Echo',i:'✧',d:'Ask the DM to spend Star Shards to wake a dormant Echo.'},lift:{n:'Lift the curse',i:'☩',d:'Tell the DM you have met the condition that lifts its curse.'},salvage:{n:'Salvage it',i:'♻',d:'Break it down for parts: coin, and a Star Shard from strong items.'},trial:{n:'I met a trial',i:'✓',d:'Tell the DM you met an Echo\'s trial so it can wake.'}};
 var STARS=[
  {id:'rewind',n:'Rewind',i:'↺',p:2,d:'The last failed technique of this forging becomes a Basic success.'},
  {id:'starEss',n:'Star-touched',i:'✧',p:2,d:'+2 to an essence of your choice, any time during a forging.'},
@@ -1477,7 +1481,7 @@ function gotItem(msg){
   var had=!!MYI[id];
   if(o.removed||!sameName(o.to,PL.name)){if(had){delete MYI[id];saveMyI();plRender()}return}
   var it=parseItem(o,id);
-  var prev=MYI[id];if(prev&&prev.v>=it.v)return;delete OFFERS[id];
+  var prev=MYI[id];if(prev&&prev.v>=it.v)return;delete OFFERS[id];if(prev){it.nick=prev.nick;it.note=prev.note}
   var lvUp=prev&&it.lv>prev.lv,echUp=prev&&it.ech.filter(function(e){return e[3]}).length>prev.ech.filter(function(e){return e[3]}).length;
   MYI[id]=it;saveMyI();if(prev&&PL.asked)Object.keys(PL.asked).forEach(function(k){if(k.indexOf(id+':')===0)delete PL.asked[k]});
   if(!prev){splash(it.name.split(',')[0],'#fde68a','Is now yours');sparks(1,'#fbbf24');sfx('awaken',.6)}
@@ -1495,13 +1499,17 @@ function parseItem(o,id){
   if(o.c&&typeof o.c==='object'){it.c={};ESS_ORDER.forEach(function(e){it.c[e]=num(o.c[e],0,30)})}
   return it;
 }
+function plTrial(id,k){var it=MYI[id],e=it&&it.ech[k];if(!e||!dmPeer())return;plSend({kind:'ask',sku:'trial',item:id,sc:k,label:'met the trial of '+e[0],die:2,res:[],nat:0,mod:0,total:0});PL.asked=PL.asked||{};PL.asked[id+':trial'+k]=1;toast('Told the DM: '+e[0]);plRender()}
 function plAsk(id,sku){var it=MYI[id],ak=ASKS[sku];if(!it||!ak||!dmPeer())return;plSend({kind:'ask',sku:sku,item:id,label:ak.n+': '+it.name.split(',')[0],die:2,res:[],nat:0,mod:0,total:0});PL.asked=PL.asked||{};PL.asked[id+':'+sku]=1;toast('Asked the DM: '+ak.n);plRender()}
 function askRow(id,it){
-  var live=!!dmPeer(),asked=PL.asked||{},ks=['reforge','temper'];if(it.ech.some(function(e){return!e[3]}))ks.push('echo');if(it.curse&&!it.curse[3])ks.push('lift');
-  return'<div class="fl">Ask the forge</div><div class="mkt">'+ks.map(function(k){var ak=ASKS[k],done=asked[id+':'+k];return'<div><b>'+ak.i+' '+ak.n+'</b><small>'+esc(ak.d)+'</small><button class="b sm" '+(live&&!done?'':'disabled')+' onclick="plAsk(\''+id+'\',\''+k+'\')">'+(done?'Asked ✓':'Ask the DM')+'</button></div>'}).join('')+'</div>'+(live?'':'<div class="hint">Connect to the forge to send a request.</div>');
+  var live=!!dmPeer(),asked=PL.asked||{},ks=['reforge','temper','salvage'];if(it.ech.some(function(e){return!e[3]}))ks.push('echo');if(it.curse&&!it.curse[3])ks.push('lift');
+  var tr=it.ech.map(function(e,k){return e[3]?'':'<div><b>✓ '+esc(e[0])+'</b><small>Trial: '+esc(e[2])+'</small><button class="b sm" '+(live&&!asked[id+':trial'+k]?'':'disabled')+' onclick="plTrial(\''+id+'\','+k+')">'+(asked[id+':trial'+k]?'Reported ✓':'I met this trial')+'</button></div>'}).join('');
+  return(tr?'<div class="fl">Echo trials</div><div class="mkt">'+tr+'</div>':'')+'<div class="fl">Ask the forge</div><div class="mkt">'+ks.map(function(k){var ak=ASKS[k],done=asked[id+':'+k];return'<div><b>'+ak.i+' '+ak.n+'</b><small>'+esc(ak.d)+'</small><button class="b sm" '+(live&&!done?'':'disabled')+' onclick="plAsk(\''+id+'\',\''+k+'\')">'+(done?'Asked ✓':'Ask the DM')+'</button></div>'}).join('')+'</div>'+(live?'':'<div class="hint">Connect to the forge to send a request.</div>');
 }
 function plClaim(id){var it=OFFERS[id];if(!it||!dmPeer())return;if(!PL.name){toast('Type your character name first',true);return}plSend({kind:'claim',item:id,label:'keeps '+it.name.split(',')[0],die:2,res:[],nat:0,mod:0,total:0});PL.claimed=PL.claimed||{};PL.claimed[id]=1;toast('Asked to keep '+it.name.split(',')[0]+'…');plRender()}
 function itemText(it){var L=[it.name,it.tier+' · '+it.forge+' · '+it.work+' · level '+it.lv,''];if(it.pw.length){L.push('What it does:');it.pw.forEach(function(p){L.push('- '+p[0]+'. '+p[1]+(p[2]?' (drawback)':''))})}if(it.gr.length){L.push('','Grown powers:');it.gr.forEach(function(g,k){L.push('- Level '+(k+2)+'. '+g)})}if(it.ech.length){L.push('','Echoes:');it.ech.forEach(function(e){L.push('- '+e[0]+(e[3]?' (awakened)':' (dormant)')+'. '+e[1]+' Trial: '+e[2])})}if(it.curse)L.push('','Curse: '+it.curse[0]+(it.curse[3]?' (lifted)':'')+'. '+it.curse[1]+' To lift it: '+it.curse[2]);L.push('','Forged at the Grand Forge.');return L.join('\n')}
+function plNick(id,v){if(!MYI[id])return;MYI[id].nick=str(v,40).trim();saveMyI();plRender()}
+function plNote(id,v){if(!MYI[id])return;MYI[id].note=String(v||'').slice(0,400);saveMyI()}
 function plSaveCopy(id){var it=MYI[id];if(!it)return;var txt=itemText(it),fn=it.name.split(',')[0].replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.txt';
   var plain=function(){try{var u=URL.createObjectURL(new Blob([txt],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast('Saved '+fn)}catch(e){toast('Could not save here',true)}};
   if(window.claude&&typeof claude.use==='function'){claude.use('downloads').then(function(d){return d.save({filename:fn,data:new TextEncoder().encode(txt)})}).then(function(){toast('Saved '+fn)},function(e){if(!(e&&e.code==='declined'))plain()})}else plain()}
@@ -1526,8 +1534,9 @@ function itemsHtml(){
   if(!ids.length&&Object.keys(OFFERS).length)return h;
   if(!ids.length)return h+'<div class="hint">Nothing yet. When an item is finished at the forge, you can keep it here (or the DM gives it to '+esc(PL.name||'your character')+'). It shows everything it does, and you can save a copy or ask to reforge or temper it.</div>';
   return h+ids.map(function(id){var it=MYI[id];
-    var h='<details class="myi"'+(ids.length===1?' open':'')+'><summary><span style="display:flex;gap:10px;align-items:center">'+(it.c?sigil(it.c,40):'')+'<span><b>'+esc(it.name)+'</b><br><small>'+esc(it.tier)+' · '+esc(it.forge)+' · '+esc(it.work)+' · level '+it.lv+'</small></span></span></summary>';
+    var h='<details class="myi"'+(ids.length===1?' open':'')+'><summary><span style="display:flex;gap:10px;align-items:center">'+(it.c?sigil(it.c,40):'')+'<span><b>'+esc(it.nick||it.name)+'</b>'+(it.nick?'<br><small style="color:var(--muted)">'+esc(it.name)+'</small>':'')+'<br><small>'+esc(it.tier)+' · '+esc(it.forge)+' · '+esc(it.work)+' · level '+it.lv+'</small></span></span></summary>';
     h+=itemBody(it);
+    h+='<div class="fl">Your name for it, and notes</div><input type="text" maxlength="40" placeholder="Give it a name" value="'+esc(it.nick||'')+'" onchange="plNick(\''+id+'\',this.value)" style="text-align:left"><textarea rows="2" maxlength="400" placeholder="Notes: where you found it, what it did..." onchange="plNote(\''+id+'\',this.value)" style="width:100%;margin-top:6px;background:#0b0b0d;color:inherit;border:1px solid var(--bdr);border-radius:8px;padding:8px;font:inherit;font-size:.85rem">'+esc(it.note||'')+'</textarea>';
     h+='<div class="callrow" style="margin:8px 0"><button class="b sm" onclick="plSaveCopy(\''+id+'\')">⤓ Save a copy</button><button class="b sm" onclick="plCopyItem(\''+id+'\')">Copy text</button></div>';
     h+=askRow(id,it);
     return h+'</details>'}).join('');
@@ -1596,7 +1605,9 @@ function plFx(die,nat){
   else{sparks(.35,'#f97316');sfx('clang',.5)}
 }
 var MINC={};try{MINC=JSON.parse(localStorage.getItem('grandforge.min')||'{}')||{}}catch(e){MINC={}}
-function minInit(){['pItems','pRen','pStar','pShop'].forEach(function(id){var c=document.getElementById(id);if(!c)return;c.classList.add('mn');if(MINC[id])c.classList.add('min')});
+var PTAB='items';try{PTAB=localStorage.getItem('grandforge.ptab')||'items'}catch(e){}
+function ptab(t){PTAB=t;try{localStorage.setItem('grandforge.ptab',t)}catch(e){}document.body.className=document.body.className.replace(/\bpt-\w+\b/g,'').trim()+' pt-'+t;var b=document.getElementById('pTabs');if(b)b.innerHTML=[['items','Items'],['ren','Renown'],['star','Altar'],['shop','Shop']].map(function(x){return'<button class="'+(PTAB===x[0]?'on':'')+'" onclick="ptab(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')}
+function minInit(){ptab(PTAB);['pItems','pRen','pStar','pShop'].forEach(function(id){var c=document.getElementById(id);if(!c)return;c.classList.add('mn');if(MINC[id])c.classList.add('min')});
   document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var h=t.closest('.pcard.mn>h3');if(!h||t.closest('button,input,select,a'))return;var c=h.parentNode;c.classList.toggle('min');MINC[c.id]=c.classList.contains('min')?1:0;try{localStorage.setItem('grandforge.min',JSON.stringify(MINC))}catch(e2){}})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',minInit);else setTimeout(minInit,0);
 function plMat(i){
@@ -1745,6 +1756,7 @@ function plRender(){
     ah+='<div style="margin-top:6px">'+ESS_ORDER.filter(function(e){return c[e]}).map(function(e){return chip(e).replace('</span>',' '+c[e]+'</span>')}).join('')+'</div></div></div>';
     ah+='<div class="mini"><div><span>Points</span><b>'+num(st.fp,-99,999)+'</b></div><div><span>Instability</span><b style="color:'+stateFor(num(st.inst,0,99)).c+'">'+num(st.inst,0,99)+'</b></div><div><span>Momentum</span><b>'+['Cold','Warm','Hot','Zone'][num(st.mom,0,3)]+'</b></div></div>';
     ah+=chH;
+    var fx=Array.isArray(st.fx)?st.fx.slice(0,8):[];if(fx.length){var fc={r:'#fde68a',f:'#67e8f9',p:'#c4b5fd',n:'#a1a1aa'};ah+='<div class="fl" style="margin-top:10px">Taking shape</div><div class="chl">'+fx.map(function(x){x=Array.isArray(x)?x:[];var k=str(x[0],2);return'<span style="color:'+(fc[k]||'#a1a1aa')+';border-color:'+(fc[k]||'#3f3f46')+'66">'+(k==='f'?'✦ ':k==='p'?'☯ ':k==='n'?'… ':'')+esc(str(x[1],40))+'</span>'}).join('')+'</div>'}
     var it=st.item;
     if(it){
       var fr=+it.frac||0,ts=tierStyle(fr,!!it.shat);
