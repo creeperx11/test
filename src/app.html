@@ -565,9 +565,39 @@ var ESS={
   pre:['Runeborn','Starwoven','Spellbound'],suf:'of Many Stars',mood:'Brilliant and vain. It critiques your spellwork and quotes dead archmages.'},
  iron:{n:'Iron',g:'⚒',c:'#94a3b8',opp:'aether',
   ab:['Cannot be disarmed against your will and never rusts or dulls.','+1 AC. 1/short rest: turn a critical hit against you into a normal hit.'],
-  pre:['Anvil-True','Ironsworn','Hammer-Blessed'],suf:'of the Honest Anvil',mood:'Plain-spoken and loyal. It distrusts magic and respects good maintenance.'}
+  pre:['Anvil-True','Ironsworn','Hammer-Blessed'],suf:'of the Honest Anvil',mood:'Plain-spoken and loyal. It distrusts magic and respects good maintenance.'},
+ mind:{n:'Mind',g:'◈',c:'#f472b6',opp:'beast',
+  ab:['+1d4 psychic damage once per turn on a hit or damaging spell.','Advantage on saves against being charmed. 1/short rest: speak telepathically with a creature within 60 ft for 10 minutes.'],
+  pre:['Thoughtforged','Dreamwoven','Lucid'],suf:'of the Inner Eye',mood:'Calculating and polite. It finishes your sentences and sulks when you act on instinct.'},
+ beast:{n:'Beast',g:'✥',c:'#c2410c',opp:'mind',
+  ab:['+5 ft speed, and advantage on Wisdom (Perception) checks that rely on smell.','1/short rest, as a bonus action: for 1 minute your unarmed strikes deal 1d8 slashing and you have advantage on Strength checks.'],
+  pre:['Feralborn','Wildhide','Fang-Tempered'],suf:'of the Howling Wild',mood:'Hungry and loyal. It growls at strangers and purrs when you win.'},
+ order:{n:'Order',g:'▣',c:'#fde68a',opp:'chaos',
+  ab:['Your weapon and spell damage dice treat a roll of 1 as a 2.','Advantage on saves against being charmed or frightened. 1/long rest: cast Calm Emotions (DC 14).'],
+  pre:['Lawbound','Edict-Forged','True-Measured'],suf:'of the Unbroken Code',mood:'Strict and fair. It counts your steps and hates a promise left unkept.'},
+ chaos:{n:'Chaos',g:'※',c:'#e11d48',opp:'order',
+  ab:['When you hit, roll a d6: on a 6, deal +2d6 damage of a random type (fire, cold, lightning, thunder, acid or force).','1/long rest: roll on the Wild Magic Surge table, or cast a random 2nd-level spell of the DM\'s choice.'],
+  pre:['Wildspun','Fractal','Riot-Forged'],suf:'of the Spinning Coin',mood:'Giddy and unpredictable. It changes colour with its mood and loves a bad idea.'},
+ song:{n:'Song',g:'♪',c:'#fb7185',opp:'silence',
+  ab:['Allies within 10 ft who can hear you gain +1 to saves against being frightened.','1/short rest: cast Healing Word or Thunderwave (DC 14) through the item.'],
+  pre:['Chorus-Forged','Lyric','Resonant'],suf:'of the Last Verse',mood:'Dramatic and warm. It hums along in battle and sulks in silence.'},
+ silence:{n:'Silence',g:'∅',c:'#64748b',opp:'song',
+  ab:['Your footsteps make no sound: advantage on Dexterity (Stealth) checks against creatures that rely on hearing.','1/long rest: cast Silence through the item without a spell slot.'],
+  pre:['Hushed','Stillwrought','Muted'],suf:'of the Unspoken Word',mood:'Calm and watchful. It never speaks above a whisper and dislikes boasting.'},
+ luck:{n:'Luck',g:'✤',c:'#84cc16',opp:'doom',
+  ab:['1/long rest: reroll one attack roll, check or save and take either result.','1/long rest, when a creature hits you, force it to reroll the attack.'],
+  pre:['Fortunate','Charmwrought','Lucky-Struck'],suf:'of the Golden Coin',mood:'Cheerful and reckless. It loves a long shot and gets bored when you play it safe.'},
+ doom:{n:'Doom',g:'✠',c:'#be123c',opp:'luck',
+  ab:['Once per turn on a hit, the target has −1 to its next saving throw before your next turn.','1/short rest: cast Bane (DC 14) through the item for 1 minute, without concentration.'],
+  pre:['Fatebound','Grave-Marked','Doomwrought'],suf:'of the Final Hour',mood:'Grim and patient. It counts heartbeats and is never surprised.'},
+ spirit:{n:'Spirit',g:'❃',c:'#a5f3fc',opp:'flesh',
+  ab:['You can see invisible creatures and objects within 10 ft, and ghosts within 30 ft.','Resistance to necrotic damage. 1/long rest: cast Speak with Dead or Spirit Guardians (DC 14) through the item.'],
+  pre:['Ghostwrought','Soul-Lit','Hallowed'],suf:'of the Restless Dead',mood:'Wistful and kind. It remembers everyone who ever held it, and mourns them a little.'},
+ flesh:{n:'Flesh',g:'❥',c:'#fca5a5',opp:'spirit',
+  ab:['Your maximum HP increases by your level.','Advantage on Constitution saves. 1/short rest: as a bonus action, regain 1d10 + your Constitution modifier HP.'],
+  pre:['Bloodforged','Sinewbound','Heartwrought'],suf:'of the Beating Heart',mood:'Visceral and eager. It feels warm like skin and likes to be held.'}
 };
-var ESS_ORDER=['flame','frost','radiant','shadow','life','void','storm','stone','aether','iron'];
+var ESS_ORDER=['flame','frost','radiant','shadow','life','void','storm','stone','aether','iron','mind','beast','order','chaos','song','silence','luck','doom','spirit','flesh'];
 var SIG={
  weapon:{
   flame:['Sunderflame Edge','Your fire damage ignores resistance. 1/long rest: ignite the blade for 1 minute (+2d6 fire, bright light 20 ft).'],
@@ -579,7 +609,17 @@ var SIG={
   storm:['Thunderstrike','Once per turn on a hit, push the target 15 ft and deal +1d10 thunder.'],
   stone:['Mountainbreaker','Double damage to objects and structures. Critical hits knock the target prone.'],
   aether:['Spellblade','When you hit, you may cast a cantrip through the blade as a bonus action.'],
-  iron:['The Perfect Edge','+1 to attack and damage rolls. This weapon scores critical hits on 19-20.']},
+  iron:['The Perfect Edge','+1 to attack and damage rolls. This weapon scores critical hits on 19-20.'],
+  mind:['Mindblade','Your hits deal +1d8 psychic. 1/long rest: a creature you hit makes a DC 16 Wis save or is stunned until the end of its next turn.'],
+  beast:['Pack Fang','Advantage on attacks against a creature that has one of your allies within 5 ft of it. Critical hits knock the target prone.'],
+  order:['Arbiter\'s Edge','Your weapon damage dice always roll at least half their maximum. 1/long rest: declare a creature guilty; your hits deal +1d10 to it for 1 minute.'],
+  chaos:['Wildedge','On each hit, roll a d4: 1 +2d6 fire, 2 +2d6 cold, 3 +2d6 lightning, 4 the target is teleported 15 ft to a space you choose.'],
+  song:['Bard\'s Blade','When you hit, an ally within 30 ft gains 1d6 temporary HP. 1/long rest: cast Shatter at 4th level through the blade.'],
+  silence:['Hush','Creatures you hit cannot speak or cast spells with verbal components until the end of their next turn (DC 15 Con negates).'],
+  luck:['Fortune\'s Favour','You score critical hits on 19-20. 1/long rest: turn a miss into a hit.'],
+  doom:['Deathknell','A creature you hit cannot regain HP until the start of your next turn. A creature with 10 HP or fewer that you hit makes a DC 15 Con save or drops to 0 HP.'],
+  spirit:['Ghostblade','Your attacks ignore up to +2 AC from nonmagical armor and shields, and can hit ethereal and incorporeal creatures. +1d8 radiant against undead.'],
+  flesh:['Bloodletter','Once per turn when you hit, regain HP equal to half the damage dealt (max twice your proficiency bonus).']},
  ranged:{
   flame:['Comet Bow','Your shots explode on impact: 1d6 fire to every creature within 5 ft of the target.'],
   frost:['Hoarfrost Volley','1/short rest: fire into a 20 ft cube. Each creature takes weapon damage + 2d6 cold and has speed 0 for 1 round (DC 15 Dex half, no slow).'],
@@ -590,7 +630,17 @@ var SIG={
   storm:['Stormcaller','Your normal range doubles. 1/long rest: loose a lightning arrow (Lightning Bolt, 8d6, DC 15).'],
   stone:['Siege Draw','On a critical hit, or 1/short rest on any hit, a Large or smaller target is knocked prone (DC 15 Str save).'],
   aether:['Glyph Arrows','1/long rest: inscribe a spell of 3rd level or lower into an arrow. It is released on a hit.'],
-  iron:['Deadeye Mechanism','+2 to ranged attack rolls with this weapon. It ignores the Loading property and long-range disadvantage.']},
+  iron:['Deadeye Mechanism','+2 to ranged attack rolls with this weapon. It ignores the Loading property and long-range disadvantage.'],
+  mind:['Thoughtseeker','Your shots never miss because a target is invisible or you are blinded. 1/long rest: a creature you hit makes a DC 16 Int save or cannot target you for 1 minute.'],
+  beast:['Hunter\'s Howl','Your shots deal +1d8 against a creature you hit on your last turn. 1/long rest: call a spectral wolf pack (three wolves) for 1 minute.'],
+  order:['True Line','Your shots ignore half and three-quarters cover, and long range gives you no disadvantage.'],
+  chaos:['Scatterbolt','1/short rest: loose one shot that splits into 1d4 + 1 arrows at different targets within 30 ft of each other.'],
+  song:['Singing Arrow','Your arrows sing a note: allies who hear it gain +1 to attack rolls until your next turn. 1/long rest: an arrow bursts as Thunderwave at 3rd level on impact.'],
+  silence:['Whisperstring','Your shots make no sound, and attacking while hidden does not reveal you. Creatures you hit cannot call out until your next turn.'],
+  luck:['Long Shot','Reroll a natural 1 on an attack with this bow. 1/long rest: your next hit is a critical hit.'],
+  doom:['Fated Arrow','1/long rest: mark a creature. Your next hit against it within 1 hour deals maximum damage plus 4d10 necrotic.'],
+  spirit:['Spirit Fletching','Your arrows hit ethereal creatures and pass through walls up to 1 ft thick, if you know where the target is.'],
+  flesh:['Blood Arrows','You may take 1d6 damage to make a shot deal +2d6 necrotic and stop the target regaining HP until your next turn.']},
  armor:{
   flame:['Furnace Plate','Creatures that hit you in melee take 2d6 fire. 1/long rest: become a living inferno for 1 minute (allies within 10 ft gain fire immunity).'],
   frost:['Rimeguard','Creatures that hit you in melee lose 10 ft of speed until their next turn. You are immune to being frightened.'],
@@ -601,7 +651,17 @@ var SIG={
   storm:['Tempest Mail','+10 ft speed. When hit in melee, use your reaction to deal 2d8 lightning to the attacker.'],
   stone:['Mountain\'s Mantle','Resistance to bludgeoning, piercing and slashing. You cannot be moved against your will.'],
   aether:['Spellward','Advantage on saves against spells. 1/long rest: reflect a spell that targets only you back at its caster.'],
-  iron:['Bastion','+2 AC. Critical hits against you become normal hits.']},
+  iron:['Bastion','+2 AC. Critical hits against you become normal hits.'],
+  mind:['Mindshield','Immunity to being charmed and to having your thoughts read. 1/long rest: when hit, the attacker makes a DC 16 Int save or takes 4d8 psychic.'],
+  beast:['Wildhide','+10 ft speed and a climbing speed equal to your speed. Advantage on Strength saves.'],
+  order:['Aegis of Law','+1 AC. While you have not moved this turn you cannot be moved, charmed or frightened against your will.'],
+  chaos:['Shifting Plate','At the start of each of your turns, gain resistance to a random damage type until your next turn. 1/long rest: teleport 30 ft when you are hit.'],
+  song:['Choir Mail','Allies within 10 ft add 1d4 to their saving throws. You cannot be deafened.'],
+  silence:['Hushmail','Advantage on Stealth checks. Creatures within 5 ft of you cannot cast spells with verbal components.'],
+  luck:['Lucky Mail','1/short rest, when you are hit by an attack, roll a d20: on 11 or higher it misses instead.'],
+  doom:['Grave Plate','A creature that hits you has disadvantage on its next saving throw. 1/long rest: when you drop to 0 HP, the attacker takes 6d8 necrotic.'],
+  spirit:['Spirit Ward','Resistance to necrotic and psychic damage. You can see 60 ft into the Ethereal Plane.'],
+  flesh:['Living Carapace','+1 AC for every 10 HP you are missing (max +3). Regain 1d6 HP at the start of your turn while you have at least 1 HP.']},
  arcane:{
   flame:['Pyromancer\'s Crown','Reroll 1s and 2s on fire spell damage dice. 1/long rest: cast Fireball at 5th level without a slot.'],
   frost:['Winter\'s Script','Your cold spells halve the target\'s speed. 1/long rest: cast Wall of Ice without a slot.'],
@@ -612,15 +672,31 @@ var SIG={
   storm:['Tempest Focus','One damage die of each lightning or thunder spell deals maximum. 1/long rest: cast Storm Sphere without a slot.'],
   stone:['Earthspeaker','Damage below 10 never breaks your concentration. 1/long rest: cast Wall of Stone without a slot.'],
   aether:['Archmage\'s Focus','+1 spell save DC (stacks). 1/long rest: cast a known spell of 5th level or lower without a slot.'],
-  iron:['Warded Focus','Your spells cannot be counterspelled, and you can cast while restrained or gagged.']}
+  iron:['Warded Focus','Your spells cannot be counterspelled, and you can cast while restrained or gagged.'],
+  mind:['Psion\'s Crown','Your enchantment and psychic spells have +2 to their save DC. 1/long rest: cast Dominate Person without a slot.'],
+  beast:['Wild Shape Totem','1/long rest: become a beast of CR up to half your level for 1 hour, keeping concentration on your spells.'],
+  order:['Codex of Law','Damage below 15 never breaks your concentration. 1/long rest: cast Globe of Invulnerability without a slot.'],
+  chaos:['Wild Focus','When you cast a spell of 1st level or higher, roll a d20: on a 20 regain the slot; on a 1 roll on the Wild Magic Surge table.'],
+  song:['Muse\'s Focus','Your healing spells also give 1d6 temporary HP. 1/long rest: cast Mass Healing Word at 5th level without a slot.'],
+  silence:['Silent Script','You can cast spells without verbal components. 1/long rest, as a reaction: cast Silence on a creature casting a spell; if the spell needs a voice it fails.'],
+  luck:['Fortune\'s Focus','1/long rest: when a creature succeeds on a save against your spell, it fails instead.'],
+  doom:['Book of Endings','Your necrotic and psychic spells deal +1 per damage die. 1/long rest: cast Circle of Death without a slot.'],
+  spirit:['Medium\'s Focus','1/long rest: cast Speak with Dead and Spirit Guardians (at 5th level) without slots.'],
+  flesh:['Blood Focus','1/long rest: spend 5 HP per spell level instead of a spell slot (up to 3rd level).']}
 };
 var PARADOX={
- 'flame|frost':{n:'Thermal Shock',e:'On a critical hit, deal an extra 2d8 damage and the target makes a DC 15 Con save or is stunned until the end of its next turn.'},
- 'radiant|shadow':{n:'Eclipse',e:'1/long rest: create a 20 ft sphere of eclipse for 1 minute. You see normally inside; enemies inside have disadvantage on attacks and allies have advantage on Stealth.'},
- 'life|void':{n:'Ouroboros',e:'When a creature dies within 30 ft of you, regain 1d8 HP and your next hit deals +1d8 force damage.'},
- 'storm|stone':{n:'Tectonic Tempest',e:'1/long rest, for 1 minute: your speed doubles, you cannot be knocked prone, and your hits push targets 10 ft and deal +1d6 thunder.'},
- 'aether|iron':{n:'Clockwork Arcanum',e:'Effects from this item cannot be counterspelled or dispelled. 1/long rest: turn a failed attack roll, check or save into a success.'}
+ 'flame|frost':{n:'Thermal Shock',e:'On a critical hit, deal an extra 2d8 damage and the target makes a DC 15 Con save or is stunned until the end of its next turn.',gn:'Absolute Shock',ge:'Your critical hits deal triple dice, and a creature you crit is stunned until the end of its next turn.'},
+ 'radiant|shadow':{n:'Eclipse',e:'1/long rest: create a 20 ft sphere of eclipse for 1 minute. You see normally inside; enemies inside have disadvantage on attacks and allies have advantage on Stealth.',gn:'Twilight Crown',ge:'You see normally in magical darkness and blinding light. 1/long rest, for 1 minute: each enemy that starts its turn within 20 ft takes 2d8 radiant and 2d8 necrotic.'},
+ 'life|void':{n:'Ouroboros',e:'When a creature dies within 30 ft of you, regain 1d8 HP and your next hit deals +1d8 force damage.',gn:'Wheel of Rebirth',ge:'1/long rest, when a creature within 60 ft dies (you included), it returns to life with 1 HP.'},
+ 'storm|stone':{n:'Tectonic Tempest',e:'1/long rest, for 1 minute: your speed doubles, you cannot be knocked prone, and your hits push targets 10 ft and deal +1d6 thunder.',gn:'World-Quake',ge:'1/long rest: cast Earthquake centred on a point within 120 ft; you choose which creatures it affects.'},
+ 'aether|iron':{n:'Clockwork Arcanum',e:'Effects from this item cannot be counterspelled or dispelled. 1/long rest: turn a failed attack roll, check or save into a success.',gn:'The Unbreakable Spell',ge:'Your spells and the item\'s effects cannot be dispelled, and you have advantage on every save against magic.'},
+ 'mind|beast':{n:'The Thinking Beast',e:'1/long rest, for 1 minute: advantage on Strength, Intelligence and Wisdom checks and saves, and your hits deal +1d6 psychic.',gn:'Apex Mind',ge:'You cannot be surprised, and you always act first in initiative.'},
+ 'order|chaos':{n:'Entropy Engine',e:'Once per turn, after you roll a d20, you may swap it for the result of your previous d20 roll.',gn:'Law of Chaos',ge:'1/long rest: declare the result of one d20 rolled within 60 ft before it is rolled.'},
+ 'song|silence':{n:'The Rest Between Notes',e:'1/long rest: everything within 30 ft falls silent for a round, then a thunderclap deals 4d8 thunder to your enemies there (DC 15 Con half).',gn:'The Last Note',ge:'1/long rest: every hostile creature within 60 ft that can hear makes a DC 17 Con save or is stunned for 1 round. You cannot speak for an hour afterwards.'},
+ 'luck|doom':{n:'Fortune\'s Wheel',e:'1/long rest, after seeing a d20 roll within 30 ft: flip it, so the result becomes 21 minus the roll.',gn:'Thread of Fate',ge:'Twice per long rest, after a d20 is rolled within 60 ft, decide whether it succeeds or fails.'},
+ 'spirit|flesh':{n:'Living Ghost',e:'1/long rest, for 1 minute: you can move through creatures and objects, have resistance to all damage except force and radiant, and your hits deal +1d8 necrotic.',gn:'Undying',ge:'1/long rest, when you drop to 0 HP, you fight on as a spirit for 1 minute (immune to all damage but radiant), then return at half your HP.'}
 };
+var GRAND_PARADOX={n:'The Impossible Make',e:'1/long rest: for one round, you and every ally within 30 ft treat every d20 roll as a 20. Afterwards the item sleeps until dawn and you gain one level of exhaustion.'};
 var FUSION={
  'flame|radiant':['Solar Crown','Your fire damage ignores resistance. 1/long rest: burst of sunfire, 15 ft radius, 3d6 fire + 3d6 radiant (DC 15 Dex half).'],
  'flame|shadow':['Hellbrand','Creatures you deal fire damage to cannot regain HP until the start of your next turn.'],
@@ -661,7 +737,147 @@ var FUSION={
  'storm|aether':['Arc Conduit','After you cast a spell or use this item, your next hit deals +1d8 lightning. 1/long rest: cast Chain Lightning (DC 15).'],
  'storm|iron':['Lightning Rod','Immunity to lightning. When lightning would hit you, your next hit deals that much extra damage (max 20).'],
  'stone|aether':['Runestone','Resistance to damage from spells. 1/long rest: cast Wall of Stone.'],
- 'stone|iron':['Bulwark','Damage Threshold 5. Resistance to nonmagical bludgeoning, piercing and slashing.']
+ 'stone|iron':['Bulwark','Damage Threshold 5. Resistance to nonmagical bludgeoning, piercing and slashing.'],
+ 'flame|mind':['Fever Dream','Creatures you deal fire damage to have disadvantage on their next Int, Wis or Cha save before your next turn.'],
+ 'frost|mind':['Cold Logic','Advantage on concentration saves. You cannot be charmed while you are concentrating.'],
+ 'radiant|mind':['Clarity','1/long rest: cast Greater Restoration through the item.'],
+ 'shadow|mind':['Whisper in the Dark','1/long rest: cast Suggestion (DC 15) through the item; the target never knows it was charmed.'],
+ 'life|mind':['Empath','You know the hit point state and mood of any creature you can see within 30 ft.'],
+ 'void|mind':['Far Thought','Telepathy 120 ft. 1/long rest: cast Scrying through the item without components.'],
+ 'storm|mind':['Quicksilver Mind','+5 to initiative.'],
+ 'stone|mind':['Iron Will','Advantage on Wisdom saves. You cannot be frightened while you stand on solid ground.'],
+ 'aether|mind':['Spellmind','1/long rest: when you finish a short rest, recover one spell slot of 2nd level or lower.'],
+ 'iron|mind':['Tactician','1/short rest: when an ally within 30 ft misses an attack, shout a correction; they reroll it.'],
+ 'flame|beast':['Hellhound','Your unarmed strikes and bites deal +1d6 fire. 1/long rest: breathe fire in a 15 ft cone (4d6, DC 14 Dex half).'],
+ 'frost|beast':['Winter Wolf','Immunity to cold. Creatures you hit on snow or ice fall prone (DC 14 Str negates).'],
+ 'radiant|beast':['Ki-rin\'s Grace','Beasts and celestials are friendly to you unless you harm them. +1d6 radiant against fiends.'],
+ 'shadow|beast':['Nightstalker','Advantage on Stealth in dim light, and your first hit from hiding in each fight deals +2d6.'],
+ 'life|beast':['Alpha','Your beast companions and summoned beasts gain +2 to attack and damage rolls while within 30 ft of you.'],
+ 'void|beast':['Blink Dog','1/short rest, as a bonus action: teleport up to 40 ft to a space you can see.'],
+ 'storm|beast':['Thunderhawk','1/long rest: grow spectral wings for 1 minute (flying speed 30 ft).'],
+ 'stone|beast':['Rhino Charge','If you move at least 20 ft straight before you hit, deal +2d8 and the target falls prone (DC 15 Str negates).'],
+ 'aether|beast':['Familiar Bond','1/long rest: cast Find Familiar through the item; your familiar can deliver touch spells from 30 ft away.'],
+ 'iron|beast':['Iron Jaw','+1d6 to unarmed damage. Creatures smaller than you need a DC 16 check to escape your grapple.'],
+ 'flame|order':['Branding Iron','A creature you deal fire damage to is marked: you know where it is for 1 hour.'],
+ 'frost|order':['Stasis','1/long rest: freeze time around a creature you touch; it is incapacitated and immune to damage for 1 round (DC 15 Con negates).'],
+ 'radiant|order':['Lawgiver','1/long rest: cast Zone of Truth (DC 16). Fiends cannot willingly move within 5 ft of you.'],
+ 'shadow|order':['Secret Police','Once per creature per day, you know when a creature within 30 ft lies to you.'],
+ 'life|order':['Clockwork Heart','You stabilise on your own at 0 HP, and you have advantage on death saves.'],
+ 'void|order':['Anchor of Law','Creatures within 15 ft of you cannot teleport or become ethereal.'],
+ 'storm|order':['Tempered Storm','Your lightning and thunder damage never harms your allies.'],
+ 'stone|order':['Monolith','While you have not moved this turn, resistance to bludgeoning, piercing and slashing damage.'],
+ 'aether|order':['Ritual Mastery','You cast ritual spells in half the time. 1/long rest: cast Dispel Magic at 5th level.'],
+ 'iron|order':['Drill Sergeant','Allies within 10 ft of you who stand next to another ally get +1 to attack rolls.'],
+ 'flame|chaos':['Wildfire','When you deal fire damage, a random creature within 10 ft of the target also takes 1d6 fire.'],
+ 'frost|chaos':['Shatterfrost','On a critical hit the target is restrained by ice, and every creature within 5 ft of it takes 2d6 cold.'],
+ 'radiant|chaos':['Prismatic Burst','1/long rest: cast Prismatic Spray (DC 15) through the item.'],
+ 'shadow|chaos':['Trickster\'s Shade','1/short rest: conjure a shadow double; until your next turn, attacks against you have a 50% chance to hit it instead.'],
+ 'life|chaos':['Overgrowth','1/long rest: plants burst from the ground in a 30 ft radius (difficult terrain for enemies) and you regain 2d8 HP.'],
+ 'void|chaos':['Blink Storm','At the start of each of your turns in combat, you may teleport 10 ft in a random direction.'],
+ 'storm|chaos':['Ball Lightning','1/short rest: release a ball of lightning that bounces between 1d4 + 1 creatures, 2d8 lightning each (DC 14 Dex half).'],
+ 'stone|chaos':['Tumbling Earth','1/short rest: the ground within 10 ft of you heaves; creatures there make a DC 14 Dex save or fall prone.'],
+ 'aether|chaos':['Surge Channel','When you cast a spell of 1st level or higher, you may roll on the Wild Magic Surge table to add +1d6 to its damage or healing.'],
+ 'iron|chaos':['Gremlin Gear','At will, you can jam or open a nonmagical lock or mechanism you touch (as a DC 13 lock).'],
+ 'flame|song':['Fire Dance','After you move at least 20 ft on your turn, your next fire damage deals +1d6.'],
+ 'frost|song':['Lament of Winter','1/long rest: your song chills a 30 ft area; enemies inside have half speed for 1 minute (DC 14 Con negates).'],
+ 'radiant|song':['Hymn','1/long rest: allies within 30 ft regain 2d6 HP and end one condition.'],
+ 'shadow|song':['Lullaby','1/long rest: cast Sleep at 4th level through the item.'],
+ 'life|song':['Spring Song','1/long rest: cast Plant Growth or Goodberry through the item.'],
+ 'void|song':['Music of the Spheres','You hear invisible and ethereal creatures within 60 ft as clearly as if you could see them.'],
+ 'storm|song':['Thunder Chorus','Your thunder damage deals +1d6, and the target is deafened until your next turn (DC 14 Con negates).'],
+ 'stone|song':['Dwarven Dirge','At the start of a fight, allies within 10 ft who can hear you gain temporary HP equal to your level.'],
+ 'aether|song':['Spellsong','While you sing, the item is a spellcasting focus that needs no hands.'],
+ 'iron|song':['Forge Hymn','Once per turn, a weapon or armor you touch while singing gains +1 until your next turn.'],
+ 'flame|silence':['Smothered Coal','Your fire makes no light or sound; a creature you burn cannot shout or cast verbal spells until its next turn (DC 14 Con negates).'],
+ 'frost|silence':['Frozen Hush','1/long rest: a 20 ft sphere of still, frozen air for 1 minute; creatures inside cannot speak and have half speed (DC 15 Con negates).'],
+ 'radiant|silence':['Vigil','While you keep silent watch you cannot be surprised, and allies within 30 ft get +5 to passive Perception.'],
+ 'shadow|silence':['Assassin\'s Hush','Your first hit in each fight against a creature that has not seen you deals +3d6.'],
+ 'life|silence':['Meditation','Your short rests take 10 minutes, and you regain one extra Hit Die on each.'],
+ 'void|silence':['Dead Air','1/long rest: cast Silence; nothing can teleport into or out of it.'],
+ 'storm|silence':['Calm Before the Storm','Immunity to thunder damage, and your first attack in each fight has advantage.'],
+ 'stone|silence':['Statue Stance','While you do not move, you look exactly like a statue and have resistance to nonmagical damage.'],
+ 'aether|silence':['Null Glyph','Advantage on saves against spells with verbal components. 1/long rest: cast Counterspell without a slot.'],
+ 'iron|silence':['Muffled Steel','Your armor never hinders Stealth, and your weapons make no sound.'],
+ 'flame|luck':['Lucky Spark','When you roll fire damage, reroll any 1s.'],
+ 'frost|luck':['Ice in the Veins','1/long rest: a critical hit against you becomes a normal hit.'],
+ 'radiant|luck':['Blessed Fortune','1/long rest: cast Bless on yourself and two allies, without concentration, for 1 minute.'],
+ 'shadow|luck':['Thief\'s Luck','Advantage on Sleight of Hand checks. Once per day, a nonmagical lock you touch opens on its own.'],
+ 'life|luck':['Four-Leaf','When you drop to 0 HP, roll a d20: on 15 or higher, you drop to 1 HP instead.'],
+ 'void|luck':['Lucky Escape','1/short rest, when a creature would hit you, teleport 10 ft to a space you can see and the attack misses.'],
+ 'storm|luck':['Lightning Strikes Twice','When you crit with lightning or thunder damage, roll a d20: on 11 or higher, deal the damage again.'],
+ 'stone|luck':['Lodestone Charm','You always know which way is north, and the way back to any place you have been.'],
+ 'aether|luck':['Wild Fortune','When you cast a spell with a slot, roll a d6: on a 6 the slot is not used.'],
+ 'iron|luck':['Horseshoe Steel','The item never breaks, and you get +1 to rolls to resist being disarmed or shoved.'],
+ 'flame|doom':['Funeral Pyre','A creature you kill with fire damage bursts: 2d6 fire to every creature within 5 ft.'],
+ 'frost|doom':['Killing Frost','A creature below half its HP that you hit loses 10 ft of speed and cannot take reactions until your next turn.'],
+ 'radiant|doom':['Judgement Day','1/long rest: name a creature that harmed an innocent in your sight; your next hit against it deals +6d8 radiant.'],
+ 'shadow|doom':['Reaper\'s Shade','When a creature dies within 30 ft, your next attack deals +1d10 necrotic.'],
+ 'life|doom':['Memento Mori','Advantage on death saves, and allies within 10 ft get +1 to theirs.'],
+ 'void|doom':['Black Hole','1/long rest: a 10 ft sphere of crushing dark; creatures inside take 4d10 force (DC 15 Str half) and are pulled to its centre.'],
+ 'storm|doom':['Ill Omen','A creature you deal lightning damage to has disadvantage on its next attack roll.'],
+ 'stone|doom':['Tombstone Weight','A creature you crit falls prone and cannot stand up until the end of its next turn.'],
+ 'aether|doom':['Curse-Weaver','1/long rest: cast Bestow Curse at 5th level, without concentration.'],
+ 'iron|doom':['Iron Maiden','A creature grappling you takes 2d6 piercing at the start of each of its turns.'],
+ 'flame|spirit':['Will-o\'-Wisp','1/short rest: three wisps float around you for 10 minutes; as a bonus action, one deals 1d8 fire to a creature you choose and vanishes.'],
+ 'frost|spirit':['Ghost Chill','Your cold damage deals +1d6 necrotic to living creatures.'],
+ 'radiant|spirit':['Angelic Witness','1/long rest: cast Commune or Guardian of Faith through the item.'],
+ 'shadow|spirit':['Haunt','1/long rest: a creature you hit is haunted for 1 hour (disadvantage on Wisdom saves, and it cannot sleep).'],
+ 'life|spirit':['Ancestor\'s Blessing','Reroll 1s on Hit Dice. Allies within 10 ft get +1 to death saves.'],
+ 'void|spirit':['Ethereal Step','1/short rest: become ethereal until the end of your next turn.'],
+ 'storm|spirit':['Spirit Wind','The wind whispers to you: 1/long rest, cast Locate Creature without components.'],
+ 'stone|spirit':['Barrow Ward','You sense undead within 60 ft, and you cannot be possessed.'],
+ 'aether|spirit':['Soul Engine','1/short rest, when a creature dies within 30 ft, regain a 1st-level spell slot.'],
+ 'iron|spirit':['Haunted Steel','The item deals full damage to incorporeal creatures and flies back to your hand from 30 ft.'],
+ 'flame|flesh':['Fever Blood','Resistance to fire. When you take fire damage, your next hit deals +1d8 fire.'],
+ 'frost|flesh':['Cold Blood','You never suffer exhaustion from cold, and you have advantage on saves against being frightened.'],
+ 'radiant|flesh':['Holy Blood','Fiends and undead that bite you or drain your life take 3d6 radiant.'],
+ 'shadow|flesh':['Vampiric Touch','1/short rest: your next hit deals +3d6 necrotic, and you regain HP equal to that damage.'],
+ 'life|flesh':['Troll Blood','Regain 1d4 HP at the start of each of your turns while you have at least 1 HP (fire or acid stops it for a round).'],
+ 'void|flesh':['Stretched Skin','Your reach increases by 5 ft, and you can squeeze through a gap 1 inch wide.'],
+ 'storm|flesh':['Adrenaline','1/short rest, as a bonus action: Dash and Disengage, and gain 2d6 temporary HP.'],
+ 'stone|flesh':['Stoneflesh','1/long rest, for 1 minute: resistance to bludgeoning, piercing and slashing damage, but your speed drops by 10 ft.'],
+ 'aether|flesh':['Blood Magic','1/long rest: take 2d10 damage to regain a spell slot of 3rd level or lower.'],
+ 'iron|flesh':['Sinew and Steel','Your Strength counts as 2 higher for carrying, grappling and shoving.'],
+ 'mind|order':['Perfect Recall','You remember everything you saw in the last month. Advantage on Intelligence (History and Investigation) checks.'],
+ 'mind|chaos':['Madness Lens','1/long rest: a creature you hit makes a DC 15 Wis save or acts at random (as Confusion) for 1 minute.'],
+ 'mind|song':['Siren Thought','1/long rest: cast Hypnotic Pattern (DC 15) through the item.'],
+ 'mind|silence':['Inner Quiet','Resistance to psychic damage while you have not spoken since your last turn.'],
+ 'mind|luck':['Hunch','You cannot be surprised. 1/long rest: ask the DM one yes-or-no question about a choice you are about to make.'],
+ 'mind|doom':['Dread Thought','Creatures that start their turn within 10 ft of you have disadvantage on saves against being frightened.'],
+ 'mind|spirit':['Seance','Cast Speak with Dead at will, once per corpse.'],
+ 'mind|flesh':['Mind over Body','1/short rest: when you fail a Strength or Constitution save, use your Intelligence instead.'],
+ 'beast|order':['Trained Beast','Beasts whose CR is at most half your level obey your one-word commands.'],
+ 'beast|chaos':['Chimera Blood','1/long rest, for 1 hour: grow a random beast feature (wings with 30 ft flight, gills, horns for +1d8, or claws for +1d6).'],
+ 'beast|song':['Wolfsong','1/long rest: howl. Allies within 60 ft have advantage on their next attack; enemies make a DC 14 Wis save or are frightened for 1 round.'],
+ 'beast|silence':['Panther Step','You move silently at full speed, and you can Hide as a bonus action.'],
+ 'beast|luck':['Nine Lives','The first time you drop to 0 HP each day, drop to 1 instead. It works nine times, then never again.'],
+ 'beast|doom':['Carrion Feast','When a creature you hit dies, regain HP equal to five times its CR (at least 5).'],
+ 'beast|spirit':['Totem Spirit','1/long rest: summon a spectral bear, eagle or wolf for 1 hour (as Summon Beast at 4th level).'],
+ 'beast|flesh':['Regenerating Hide','Regain 2 HP at the start of your turn unless you took fire or acid damage since your last turn.'],
+ 'order|song':['Anthem','Allies within 30 ft who can hear you have advantage on saves against being charmed or frightened.'],
+ 'order|silence':['Vow of Silence','While you have not spoken for an hour, you get +1 AC and +1 to saving throws.'],
+ 'order|luck':['Rigged Game','1/long rest: before you roll a d20, decide it shows 15.'],
+ 'order|doom':['Sentence','1/long rest: name a creature you can see. Its next three saves against you are made with disadvantage.'],
+ 'order|spirit':['Exorcist\'s Seal','Undead and spirits you hit cannot pass through objects or turn invisible until the end of their next turn.'],
+ 'order|flesh':['Disciplined Body','You can go a week without food or sleep, and you have advantage on saves against poison and disease.'],
+ 'chaos|song':['Discordant Choir','1/short rest: a wild note; creatures within 15 ft make a DC 14 Wis save or use their reaction to move 10 ft in a random direction.'],
+ 'chaos|silence':['Eye of the Storm','While three or more creatures are within 10 ft of you, you have advantage on attack rolls.'],
+ 'chaos|luck':['Gambler\'s Coin','1/short rest: flip a coin. Heads, your next attack is a critical hit. Tails, it misses.'],
+ 'chaos|doom':['Unravel','A creature you hit has its magical benefits suppressed until the end of its next turn (DC 15 Con negates).'],
+ 'chaos|spirit':['Poltergeist','1/short rest: hurl a loose object within 30 ft at a creature for 3d6 bludgeoning (DC 14 Dex half).'],
+ 'chaos|flesh':['Mutation','1/long rest, for 1 hour, a random mutation (d4): an extra arm (bonus action attack), gills and fins, armoured hide (+2 AC), or spring legs (triple jump).'],
+ 'song|luck':['Lucky Tune','1/short rest: whistle a tune; an ally within 30 ft may reroll one failed roll.'],
+ 'song|doom':['Funeral March','Enemies within 30 ft that hear you have disadvantage on death saves and on saves against being frightened.'],
+ 'song|spirit':['Ghost Choir','1/long rest, for 1 minute: allies within 30 ft have advantage on saves against fear and necrotic effects.'],
+ 'song|flesh':['War-Drum Heart','While you are above half your HP, you and allies within 10 ft deal +1 damage with weapon attacks.'],
+ 'silence|luck':['Lucky Silence','1/long rest: when an enemy within 30 ft casts a spell, impose disadvantage on its attack roll or give your allies advantage on the save.'],
+ 'silence|doom':['Final Silence','A creature you reduce to 0 HP cannot be raised by magic below 5th level.'],
+ 'silence|spirit':['Quiet Dead','Undead within 30 ft cannot speak, and spirits answer your questions truthfully (one question each).'],
+ 'silence|flesh':['Held Breath','You can hold your breath for an hour, and inhaled poisons and gases cannot harm you.'],
+ 'luck|spirit':['Guardian Spirit','1/long rest, as a reaction: a guardian spirit gives you +5 AC against one attack.'],
+ 'luck|flesh':['Hardy Luck','Your maximum HP increases by 5, and you add +1 to death saves.'],
+ 'doom|spirit':['Psychopomp','When a creature dies within 30 ft, you may ask its spirit one question.'],
+ 'doom|flesh':['Rot','A creature you hit cannot regain HP until the start of your next turn.']
 };
 var QUIRKS=['Hums audibly within 30 ft of active magic.','Always warm to the touch; sheds dim light when you are angry.','Whispers in a dead language at midnight.','Flickers translucent whenever you roll a natural 1.','Small loose metal objects drift toward it.','Leaves faint scorch or frost marks wherever it rests overnight.','On a natural 1 with it, you take 1d6 force damage.','Rattles and refuses to be stowed until someone speaks to it.'];
 var OUT={
@@ -880,7 +1096,17 @@ var ECHOES={
  storm:[['Be struck by lightning, natural or magical, while holding the item.','Thunderborn','Immunity to thunder damage.'],['Win a battle fought in rain or storm.','Sky Answer','Once per long rest, call a bolt onto a creature within 60 ft: 3d10 lightning (DC 15 Dex half).'],['Outrun a storm, a stampede or a mounted foe.','Gale Step','Your walking speed increases by 10 ft.'],['Strike the first blow in three fights in a row.','Thunderclap','Once per short rest, a hit deals an extra 2d8 thunder damage and pushes the target 10 ft.']],
  stone:[['Hold a doorway, bridge or line alone for three rounds.','Unbroken','Once per long rest, when you would drop to 0 HP, drop to 1 instead.'],['Carry the item through deep caves or under a mountain for a full day.','Deepsense','Tremorsense 15 ft while you touch the ground.'],['Dig, climb or break your own way out after being trapped.','Stoneborn Grip','You have a climbing speed equal to your walking speed on stone.'],['Take a blow that should have killed you, and keep standing.','Granite Skin','Once per long rest, reduce the damage of one hit by 3d10.']],
  aether:[['Witness a spell of 6th level or higher.','Echo of Power','Once per long rest, regain one spell slot of 3rd level or lower (or gain 1d6+2 temporary HP if you cast no spells).'],['Decipher a script or rune nobody else could read.','Polyglot Glyphs','You can read every written language while you hold the item.'],['Survive or counter a spell of 5th level or higher.','Spell Sink','Advantage on saving throws against spells of 3rd level or lower.'],['Teach the item\'s secret to an apprentice.','Mentor\'s Mark','Once per long rest, give an ally within 30 ft advantage on one check, attack or save.']],
- iron:[['Maintain the item every day for a month.','Well Kept','The item\'s bonus to attacks or AC increases by 1 (max +3).'],['Defeat a foe who wields better gear than you.','Proven Steel','Advantage on checks to disarm, to shove, and to resist being disarmed.'],['Win a duel of honour with the item.','Duelist\'s Edge','+2 to damage rolls against a creature when no other creature is within 5 ft of either of you.'],['Repair the item with your own hands after it breaks.','Mended Twice','The item cannot be broken by non-magical means, and you have resistance to the first hit you take in each fight.']]
+ iron:[['Maintain the item every day for a month.','Well Kept','The item\'s bonus to attacks or AC increases by 1 (max +3).'],['Defeat a foe who wields better gear than you.','Proven Steel','Advantage on checks to disarm, to shove, and to resist being disarmed.'],['Win a duel of honour with the item.','Duelist\'s Edge','+2 to damage rolls against a creature when no other creature is within 5 ft of either of you.'],['Repair the item with your own hands after it breaks.','Mended Twice','The item cannot be broken by non-magical means, and you have resistance to the first hit you take in each fight.']],
+ mind:[['Win an argument against a creature cleverer than you.','Sharp Wit','Add your Intelligence modifier to initiative rolls.'],['Resist a charm or possession that took a friend.','Bulwark Mind','Advantage on saves against being charmed or possessed.'],['Solve a riddle or code that has defeated others for years.','Clear Sight','Once per long rest, cast Detect Thoughts through the item.'],['Keep a secret under torture or magic.','Locked Mind','Your thoughts cannot be read, and you know when someone tries.']],
+ beast:[['Hunt a dangerous beast and eat what you killed.','Predator\'s Sense','You can follow a trail by scent: advantage on Survival checks to track.'],['Befriend a wild beast without magic.','Beast Speech','You can speak with beasts at will.'],['Run with a herd or pack for a full day.','Pack Runner','Your speed increases by 5 ft, and once per short rest you can Dash as a bonus action.'],['Survive the bite or claws of a monstrous beast.','Scarred Hide','Resistance to piercing damage from natural weapons.']],
+ order:[['Uphold a law even when it costs you dearly.','Steadfast','You cannot be moved against your will by magic.'],['Bring a criminal to a fair judgement.','Verdict','Once per long rest, learn whether a creature you can see is lying.'],['Hold a battle line with your allies through a whole fight.','Shield Wall','Allies standing next to you gain +1 AC.'],['Keep a vow for a year and a day.','Vowkeeper','Your maximum HP increases by your proficiency bonus.']],
+ chaos:[['Win a fight after everything went wrong.','Improviser','Once per short rest, add 1d4 to a roll after seeing it.'],['Survive a wild magic surge.','Surge Rider','When you roll on the Wild Magic Surge table, roll twice and choose.'],['Make up a plan on the spot, and have it work.','Lucky Guess','Once per long rest, reroll a failed Intelligence or Wisdom check.'],['Spend a night in the Feywild or in Limbo.','Shapeless','Once per long rest, change your appearance as Disguise Self for 1 hour.']],
+ song:[['Perform for a crowd of a hundred or more.','Showstopper','Advantage on Performance checks. Once per long rest, cast Charm Person through the item.'],['Sing a dying friend back to their feet.','Battle Hymn','When you help an ally up from 0 HP, they regain an extra 1d8 HP.'],['Learn a song in a language no one alive speaks.','Old Tongue','You understand any language that is sung.'],['Silence a hostile crowd with a single song.','Hush the Room','Once per long rest, cast Calm Emotions (DC 15) through the item.']],
+ silence:[['Go a full day without saying a word.','Vow of Quiet','Advantage on Stealth checks while you stay silent.'],['Pass a sleeping dragon without waking it.','Unheard Step','Creatures never wake from natural sleep because of noise you make.'],['Hold your tongue when it costs you.','Unbroken Calm','Advantage on saves against being frightened or goaded.'],['Keep vigil over the dead through a whole night.','Watcher','You do not need sleep; four hours of silent rest gives you a long rest.']],
+ luck:[['Win a game of chance against a cheat.','Card Sharp','Advantage on gambling checks, and you always notice cheating.'],['Survive a fall, trap or blast that should have killed you.','Charmed Life','Once per long rest, turn a failed Dexterity save into a success.'],['Find treasure by pure chance.','Lucky Find','Once per long rest, the DM tells you of one hidden thing nearby.'],['Bet everything you own, and win.','All In','Once per long rest, make a roll with advantage; if it still fails, your next roll has disadvantage.']],
+ doom:[['Foresee a death and fail to prevent it.','Grim Sight','Once per long rest, ask the DM whether a choice will lead to someone\'s death.'],['Defeat a creature that cannot be killed by ordinary means.','Ender','Your hits stop regeneration until the end of the target\'s next turn.'],['Walk a graveyard at midnight and speak with the dead.','Deathless Nerve','Undead cannot frighten you.'],['Carry out a sentence you were given.','Dread Executioner','Once per long rest, a hit against a creature below a quarter of its HP kills it (a creature of CR above your level makes a DC 16 Con save instead).']],
+ spirit:[['Lay a restless spirit to rest.','Peacebringer','Once per long rest, cast Speak with Dead through the item.'],['Be possessed, and fight your way back.','Unhaunted','You cannot be possessed, and you have advantage on saves against charms from undead.'],['Visit the Ethereal Plane or the Shadowfell.','Veil Sight','You can see 30 ft into the Ethereal Plane.'],['Honour an ancestor at their grave.','Ancestral Voice','Once per long rest, an ancestor\'s whisper gives you advantage on a Wisdom check.']],
+ flesh:[['Survive a deadly wound without magical healing.','Tough as Nails','Your maximum HP increases by your level.'],['Win a contest of strength or endurance.','Iron Gut','Advantage on Constitution saves against poison and disease.'],['Go three days without food or water.','Hunger-Hardened','You need only half as much food and water.'],['Give your own blood to save someone.','Blood Bond','Once per long rest, give an ally within 5 ft up to 20 of your HP.']]
 };
 var VOICE={
  flame:['Faster. They are still breathing.','I was born to burn, not to wait.','Warm your hands on me later. Fight now.'],
@@ -892,7 +1118,17 @@ var VOICE={
  storm:['Louder!','I hate this cave. Take me outside.','Every storm remembers my name.'],
  stone:['Do not move. Let them break on us.','Slowly. The mountain is never in a hurry.','I have held worse.'],
  aether:['Sloppy somatic component, but I will allow it.','The archmage Ilvarre would have cast that better.','Read it again. Out loud. Properly.'],
- iron:['Oil me tonight. I mean it.','No tricks. Just a good clean hit.','Magic. Hmph.']
+ iron:['Oil me tonight. I mean it.','No tricks. Just a good clean hit.','Magic. Hmph.'],
+ mind:['I already know what they will do. Wait.','Think first. Then cut.','Your instincts are adorable.'],
+ beast:['I smell fear. Theirs. Good.','Run them down!','Food. Then sleep. Then fight.'],
+ order:['Wait your turn.','A promise is a promise.','Rules exist so that we survive.'],
+ chaos:['Do the weird one!','What happens if we pull this lever?','Plans are just jokes we have not told yet.'],
+ song:['Louder, and from the heart!','Every fight needs a chorus.','Hum with me. It helps.'],
+ silence:['...','Shh.','Words waste breath. Strike.'],
+ luck:['Roll it. I have a feeling.','Long odds? My favourite.','Trust me. Today is our day.'],
+ doom:['This one dies today.','Everything ends. Make it quick.','I have seen how this ends. Badly, for them.'],
+ spirit:['The dead are watching. Make them proud.','She is still here. I can feel her.','Be gentle with the ghosts.'],
+ flesh:['Bleed for it.','I can feel your heartbeat. Faster.','Pain is only the body talking. Ignore it.']
 };
 var ROMAN=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
 var BOND_LV={1:['Kindled',1],2:['Forged',1],3:['Resonant',2],4:['Mythic',3]};
@@ -985,6 +1221,8 @@ function essenceCounts(sels){
   if(S&&S.devour)c[S.devour]=0;
   return c;
 }
+// Paradox powers: each Paradox, a Greater Paradox when both essences reach 5, and the Grand Paradox for two at once.
+function parPowers(an){var out=[];(an.par||[]).forEach(function(p){var P=PARADOX[p.k],src=ESS[p.a].n+' vs '+ESS[p.b].n;out.push({t:'Paradox: '+P.n,e:P.e,src:src});if(p.g)out.push({t:'Greater Paradox: '+P.gn,e:P.ge,src:src+', both 5+'})});if((an.par||[]).length>=2)out.push({t:'Grand Paradox: '+GRAND_PARADOX.n,e:GRAND_PARADOX.e,src:'two Paradoxes in one item'});return out}
 function resTier(n){return n>=7?3:n>=5?2:n>=3?1:0}
 function pairKey(a,b){var k1=a+'|'+b,k2=b+'|'+a;return PARADOX[k1]||FUSION[k1]?k1:k2}
 function analyzeEss(sels){
@@ -998,7 +1236,7 @@ function analyzeEss(sels){
   for(var i=0;i<ESS_ORDER.length;i++)for(var j=i+1;j<ESS_ORDER.length;j++){
     var a=ESS_ORDER[i],b=ESS_ORDER[j],k=pairKey(a,b),ca=c[a],cb=c[b];
     if(PARADOX[k]){
-      if(ca>=3&&cb>=3)par.push({k:k,a:a,b:b});
+      if(ca>=3&&cb>=3)par.push({k:k,a:a,b:b,g:ca>=5&&cb>=5&&!!PARADOX[k].gn});
       else if(ca>=2&&cb>=2)dis.push({a:a,b:b});
     }else if(FUSION[k]){
       var kt=S&&S.patron==='kethra';
@@ -1011,7 +1249,7 @@ function analyzeEss(sels){
   var o=omen(),pI=3,dI=2;
   if(o&&o.parFree){pI=0;dI=0}else if(S&&S.patron==='choir'){pI=1;dI=0}
   var bonus=(dom?[0,1,2,4][dom.t]:0)+(pure?2:0)+fus.length*((o&&o.fusion||1)+(S&&PATRONS[S.patron]&&PATRONS[S.patron].fusionPlus||0));
-  var instAdd=par.length*pI+dis.length*dI;
+  var instAdd=par.length*pI+dis.length*dI+(pI?par.filter(function(p){return p.g}).length*2+(par.length>=2?2:0):0);
   return{c:c,res:res,dom:dom,par:par,dis:dis,fus:fus,near:near,pure:pure,bonus:bonus,instAdd:instAdd};
 }
 
@@ -1714,7 +1952,11 @@ var CURSES=[
  {n:'Hungering Dark',e:'Bright light within 10 ft of you dims to dim light.',lift:'Let it drink the light of a dying star (or a dragon\'s last breath).'},
  {n:'Hollow Name',e:'People forget your name a minute after hearing it.',lift:'Have someone who loves you speak your name to it.'},
  {n:'Rust-Bite',e:'Each dawn, roll a d6: on a 1 the item loses 1 of its bonuses until repaired.',lift:'Have it oiled by a smith who forged a Mythic item.'},
- {n:'Ghost-Touched',e:'Undead within 60 ft always know where you are.',lift:'Lay a restless spirit to rest with it.'}
+ {n:'Ghost-Touched',e:'Undead within 60 ft always know where you are.',lift:'Lay a restless spirit to rest with it.'},
+ {n:'Fickle Fortune',e:'Each dawn, roll a d6: on a 1, you have disadvantage on your first attack, check and save of the day.',lift:'Give away something you won by luck.'},
+ {n:'Mind-Leech',e:'You forget one thing you learned each day; the DM picks what.',lift:'Teach the item something no one else knows.'},
+ {n:'The Beast Within',e:'When you take damage, make a DC 10 Wis save or attack the nearest creature on your next turn.',lift:'Spare a beast that tried to kill you.'},
+ {n:'Stolen Voice',e:'You cannot speak above a whisper while you carry it.',lift:'Sing at a wedding or a funeral.'}
 ];
 // ---- Items that grow ---------------------------------------------------
 var GROWTH={
@@ -1727,7 +1969,17 @@ var GROWTH={
  storm:['+1d4 thunder on a critical hit.','Resistance to lightning.','Once per short rest, push a creature you hit 10 ft.','Once per long rest, cast Lightning Bolt through it (DC 16).'],
  stone:['Advantage against being knocked prone.','Resistance to nonmagical bludgeoning.','+1 AC while you have not moved this turn.','Once per long rest, become petrified-tough: resistance to all damage for 1 minute.'],
  aether:['+1 to spell attacks made through it.','Once per long rest, regain a 1st-level spell slot.','+1 to spell save DCs.','Once per long rest, cast Counterspell (3rd level) through it.'],
- iron:['It cannot be disarmed against your will.','+1 to attack or AC.','Critical hits against you become normal hits once per long rest.','+2 to attack or AC (replaces the +1).']
+ iron:['It cannot be disarmed against your will.','+1 to attack or AC.','Critical hits against you become normal hits once per long rest.','+2 to attack or AC (replaces the +1).'],
+ mind:['You sense the surface emotions of creatures within 10 ft.','+1d4 psychic on a critical hit.','Once per long rest, cast Detect Thoughts through it.','Once per long rest, cast Synaptic Static through it (DC 16).'],
+ beast:['+5 ft speed.','Advantage on Wisdom (Perception) checks that rely on smell or hearing.','Once per long rest, gain a climbing or swimming speed equal to your speed for 1 hour.','Once per long rest, cast Conjure Animals through it.'],
+ order:['You always know the time and the date.','+1 to saves against being charmed.','Once per long rest, cast Zone of Truth through it (DC 15).','Once per long rest, cast Banishment through it (DC 16).'],
+ chaos:['On a natural 20 with it, roll on the Wild Magic Surge table or gain 1d6 temporary HP.','+1d4 damage of a random element on a critical hit.','Once per long rest, cast Chaos Bolt through it.','Once per long rest, cast Confusion through it (DC 16).'],
+ song:['It hums a warning only you can hear: +1 to initiative.','Allies within 10 ft get +1 to saves against being frightened.','Once per long rest, cast Healing Word at 3rd level through it.','Once per long rest, cast Hypnotic Pattern through it (DC 16).'],
+ silence:['You make no sound while you carry it.','Advantage on Stealth checks in dim light.','Once per long rest, cast Silence through it.','Once per long rest, cast Pass without Trace through it.'],
+ luck:['Once per long rest, reroll a damage roll.','Once per long rest, reroll a natural 1 on an attack with it.','Once per long rest, reroll a failed save.','Once per long rest, turn a miss into a hit.'],
+ doom:['Creatures you crit have disadvantage on their next save.','+1d4 necrotic on a critical hit.','Once per long rest, cast Bane through it (DC 15, no concentration).','Once per long rest, cast Blight through it (DC 16).'],
+ spirit:['You can see ghosts and other incorporeal creatures within 30 ft.','Your hits with it affect incorporeal creatures normally.','Once per long rest, cast Speak with Dead through it.','Once per long rest, cast Spirit Guardians through it (DC 16).'],
+ flesh:['Your maximum HP increases by 2.','Advantage on Constitution saves against poison.','Once per long rest, as a bonus action, regain 2d8 + your level HP.','Your maximum HP increases by your level.']
 };
 var LEVELS=[0,5,15,30,50];
 function levelOf(xp){var l=1;LEVELS.forEach(function(t,i){if(xp>=t)l=i+1});return l}
@@ -1736,7 +1988,7 @@ function rawPowers(D){
   try{
     resonanceItems(D).forEach(function(o){out.push({t:o.t,e:o.eff})});
     D.an.fus.forEach(function(p){out.push({t:'Fusion: '+FUSION[p.k][0],e:FUSION[p.k][1]})});
-    D.an.par.forEach(function(p){out.push({t:'Paradox: '+PARADOX[p.k].n,e:PARADOX[p.k].e})});
+    parPowers(D.an).forEach(function(x){out.push({t:x.t,e:x.e})});
     D.bo.live.filter(function(L){return L.b.t==='syn'&&L.s.st==='active'}).forEach(function(L){out.push({t:L.b.n,e:L.b.e})});
     collect().buffs.forEach(function(b){out.push({t:b.t||b.src,e:b.eff})});
     (D.gifts||[]).forEach(function(g){out.push({t:'Gift: '+g.n,e:g.e})});
@@ -1875,7 +2127,7 @@ function awaken(nat){
   else{
     var pre=an.dom?(an.pure?'Pure ':'')+ESS[an.dom.e].pre[Math.floor(rnd()*3)]+' ':'';
     var suf='';
-    if(an.par.length)suf=' of the '+PARADOX[an.par[0].k].n;
+    if(an.par.length){var pn=PARADOX[an.par[0].k].n;suf=' of '+(/^The /.test(pn)?pn:'the '+pn)}
     else if(an.fus.length)suf=', the '+FUSION[an.fus[0].k][0];
     else if(an.res[1])suf=' '+ESS[an.res[1].e].suf;
     else if(an.dom&&an.dom.t>=2)suf=' '+ESS[an.dom.e].suf;
@@ -1929,7 +2181,7 @@ function sigil(c,size){
   ESS_ORDER.forEach(function(e){if(c[e]>max){max=c[e];dom=e}});
   var col=dom?ESS[dom].c:'#52525b';
   ESS_ORDER.forEach(function(e,i){
-    var a=(i*36-90)*Math.PI/180,v=c[e]||0,r=12+26*Math.min(v,8)/8;
+    var a=(i*360/ESS_ORDER.length-90)*Math.PI/180,v=c[e]||0,r=12+26*Math.min(v,8)/8;
     pts.push((cx+Math.cos(a)*r).toFixed(1)+','+(cy+Math.sin(a)*r).toFixed(1));
     var gx=cx+Math.cos(a)*44,gy=cy+Math.sin(a)*44,on=v>0;
     glyphs+='<text x="'+gx.toFixed(1)+'" y="'+(gy+2.6).toFixed(1)+'" text-anchor="middle" font-size="7" fill="'+(on?ESS[e].c:'#2f2f36')+'">'+ESS[e].g+'</text>';
@@ -2007,7 +2259,8 @@ function renderEss(){
   h+='<div class="esg">'+sigil(an.c,104)+'<div class="bars">'+bars+'</div></div>';
   if(an.dom)h+='<div class="ln u">Dominant '+chip(an.dom.e)+' '+['','I','II','III'][an.dom.t]+(an.dom.t<3?' · '+([0,3,5,7][an.dom.t+1]-an.dom.n)+' more for '+['','I','II','III'][an.dom.t+1]+(an.dom.t===2?' (Signature: <b>'+esc(SIG[S.forge][an.dom.e][0])+'</b>)':''):' · Signature <b>'+esc(SIG[S.forge][an.dom.e][0])+'</b>')+(an.pure?' · <b>Pure</b> +2':'')+'</div>';
   an.fus.forEach(function(p){h+='<div class="ln f">✦ Fusion: <b>'+FUSION[p.k][0]+'</b> ('+ESS[p.a].n+' + '+ESS[p.b].n+') · +1</div>'});
-  an.par.forEach(function(p){h+='<div class="ln p">☯ Paradox: <b>'+PARADOX[p.k].n+'</b> ('+ESS[p.a].n+' vs '+ESS[p.b].n+') · +3 Instability</div>'});
+  an.par.forEach(function(p){var P=PARADOX[p.k];h+='<div class="ln p">☯ Paradox: <b>'+P.n+'</b> ('+ESS[p.a].n+' vs '+ESS[p.b].n+') · +3 Instability'+(p.g?'<br>☯☯ Greater Paradox: <b>'+P.gn+'</b> (both 5+) · +2 more':P.gn?'<br><span style="opacity:.75">Push both to 5 for the Greater Paradox <b>'+P.gn+'</b>.</span>':'')+'</div>'});
+  if(an.par.length>=2)h+='<div class="ln p">☯☯☯ Grand Paradox: <b>'+GRAND_PARADOX.n+'</b> (two Paradoxes at once) · +2 more Instability</div>';
   an.dis.forEach(function(p){h+='<div class="ln d">⚠ Discord: '+ESS[p.a].n+' vs '+ESS[p.b].n+' · +2 Instability. Push both to 3 for the Paradox <b>'+PARADOX[pairKey(p.a,p.b)].n+'</b>.</div>'});
   an.near.slice(0,2).forEach(function(p){h+='<div class="ln n">One more '+chip(p.need)+'→ Fusion <b>'+FUSION[p.k][0]+'</b></div>'});
   document.getElementById('essP').innerHTML=h;
@@ -2253,7 +2506,7 @@ function showResult(){
     h+='<div class="stl" style="color:#e879f9">✦ Essence</div>';
     ri.forEach(function(o){h+=ei('e-p',o,i++,'border-color:'+o.c)});
     D.an.fus.forEach(function(p){h+=ei('e-p',{t:'Fusion — '+FUSION[p.k][0],eff:SCX(FUSION[p.k][1]),src:ESS[p.a].n+' + '+ESS[p.b].n,pb:'FUSION'},i++,'border-color:#22d3ee')});
-    D.an.par.forEach(function(p){h+=ei('e-p',{t:'Paradox — '+PARADOX[p.k].n,eff:SCX(PARADOX[p.k].e),src:ESS[p.a].n+' vs '+ESS[p.b].n,pb:'PARADOX'},i++)});
+    parPowers(D.an).forEach(function(x){h+=ei('e-p',{t:x.t.replace(': ',' — '),eff:SCX(x.e),src:x.src,pb:x.t.split(':')[0].toUpperCase()},i++)});
     if(D.an.pure)h+=ei('e-p',{t:'Purity',eff:'A single essence dominates without rival. +2 to the Awakening.',src:ESS[D.an.dom.e].n},i++);
   }
   var syn=D.bo.live.filter(function(L){return L.b.t==='syn'&&L.s.st==='active'}),dor=D.bo.live.filter(function(L){return L.b.t==='syn'&&L.s.st!=='active'}),rk=D.bo.live.filter(function(L){return L.b.t==='risk'});
@@ -2305,7 +2558,7 @@ function toMd(){
   L.push('*Forged under '+(om?om.n:'an unread sky')+(D.patron&&D.patron!=='none'?', pledged to '+PATRONS[D.patron].n:', unbeholden')+(D.heir?'. Reforged from '+D.heir+' (generation '+D.gen+')':'')+'.*');
   if(D.echoes&&D.echoes.length){L.push('','### Echoes (dormant until their trial is met)');D.echoes.forEach(function(x){L.push('- **'+x.n+'** ('+ESS[x.e].n+'). '+scaleFx(x.r,x.st)+' *Trial: '+x.t+'*')})}
   var ri=resonanceItems(D);
-  if(ri.length||D.an.fus.length||D.an.par.length){L.push('','### Essence');ri.forEach(function(o){L.push('- **'+o.t+'.** '+o.eff)});D.an.fus.forEach(function(p){L.push('- **Fusion: '+FUSION[p.k][0]+'.** '+SCX(FUSION[p.k][1]))});D.an.par.forEach(function(p){L.push('- **Paradox: '+PARADOX[p.k].n+'.** '+SCX(PARADOX[p.k].e))});if(D.an.pure)L.push('- **Purity.** +2 to the Awakening.')}
+  if(ri.length||D.an.fus.length||D.an.par.length){L.push('','### Essence');ri.forEach(function(o){L.push('- **'+o.t+'.** '+o.eff)});D.an.fus.forEach(function(p){L.push('- **Fusion: '+FUSION[p.k][0]+'.** '+SCX(FUSION[p.k][1]))});parPowers(D.an).forEach(function(x){L.push('- **'+x.t+'.** '+SCX(x.e))});if(D.an.pure)L.push('- **Purity.** +2 to the Awakening.')}
   var syn=D.bo.live.filter(function(x){return x.b.t==='syn'&&x.s.st==='active'}),rk=D.bo.live.filter(function(x){return x.b.t==='risk'});
   if(syn.length){L.push('','### Bonds');syn.forEach(function(x){L.push('- **'+x.b.n+'** ('+x.s.lbl+'). '+SCX(x.b.e))})}
   if(col.buffs.length){L.push('','### Enchantments');col.buffs.forEach(function(b){L.push('- '+(b.t?'**'+b.t+'.** ':'')+b.eff+' _('+b.src+')_')})}
@@ -2600,7 +2853,7 @@ function renderCodex(){
     h+='<table><thead><tr><th>Essence</th><th>Opposes</th><th>I (3+)</th><th>II (5+)</th><th>III (7+)</th></tr></thead><tbody>'+ESS_ORDER.map(function(e){var x=ESS[e];return'<tr><td>'+chip(e)+'</td><td>'+chip(x.opp)+'</td><td>'+esc(x.ab[0])+'</td><td>'+esc(x.ab[1])+'</td><td style="color:var(--muted)">'+Object.keys(DATA).map(function(k){return esc(SIG[k][e][0])}).join(' / ')+'</td></tr>'}).join('')+'</tbody></table>';
     h+='<h4>Volatile quirks (d8)</h4><ol>'+QUIRKS.map(function(q){return'<li>'+esc(q)+'</li>'}).join('')+'</ol>';
   }else if(CX==='fus'){
-    h+='<h4>Paradoxes (opposed pairs, both 3+)</h4><table><tbody>'+Object.keys(PARADOX).map(function(k){var p=k.split('|');return'<tr><td style="width:170px">'+chip(p[0])+chip(p[1])+'</td><td class="nm">'+PARADOX[k].n+'</td><td>'+esc(PARADOX[k].e)+'</td></tr>'}).join('')+'</tbody></table>';
+    h+='<h4>Paradoxes (opposed pairs, both 3+; Greater when both reach 5)</h4><table><tbody>'+Object.keys(PARADOX).map(function(k){var p=k.split('|');return'<tr><td style="width:170px">'+chip(p[0])+chip(p[1])+'</td><td class="nm">'+PARADOX[k].n+'</td><td>'+esc(PARADOX[k].e)+(PARADOX[k].gn?'<br><b>Greater, '+esc(PARADOX[k].gn)+':</b> '+esc(PARADOX[k].ge):'')+'</td></tr>'}).join('')+'<tr><td>Two at once</td><td class="nm">'+GRAND_PARADOX.n+'</td><td>'+esc(GRAND_PARADOX.e)+'</td></tr></tbody></table>';
     h+='<h4>Fusions (other pairs, both 3+)</h4><table><tbody>'+Object.keys(FUSION).map(function(k){var p=k.split('|');return'<tr><td style="width:170px">'+chip(p[0])+chip(p[1])+'</td><td class="nm">'+FUSION[k][0]+'</td><td>'+esc(FUSION[k][1])+'</td></tr>'}).join('')+'</tbody></table>';
   }else if(CX==='sig'){
     h+='<p>Reach 7 in an essence to unlock its Signature. Each forge has its own.</p><table><thead><tr><th>Essence</th>'+Object.keys(DATA).map(function(k){return'<th>'+DATA[k].icon+' '+esc(DATA[k].title)+'</th>'}).join('')+'</tr></thead><tbody>'+ESS_ORDER.map(function(e){return'<tr><td>'+chip(e)+'</td>'+Object.keys(DATA).map(function(k){return'<td><b>'+esc(SIG[k][e][0])+'.</b> '+esc(SIG[k][e][1])+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';

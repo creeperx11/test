@@ -517,9 +517,39 @@ var ESS={
   pre:['Runeborn','Starwoven','Spellbound'],suf:'of Many Stars',mood:'Brilliant and vain. It critiques your spellwork and quotes dead archmages.'},
  iron:{n:'Iron',g:'⚒',c:'#94a3b8',opp:'aether',
   ab:['Cannot be disarmed against your will and never rusts or dulls.','+1 AC. 1/short rest: turn a critical hit against you into a normal hit.'],
-  pre:['Anvil-True','Ironsworn','Hammer-Blessed'],suf:'of the Honest Anvil',mood:'Plain-spoken and loyal. It distrusts magic and respects good maintenance.'}
+  pre:['Anvil-True','Ironsworn','Hammer-Blessed'],suf:'of the Honest Anvil',mood:'Plain-spoken and loyal. It distrusts magic and respects good maintenance.'},
+ mind:{n:'Mind',g:'◈',c:'#f472b6',opp:'beast',
+  ab:['+1d4 psychic damage once per turn on a hit or damaging spell.','Advantage on saves against being charmed. 1/short rest: speak telepathically with a creature within 60 ft for 10 minutes.'],
+  pre:['Thoughtforged','Dreamwoven','Lucid'],suf:'of the Inner Eye',mood:'Calculating and polite. It finishes your sentences and sulks when you act on instinct.'},
+ beast:{n:'Beast',g:'✥',c:'#c2410c',opp:'mind',
+  ab:['+5 ft speed, and advantage on Wisdom (Perception) checks that rely on smell.','1/short rest, as a bonus action: for 1 minute your unarmed strikes deal 1d8 slashing and you have advantage on Strength checks.'],
+  pre:['Feralborn','Wildhide','Fang-Tempered'],suf:'of the Howling Wild',mood:'Hungry and loyal. It growls at strangers and purrs when you win.'},
+ order:{n:'Order',g:'▣',c:'#fde68a',opp:'chaos',
+  ab:['Your weapon and spell damage dice treat a roll of 1 as a 2.','Advantage on saves against being charmed or frightened. 1/long rest: cast Calm Emotions (DC 14).'],
+  pre:['Lawbound','Edict-Forged','True-Measured'],suf:'of the Unbroken Code',mood:'Strict and fair. It counts your steps and hates a promise left unkept.'},
+ chaos:{n:'Chaos',g:'※',c:'#e11d48',opp:'order',
+  ab:['When you hit, roll a d6: on a 6, deal +2d6 damage of a random type (fire, cold, lightning, thunder, acid or force).','1/long rest: roll on the Wild Magic Surge table, or cast a random 2nd-level spell of the DM\'s choice.'],
+  pre:['Wildspun','Fractal','Riot-Forged'],suf:'of the Spinning Coin',mood:'Giddy and unpredictable. It changes colour with its mood and loves a bad idea.'},
+ song:{n:'Song',g:'♪',c:'#fb7185',opp:'silence',
+  ab:['Allies within 10 ft who can hear you gain +1 to saves against being frightened.','1/short rest: cast Healing Word or Thunderwave (DC 14) through the item.'],
+  pre:['Chorus-Forged','Lyric','Resonant'],suf:'of the Last Verse',mood:'Dramatic and warm. It hums along in battle and sulks in silence.'},
+ silence:{n:'Silence',g:'∅',c:'#64748b',opp:'song',
+  ab:['Your footsteps make no sound: advantage on Dexterity (Stealth) checks against creatures that rely on hearing.','1/long rest: cast Silence through the item without a spell slot.'],
+  pre:['Hushed','Stillwrought','Muted'],suf:'of the Unspoken Word',mood:'Calm and watchful. It never speaks above a whisper and dislikes boasting.'},
+ luck:{n:'Luck',g:'✤',c:'#84cc16',opp:'doom',
+  ab:['1/long rest: reroll one attack roll, check or save and take either result.','1/long rest, when a creature hits you, force it to reroll the attack.'],
+  pre:['Fortunate','Charmwrought','Lucky-Struck'],suf:'of the Golden Coin',mood:'Cheerful and reckless. It loves a long shot and gets bored when you play it safe.'},
+ doom:{n:'Doom',g:'✠',c:'#be123c',opp:'luck',
+  ab:['Once per turn on a hit, the target has −1 to its next saving throw before your next turn.','1/short rest: cast Bane (DC 14) through the item for 1 minute, without concentration.'],
+  pre:['Fatebound','Grave-Marked','Doomwrought'],suf:'of the Final Hour',mood:'Grim and patient. It counts heartbeats and is never surprised.'},
+ spirit:{n:'Spirit',g:'❃',c:'#a5f3fc',opp:'flesh',
+  ab:['You can see invisible creatures and objects within 10 ft, and ghosts within 30 ft.','Resistance to necrotic damage. 1/long rest: cast Speak with Dead or Spirit Guardians (DC 14) through the item.'],
+  pre:['Ghostwrought','Soul-Lit','Hallowed'],suf:'of the Restless Dead',mood:'Wistful and kind. It remembers everyone who ever held it, and mourns them a little.'},
+ flesh:{n:'Flesh',g:'❥',c:'#fca5a5',opp:'spirit',
+  ab:['Your maximum HP increases by your level.','Advantage on Constitution saves. 1/short rest: as a bonus action, regain 1d10 + your Constitution modifier HP.'],
+  pre:['Bloodforged','Sinewbound','Heartwrought'],suf:'of the Beating Heart',mood:'Visceral and eager. It feels warm like skin and likes to be held.'}
 };
-var ESS_ORDER=['flame','frost','radiant','shadow','life','void','storm','stone','aether','iron'];
+var ESS_ORDER=['flame','frost','radiant','shadow','life','void','storm','stone','aether','iron','mind','beast','order','chaos','song','silence','luck','doom','spirit','flesh'];
 var OMENS=[
  {n:'Blood Moon',g:'☾',c:'#dc2626',d:'Shadow and Void gain +1 on every success. Natural 1s happen on a 1 or 2.',ess:['shadow','void'],natLow:2},
  {n:'Twin Suns',g:'☀',c:'#facc15',d:'Flame and Radiant gain +1 on every success. The forge starts at 2 Instability.',ess:['flame','radiant'],startInst:2},
@@ -859,7 +889,7 @@ function sigil(c,size){
   ESS_ORDER.forEach(function(e){if(c[e]>max){max=c[e];dom=e}});
   var col=dom?ESS[dom].c:'#52525b';
   ESS_ORDER.forEach(function(e,i){
-    var a=(i*36-90)*Math.PI/180,v=c[e]||0,r=12+26*Math.min(v,8)/8;
+    var a=(i*360/ESS_ORDER.length-90)*Math.PI/180,v=c[e]||0,r=12+26*Math.min(v,8)/8;
     pts.push((cx+Math.cos(a)*r).toFixed(1)+','+(cy+Math.sin(a)*r).toFixed(1));
     var gx=cx+Math.cos(a)*44,gy=cy+Math.sin(a)*44,on=v>0;
     glyphs+='<text x="'+gx.toFixed(1)+'" y="'+(gy+2.6).toFixed(1)+'" text-anchor="middle" font-size="7" fill="'+(on?ESS[e].c:'#2f2f36')+'">'+ESS[e].g+'</text>';

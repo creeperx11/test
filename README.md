@@ -356,3 +356,11 @@ The higher an Awakening tier, the wider the gap to reach it: each tier's minimum
 - **30 supplies.** New: Frostwater Cask (−4 Instability) 8, Patron's Brazier (invoke your boon again) 9, Bonding Chalk (dormant synergies wake) 14, Spirit Anvil (next technique cannot end below Basic) 9, Prism Shard (+1 to every essence you have) 12, Smith's Tonic (+1 point per successful technique, up to 4) 5, Guild Charter (commission pays 1.5× renown) 6, Calming Censer (Serene up to 2 more) 7, Gilded Leaf (+5 coin for the item) 6.
 - **22 trophies**: Wyvern Stinger, Owlbear Pelt, Mind Flayer Tendril, Salamander Scale, Banshee's Last Wail, Pegasus Plume, Iron Golem Core, Yeti Fang, Displacer Hide and Tarrasque Scale join the vault.
 - **Four Echoes per essence** (was two), so awakened items draw from a wider pool.
+
+## Twenty essences
+
+Ten new essences join the forge, in five opposed pairs: **Mind vs Beast**, **Order vs Chaos**, **Song vs Silence**, **Luck vs Doom** and **Spirit vs Flesh** (20 in all, 10 opposed pairs). Each has its resonance powers (tiers I and II), a Signature for every forge (tier III), four Echoes, growth powers, a voice and naming words. Every non-opposed pair has a Fusion (180 in all).
+
+**Paradoxes, extended.** Each opposed pair at 3 and 3 is a Paradox (+3 Instability). If both reach 5 it becomes a **Greater Paradox** with a second, stronger power (+2 more Instability). An item holding two Paradoxes at once also gains the **Grand Paradox**, *The Impossible Make* (+2 more Instability). The Codex lists them all.
+
+Four new curses: Fickle Fortune, Mind-Leech, The Beast Within and Stolen Voice.
