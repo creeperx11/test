@@ -393,3 +393,33 @@ Tests: set `window.FORGE_MG_FIXED = true` to pin each step to its classic game.
 Every forge now has **100 materials** (a d100 table: the original 20, then 21-100) and **60 techniques** spread over its steps (12 to 15 to choose from at each). The new rows live in `tools/expansion.js` and are merged by the build; many of them carry the ten newer essences, so those turn up in ordinary forgings. Synergy and risk text on the new rows reads "If <Step> uses <word>: <effect>" and wakes when another chosen row carries that word or essence.
 
 The material table has a **search box** (name, passive or essence), the roll button rolls a d100, and players choosing a material see all 100 names. DCs for the new techniques follow the same rule as the rest: each forge's DC I values are shifted together so they average about 15.
+
+## Thirty essences, rarer fusions and balanced tags
+
+**Ten more essences** (30 in all, 15 opposed pairs): **Time vs Rot**, **Dream vs Truth**, **Tide vs Sand**, **Venom vs Balm** and **Crown vs Chain**, each with resonance powers, a Signature in every forge, four Echoes, growth powers, a voice, a Paradox and a Greater Paradox, and six Fusions each. Five new forge hands carry them.
+
+**Fusions are rarer.** A Fusion needs **4 in one essence and 3 in the other** (Kethra's patronage: 3 and 2), and **only the three strongest Fusions** in an item count. The Fusion Catalyst, Star Fusion and the Star-Forger rank allow a fourth.
+
+**Balanced essences.** The build re-tags every material and technique so all 30 essences appear in every forge: each material keeps its main essence, second essences go where the row's name or text points (Wolf → Beast, Clockwork → Order, Ghost → Spirit, Acid → Venom...), no essence crowds the tables (at most 8 materials and 5 techniques per forge, apart from main essences) and every essence reaches at least 4 materials and 2 techniques where the text allows.
+
+## Minigames per forge
+
+Each forge now owns **four crafting games that no other forge uses**, and every technique can draw **three** of them (shown as icons under its name); one is picked at random when it is worked:
+
+| Forge | Games |
+|---|---|
+| Weapon | Hammer Rhythm, The Quench, Polish, Grindstone |
+| Ranged | Steady Aim, Draw and Release, Bellows, **Fletch the Shaft** |
+| Armor | Rivets, Balance Beam, Skim the Slag, **Fit the Plates** |
+| Arcane | Rune Memory, Essence Catch, **Orbit the Mote**, **Mana Pour** |
+
+The Practice Yard lists the games by forge.
+
+## More supplies, Star Altar uses and ranks
+
+- **37 supplies.** New: Sandglass of Patience (next event rolled twice, keep the better) 7, Runeward Stone (cannot wake cursed) 8, Forge-hand's Salve (every hand can help once more) 5, Fusion Catalyst (four Fusions) 11, Paradox Anchor (Paradoxes and Discord add no Instability) 9, Bag of Live Embers (+2 points) 6, Echo Tuning Fork (an Echo wakes at once) 12.
+- **13 Star Altar uses.** New: Star-Called Help (2), Rewrite the Sky (2), Starquench (Instability to 0, 3), Star Fusion (four Fusions, each needing only 3 and 3, 4), Echo of Stars (one more Echo, one already awake, 5).
+- **Ten forge ranks**: Mythsmith 2500 (one more reagent each forging), Star-Forger 4000 (four Fusions), Eternal Smith 6000 (each finished item leaves a Star Shard), Hand of the Forge God 9000 (+2 more at every Awakening). DCs rise by 3 from Star-Forger on.
+- **Ten player ranks**: Hero 1100 (+2 instead of +1 on called checks), Paragon 1600 (Star Altar uses cost 1 shard less), Mythic 2300 (natural 20s on called checks leave a Star Shard), Immortal 3200 (once per forging, a failed check becomes a Basic Success).
+
+**Fixed:** Echoes are now drawn from each essence's full list (they were only ever drawn from the first two).

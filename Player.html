@@ -656,9 +656,13 @@ var MINIGAMES={
  grind:{n:'Grindstone',i:'◎',c:'#a8a29e',verb:'hold the edge to the wheel',how:'Keep the edge on the gold mark as it wanders across the wheel. Drag along the bar, or hold Space to push right and let go to slide back.'},
  draw:{n:'Draw and Release',i:'➹',c:'#65a30d',verb:'draw and release',how:'Hold to draw; the tension climbs faster and faster. Let go inside the gold band. Four draws, and an overdraw snaps.'},
  slag:{n:'Skim the Slag',i:'♨',c:'#f43f5e',verb:'skim the slag',how:'Dark slag bubbles up on the molten metal. Tap each bubble before it sinks back in, and leave the bright flux alone.'},
- balance:{n:'Balance Beam',i:'≡',c:'#fde68a',verb:'keep the work balanced',how:'The work rolls along a tilting beam. Tilt left and right to keep it in the gold middle while gusts push it about.'}
+ balance:{n:'Balance Beam',i:'≡',c:'#fde68a',verb:'keep the work balanced',how:'The work rolls along a tilting beam. Tilt left and right to keep it in the gold middle while gusts push it about.'},
+ fletch:{n:'Fletch the Shaft',i:'➵',c:'#84cc16',verb:'fletch the shaft',how:'A wheel of feathers spins around the shaft. Tap as the gap reaches the gold marker at the top, four times.'},
+ plate:{n:'Fit the Plates',i:'▤',c:'#94a3b8',verb:'fit the plates',how:'A plate slides back and forth over its outline. Tap to set it down when it lines up, four plates.'},
+ orbit:{n:'Orbit the Mote',i:'◌',c:'#a78bfa',verb:'hold the mote in orbit',how:'A mote of magic circles the focus. Hold to widen its orbit and let go to tighten it; keep it inside the gold ring.'},
+ mana:{n:'Mana Pour',i:'⚗',c:'#38bdf8',verb:'pour the mana',how:'Fill three vials to their gold lines. Hold to pour, let go to stop and move to the next vial. Overfill and it spills.'}
 };
-var MG_CTL={grind:'Drag along the bar, or hold Space to push right and let go to slide back.',draw:'Press and hold the button (or Space), then let go.',slag:'Tap the dark bubbles. Space skims the oldest bubble.',balance:'Tap Tilt left or Tilt right. Space tilts toward the middle.',hammer:'Tap the bar or the anvil, or press Space.',bellows:'Press and hold the big button, or hold Space.',quench:'Tap the bar or the blade, or press Space.',aim:'Tap anywhere on the target area, or press Space.',runes:'Tap the runes.',rivets:'Tap the rivets.',essence:'Tap the motes.',polish:'Press and drag back and forth across the metal.'};
+var MG_CTL={fletch:'Tap the wheel, or press Space.',plate:'Tap the bench, or press Space.',orbit:'Press and hold the button (or Space), then let go.',mana:'Press and hold the button (or Space) to pour; let go to stop.',grind:'Drag along the bar, or hold Space to push right and let go to slide back.',draw:'Press and hold the button (or Space), then let go.',slag:'Tap the dark bubbles. Space skims the oldest bubble.',balance:'Tap Tilt left or Tilt right. Space tilts toward the middle.',hammer:'Tap the bar or the anvil, or press Space.',bellows:'Press and hold the big button, or hold Space.',quench:'Tap the bar or the blade, or press Space.',aim:'Tap anywhere on the target area, or press Space.',runes:'Tap the runes.',rivets:'Tap the rivets.',essence:'Tap the motes.',polish:'Press and drag back and forth across the metal.'};
 function mgKnown(){try{return JSON.parse(localStorage.getItem('grandforge.mgknown')||'{}')||{}}catch(e){return{}}}
 // ---- The Market: forging supplies, bought with coin -----------------------
 // 'check' supplies are spent on a called check; 'any' supplies can be used any
@@ -693,12 +697,19 @@ var MARKET=[
  {id:'tonic',n:'Smith\'s Tonic',i:'⚕',p:5,when:'any',d:'+1 point for each technique that has already succeeded in this forging (up to +4).'},
  {id:'charter',n:'Guild Charter',i:'✒',p:6,when:'any',d:'Your commission pays half again as much renown this forging. Needs a commission.'},
  {id:'censer',n:'Calming Censer',i:'☁',p:7,when:'any',d:'The forge stays Serene up to 2 more Instability this forging.'},
- {id:'goldleaf',n:'Gilded Leaf',i:'❦',p:6,when:'any',d:'This forging\'s item earns 5 more coin when it is finished.'}
+ {id:'goldleaf',n:'Gilded Leaf',i:'❦',p:6,when:'any',d:'This forging\'s item earns 5 more coin when it is finished.'},
+ {id:'hourglass',n:'Sandglass of Patience',i:'⧖',p:7,when:'any',d:'The next event roll is made twice; the better result counts.'},
+ {id:'runestone',n:'Runeward Stone',i:'ᛟ',p:8,when:'any',d:'This forging\'s item cannot wake cursed.'},
+ {id:'salve',n:'Forge-hand\'s Salve',i:'✚',p:5,when:'any',d:'Every hired forge hand can help once more this forging.'},
+ {id:'catalyst',n:'Fusion Catalyst',i:'⚛',p:11,when:'any',d:'The item can hold four Fusions instead of three.'},
+ {id:'anchor',n:'Paradox Anchor',i:'⚓',p:9,when:'any',d:'Paradoxes and Discord in this forging add no Instability.'},
+ {id:'embers',n:'Bag of Live Embers',i:'♨',p:6,when:'any',d:'+2 points to the forge.'},
+ {id:'fork',n:'Echo Tuning Fork',i:'⑂',p:12,when:'any',d:'One of the item\'s Echoes wakes at once when it is forged.'}
 ];
 // ---- The Star Altar: rare uses for Star Shards ----------------------------
 // ---- Player renown: each player's own standing at the forge ---------------
-var PRANKS=[[0,'Novice','·'],[30,'Apprentice','⚒'],[100,'Journeyman','⚔'],[220,'Artisan','✦'],[400,'Master','❂'],[700,'Legend','☀']];
-var PPERKS=['','1 coin off every supply in the shop (never below 1)','+1 to every check the forge calls you for','Forge hands help you at +2 when you ask them','Once per forging, a natural 1 on your check counts as a plain failure','+2 to the Awakening when you roll it'];
+var PRANKS=[[0,'Novice','·'],[30,'Apprentice','⚒'],[100,'Journeyman','⚔'],[220,'Artisan','✦'],[400,'Master','❂'],[700,'Legend','☀'],[1100,'Hero','✶'],[1600,'Paragon','✷'],[2300,'Mythic','❖'],[3200,'Immortal','☼']];
+var PPERKS=['','1 coin off every supply in the shop (never below 1)','+1 to every check the forge calls you for','Forge hands help you at +2 when you ask them','Once per forging, a natural 1 on your check counts as a plain failure','+2 to the Awakening when you roll it','+2 (instead of +1) to every check the forge calls you for','Your Star Altar uses cost 1 shard less (never below 1)','Your natural 20s on called checks leave you a Star Shard','Once per forging, a failed check of yours becomes a Basic Success'];
 var PEARN=[['A check you roll','1 (failure) to 10 (natural 20): Basic 3, Great 5, Legendary 8'],['An event or Awakening you roll','1 and 3'],['An item you keep','2 or more, by how strong it is']];
 function prankOf(x){var k=0;PRANKS.forEach(function(r,i){if(x>=r[0])k=i});return k}
 function pPrice(m,k){return Math.max(1,m.p-(k>=1?1:0))}
@@ -711,12 +722,17 @@ var STARS=[
  {id:'starWard',n:'Star Ward',i:'⛨',p:3,d:'This item can neither shatter nor wake cursed.'},
  {id:'starWish',n:'Wish',i:'✶',p:4,d:'+5 to this forging\'s Awakening total.'},
  {id:'starSig',n:'Starlight Signature',i:'✺',p:6,d:'The item gains the Signature power of its strongest essence, even below tier III.'},
- {id:'starTier',n:'Ascension',i:'⇧',p:8,d:'The item awakens one tier higher (unless it shatters).'}
+ {id:'starTier',n:'Ascension',i:'⇧',p:8,d:'The item awakens one tier higher (unless it shatters).'},
+ {id:'starHands',n:'Star-Called Help',i:'✋',p:2,d:'Every hired forge hand can help once more this forging.'},
+ {id:'starOmen',n:'Rewrite the Sky',i:'☾',p:2,d:'The omen is read again, undoing the old one.'},
+ {id:'starCalm',n:'Starquench',i:'❅',p:3,d:'The forge\'s Instability drops to 0.'},
+ {id:'starFuse',n:'Star Fusion',i:'⚛',p:4,d:'The item can hold four Fusions, and each Fusion needs only 3 and 3.'},
+ {id:'starEcho',n:'Echo of Stars',i:'♫',p:5,d:'The item awakens with one more Echo, and one of its Echoes is already awake.'}
 ];
 function starU(id){return STARS.find(function(x){return x.id===id})}
 var WHEN_LABEL={check:'On a called check',any:'During a forging',now:'Takes effect on purchase'};
 function mkt(id){return MARKET.find(function(m){return m.id===id})}
-var MG_ORDER=['hammer','bellows','quench','aim','runes','rivets','essence','polish','grind','draw','slag','balance'];
+var MG_ORDER=['hammer','quench','polish','grind','aim','draw','bellows','fletch','rivets','balance','slag','plate','runes','essence','orbit','mana'];
 function mgForStage(name){var n=String(name||'').toLowerCase();
   if(/heat/.test(n))return'bellows';if(/quench|temper/.test(n))return'quench';if(/fletch/.test(n))return'aim';if(/engrav|rune/.test(n))return'runes';
   if(/join|lattice/.test(n))return'rivets';if(/soul|core|infus/.test(n))return'essence';if(/finish|polish/.test(n))return'polish';return'hammer'}
@@ -966,6 +982,67 @@ var MG_GAMES={
     beam.style.transform='rotate('+tilt.toFixed(1)+'deg)';O.style.left=x+'%';
     var inn=Math.abs(x-50)<=w/2;if(inn)inT+=dt;Z.style.background=inn?'rgba(251,191,36,.45)':'rgba(251,191,36,.18)'});
   mgTimer(A.querySelector('.mgt'),T,function(){mgEnd(Math.min(inT,need),need,[Math.round(inT/T*100)+'% in the middle'])});
+ },
+ // Fletch: a spinning wheel with a gap; tap when the gap is at the top.
+ fletch:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div style="display:flex;justify-content:center"><svg class="fw" viewBox="0 0 200 200" width="190" height="190" style="cursor:pointer;touch-action:manipulation"><circle cx="100" cy="100" r="78" fill="none" stroke="#3f3f46" stroke-width="18"/><path class="fg" fill="none" stroke="#84cc16" stroke-width="18"/><line x1="100" y1="100" x2="100" y2="40" stroke="#a16207" stroke-width="6" stroke-linecap="round"/><polygon points="92,6 108,6 100,20" fill="#fbbf24"/></svg></div><div class="rbeats"></div>';
+  var svg=A.querySelector('.fw'),G=A.querySelector('.fg'),B=A.querySelector('.rbeats');
+  var N=4,gw=[46,34,24][M.h],ang=0,spd=0,hits=[],sc=0,wait=false;
+  function arc(a0,a1){var r=78,p=function(a){var t=(a-90)*Math.PI/180;return[100+r*Math.cos(t),100+r*Math.sin(t)]};var s=p(a0),e=p(a1);return'M'+s[0].toFixed(1)+' '+s[1].toFixed(1)+' A78 78 0 1 1 '+e[0].toFixed(1)+' '+e[1].toFixed(1)}
+  function draw(){G.setAttribute('d',arc(ang+gw/2,ang+360-gw/2))}
+  function next(){ang=Math.random()*360;spd=(Math.random()<.5?-1:1)*(.12+M.h*.05)*(M.hot?1.2:1)*(1+hits.length*.1);wait=false;draw()}
+  function tap(){if(wait||M.done)return;var d=Math.abs(((ang%360)+540)%360-180),q=d<=gw*.22?'perfect':d<=gw/2?'good':'miss';
+    hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(svg);mgHit(q,p[0],p[1]-80,'#a3e635');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgBeats(B,hits,N);wait=true;
+    if(hits.length<N)mgLater(next,450);else mgEnd(sc,N*2,[hits.filter(function(x){return x==='perfect'}).length+' perfect of '+N])}
+  svg.onpointerdown=function(e){e.preventDefault();tap()};M.key=function(t){if(t==='keydown')tap()};
+  next();mgBeats(B,hits,N);
+  mgLoop(function(dt){if(wait)return;ang=(ang+spd*dt+360)%360;draw()});
+ },
+ // Fit the plates: a sliding plate must be set down over its outline.
+ plate:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="pb" style="position:relative;height:120px;border-radius:12px;background:#1c1917;border:1px solid #3f3f46;margin:10px 0;cursor:pointer;touch-action:manipulation;overflow:hidden"><div class="po" style="position:absolute;top:30px;height:60px;border:2px dashed #fbbf24;border-radius:6px"></div><div class="pp" style="position:absolute;top:30px;height:60px;border-radius:6px;background:linear-gradient(135deg,#e4e4e7,#71717a);box-shadow:0 4px 14px #000a"></div></div><div class="rbeats"></div>';
+  var bx=A.querySelector('.pb'),O=A.querySelector('.po'),P=A.querySelector('.pp'),B=A.querySelector('.rbeats');
+  var N=4,pw=22,tol=[9,6,4][M.h],tx=0,x=0,dir=1,spd=0,hits=[],sc=0,wait=false;
+  function next(){tx=4+Math.random()*(92-pw);O.style.left=tx+'%';O.style.width=pw+'%';P.style.width=pw+'%';x=Math.random()<.5?0:100-pw;dir=x?-1:1;spd=(.05+M.h*.02)*(M.hot?1.2:1)*(1+hits.length*.12);P.style.top='30px';wait=false}
+  function tap(){if(wait||M.done)return;var d=Math.abs(x-tx),q=d<=tol*.4?'perfect':d<=tol?'good':'miss';
+    hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(P);mgHit(q,p[0],p[1]-30,'#e4e4e7');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.6);mgBeats(B,hits,N);wait=true;
+    if(q!=='miss')P.style.left=tx+'%';
+    if(hits.length<N)mgLater(next,520);else mgEnd(sc,N*2,[hits.filter(function(x){return x==='perfect'}).length+' perfect of '+N])}
+  bx.onpointerdown=function(e){e.preventDefault();tap()};M.key=function(t){if(t==='keydown')tap()};
+  next();mgBeats(B,hits,N);
+  mgLoop(function(dt){if(wait)return;x+=dir*spd*dt;if(x>=100-pw){x=100-pw;dir=-1}if(x<=0){x=0;dir=1}P.style.left=x+'%'});
+ },
+ // Orbit: hold to widen the orbit, release to tighten; stay in the ring.
+ orbit:function(M,A){
+  A.innerHTML='<div class="mgt"></div><div style="display:flex;justify-content:center"><svg viewBox="0 0 200 200" width="200" height="200"><circle class="ob" cx="100" cy="100" r="60" fill="none" stroke="rgba(251,191,36,.3)" stroke-width="16"/><circle cx="100" cy="100" r="12" fill="#a78bfa" opacity=".8"/><circle class="om" cx="100" cy="40" r="7" fill="#fff" style="filter:drop-shadow(0 0 6px #c4b5fd)"/></svg></div><button class="belb" style="width:120px;height:120px">Hold to widen</button>';
+  var Bd=A.querySelector('.ob'),Mo=A.querySelector('.om'),btn=A.querySelector('.belb');
+  var T=8000/(M.hot?1.15:1),need=T*.6,bw=[18,14,10][M.h],bc=60,bv=0,r=40,on=false,ang=0,inT=0,g=(1+M.h*.25)*(M.hot?1.15:1);
+  Bd.setAttribute('stroke-width',bw);
+  function set(x){if(on===x)return;on=x;btn.classList.toggle('on',x)}
+  btn.onpointerdown=function(e){e.preventDefault();set(true)};btn.onpointerup=btn.onpointerleave=btn.onpointercancel=function(){set(false)};
+  M.key=function(t){set(t==='keydown')};
+  mgLoop(function(dt){bv+=(Math.random()-.5)*.0016*dt*g;bv=clamp(bv,-.03*g,.03*g);bc+=bv*dt;if(bc<34){bc=34;bv=Math.abs(bv)}if(bc>82){bc=82;bv=-Math.abs(bv)}Bd.setAttribute('r',bc.toFixed(1));
+    r+=(on?.045:-.04)*dt*g;r=clamp(r,16,92);ang+=dt*.004;
+    Mo.setAttribute('cx',(100+r*Math.cos(ang)).toFixed(1));Mo.setAttribute('cy',(100+r*Math.sin(ang)).toFixed(1));
+    var inn=Math.abs(r-bc)<=bw/2;if(inn)inT+=dt;Bd.setAttribute('stroke',inn?'rgba(251,191,36,.6)':'rgba(251,191,36,.25)')});
+  mgTimer(A.querySelector('.mgt'),T,function(){set(false);mgEnd(Math.min(inT,need),need,[Math.round(inT/T*100)+'% in orbit'])});
+ },
+ // Mana pour: fill three vials to their lines.
+ mana:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="mv" style="display:flex;justify-content:center;gap:22px;margin:10px 0"></div><div class="rbeats"></div><button class="belb" style="width:120px;height:120px">Hold to pour</button>';
+  var V=A.querySelector('.mv'),B=A.querySelector('.rbeats'),btn=A.querySelector('.belb');
+  var N=3,perf=[4,3,2][M.h],good=[10,8,6][M.h],tg=[],lv=[],cur=0,on=false,hits=[],sc=0,spd=(.022+M.h*.006)*(M.hot?1.2:1);
+  for(var i=0;i<N;i++){tg.push(40+Math.random()*45);lv.push(0);V.innerHTML+='<div style="position:relative;width:46px;height:150px;border:2px solid #64748b;border-top:none;border-radius:0 0 14px 14px;overflow:hidden;background:#0f172a"><div class="mf" style="position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#0284c7,#7dd3fc)"></div><div style="position:absolute;left:-2px;right:-2px;height:2px;background:#fbbf24;bottom:'+tg[i].toFixed(1)+'%"></div></div>'}
+  var F=A.querySelectorAll('.mf');
+  function stop(){if(!on)return;on=false;btn.classList.remove('on');if(M.done||cur>=N)return;
+    var d=Math.abs(lv[cur]-tg[cur]),q=lv[cur]>=100?'miss':d<=perf?'perfect':d<=good?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;
+    var p=centerOf(F[cur].parentNode);mgHit(q,p[0],p[1]-80,'#7dd3fc');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);cur++;
+    if(cur>=N)mgEnd(sc,N*2,[hits.filter(function(x){return x==='perfect'}).length+' perfect of '+N])}
+  function start(){if(M.done||cur>=N)return;on=true;btn.classList.add('on')}
+  btn.onpointerdown=function(e){e.preventDefault();start()};btn.onpointerup=btn.onpointerleave=btn.onpointercancel=function(){stop()};
+  M.key=function(t){if(t==='keydown')start();else stop()};
+  mgBeats(B,hits,N);
+  mgLoop(function(dt){if(!on||cur>=N)return;lv[cur]=Math.min(100,lv[cur]+spd*dt*(1+lv[cur]/150));F[cur].style.height=lv[cur]+'%';if(lv[cur]>=100)stop()});
  }
 };
 var rolling=false;
@@ -1461,12 +1538,13 @@ function gotWallet(msg){var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name))retur
 function gotInsight(msg){var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name))return;INS={stage:str(o.stage,40),list:(Array.isArray(o.list)?o.list.slice(0,3):[]).map(function(x){return[str(x&&x[0],60),str(x&&x[1],200)]})};splash('✦ Insight','#c4b5fd',INS.stage);sfx('myth');plRender()}
 function plBuy(id){var m=mkt(id);if(!m||WAL.coin<pPrice(m,prankOf(WAL.ren||0))||!dmPeer())return;plSend({kind:'buy',sku:id,label:'bought '+m.n,die:2,res:[],nat:0,mod:0,total:0});toast('Buying '+m.n+'…')}
 function plUseSupply(id){var m=mkt(id);if(!m||!(WAL.inv[id]>0)||!dmPeer())return;var arg=id==='vial'?(document.getElementById('pVial')||{}).value||'':'';plSend({kind:'use',sku:id,arg:arg,label:'used '+m.n,die:2,res:[],nat:0,mod:0,total:0});toast('Using '+m.n+'…')}
-function plStar(id){var u=starU(id);if(!u||(WAL.shards||0)<u.p||!dmPeer())return;var arg=id==='starEss'?(document.getElementById('pStarEss')||{}).value||'':'';plSend({kind:'star',sku:id,arg:arg,label:u.n,die:2,res:[],nat:0,mod:0,total:0});toast('Calling on the stars: '+u.n+'…')}
+function starCost(u){return Math.max(1,u.p-(prankOf(WAL.ren||0)>=7?1:0))}
+function plStar(id){var u=starU(id);if(!u||(WAL.shards||0)<starCost(u)||!dmPeer())return;var arg=id==='starEss'?(document.getElementById('pStarEss')||{}).value||'':'';plSend({kind:'star',sku:id,arg:arg,label:u.n,die:2,res:[],nat:0,mod:0,total:0});toast('Calling on the stars: '+u.n+'…')}
 function starHtml(){
   var live=!!dmPeer(),n=WAL.shards||0;
   var h='<h3 style="display:flex;justify-content:space-between;align-items:center;color:#ddd6fe">✧ Star Altar <span style="font-family:ui-monospace,monospace;color:#c4b5fd;font-size:1rem">'+n+' shard'+(n===1?'':'s')+'</span></h3>';
   h+='<div class="hint">Rare and strong. You earn a shard when you roll a natural 1 on a called check; a Stardust Pouch from the Workshop gives two, and the DM can grant them.'+(live?' Uses work while the DM is forging an item.':' Connect to the forge to use them.')+'</div>';
-  h+='<div class="mkt">'+STARS.map(function(u){var ok=live&&n>=u.p;return'<div style="border-color:rgba(167,139,250,.35)"><b style="color:#ddd6fe">'+u.i+' '+esc(u.n)+' · '+u.p+' ✧</b><small>'+esc(u.d)+'</small>'+(u.check?'<small style="color:#a5f3fc">Offered as a choice on your next called check</small>':(u.id==='starEss'?'<select id="pStarEss">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'<button class="b sm" style="border-color:#a78bfa;color:#ddd6fe" '+(ok?'':'disabled')+' onclick="plStar(\''+u.id+'\')">Use · '+u.p+' ✧</button>'+(live&&n<u.p?'<small>Needs '+u.p+' shards</small>':''))+'</div>'}).join('')+'</div>';
+  h+='<div class="mkt">'+STARS.map(function(u){var ok=live&&n>=starCost(u);return'<div style="border-color:rgba(167,139,250,.35)"><b style="color:#ddd6fe">'+u.i+' '+esc(u.n)+' · '+u.p+' ✧</b><small>'+esc(u.d)+'</small>'+(u.check?'<small style="color:#a5f3fc">Offered as a choice on your next called check</small>':(u.id==='starEss'?'<select id="pStarEss">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'<button class="b sm" style="border-color:#a78bfa;color:#ddd6fe" '+(ok?'':'disabled')+' onclick="plStar(\''+u.id+'\')">Use · '+u.p+' ✧</button>'+(live&&n<u.p?'<small>Needs '+u.p+' shards</small>':''))+'</div>'}).join('')+'</div>';
   return h;
 }
 function renHtml(){
