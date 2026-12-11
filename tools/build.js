@@ -150,13 +150,22 @@ function tagEssences(forgeKey, name, texts) {
   return out;
 }
 
+// Keywords for the ten newer essences (used only by expansion rows; the original
+// tables keep their auto-tagging to the first ten).
+const KW_NEW = {
+  mind: ['mind', 'psychic', 'thought', 'psion'], beast: ['beast', 'feral', 'wild', 'animal'],
+  order: ['order', 'law', 'measured'], chaos: ['chaos', 'wild', 'surge'],
+  song: ['song', 'music', 'sound', 'thunder'], silence: ['silence', 'silent', 'hush', 'quiet'],
+  luck: ['luck', 'lucky', 'fortune'], doom: ['doom', 'grave', 'death', 'curse'],
+  spirit: ['spirit', 'ghost', 'soul'], flesh: ['flesh', 'blood', 'sinew', 'heart']
+};
 function keywordsFor(name, ess, extra) {
   const k = new Set();
   String(name).toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).forEach(w => {
     w = w.replace(/'s$/, '').replace(/'/g, '');
     if (w.length >= 3) k.add(w);
   });
-  ess.forEach(e => { k.add(e); ESS[e].kw.forEach(w => k.add(w)); });
+  ess.forEach(e => { k.add(e); ((ESS[e] && ESS[e].kw) || KW_NEW[e] || []).forEach(w => k.add(w)); });
   CLASS.forEach(([re, tag]) => { if (re.test(name)) k.add(tag); });
   (extra || []).forEach(w => k.add(String(w).toLowerCase()));
   return [...k];
@@ -428,7 +437,8 @@ function tune(f) {
   // DC I is centred so the forge's average is 15 at the first campaign stage.
   const all = methods.flatMap(st => st.rows);
   const avg = all.reduce((a, r) => a + r.dcs[0], 0) / all.length, adj = 15 - avg;
-  all.forEach(r => { const d = Math.round(r.dcs[0] + adj) - r.dcs[0]; r.dcs = r.dcs.map(x => x + d); });
+  const d = Math.round(adj); // one whole-number shift keeps every technique's difficulty relative to the others
+  all.forEach(r => { r.dcs = r.dcs.map(x => x + d); });
   // Awakening: the higher the tier, the wider the gap to reach it.
   const aw = f.awaken;
   const mins = aw.map((t, i) => (i === 0 || t.min <= 0) ? t.min : Math.round(t.min * (1 + 0.015 * i)));
@@ -436,6 +446,28 @@ function tune(f) {
   aw.forEach((t, i) => { t.min = mins[i]; t.max = i < aw.length - 1 ? mins[i + 1] - 1 : 999; });
   f.dcAvg = Math.round(all.reduce((a, r) => a + r.dcs[0], 0) / all.length * 10) / 10;
 }
+// Expansion: materials 21-100 (a d100 table) and techniques up to 60 per forge.
+const EXP = require('./expansion.js');
+function mergeExpansion(f) {
+  const X = EXP[f.key]; if (!X) return;
+  const mat = f.stages[0];
+  X.materials.forEach((m, i) => {
+    const ess = m[2].split(',').map(x => x.trim());
+    const row = { roll: mat.rows.length + 1, name: m[0], passive: m[1], syn: '', risk: '', lore: '', ess, kw: keywordsFor(m[0], ess) };
+    if (f.key === 'arcane') row.lore = 'Aspects: ' + m[3] + ' / ' + m[4]; else { row.syn = m[3]; row.risk = m[4]; }
+    mat.rows.push(row);
+  });
+  Object.keys(X.methods).forEach(stName => {
+    const st = f.stages.find(s => s.kind === 'method' && s.name === stName);
+    if (!st) throw new Error(f.key + ': no step ' + stName);
+    X.methods[stName].forEach(r => {
+      const ess = r[9].split(',').map(x => x.trim());
+      st.rows.push({ name: r[0], check: r[1], dcs: [r[2], r[2] + 3, r[2] + 6], out: { nat1: r[3], fail: r[4], basic: r[5], great: r[6], legendary: r[7], nat20: r[8] }, syn: r[10], risk: r[11], ess, kw: keywordsFor(r[0], ess) });
+    });
+  });
+}
+Object.values(forges).forEach(mergeExpansion);
+console.log('Rows:', Object.values(forges).map(f => f.key + ' ' + f.stages[0].rows.length + ' materials, ' + f.stages.filter(s => s.kind === 'method').reduce((a, s) => a + s.rows.length, 0) + ' techniques').join('; '));
 Object.values(forges).forEach(tune);
 console.log('Average DC I:', Object.values(forges).map(f => f.key + ' ' + f.dcAvg).join(', '));
 if (process.argv.includes('--report')) stats.unresolved.forEach(x => console.log('  ? ' + x));

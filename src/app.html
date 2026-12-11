@@ -1429,7 +1429,8 @@ function pick(idx){
   if(st.kind==='material'){lg('Material: '+st.rows[idx].name,'go');sfx('tick')}
   render();
 }
-function rollMaterial(){showDice(20,function(n){var st=cur();var idx=st.rows.findIndex(function(r){return r.roll===n});if(idx<0)idx=n-1;lg('Rolled d20 for material: '+n);pick(idx)})}
+function matFilter(q){UI.mf=q;q=String(q||'').toLowerCase().trim();var ws=q.split(/\s+/).filter(Boolean);[].forEach.call(document.querySelectorAll('#tbl tr[data-q]'),function(tr){var t=tr.getAttribute('data-q');tr.style.display=ws.every(function(w){return t.indexOf(w)>=0})?'':'none'})}
+function rollMaterial(){var st0=cur(),nM=st0.rows.filter(function(r){return!r.trophy}).length,dd=nM>20?100:20;showDice(dd,function(n){var st=cur();var idx=st.rows.findIndex(function(r){return r.roll===n});if(idx<0)idx=Math.min(n,nM)-1;lg('Rolled d'+dd+' for material: '+n);UI.mf='';pick(idx)})}
 function setPatron(k){if(S.si>0)return;S.patron=k;sfx('tick');render()}
 function setHeir(i){
   if(S.si>0)return;var a=armory()[i];
@@ -2334,7 +2335,7 @@ function renderAct(){
     h+='<details'+(cm?' open':'')+'><summary>✒ Commission board'+(cm?': '+esc(cm.n):' (take a job for bonus renown)')+'</summary><div style="margin-top:6px">'+offers.map(function(c){var on=S.commission===c.id;return'<div class="cmn'+(on?' on':'')+'"><b>'+esc(c.n)+'</b> · +'+c.r+' renown<small>'+esc(c.who)+'</small>'+esc(c.want)+'<br><button class="b sm" style="width:auto;padding:4px 10px" onclick="takeCommission(\''+c.id+'\')">'+(on?'Drop it':'Take the job')+'</button></div>'}).join('')+'<button class="b gh" onclick="newOffers()">Other jobs</button></div></details>';
     var sh=shardsLeft();
     if(sh)h+='<details><summary>✧ Star Shards: '+sh+'</summary><div class="hint" style="margin:6px 0">Shards are what failure leaves behind: a natural 1 chips one off, a shattered item leaves three.</div><div class="fl">2 shards: +2 to an essence ('+(2-(S.shardEss||0))+' left this forging)</div><div class="wh" style="display:flex;flex-wrap:wrap;gap:3px">'+ESS_ORDER.map(function(e){return'<button class="nb" '+(sh<2||(S.shardEss||0)>=2?'disabled':'')+' style="color:'+ESS[e].c+';padding:3px 8px" onclick="useShard(\'ess\',\''+e+'\')">'+ESS[e].g+' '+ESS[e].n+'</button>'}).join('')+'</div><button class="b sm" style="margin-top:6px" '+(sh<1||S.shardCat?'disabled':'')+' onclick="useShard(\'cat\')">1 shard: +1 reagent</button></details>';
-    h+='<div class="row" style="margin-top:8px"><button class="b" onclick="rollMaterial()">⚄ Roll d20</button>'+(p!=null?'<button class="b pr" onclick="confirmMaterial()">Begin Forging →</button>':'')+'</div><div class="hint" style="margin:0;font-size:.68rem">Beginning reads the omen in the sky (d12).</div>';
+    h+='<div class="row" style="margin-top:8px"><button class="b" onclick="rollMaterial()">⚄ Roll '+(st.rows.filter(function(r){return!r.trophy}).length>20?'d100':'d20')+'</button>'+(p!=null?'<button class="b pr" onclick="confirmMaterial()">Begin Forging →</button>':'')+'</div><div class="hint" style="margin:0;font-size:.68rem">Beginning reads the omen in the sky (d12).</div>';
   }else if(st.kind==='method'){
     var r0=S.res[st.id],pi=S.picks[st.id];
     if(r0){
@@ -2427,11 +2428,13 @@ function renderTable(){
   h+='<div class="sh"><h2>'+esc(st.title||st.name)+'</h2><p>'+desc[st.kind]+'</p></div>';
   if(st.kind==='material'){
     var p=S.picks[st.id],syncol=st.rows.some(function(r){return r.syn});
-    h+='<div class="tw"><table><thead><tr><th>d20</th><th>Material</th><th>Essence</th><th>Passive</th><th>Bonds</th>'+(syncol?'<th>Synergy</th><th>Risk</th>':'')+'</tr></thead><tbody>';
+    var nM=st.rows.filter(function(r){return!r.trophy}).length;
+    h+='<div class="row" style="margin:0 0 8px"><input id="matF" type="text" autocomplete="off" placeholder="Find a material, a passive or an essence ('+nM+' materials)" value="'+esc(UI.mf||'')+'" oninput="matFilter(this.value)" style="text-align:left;font-size:.9rem"></div>';
+    h+='<div class="tw"><table><thead><tr><th>'+(nM>20?'d100':'d20')+'</th><th>Material</th><th>Essence</th><th>Passive</th><th>Bonds</th>'+(syncol?'<th>Synergy</th><th>Risk</th>':'')+'</tr></thead><tbody>';
     st.rows.forEach(function(r,i){
       var nb=(F().bonds||[]).filter(function(b){return(b.a[0]==='material'&&b.a[1]===i)||(b.b[0]==='material'&&b.b[1]===i)});
       var ns=nb.filter(function(b){return b.t==='syn'}).length,nr=nb.length-ns;
-      h+='<tr class="ck'+(p===i?' ar':'')+'" onclick="pick('+i+')"><td>'+r.roll+'</td><td class="nm">'+esc(r.name)+'</td><td>'+r.ess.map(chip).join('')+'</td><td>'+esc(r.passive)+'</td><td style="white-space:nowrap">'+(ns?'<span class="bd2 s">'+ns+' ★</span> ':'')+(nr?'<span class="bd2 r">'+nr+' ⚠</span>':'')+'</td>'+(syncol?'<td class="sy">'+esc(r.syn)+'</td><td class="rk">'+esc(r.risk)+'</td>':'')+'</tr>';
+      h+='<tr class="ck'+(p===i?' ar':'')+'" data-q="'+esc((r.name+' '+r.passive+' '+r.ess.map(function(e){return ESS[e]?ESS[e].n:e}).join(' ')).toLowerCase())+'" onclick="pick('+i+')"><td>'+r.roll+'</td><td class="nm">'+esc(r.name)+'</td><td>'+r.ess.map(chip).join('')+'</td><td>'+esc(r.passive)+'</td><td style="white-space:nowrap">'+(ns?'<span class="bd2 s">'+ns+' ★</span> ':'')+(nr?'<span class="bd2 r">'+nr+' ⚠</span>':'')+'</td>'+(syncol?'<td class="sy">'+esc(r.syn)+'</td><td class="rk">'+esc(r.risk)+'</td>':'')+'</tr>';
     });
     h+='</tbody></table></div>';
   }else if(st.kind==='method'){
@@ -2463,7 +2466,7 @@ function renderTable(){
     });
     h+='</tbody></table></div>';
   }
-  el.innerHTML=h;
+  el.innerHTML=h;if(st.kind==='material'&&UI.mf)matFilter(UI.mf);
 }
 function rngTxt(t){return t.min<=-999?'< '+(t.max+1):t.max>=999?t.min+'+':t.min+'–'+t.max}
 

@@ -387,3 +387,9 @@ The **◎ Practice Yard** button on the DM's forge lets you try all 12 at any di
 **Twenty forge hands.** Ten new hands join the tavern, including specialists in the new games (Whetta Greystone for the Grindstone, Kael Longdraw for Draw and Release, Cinder Sal for Skim the Slag, Aurel the Steady for the Balance Beam) and hands carrying the new essences. A hand is a specialist (+1 to the game, +3 to help) when the step draws their game.
 
 Tests: set `window.FORGE_MG_FIXED = true` to pin each step to its classic game.
+
+## d100 materials and 60 techniques per forge
+
+Every forge now has **100 materials** (a d100 table: the original 20, then 21-100) and **60 techniques** spread over its steps (12 to 15 to choose from at each). The new rows live in `tools/expansion.js` and are merged by the build; many of them carry the ten newer essences, so those turn up in ordinary forgings. Synergy and risk text on the new rows reads "If <Step> uses <word>: <effect>" and wakes when another chosen row carries that word or essence.
+
+The material table has a **search box** (name, passive or essence), the roll button rolls a d100, and players choosing a material see all 100 names. DCs for the new techniques follow the same rule as the rest: each forge's DC I values are shifted together so they average about 15.
