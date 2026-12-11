@@ -320,3 +320,27 @@ node tools/build.js --report   # also prints the essence each row was tagged wit
 **Players keep their own items.** When an item awakens, it's offered on the player page under **Fresh from the forge**, with everything it does. The player it was forged for (or anyone, if the bench is for no one) presses **★ Keep it**: the forge saves it to your Armory with them as owner and it moves into their **Your items**. Each held item has **⤓ Save a copy** (a text file) and **Copy text**, so players can keep their own record.
 
 **Minimizing.** On the player page, tap the title of **Your items**, **Star Altar** or **Workshop** to fold it away; it stays folded next time.
+
+## Player renown
+
+Every player earns renown of their own, kept in the DM's ledger with their purse.
+
+| Earned by | Renown |
+|---|---|
+| A check the forge called them for | Failure or natural 1: 1 · Basic 3 · Great 5 · Legendary 8 · Natural 20: 10 |
+| An event or the Awakening they roll | 1 and 3 |
+| An item they keep (or are given) | 2 or more, by the item's score |
+
+| Rank | Renown | What it gives that player |
+|---|---|---|
+| ⚒ Apprentice | 30 | 1 coin off every supply in the shop (never below 1) |
+| ⚔ Journeyman | 100 | +1 to every check the forge calls them for |
+| ✦ Artisan | 220 | Forge hands help them at +2 when they ask |
+| ❂ Master | 400 | Once per forging, a natural 1 on their check counts as a plain failure |
+| ☀ Legend | 700 | +2 to the Awakening when they roll it |
+
+Players see their rank, progress and perks on the **Your renown** card. The DM sees each player's rank badge in the Table card, and can add renown under ⚿ DM tools (**+ ren**).
+
+## Forge hands and players
+
+When the forge calls a player for a check and forge hands are hired, the player's call card offers **Ask … to help**. The hand rolls on the DM's forge as usual; if it helps, the player rolls with advantage (and +2 on brilliant help). If the DM asks a hand for help after calling a player, the player's call updates to advantage too.

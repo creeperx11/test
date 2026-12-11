@@ -1269,6 +1269,7 @@ function strike(nat,manual){
   if(nm){S.nextMod=0;lg('Crossroads: '+(nm>0?'+':'')+nm+' applied to this check','au')}
   if(S.stake){var sk=S.stake;S.stake=0;S.fp+=OUT[oc].bad?-sk:sk;lg('The bet: '+(OUT[oc].bad?'lost (−':'won (+')+sk+' points)',OUT[oc].bad?'bd':'go')}
   if(oc==='nat1'&&!manual){if(FROM_PLAYER){var wf=walletOf(FROM_PLAYER);wf.shards=(wf.shards||0)+1;saveRen();lg('A Star Shard chips off the work: '+FROM_PLAYER+' keeps it','my');setTimeout(walletPush,0)}else{REN.shards=(REN.shards||0)+1;saveRen();lg('A Star Shard chips off the work (+1 shard)','my')}}
+  if(FROM_PLAYER&&!manual)addPRen(FROM_PLAYER,{nat1:1,fail:1,basic:3,great:5,legendary:8,nat20:10}[oc]||0,'check');
   if(oc==='nat20'&&!manual&&!proph)unlock('nat20');if(zone)unlock('zone');
   bump('fpV');render();
 }
@@ -1484,21 +1485,24 @@ function helpLeft(id){var used=(S.helpsUsed||{})[id]||0;return(trustOf(id)>=5?2:
 function specOn(st,id){return npc(id).spec&&npc(id).spec===mgForStage(st.name)}
 // A hired NPC whose trade is this step adds +1 to its minigame.
 function specBonus(st){return(S.hired||[]).some(function(id){return specOn(st,id)})?1:0}
-function askHelp(id){
+function handsFor(st){if(S.help&&S.help.sid===st.id)return[];return(S.hired||[]).filter(function(id){return helpLeft(id)>0}).map(function(id){var N=npc(id);return[id,N.n,N.g,N.c]})}
+function reqHelp(st,N,ok,plus){var q=NET.req;if(!q||q.kind!=='check'||q.stage!==st.id)return;if(ok){q.adv=true;q.help=N.n;q.hplus=plus;q.hands=[];q.hmsg=''}else{q.hands=handsFor(st);q.hmsg=N.n+' could not help this time.'}}
+function askHelp(id,forWho){
   var st=cur(),row=st.rows[S.picks[st.id]],N=npc(id);if(!N||S.res[st.id]||(S.help&&S.help.sid===st.id)||helpLeft(id)<1)return;
-  var dc=dcOf(row),wage=!!S.wage,sk=N.sk+(specOn(st,id)?3:0)+Math.floor(trustOf(id)/2)+(wage?5:0);if(wage){S.wage=0;lg('A good wage: '+N.n+' helps at +5','au')}
+  var art=forWho&&prk(forWho)>=3;
+  var dc=dcOf(row),wage=!!S.wage,sk=N.sk+(specOn(st,id)?3:0)+Math.floor(trustOf(id)/2)+(wage?5:0)+(art?2:0);if(art)lg(N.n+' works gladly beside '+forWho+' ('+PRANKS[prk(forWho)][1]+'): +2','au');if(wage){S.wage=0;lg('A good wage: '+N.n+' helps at +5','au')}
   showDice(20,function(n){
     save();S.helpsUsed=S.helpsUsed||{};S.helpsUsed[id]=(S.helpsUsed[id]||0)+1;
     if(wage&&n===1)n=2;var tot=n+sk,okh=n!==1&&(n===20||tot>=dc),plus=okh&&tot>=dc+5?2:0;
     S.helpLog=(S.helpLog||[]).concat([{id:id,st:st.name,ok:okh,plus:plus,roll:n,tot:tot}]);
     if(okh){
-      S.help={sid:st.id,id:id,plus:plus};
+      S.help={sid:st.id,id:id,plus:plus};reqHelp(st,N,true,plus);
       if(trustOf(id)>=3){S.xess=S.xess||{};S.xess[N.e]=(S.xess[N.e]||0)+1}
       lg(N.n+' helps ('+n+' +'+sk+' = '+tot+' vs DC '+dc+'): advantage'+(plus?' and +2':'')+(trustOf(id)>=3?', +1 '+ESS[N.e].n:''),'my');
       S.hist.push({s:'Help: '+N.n,r:st.name+': advantage'+(plus?' +2':''),t:'my'});
       splash(N.n,N.c,plus?'Brilliant help: advantage +2':'Lends a hand: advantage');sparks(.6,N.c);sfx('chime');
     }else{
-      if(n===1)addInst(1);
+      if(n===1)addInst(1);reqHelp(st,N,false,0);
       lg(N.n+' tries to help ('+n+' +'+sk+' = '+tot+' vs DC '+dc+'): '+N.fail+(n===1?' (+1 Instability)':''),'bd');
       S.hist.push({s:'Help: '+N.n,r:st.name+': no help'+(n===1?' (fumble)':''),t:'bd'});
       splash(N.n,'#71717a',n===1?'Fumbles!':'No help this time');sfx('fail');
@@ -1577,6 +1581,7 @@ function dmSet(field){
 function dmPurse(k,mode){
   if(!DM_OK)return;var el=document.getElementById('pv_'+k),v=Math.round(+el.value);if(!isFinite(v)){toast('Enter a number',true);return}
   REN.wallet=REN.wallet||{};var w=REN.wallet[k];if(!w)return;var name=w.name||k;
+  if(mode==='ren'){w.ren=Math.max(0,(+w.ren||0)+v);saveRen();lg('DM tools: '+name+' now has '+w.ren+' renown ('+PRANKS[prankOf(w.ren)][1]+')','au');walletPush();renderNet();openDmTools();return}
   if(mode==='shards'){w.shards=Math.max(0,(+w.shards||0)+v);saveRen();lg('DM tools: '+name+' now has '+w.shards+' Star Shards','au');walletPush();renderNet();openDmTools();return}
   if(mode==='set')w.coin=Math.max(0,v);else w.coin=Math.max(0,(+w.coin||0)+v);
   saveRen();lg('DM tools: '+name+'\'s purse is now '+w.coin+' coin','au');sessEvent(name+'\'s purse set to '+w.coin+' coin');walletPush();renderNet();openDmTools();
@@ -1598,7 +1603,7 @@ function openDmTools(){
     REN.wallet=REN.wallet||{};players().forEach(function(p){var n=str(p.presence.name,32);if(n){var w=walletOf(n);if(!w.name)w.name=n}});
     var keys=Object.keys(REN.wallet);
     h+='<div class="fl" style="margin-top:14px">Players\' purses</div>';
-    h+=keys.length?'<table><tbody>'+keys.map(function(k2){var w=REN.wallet[k2];return'<tr><td class="nm">'+esc(w.name||k2)+'</td><td class="fmv" style="color:#fbbf24">'+(+w.coin||0)+'¢ <span style="color:#c4b5fd">'+(+w.shards||0)+'✧</span></td><td style="width:330px"><div class="row" style="margin:0"><input type="number" id="pv_'+esc(k2)+'" value="5" style="font-size:.9rem;padding:6px"><button class="b sm" style="flex:0 0 70px" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'add\')">Add</button><button class="b sm" style="flex:0 0 70px" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'set\')">Set to</button><button class="b sm" style="flex:0 0 74px;border-color:#a78bfa;color:#ddd6fe" title="Add this many Star Shards" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'shards\')">+ ✧</button></div></td></tr>'}).join('')+'</tbody></table><p class="hint">Add takes a negative number to take coin back.</p>':'<div class="empty">No purses yet.</div>';
+    h+=keys.length?'<table><tbody>'+keys.map(function(k2){var w=REN.wallet[k2];return'<tr><td class="nm">'+esc(w.name||k2)+'</td><td class="fmv" style="color:#fbbf24">'+(+w.coin||0)+'¢ <span style="color:#c4b5fd">'+(+w.shards||0)+'✧</span> <span style="color:#fde68a" title="'+esc(PRANKS[prankOf(+w.ren||0)][1])+'">'+PRANKS[prankOf(+w.ren||0)][2]+' '+(+w.ren||0)+'</span></td><td style="width:400px"><div class="row" style="margin:0"><input type="number" id="pv_'+esc(k2)+'" value="5" style="font-size:.9rem;padding:6px;min-width:64px"><button class="b sm" style="flex:0 0 70px" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'add\')">Add</button><button class="b sm" style="flex:0 0 70px" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'set\')">Set to</button><button class="b sm" style="flex:0 0 74px;border-color:#a78bfa;color:#ddd6fe" title="Add this many Star Shards" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'shards\')">+ ✧</button><button class="b sm" style="flex:0 0 70px" title="Add renown" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'ren\')">+ ren</button></div></td></tr>'}).join('')+'</tbody></table><p class="hint">Add takes a negative number to take coin back.</p>':'<div class="empty">No purses yet.</div>';
     h+='<div class="fl" style="margin-top:10px">Give coin to a player (connected or not)</div><div class="row"><input type="text" id="dm_newName" list="ownL2" maxlength="32" placeholder="Character name" style="text-align:left;font-size:.9rem"><input type="number" id="dm_newCoin" value="10" style="flex:0 0 80px;font-size:.9rem"><button class="b pr" style="flex:0 0 120px" onclick="dmAddPurse()">Give coin</button></div><datalist id="ownL2">'+players().map(function(p){return'<option value="'+esc(str(p.presence.name,32))+'">'}).join('')+'</datalist>';
   }
   document.getElementById('dmtB').innerHTML=h;document.getElementById('dmtO').classList.add('vi');
@@ -2332,7 +2337,13 @@ function walletOf(n){REN.wallet=REN.wallet||{};var k=pkey(n);if(!k)return null;v
 function spend(n,sku){var w=walletOf(n);if(w&&(w.inv[sku]||0)>0){w.inv[sku]--;saveRen();return true}return false}
 function walletPush(){
   if(!NET.room||!NET.room.emit||!isDM())return;
-  players().forEach(function(p){var n=str(p.presence.name,32);if(!n)return;var w=walletOf(n);NET.room.emit('wallet',{to:n,coin:w.coin,shards:w.shards||0,inv:w.inv,v:Date.now()}).catch(function(){})});
+  players().forEach(function(p){var n=str(p.presence.name,32);if(!n)return;var w=walletOf(n);NET.room.emit('wallet',{to:n,coin:w.coin,shards:w.shards||0,ren:+w.ren||0,inv:w.inv,v:Date.now()}).catch(function(){})});
+}
+function prk(n){var w=n&&walletOf(n);return w?prankOf(+w.ren||0):0}
+function addPRen(n,amt,why){
+  n=str(n,32).trim();if(!n||!amt)return;var w=walletOf(n);if(!w)return;w.name=w.name||n;var b=prankOf(+w.ren||0);w.ren=(+w.ren||0)+amt;saveRen();
+  var a=prankOf(w.ren);if(a>b){lg('★ '+n+' rises to '+PRANKS[a][1]+' of the forge: '+PPERKS[a],'my');splash(PRANKS[a][2]+' '+PRANKS[a][1],'#fde68a',n+' rises in renown');sfx('myth');sessEvent(n+' became '+PRANKS[a][1]+' of the forge')}
+  clearTimeout(NET.wpT);NET.wpT=setTimeout(walletPush,300);
 }
 function giveCoin(n,amt){
   n=str(n,32).trim();amt=Math.round(+amt)||0;if(!n||!amt){toast('Pick a player and an amount',true);return}
@@ -2407,8 +2418,9 @@ function gotStar(r){
 }
 function gotBuy(r){
   var m=mkt(r.sku),w=walletOf(r.who);if(!m||!w)return;
-  if(w.coin<m.p){lg(r.who+' tried to buy '+m.n+' but has only '+w.coin+' coin','bd');walletPush();return}
-  w.coin-=m.p;saveRen();
+  var price=pPrice(m,prk(r.who));
+  if(w.coin<price){lg(r.who+' tried to buy '+m.n+' but has only '+w.coin+' coin','bd');walletPush();return}
+  w.coin-=price;saveRen();
   if(m.when==='now'){applySupply(m.id,'',r.who)}else{w.inv[m.id]=(w.inv[m.id]||0)+1;saveRen();lg(r.who+' bought '+m.n+' ('+w.coin+' coin left)','au');toast(r.who+' bought '+m.n)}
   sfx('chime');walletPush();renderNet();
 }
@@ -2478,7 +2490,7 @@ function armGive(i,name){
   if(old&&old!==name&&NET.room&&NET.room.emit)NET.room.emit('item',{id:String(x.date),to:'',removed:1,v:Date.now()}).catch(function(){});
   x.owner=name;try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}
   if(name)benchAll().forEach(function(s){if(s.done&&s.done.date===x.date&&s.done.rec&&!s.done.given){offerDrop(s);s.done.given=1}});
-  if(name){toast(x.name.split(',')[0]+' now belongs to '+name);sfx('chime')}
+  if(name){toast(x.name.split(',')[0]+' now belongs to '+name);sfx('chime');if(old.toLowerCase()!==name.toLowerCase()&&!x.renGiven){x.renGiven=1;try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}addPRen(name,Math.max(2,Math.round((x.total||0)/4)),'item')}}
   if(arguments[2])itemsPush();else openArmory();
 }
 function armOwnerHtml(x,i){
@@ -2687,6 +2699,12 @@ var MARKET=[
  {id:'stardust',n:'Stardust Pouch',i:'✧',p:15,when:'now',d:'Two Star Shards for the forge.'}
 ];
 // ---- The Star Altar: rare uses for Star Shards ----------------------------
+// ---- Player renown: each player's own standing at the forge ---------------
+var PRANKS=[[0,'Novice','·'],[30,'Apprentice','⚒'],[100,'Journeyman','⚔'],[220,'Artisan','✦'],[400,'Master','❂'],[700,'Legend','☀']];
+var PPERKS=['','1 coin off every supply in the shop (never below 1)','+1 to every check the forge calls you for','Forge hands help you at +2 when you ask them','Once per forging, a natural 1 on your check counts as a plain failure','+2 to the Awakening when you roll it'];
+var PEARN=[['A check you roll','1 (failure) to 10 (natural 20): Basic 3, Great 5, Legendary 8'],['An event or Awakening you roll','1 and 3'],['An item you keep','2 or more, by how strong it is']];
+function prankOf(x){var k=0;PRANKS.forEach(function(r,i){if(x>=r[0])k=i});return k}
+function pPrice(m,k){return Math.max(1,m.p-(k>=1?1:0))}
 var ASKS={reforge:{n:'Reforge it',i:'⚜',d:'Melt it into a new forging as an heirloom core: half its essences carry over and the lineage grows.'},temper:{n:'Temper it',i:'⚒',d:'Bring its powers up to the campaign stage the forge works at now (the forge pays coin).'},echo:{n:'Wake an Echo',i:'✧',d:'Ask the DM to spend Star Shards to wake a dormant Echo.'},lift:{n:'Lift the curse',i:'☩',d:'Tell the DM you have met the condition that lifts its curse.'}};
 var STARS=[
  {id:'rewind',n:'Rewind',i:'↺',p:2,d:'The last failed technique of this forging becomes a Basic success.'},
@@ -2946,7 +2964,7 @@ function num(v,a,b){v=Math.round(+v);return isFinite(v)?clamp(v,a,b):a}
 function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
-  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use','star','ask','mat','claim'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)||starU(r.sku)||ASKS[r.sku]?r.sku:'',item:str(r.item,40),arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,5).filter(function(x){var m=mkt(x);return(m&&m.when==='check')||x==='starfall'}):[],label:str(r.label,r.kind==='item'?90:r.kind==='ask'?70:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use','star','ask','mat','claim','help'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)||starU(r.sku)||ASKS[r.sku]||(r.kind==='help'&&/^[a-z]{2,12}$/.test(String(r.sku)))?r.sku:'',item:str(r.item,40),arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,5).filter(function(x){var m=mkt(x);return(m&&m.when==='check')||x==='starfall'}):[],label:str(r.label,r.kind==='item'?90:r.kind==='ask'?70:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
     total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),rb:num(r.rb,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,24)}):[],g:str(r.g,10),sc:num(r.sc,0,99),fl:!!r.fl,ap:['careful','standard','reckless'].indexOf(r.ap)>=0?r.ap:'',qs:!!r.qs,ch:ESS[r.ch]?r.ch:'',reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 async function netInit(){
@@ -3036,7 +3054,7 @@ function askRoll(kind){
   else if(kind==='mat'){die=2;label='Choose the material'}
   else label='The Awakening';
   NET.req={id:rid(),dc:kind==='check'||kind==='rhythm'?dcOf(st.rows[S.picks[st.id]]):0,kind:kind,g:mgForStage(st.name),ess:(kind==='check'||kind==='rhythm')?essOf(st.rows[S.picks[st.id]]).e:'',label:str(label,48),die:die,h:h,hot:S.inst>9,adv:(kind==='awaken'&&S.adv)||(kind==='check'&&!!(S.help&&S.help.sid===st.id)),help:kind==='check'&&S.help&&S.help.sid===st.id?npc(S.help.id).n:'',to:str(to,32),stage:st.id,ts:Date.now()};
-  if(kind==='check'){var rw=st.rows[S.picks[st.id]];NET.req.cat=S.cat;NET.req.chs=rw.ess.length>1?rw.ess.slice(0,3):[];NET.req.apx={careful:[apMod('careful'),apInst('careful')],reckless:[apMod('reckless'),apInst('reckless')]}}
+  if(kind==='check'){var rw=st.rows[S.picks[st.id]];NET.req.hands=handsFor(st);NET.req.hplus=S.help&&S.help.sid===st.id?S.help.plus:0;NET.req.cat=S.cat;NET.req.chs=rw.ess.length>1?rw.ess.slice(0,3):[];NET.req.apx={careful:[apMod('careful'),apInst('careful')],reckless:[apMod('reckless'),apInst('reckless')]}}
   if(kind==='mat'){NET.req.dc=0;NET.req.mats=st.rows.map(function(r){return[str(r.name,28)]});NET.req.label=st.kind==='material'?'Choose the material':str('Choose a technique: '+st.name,48)}
   lg('Called '+(to||'the table')+' to roll: '+NET.req.label,'au');sfx('chime');render();
 }
@@ -3047,6 +3065,7 @@ function dmGotRoll(r){
   if(r.kind==='star'){gotStar(r);return}
   if(r.kind==='ask'){gotAsk(r);return}
   if(r.kind==='claim'){gotClaim(r);return}
+  if(r.kind==='help'){var qh=NET.req,sth=cur();if(!qh||qh.kind!=='check'||r.reqId!==qh.id||qh.stage!==sth.id||(qh.to&&qh.to.toLowerCase()!==str(r.who,32).toLowerCase())||(S.hired||[]).indexOf(r.sku)<0)return;lg(r.who+' asks '+npc(r.sku).n+' for a hand','au');askHelp(r.sku,r.who);return}
   if(r.kind==='mat'){var qm=NET.req,stm=cur();if(!qm||qm.kind!=='mat'||r.reqId!==qm.id||qm.stage!==stm.id||(stm.kind!=='material'&&stm.kind!=='method')||S.picks[stm.id]!=null||S.res[stm.id]||S.done)return;var mi=r.nat-1;if(!stm.rows[mi])return;var wt=stm.kind==='material'?'the material':'the technique';NET.req=null;if(!S.owner&&stm.kind==='material')S.owner=str(r.who,32);pick(mi);lg('⛏ '+r.who+' chose '+wt+': '+stm.rows[mi].name,'my');splash(stm.rows[mi].name,'#a5f3fc',r.who+' chose '+wt);renderNet();return}
   if(r.kind!=='vote'&&r.kind!=='item'&&r.kind!=='rhythm'&&r.die===20)sessRoll(r.who,r.label||'d20',r.nat,r.total);
   if(r.kind==='vote'){if(NET.req&&NET.req.kind==='vote'&&r.reqId===NET.req.id)gotVote(r);return}
@@ -3088,10 +3107,12 @@ function applyNet(){
     if(r.hits.length){var hb=r.rb+(S.patron==='hollis'&&(r.sc>0||r.hits.some(function(x){return x==='perfect'||x==='good'}))?1:0),Gn=(MINIGAMES[r.g]||MINIGAMES.hammer).n;hb+=(r.sc>0||r.hits.some(function(x){return x==='perfect'||x==='good'}))?specBonus(st)+upMg(r.g||'hammer'):0;UI.rh={sid:st.id,b:hb,g:r.g};lg(Gn+' by '+r.who+': '+r.hits.join(', ')+' → +'+hb,'go');if(r.fl)unlock('rhythm')}
     var rw2=st.rows[S.picks[st.id]];UI.approach=APPROACH[r.ap]?r.ap:'standard';UI.qs=!!r.qs&&S.cat>0;UI.ch=r.ch&&rw2.ess.indexOf(r.ch)>=0?r.ch:null;
     var chose=[];if(UI.approach!=='standard')chose.push(APPROACH[UI.approach].l);if(UI.qs)chose.push('a Quicksilver');if(UI.ch)chose.push('channel '+ESS[UI.ch].n);if(chose.length)lg(r.who+' chose: '+chose.join(', '),'au');
-    var m=document.getElementById('modI');if(m)m.value=r.mod;setTimeout(function(){FROM_PLAYER=r.who;try{strike(clamp(r.nat,1,20))}finally{FROM_PLAYER=''}},RM?0:500)}
+    var pk=prk(r.who),pmod=r.mod+(pk>=2?1:0);if(pk>=2)lg(r.who+' ('+PRANKS[pk][1]+'): +1 to the check','au');
+    if(pk>=4&&r.nat===1){S.pward=S.pward||{};if(!S.pward[r.who.toLowerCase()]){S.pward[r.who.toLowerCase()]=1;S.ward1=1;lg(r.who+' ('+PRANKS[pk][1]+') steadies the hammer: the natural 1 is only a failure','my')}}
+    var m=document.getElementById('modI');if(m)m.value=pmod;setTimeout(function(){FROM_PLAYER=r.who;try{strike(clamp(r.nat,1,20))}finally{FROM_PLAYER=''}},RM?0:500)}
   else if(q.kind==='rhythm'){save();UI.rh={sid:st.id,b:r.bonus+(S.patron==='hollis'&&r.hits.some(function(x){return x!=='miss'})?1:0)};lg('Hammer Rhythm by '+r.who+': +'+r.bonus,'go');render()}
-  else if(q.kind==='event'){if(S.res[st.id]){render();return}setTimeout(function(){applyEvent(clamp(r.nat,1,10))},RM?0:500)}
-  else if(q.kind==='awaken'){setTimeout(function(){save();awaken(clamp(r.nat,1,20))},RM?0:500)}
+  else if(q.kind==='event'){if(S.res[st.id]){render();return}addPRen(r.who,1,'event');setTimeout(function(){applyEvent(clamp(r.nat,1,10))},RM?0:500)}
+  else if(q.kind==='awaken'){addPRen(r.who,3,'awaken');if(prk(r.who)>=5){S.awBonus=(S.awBonus||0)+2;lg(r.who+' ('+PRANKS[prk(r.who)][1]+'): +2 to the Awakening','my')}setTimeout(function(){save();awaken(clamp(r.nat,1,20))},RM?0:500)}
 }
 function sortInit(){var cur2=ENC.init[ENC.turn];ENC.init.sort(function(a,b){return b.t-a.t||(a.npc?1:0)-(b.npc?1:0)});ENC.turn=cur2?Math.max(0,ENC.init.indexOf(cur2)):0}
 function callGroup(kind){
@@ -3125,7 +3146,7 @@ function setAuto(v){NET.auto=v;try{localStorage.setItem('grandforge.auto',v?'on'
 function feedRows(n){
   if(!NET.feed.length)return'<div class="empty">No rolls yet.</div>';
   return NET.feed.slice(0,n).map(function(r){
-    if(r.kind==='buy'||r.kind==='use'||r.kind==='star')return'';
+    if(r.kind==='buy'||r.kind==='use'||r.kind==='star'||r.kind==='help')return'';
     if(false){var mm=mkt(r.sku);return'<div class="fr"><span class="tot">'+(mm?mm.i:'◈')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+(r.kind==='buy'?'bought':'used')+' '+esc(mm?mm.n:'a supply')+(r.arg?' ('+esc(ESS[r.arg].n)+')':'')+'</span></div></div>'}
     if(r.kind==='mat')return'<div class="fr"><span class="tot" style="color:#a5f3fc">⛏</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">chose</span> <b>'+esc(r.label)+'</b></div></div>';
     if(r.kind==='claim')return'<div class="fr"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+esc(r.label)+'</span></div></div>';
@@ -3154,7 +3175,7 @@ function renderNet(){
   if(NET.mode==='p2p')h+='<div class="st" style="font-size:.8rem">Table code <b style="font-family:ui-monospace,monospace;font-size:1.1rem;letter-spacing:3px;color:#a5f3fc">'+esc(NET.room.code)+'</b></div>';
   if(NET.mode==='p2p')h+=checkHtml(NET.room);
   else h+='<div class="st"><i class="dot'+(NET.conn?' on':'')+'"></i>'+(NET.conn?'Live: players see the forge and your calls':'Connecting…')+'</div>';
-  h+='<div class="pl">'+(ps.length?ps.map(function(p){return'<span>'+esc(str(p.presence.name,32)||'Unnamed player')+(p.presence.forging?' · forging':'')+'</span>'}).join(''):'<span style="color:var(--dim)">No one at the table yet</span>')+'</div>';
+  h+='<div class="pl">'+(ps.length?ps.map(function(p){return'<span>'+(function(){var nn=str(p.presence.name,32),kk=nn?prk(nn):0;return kk?'<b title="'+esc(PRANKS[kk][1])+'" style="color:#fde68a">'+PRANKS[kk][2]+'</b> ':''})()+esc(str(p.presence.name,32)||'Unnamed player')+(p.presence.forging?' · forging':'')+'</span>'}).join(''):'<span style="color:var(--dim)">No one at the table yet</span>')+'</div>';
   h+='<label class="tg"><input type="checkbox" '+(NET.auto?'checked':'')+' onchange="setAuto(this.checked)">Apply a called roll automatically</label>';
   h+='<label class="tg"><input type="checkbox" '+(NET.relay?'checked':'')+' onchange="setRelay(this.checked)">Group forging: pass each technique to the next player</label>';
   if(NET.inc&&!NET.auto)h+='<div class="inc"><b>'+esc(NET.inc.who)+'</b> answered your call: <b>'+(NET.inc.kind==='rhythm'?'+'+NET.inc.bonus:NET.inc.nat)+'</b><div class="row" style="margin:6px 0 0"><button class="b gd sm" onclick="applyNet()">Apply it</button><button class="b sm" onclick="NET.inc=null;renderNet()">Ignore</button></div></div>';
