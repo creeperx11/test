@@ -614,9 +614,13 @@ var MINIGAMES={
  runes:{n:'Rune Memory',i:'ᚱ',c:'#8b5cf6',verb:'trace the runes',how:'Two rounds: watch the runes light up, then tap them in the same order.'},
  rivets:{n:'Rivets',i:'⬢',c:'#fbbf24',verb:'set the rivets',how:'Tap the rivets in order, from 1 to the last, before time runs out. Quick taps chain a combo.'},
  essence:{n:'Essence Catch',i:'✦',c:'#e879f9',verb:'gather the essence',how:'Tap the rising motes of the item\'s essence. Golden motes count double. Leave the others alone.'},
- polish:{n:'Polish',i:'◇',c:'#94a3b8',verb:'polish the work',how:'Rub back and forth across the dull surface until it shines, before time runs out.'}
+ polish:{n:'Polish',i:'◇',c:'#94a3b8',verb:'polish the work',how:'Rub back and forth across the dull surface until it shines, before time runs out.'},
+ grind:{n:'Grindstone',i:'◎',c:'#a8a29e',verb:'hold the edge to the wheel',how:'Keep the edge on the gold mark as it wanders across the wheel. Drag along the bar, or hold Space to push right and let go to slide back.'},
+ draw:{n:'Draw and Release',i:'➹',c:'#65a30d',verb:'draw and release',how:'Hold to draw; the tension climbs faster and faster. Let go inside the gold band. Four draws, and an overdraw snaps.'},
+ slag:{n:'Skim the Slag',i:'♨',c:'#f43f5e',verb:'skim the slag',how:'Dark slag bubbles up on the molten metal. Tap each bubble before it sinks back in, and leave the bright flux alone.'},
+ balance:{n:'Balance Beam',i:'≡',c:'#fde68a',verb:'keep the work balanced',how:'The work rolls along a tilting beam. Tilt left and right to keep it in the gold middle while gusts push it about.'}
 };
-var MG_CTL={hammer:'Tap the bar or the anvil, or press Space.',bellows:'Press and hold the big button, or hold Space.',quench:'Tap the bar or the blade, or press Space.',aim:'Tap anywhere on the target area, or press Space.',runes:'Tap the runes.',rivets:'Tap the rivets.',essence:'Tap the motes.',polish:'Press and drag back and forth across the metal.'};
+var MG_CTL={grind:'Drag along the bar, or hold Space to push right and let go to slide back.',draw:'Press and hold the button (or Space), then let go.',slag:'Tap the dark bubbles. Space skims the oldest bubble.',balance:'Tap Tilt left or Tilt right. Space tilts toward the middle.',hammer:'Tap the bar or the anvil, or press Space.',bellows:'Press and hold the big button, or hold Space.',quench:'Tap the bar or the blade, or press Space.',aim:'Tap anywhere on the target area, or press Space.',runes:'Tap the runes.',rivets:'Tap the rivets.',essence:'Tap the motes.',polish:'Press and drag back and forth across the metal.'};
 function mgKnown(){try{return JSON.parse(localStorage.getItem('grandforge.mgknown')||'{}')||{}}catch(e){return{}}}
 // ---- The Market: forging supplies, bought with coin -----------------------
 // 'check' supplies are spent on a called check; 'any' supplies can be used any
@@ -674,7 +678,7 @@ var STARS=[
 function starU(id){return STARS.find(function(x){return x.id===id})}
 var WHEN_LABEL={check:'On a called check',any:'During a forging',now:'Takes effect on purchase'};
 function mkt(id){return MARKET.find(function(m){return m.id===id})}
-var MG_ORDER=['hammer','bellows','quench','aim','runes','rivets','essence','polish'];
+var MG_ORDER=['hammer','bellows','quench','aim','runes','rivets','essence','polish','grind','draw','slag','balance'];
 function mgForStage(name){var n=String(name||'').toLowerCase();
   if(/heat/.test(n))return'bellows';if(/quench|temper/.test(n))return'quench';if(/fletch/.test(n))return'aim';if(/engrav|rune/.test(n))return'runes';
   if(/join|lattice/.test(n))return'rivets';if(/soul|core|infus/.test(n))return'essence';if(/finish|polish/.test(n))return'polish';return'hammer'}
@@ -851,6 +855,79 @@ var MG_GAMES={
   F.onpointerup=F.onpointercancel=function(){down=false};
   if(M.h===2)(function rust(){mgLater(function(){var ok=[];cells.forEach(function(v,i){if(!v)ok.push(i)});if(ok.length){var i=ok[Math.floor(Math.random()*ok.length)];cells[i]=1;clean--;els[i].className='d1';var c=centerOf(els[i]);mgFloat('rust!',c[0],c[1],'#fdba74');F.classList.toggle('shine',clean>C*.5)}rust()},1500)})();
   mgTimer(A.querySelector('.mgt'),T,function(){mgEnd(clean,C,[Math.round(clean/C*100)+'% polished'])});
+ },
+ // Grindstone: track a wandering mark with the edge.
+ grind:function(M,A){
+  A.innerHTML='<div class="mgt"></div><div style="display:flex;justify-content:center;margin:8px 0"><div class="gws" style="width:110px;height:110px;border-radius:50%;background:repeating-conic-gradient(#57534e 0 10deg,#78716c 10deg 20deg);box-shadow:inset 0 0 22px #000,0 0 0 6px #292524"></div></div><div class="gtr" style="position:relative;height:46px;border-radius:10px;background:#18181b;border:1px solid #3f3f46;touch-action:none;cursor:ew-resize"><div class="gz" style="position:absolute;top:0;bottom:0;background:rgba(251,191,36,.22);border-left:2px solid #fbbf24;border-right:2px solid #fbbf24"></div><div class="gk" style="position:absolute;top:-5px;bottom:-5px;width:6px;margin-left:-3px;background:#e4e4e7;border-radius:3px;box-shadow:0 0 10px #fff"></div></div>';
+  var tr=A.querySelector('.gtr'),Z=A.querySelector('.gz'),K=A.querySelector('.gk'),wh=A.querySelector('.gws');
+  var w=[22,16,11][M.h],T=8000/(M.hot?1.15:1),need=T*.7,c=50,cv=0,x=50,hold=false,kb=false,inT=0,rot=0,sp=(.012+M.h*.006)*(M.hot?1.2:1),lastSp=0;
+  function setX(e){var r=tr.getBoundingClientRect();x=clamp((e.clientX-r.left)/r.width*100,0,100)}
+  tr.onpointerdown=function(e){e.preventDefault();try{tr.setPointerCapture(e.pointerId)}catch(_){}setX(e)};
+  tr.onpointermove=function(e){if(e.buttons||e.pointerType==='touch')setX(e)};
+  M.key=function(t){kb=true;hold=t==='keydown'};
+  mgLoop(function(dt,t){
+    cv+=(Math.random()-.5)*sp*.16*dt;cv=clamp(cv,-sp,sp);c+=cv*dt;
+    if(c<w/2+2){c=w/2+2;cv=Math.abs(cv)}if(c>98-w/2){c=98-w/2;cv=-Math.abs(cv)}
+    if(kb)x=clamp(x+(hold?.06:-.045)*dt,0,100);
+    Z.style.left=(c-w/2)+'%';Z.style.width=w+'%';K.style.left=x+'%';
+    var inn=Math.abs(x-c)<=w/2;if(inn)inT+=dt;
+    Z.style.background=inn?'rgba(251,191,36,.45)':'rgba(251,191,36,.18)';
+    rot+=dt*(inn?.7:.25);wh.style.transform='rotate('+rot+'deg)';
+    if(inn&&t-lastSp>220){lastSp=t;var p=centerOf(wh);sparks(.08,'#fbbf24',p[0],p[1]+40)}
+  });
+  mgTimer(A.querySelector('.mgt'),T,function(){mgEnd(Math.min(inT,need),need,[Math.round(inT/T*100)+'% on the edge'])});
+ },
+ // Draw and release: hold to build tension, let go in the band.
+ draw:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div style="display:flex;justify-content:center;margin:4px 0"><svg viewBox="0 0 120 140" width="110" height="128"><path d="M30 10 Q 92 70 30 130" stroke="#a16207" stroke-width="7" fill="none" stroke-linecap="round"/><path class="dstr" d="M30 10 L30 130" stroke="#e4e4e7" stroke-width="2" fill="none"/></svg></div><div class="dbar" style="position:relative;height:30px;border-radius:8px;background:#18181b;border:1px solid #3f3f46;overflow:hidden"><div class="dz" style="position:absolute;top:0;bottom:0;background:rgba(251,191,36,.3);border-left:2px solid #fbbf24;border-right:2px solid #fbbf24"></div><div class="df" style="position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#16a34a,#fbbf24,#ef4444);opacity:.85"></div></div><div class="rbeats"></div><button class="belb" style="width:130px;height:130px">Hold to draw</button>';
+  var Z=A.querySelector('.dz'),F=A.querySelector('.df'),S2=A.querySelector('.dstr'),B=A.querySelector('.rbeats'),btn=A.querySelector('.belb');
+  var N=4,w=[14,10,7][M.h],lo=0,v=0,on=false,wait=false,hits=[],sc=0,acc=(1+M.h*.2)*(M.hot?1.15:1);
+  function next(){lo=48+Math.random()*(40-w);Z.style.left=lo+'%';Z.style.width=w+'%';v=0;wait=false;draw()}
+  function draw(){F.style.width=v+'%';S2.setAttribute('d','M30 10 L'+(30+v*.55).toFixed(1)+' 70 L30 130')}
+  function release(snap){if(!on&&!snap)return;on=false;btn.classList.remove('on');if(wait)return;wait=true;
+    var mid=lo+w/2,q=snap?'miss':Math.abs(v-mid)<=w*.2?'perfect':(v>=lo&&v<=lo+w)?'good':'miss';
+    hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Z);mgHit(q,p[0],p[1]-14,'#a3e635');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgBeats(B,hits,N);
+    if(hits.length<N)mgLater(next,520);else mgEnd(sc,N*2,[hits.filter(function(x){return x==='perfect'}).length+' perfect of '+N])}
+  function press(){if(wait||M.done)return;on=true;btn.classList.add('on')}
+  btn.onpointerdown=function(e){e.preventDefault();press()};btn.onpointerup=btn.onpointerleave=btn.onpointercancel=function(){release(false)};
+  M.key=function(t){if(t==='keydown')press();else release(false)};
+  next();mgBeats(B,hits,N);
+  mgLoop(function(dt){if(!on||wait)return;v+=(.02+v*.0011)*dt*acc;if(v>=100){v=100;draw();release(true);return}draw()});
+ },
+ // Skim the slag: tap the dark bubbles before they sink; spare the flux.
+ slag:function(M,A){
+  A.innerHTML='<div class="mgt"></div><div class="mgcombo"></div><div class="slp" style="position:relative;height:210px;border-radius:14px;background:radial-gradient(circle at 50% 50%,#fde047,#f97316 45%,#9a3412 92%);overflow:hidden;touch-action:manipulation;cursor:crosshair"></div><div class="sls" style="text-align:center;font-size:.8rem;color:var(--muted);margin-top:6px">Skimmed 0</div>';
+  var P=A.querySelector('.slp'),L=A.querySelector('.sls'),T=8000/(M.hot?1.15:1),every=[650,520,420][M.h]/(M.hot?1.15:1),life=[1500,1200,950][M.h]/(M.hot?1.15:1),live=[],spawned=0,got=0,bad=0;
+  function pop(b,ok){if(b.gone)return;b.gone=true;live=live.filter(function(x){return x!==b});var p=centerOf(b.el);
+    if(b.slag&&ok){got++;mgHit(performance.now()-b.t0<life*.45?'perfect':'good',p[0],p[1]-10,'#fde68a');sfx('chime',.4)}
+    else if(!b.slag&&ok){bad++;mgHit('miss',p[0],p[1]-10);sfx('fail',.5)}
+    b.el.style.transform='scale(0)';setTimeout(function(){b.el.remove()},160);L.textContent='Skimmed '+got+(bad?' · flux lost '+bad:'')}
+  function spawn(){if(M.done)return;var slag=Math.random()<.75,el=document.createElement('div'),sz=slag?36:30;
+    el.style.cssText='position:absolute;left:'+(6+Math.random()*82)+'%;top:'+(8+Math.random()*74)+'%;width:'+sz+'px;height:'+sz+'px;border-radius:50%;transition:transform .15s;cursor:pointer;'+(slag?'background:radial-gradient(circle at 35% 35%,#52525b,#18181b);box-shadow:0 0 0 2px #0008':'background:radial-gradient(circle at 35% 35%,#fff,#fef08a);box-shadow:0 0 14px #fff');
+    var b={el:el,slag:slag,t0:performance.now()};if(slag)spawned++;live.push(b);P.appendChild(el);
+    el.onpointerdown=function(e){e.preventDefault();e.stopPropagation();pop(b,true)};
+    mgLater(function(){if(!b.gone){b.gone=true;live=live.filter(function(x){return x!==b});el.style.opacity='0';setTimeout(function(){el.remove()},200)}},life);
+    mgLater(spawn,every*(.7+Math.random()*.6))}
+  M.key=function(t){if(t==='keydown'&&live.length)pop(live[0],true)};
+  spawn();
+  mgTimer(A.querySelector('.mgt'),T,function(){mgEnd(Math.max(0,got-bad),Math.max(1,spawned),[got+' of '+spawned+' skimmed'+(bad?', '+bad+' flux lost':'')])});
+ },
+ // Balance beam: keep the rolling work in the gold middle.
+ balance:function(M,A){
+  A.innerHTML='<div class="mgt"></div><div style="position:relative;height:150px;display:flex;align-items:center;justify-content:center"><div class="blb" style="position:relative;width:86%;height:10px;border-radius:5px;background:#a8a29e"><div class="blz" style="position:absolute;top:-8px;height:26px;background:rgba(251,191,36,.25);border-left:2px solid #fbbf24;border-right:2px solid #fbbf24"></div><div class="blo" style="position:absolute;top:-24px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#94a3b8 60%,#334155)"></div></div><div style="position:absolute;bottom:22px;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:30px solid #57534e"></div></div><div style="display:flex;gap:10px"><button class="b blL" style="flex:1;min-height:56px">◀ Tilt left</button><button class="b blR" style="flex:1;min-height:56px">Tilt right ▶</button></div>';
+  var beam=A.querySelector('.blb'),Z=A.querySelector('.blz'),O=A.querySelector('.blo');
+  var w=[32,24,17][M.h],T=8000/(M.hot?1.15:1),need=T*.55,x=50,v=0,tilt=0,inT=0,g=(1+M.h*.25)*(M.hot?1.15:1);
+  Z.style.left=(50-w/2)+'%';Z.style.width=w+'%';
+  function push(d){tilt=clamp(tilt+d*5,-16,16);sfx('tick',.4)}
+  A.querySelector('.blL').onpointerdown=function(e){e.preventDefault();push(-1)};A.querySelector('.blR').onpointerdown=function(e){e.preventDefault();push(1)};
+  M.key=function(t){if(t==='keydown')push(x>50?-1:1)};
+  function gust(){v+=(Math.random()<.5?-1:1)*(.007+M.h*.004)*g;var p=centerOf(beam);mgFloat('GUST!',p[0],p[1]-40,'#93c5fd');mgLater(gust,900+Math.random()*1300)}
+  mgLater(gust,1000);
+  mgLoop(function(dt){tilt*=Math.pow(.9975,dt);v+=tilt*.00007*dt*g;v*=Math.pow(.9985,dt);x+=v*dt;
+    if(x<2){x=2;v=Math.abs(v)*.4}if(x>98){x=98;v=-Math.abs(v)*.4}
+    beam.style.transform='rotate('+tilt.toFixed(1)+'deg)';O.style.left=x+'%';
+    var inn=Math.abs(x-50)<=w/2;if(inn)inT+=dt;Z.style.background=inn?'rgba(251,191,36,.45)':'rgba(251,191,36,.18)'});
+  mgTimer(A.querySelector('.mgt'),T,function(){mgEnd(Math.min(inT,need),need,[Math.round(inT/T*100)+'% in the middle'])});
  }
 };
 var rolling=false;

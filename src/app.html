@@ -150,7 +150,7 @@ td.nm{font-weight:800;white-space:nowrap}
 /* modals */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.84);backdrop-filter:blur(7px);z-index:100;display:none;justify-content:center;align-items:center;padding:16px}
 .ov.vi{display:flex}
-#cdxO,#armO,#renO,#invO,#wsO,#rcO,#cardO,#dmtO,#altO{z-index:110}
+#cdxO,#armO,#renO,#invO,#wsO,#rcO,#cardO,#dmtO,#altO,#pyO{z-index:110}
 .bench{padding:10px 12px 2px}.bnr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.bt{display:inline-flex;border:1px solid var(--bdr);border-radius:9px;overflow:hidden;background:rgba(0,0,0,.3)}.bt.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.bt button{background:none;border:0;color:inherit;font:inherit;font-size:.8rem;padding:6px 9px;cursor:pointer}.bt button small{color:var(--muted);margin-left:4px}.bt .x{border-left:1px solid var(--bdr);color:var(--muted);padding:6px 8px}.bwr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}.bwr input{flex:1;min-width:110px;font-size:.82rem;padding:5px 8px;text-align:left}#xrO{z-index:105}#askO,#cpO{z-index:120}
 .mo{background:#0f0f12;width:100%;max-width:1000px;max-height:94vh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--bdr);animation:cr .6s cubic-bezier(.16,1,.3,1)}
 @keyframes cr{from{transform:translateY(40px) scale(.95);opacity:0}to{transform:none;opacity:1}}
@@ -475,6 +475,7 @@ td.nm{font-weight:800;white-space:nowrap}
     <button class="nb" onclick="openWorkshop()" title="Spend coin on forge upgrades">Workshop <span class="coin" id="coinN"></span></button>
     <button class="nb" onclick="openRecap()" title="What happened this session">Recap</button>
     <button class="nb" onclick="openCodex()">Codex</button>
+    <button class="nb" onclick="openPractice()" title="Try every crafting minigame">◎ Practice Yard</button>
     <button class="nb" onclick="openArmory()">Armory <span id="armN"></span></button>
   </div>
 </nav>
@@ -508,6 +509,7 @@ td.nm{font-weight:800;white-space:nowrap}
 </main>
 
 <div class="ov" id="xrO"><div class="xr" id="xrB"></div></div>
+<div class="ov" id="pyO"><div class="mo" style="max-width:860px"><div class="mh"><h3>◎ The Practice Yard</h3><button class="mx" onclick="closeO('pyO')">Close</button></div><div class="mb" id="pyB"></div></div></div>
 <div class="ov" id="altO"><div class="mo" style="max-width:820px"><div class="mh"><h3>✧ The Star Altar</h3><button class="mx" onclick="closeO('altO')">Close</button></div><div class="mb" id="altB"></div></div></div>
 <div class="ov" id="dmtO"><div class="mo" style="max-width:720px"><div class="mh"><h3>DM tools</h3><button class="mx" onclick="closeO('dmtO')">Close</button></div><div class="mb" id="dmtB"></div></div></div>
 <div class="ov" id="wsO"><div class="mo" style="max-width:900px"><div class="mh"><h3>The Workshop</h3><button class="mx" onclick="closeO('wsO')">Close</button></div><div class="mb" id="wsB"></div></div></div>
@@ -1572,7 +1574,7 @@ function fateEmber(){if(S.cat<1)return;save();S.cat--;lg('Reagent spent: Fate Em
 function temperSalt(){if(S.cat<1||S.inst<=0)return;save();S.cat--;var b=S.inst;addInst(-3);lg('Reagent spent: Tempering Salt (Instability '+b+' → '+S.inst+')','au');sfx('chime');render()}
 function essOf(row){var e=row&&row.ess&&row.ess[0]||'aether';return{e:e,g:ESS[e].g,c:ESS[e].c,n:ESS[e].n}}
 function playStageGame(){
-  var st=cur(),row=st.rows[S.picks[st.id]],g=mgForStage(st.name),G=MINIGAMES[g];
+  var st=cur(),row=st.rows[S.picks[st.id]],g=mgFor(st),G=MINIGAMES[g];
   var easy=S.incense?1:0;if(easy){S.incense=0;lg('Focus Incense: the minigame is easier','my')}if(omen()&&omen().mgEasy)easy++;
   openMG({g:g,h:Math.max(0,hardness(row)-easy),hot:S.inst>9,ess:essOf(row),cb:function(b,det,fl,sc){
     if(cur()!==st||S.res[st.id])return;
@@ -1734,7 +1736,17 @@ var NPCS=[
  {id:'thessa',n:'Thessa Rivetwright',t:'gnome tinker',g:'⬢',c:'#eab308',spec:'rivets',sk:4,e:'stone',say:'"Clockwise, then the corners. Always the corners."',fail:'Thessa drops a fistful of rivets.'},
  {id:'monk',n:'The Hollow Monk',t:'a wanderer who does not speak',g:'◉',c:'#818cf8',spec:'essence',sk:4,e:'void',say:'(He lays one hand on the metal and closes his eyes.)',fail:'The monk opens his eyes and simply shakes his head.'},
  {id:'varra',n:'Lady Varra',t:'retired royal armourer',g:'◇',c:'#e2e8f0',spec:'polish',sk:5,e:'radiant',say:'"Long strokes. The metal remembers impatience."',fail:'Lady Varra is called away by a messenger.'},
- {id:'mags',n:'Mags the Scrapper',t:'scavenger with a good eye',g:'✂',c:'#fb7185',spec:null,sk:2,e:'shadow',say:'"Found you a better bit of metal. Don\'t ask where."',fail:'Mags pockets something and wanders off.'}
+ {id:'mags',n:'Mags the Scrapper',t:'scavenger with a good eye',g:'✂',c:'#fb7185',spec:null,sk:2,e:'shadow',say:'"Found you a better bit of metal. Don\'t ask where."',fail:'Mags pockets something and wanders off.'},
+ {id:'whetta',n:'Whetta Greystone',t:'dwarf grinder',g:'◎',c:'#a8a29e',spec:'grind',sk:5,e:'order',say:'"Same angle, every pass. The stone forgives nothing."',fail:'Whetta\'s wheel throws a spark into her beard.'},
+ {id:'kael',n:'Kael Longdraw',t:'half-orc bowyer',g:'➹',c:'#65a30d',spec:'draw',sk:5,e:'beast',say:'"Feel the weight. Breathe out. Now."',fail:'Kael\'s string snaps back across his knuckles.'},
+ {id:'sal',n:'Cinder Sal',t:'goblin slag-skimmer',g:'♨',c:'#f43f5e',spec:'slag',sk:4,e:'chaos',say:'"Ooh, a big ugly one! Mine!"',fail:'Sal skims off the good metal by mistake.'},
+ {id:'aurel',n:'Aurel the Steady',t:'tiefling tightrope walker',g:'≡',c:'#fde68a',spec:'balance',sk:4,e:'luck',say:'"Lean into it. Trust your feet."',fail:'Aurel wobbles, laughs, and drops the beam.'},
+ {id:'lirien',n:'Lirien Silverthroat',t:'elven bard',g:'♪',c:'#fb7185',spec:'runes',sk:4,e:'song',say:'"Hum the rune. The metal remembers music."',fail:'Lirien hits a sour note and the rune smudges.'},
+ {id:'vess',n:'Sister Vess',t:'silent monastic',g:'∅',c:'#64748b',spec:'polish',sk:5,e:'silence',say:'(She nods once, and the room goes still.)',fail:'Vess breaks her vow with a sneeze.'},
+ {id:'orrin',n:'Orrin Graves',t:'gravedigger and bone-setter',g:'✠',c:'#be123c',spec:'quench',sk:3,e:'doom',say:'"Everything cools in the end. Let it."',fail:'Orrin stares too long into the water.'},
+ {id:'mirelle',n:'Mirelle of the Veil',t:'half-elf medium',g:'❃',c:'#a5f3fc',spec:'essence',sk:4,e:'spirit',say:'"Your grandmother says to hold it higher."',fail:'A spirit tugs Mirelle\'s sleeve at the wrong moment.'},
+ {id:'grunk',n:'Grunk',t:'ogre striker',g:'▲',c:'#fca5a5',spec:'hammer',sk:3,e:'flesh',say:'"GRUNK HIT. YOU HOLD."',fail:'Grunk hits the anvil instead. Everyone flinches.'},
+ {id:'thalia',n:'Professor Thalia Vex',t:'gnome thaumaturge',g:'◈',c:'#f472b6',spec:'bellows',sk:5,e:'mind',say:'"Air to fuel, darling. It is all numbers."',fail:'Thalia is distracted by an equation.'}
 ];
 function npc(id){return NPCS.find(function(n){return n.id===id})}
 function trustOf(id){return clamp(+((REN.npc||{})[id])||0,0,5)}
@@ -1752,7 +1764,7 @@ function hireNpc(id){
   sfx('chime');render();
 }
 function helpLeft(id){var used=(S.helpsUsed||{})[id]||0;return(trustOf(id)>=5?2:1)-used}
-function specOn(st,id){return npc(id).spec&&npc(id).spec===mgForStage(st.name)}
+function specOn(st,id){return npc(id).spec&&npc(id).spec===mgFor(st)}
 // A hired NPC whose trade is this step adds +1 to its minigame.
 function specBonus(st){return(S.hired||[]).some(function(id){return specOn(st,id)})?1:0}
 function handsFor(st){if(S.help&&S.help.sid===st.id)return[];return(S.hired||[]).filter(function(id){return helpLeft(id)>0}).map(function(id){var N=npc(id);return[id,N.n,N.g,N.c]})}
@@ -2341,7 +2353,7 @@ function renderAct(){
         h+='<div class="fl">Channel essence</div><div class="seg">'+'<button class="'+(!UI.ch?'on s':'')+'" onclick="UI.ch=null;renderAct()" title="Each essence gets the full amount">Balanced</button>'+row2.ess.map(function(e){return'<button class="'+(UI.ch===e?'on':'')+'" style="'+(UI.ch===e?'color:'+ESS[e].c+';box-shadow:inset 0 -2px 0 '+ESS[e].c:'')+'" onclick="UI.ch=\''+e+'\';renderAct()" title="All the essence goes into '+ESS[e].n+', +1 extra">'+ESS[e].g+' '+ESS[e].n+'</button>'}).join('')+'</div><div class="hint" style="margin-top:-2px">'+(UI.ch?'Everything pours into '+ESS[UI.ch].n+' (+1 extra); the others get nothing.':'Balanced: every essence of this technique gains the full amount.')+'</div>';
       }
       var rh=UI.rh&&UI.rh.sid===st.id;
-      var MGx=MINIGAMES[mgForStage(st.name)];
+      var MGx=MINIGAMES[mgFor(st)];
       if(NET.on&&isDM()&&players().length&&!rh)h+='<div class="hint" style="color:#a5f3fc">'+MGx.i+' '+MGx.n+' is in your players\' hands: call the check below and they play it on their own screen before rolling.</div>';
       else h+='<button class="b sm" style="margin-bottom:8px'+(rh?';border-color:var(--gold);color:var(--gold)':'')+'" '+(rh?'disabled':'')+' onclick="playStageGame()">'+(rh?MGx.i+' '+MGx.n+': '+(UI.rh.b?'+'+UI.rh.b+' to this check':'no bonus'):MGx.i+' '+MGx.n+' (optional minigame: up to +2)')+'</button>';
       h+=helpersHtml(st);
@@ -2847,7 +2859,7 @@ function renderCodex(){
     h+='<h4>Bonds</h4><p>Bonds are the named synergies and risks from the glossaries, plus the short "Condition: Effect" notes in the tables. They form when both parts are in your build. Some bind to an essence instead of one exact method (for example "any Flame heating method"). Each table row shows the bonds it would form now (★ / ⚠) and how many it could still form later.</p>';
     h+='<p><b>Synergies grow with craft.</b> A synergy is as strong as its weaker half: <b>Kindled</b> (Basic, +1), <b>Forged</b> (Great or material, +1), <b>Resonant</b> (Legendary, +2), <b>Mythic</b> (natural 20 on both, +3). If either half failed, the bond stays <b>Dormant</b>.</p>';
     h+='<p><b>Risks can be contained.</b> If both halves succeeded, the risk is <b>Contained</b> and only manifests when you roll a natural 1 with the item. If a half failed it is <b>Fractured</b> (-1, +1 Instability); a natural 1 makes it <b>Catastrophic</b> (-2, +2 Instability).</p>';
-    h+='<h4>The Living Forge</h4><ul><li><b>Patrons.</b> Before you begin, pledge to one of twenty forge spirits (or none). Each changes one rule for the whole forging and grants a single <b>Boon</b>. Going Unbeholden gives +2 at Awakening instead.</li><li><b>Omens.</b> Beginning the forging reads the sky (d12). Each omen bends the rules for that forging only: feeding certain essences, changing the natural-1 range, making fusions worth more, and so on.</li><li><b>Channeling.</b> When a technique carries two or more essences, you can pour everything into one of them (+1 extra; the others get nothing). This is how you reach a Signature on purpose.</li><li><b>Crafting minigames.</b> Every technique step has its own optional minigame, worth up to +2 on that check: '+MG_ORDER.map(function(k){return'<b>'+MINIGAMES[k].i+' '+MINIGAMES[k].n+'</b> ('+MINIGAMES[k].how.split('.')[0].toLowerCase()+')'}).join(', ')+'. Heating uses the Bellows, Quench and Tempering the Quench, Fletching Steady Aim, Engraving and Runes Rune Memory, Joining and Lattice the Rivets, Soul, Core and Infuse Essence Catch, Finish and Polish the Polish; shaping steps keep the Hammer. Harder techniques make them harder and a Critical forge makes them faster. Landing nothing at all adds +1 Instability. When players are connected, they play the minigame on their own screen before rolling.</li><li><b>Echoes.</b> Items of the third tier and up awaken with 1 to 3 dormant powers drawn from their essences. Each wakes when its <b>trial</b> happens in play: tick it off in the Armory. An item whose echoes have all woken is <b>Ascended</b>.</li><li><b>Heirlooms.</b> Reforge a saved item into a new one. Half of each of its essences (max 3) carries over, the lineage counts up (Generation II, III...), and the old soul adds +1 Instability.</li><li><b>Voices.</b> Sentient items speak, in the temper of their dominant essence.</li></ul>';
+    h+='<h4>The Living Forge</h4><ul><li><b>Patrons.</b> Before you begin, pledge to one of twenty forge spirits (or none). Each changes one rule for the whole forging and grants a single <b>Boon</b>. Going Unbeholden gives +2 at Awakening instead.</li><li><b>Omens.</b> Beginning the forging reads the sky (d12). Each omen bends the rules for that forging only: feeding certain essences, changing the natural-1 range, making fusions worth more, and so on.</li><li><b>Channeling.</b> When a technique carries two or more essences, you can pour everything into one of them (+1 extra; the others get nothing). This is how you reach a Signature on purpose.</li><li><b>Crafting minigames.</b> Every technique step has its own optional minigame, worth up to +2 on that check: '+MG_ORDER.map(function(k){return'<b>'+MINIGAMES[k].i+' '+MINIGAMES[k].n+'</b> ('+MINIGAMES[k].how.split('.')[0].toLowerCase()+')'}).join(', ')+'. Each step draws its game at random from five that suit it; the Practice Yard lists them and lets you try every one. Harder techniques make them harder and a Critical forge makes them faster. Landing nothing at all adds +1 Instability. When players are connected, they play the minigame on their own screen before rolling.</li><li><b>Echoes.</b> Items of the third tier and up awaken with 1 to 3 dormant powers drawn from their essences. Each wakes when its <b>trial</b> happens in play: tick it off in the Armory. An item whose echoes have all woken is <b>Ascended</b>.</li><li><b>Heirlooms.</b> Reforge a saved item into a new one. Half of each of its essences (max 3) carries over, the lineage counts up (Generation II, III...), and the old soul adds +1 Instability.</li><li><b>Voices.</b> Sentient items speak, in the temper of their dominant essence.</li></ul>';
     h+='<h4>Sigils</h4><p>Every item gets a sigil drawn from its essence profile, so no two builds look the same.</p>';
   }else if(CX==='ess'){
     h+='<table><thead><tr><th>Essence</th><th>Opposes</th><th>I (3+)</th><th>II (5+)</th><th>III (7+)</th></tr></thead><tbody>'+ESS_ORDER.map(function(e){var x=ESS[e];return'<tr><td>'+chip(e)+'</td><td>'+chip(x.opp)+'</td><td>'+esc(x.ab[0])+'</td><td>'+esc(x.ab[1])+'</td><td style="color:var(--muted)">'+Object.keys(DATA).map(function(k){return esc(SIG[k][e][0])}).join(' / ')+'</td></tr>'}).join('')+'</tbody></table>';
@@ -2972,9 +2984,13 @@ var MINIGAMES={
  runes:{n:'Rune Memory',i:'ᚱ',c:'#8b5cf6',verb:'trace the runes',how:'Two rounds: watch the runes light up, then tap them in the same order.'},
  rivets:{n:'Rivets',i:'⬢',c:'#fbbf24',verb:'set the rivets',how:'Tap the rivets in order, from 1 to the last, before time runs out. Quick taps chain a combo.'},
  essence:{n:'Essence Catch',i:'✦',c:'#e879f9',verb:'gather the essence',how:'Tap the rising motes of the item\'s essence. Golden motes count double. Leave the others alone.'},
- polish:{n:'Polish',i:'◇',c:'#94a3b8',verb:'polish the work',how:'Rub back and forth across the dull surface until it shines, before time runs out.'}
+ polish:{n:'Polish',i:'◇',c:'#94a3b8',verb:'polish the work',how:'Rub back and forth across the dull surface until it shines, before time runs out.'},
+ grind:{n:'Grindstone',i:'◎',c:'#a8a29e',verb:'hold the edge to the wheel',how:'Keep the edge on the gold mark as it wanders across the wheel. Drag along the bar, or hold Space to push right and let go to slide back.'},
+ draw:{n:'Draw and Release',i:'➹',c:'#65a30d',verb:'draw and release',how:'Hold to draw; the tension climbs faster and faster. Let go inside the gold band. Four draws, and an overdraw snaps.'},
+ slag:{n:'Skim the Slag',i:'♨',c:'#f43f5e',verb:'skim the slag',how:'Dark slag bubbles up on the molten metal. Tap each bubble before it sinks back in, and leave the bright flux alone.'},
+ balance:{n:'Balance Beam',i:'≡',c:'#fde68a',verb:'keep the work balanced',how:'The work rolls along a tilting beam. Tilt left and right to keep it in the gold middle while gusts push it about.'}
 };
-var MG_CTL={hammer:'Tap the bar or the anvil, or press Space.',bellows:'Press and hold the big button, or hold Space.',quench:'Tap the bar or the blade, or press Space.',aim:'Tap anywhere on the target area, or press Space.',runes:'Tap the runes.',rivets:'Tap the rivets.',essence:'Tap the motes.',polish:'Press and drag back and forth across the metal.'};
+var MG_CTL={grind:'Drag along the bar, or hold Space to push right and let go to slide back.',draw:'Press and hold the button (or Space), then let go.',slag:'Tap the dark bubbles. Space skims the oldest bubble.',balance:'Tap Tilt left or Tilt right. Space tilts toward the middle.',hammer:'Tap the bar or the anvil, or press Space.',bellows:'Press and hold the big button, or hold Space.',quench:'Tap the bar or the blade, or press Space.',aim:'Tap anywhere on the target area, or press Space.',runes:'Tap the runes.',rivets:'Tap the rivets.',essence:'Tap the motes.',polish:'Press and drag back and forth across the metal.'};
 function mgKnown(){try{return JSON.parse(localStorage.getItem('grandforge.mgknown')||'{}')||{}}catch(e){return{}}}
 // ---- The Market: forging supplies, bought with coin -----------------------
 // 'check' supplies are spent on a called check; 'any' supplies can be used any
@@ -3032,10 +3048,22 @@ var STARS=[
 function starU(id){return STARS.find(function(x){return x.id===id})}
 var WHEN_LABEL={check:'On a called check',any:'During a forging',now:'Takes effect on purchase'};
 function mkt(id){return MARKET.find(function(m){return m.id===id})}
-var MG_ORDER=['hammer','bellows','quench','aim','runes','rivets','essence','polish'];
+var MG_ORDER=['hammer','bellows','quench','aim','runes','rivets','essence','polish','grind','draw','slag','balance'];
 function mgForStage(name){var n=String(name||'').toLowerCase();
   if(/heat/.test(n))return'bellows';if(/quench|temper/.test(n))return'quench';if(/fletch/.test(n))return'aim';if(/engrav|rune/.test(n))return'runes';
   if(/join|lattice/.test(n))return'rivets';if(/soul|core|infus/.test(n))return'essence';if(/finish|polish/.test(n))return'polish';return'hammer'}
+// Each kind of step draws its crafting game at random from five that suit it.
+var MG_POOLS={hammer:['hammer','draw','balance','grind','rivets'],bellows:['bellows','draw','slag','balance','hammer'],quench:['quench','slag','balance','grind','bellows'],aim:['aim','draw','balance','grind','quench'],runes:['runes','grind','rivets','aim','essence'],rivets:['rivets','balance','hammer','runes','draw'],essence:['essence','runes','slag','quench','balance'],polish:['polish','grind','slag','essence','rivets']};
+var PY={h:0,last:null};
+function openPractice(){
+  var stepName={hammer:'Shaping, Folding and Forging',bellows:'Heating',quench:'Quench and Tempering',aim:'Fletching',runes:'Engraving and Runes',rivets:'Joining and Lattice',essence:'Soul, Core and Infuse',polish:'Finish and Polish'};
+  var h='<p class="hint">Try any of the '+MG_ORDER.length+' crafting games here. Nothing you play here counts toward a forging.'+(PY.last?' Last try: <b>'+esc(PY.last)+'</b>.':'')+'</p><div class="row" style="margin:0 0 10px"><span class="fl" style="margin:0">Difficulty</span><div class="seg" style="flex:1">'+['Normal','Hard','Very hard'].map(function(n,i){return'<button class="'+(PY.h===i?'on s':'')+'" onclick="PY.h='+i+';openPractice()">'+n+'</button>'}).join('')+'</div></div><div class="ws">'+MG_ORDER.map(function(k){var G=MINIGAMES[k];return'<div><b style="color:'+G.c+'">'+G.i+' '+esc(G.n)+'</b>'+esc(G.how)+'<br><button class="b sm" style="width:auto;margin-top:6px" onclick="practice(\''+k+'\')">Play</button></div>'}).join('')+'</div>';
+  h+='<h4 style="margin:16px 0 6px">What each step can draw</h4><table><tbody>'+Object.keys(MG_POOLS).map(function(k){return'<tr><td class="nm">'+esc(stepName[k]||k)+'</td><td>'+MG_POOLS[k].map(function(g){return MINIGAMES[g].i+' '+esc(MINIGAMES[g].n)}).join(' · ')+'</td></tr>'}).join('')+'</tbody></table>';
+  document.getElementById('pyB').innerHTML=h;document.getElementById('pyO').classList.add('vi');
+}
+function practice(g){closeO('pyO');openMG({g:g,h:PY.h,hot:false,ess:{g:'✦',c:'#e879f9',n:'Aether'},cb:function(b,det){PY.last=MINIGAMES[g].n+': '+(b?'+'+b:'no bonus')+(det&&det.length?' ('+det.join(', ')+')':'');openPractice()}})}
+function mgPool(st){return MG_POOLS[mgForStage(st.name)]||MG_POOLS.hammer}
+function mgFor(st){if(!S||window.FORGE_MG_FIXED)return mgForStage(st.name);S.mgPick=S.mgPick||{};if(!S.mgPick[st.id]){var p=mgPool(st);S.mgPick[st.id]=p[Math.floor(Math.random()*p.length)]}return S.mgPick[st.id]}
 var MG=null;
 function $mg(id){return document.getElementById(id)}
 // o: {g, h (0-2), hot, ess:{g,c,n}, cb(bonus, details, flawless, score)}
@@ -3209,6 +3237,79 @@ var MG_GAMES={
   F.onpointerup=F.onpointercancel=function(){down=false};
   if(M.h===2)(function rust(){mgLater(function(){var ok=[];cells.forEach(function(v,i){if(!v)ok.push(i)});if(ok.length){var i=ok[Math.floor(Math.random()*ok.length)];cells[i]=1;clean--;els[i].className='d1';var c=centerOf(els[i]);mgFloat('rust!',c[0],c[1],'#fdba74');F.classList.toggle('shine',clean>C*.5)}rust()},1500)})();
   mgTimer(A.querySelector('.mgt'),T,function(){mgEnd(clean,C,[Math.round(clean/C*100)+'% polished'])});
+ },
+ // Grindstone: track a wandering mark with the edge.
+ grind:function(M,A){
+  A.innerHTML='<div class="mgt"></div><div style="display:flex;justify-content:center;margin:8px 0"><div class="gws" style="width:110px;height:110px;border-radius:50%;background:repeating-conic-gradient(#57534e 0 10deg,#78716c 10deg 20deg);box-shadow:inset 0 0 22px #000,0 0 0 6px #292524"></div></div><div class="gtr" style="position:relative;height:46px;border-radius:10px;background:#18181b;border:1px solid #3f3f46;touch-action:none;cursor:ew-resize"><div class="gz" style="position:absolute;top:0;bottom:0;background:rgba(251,191,36,.22);border-left:2px solid #fbbf24;border-right:2px solid #fbbf24"></div><div class="gk" style="position:absolute;top:-5px;bottom:-5px;width:6px;margin-left:-3px;background:#e4e4e7;border-radius:3px;box-shadow:0 0 10px #fff"></div></div>';
+  var tr=A.querySelector('.gtr'),Z=A.querySelector('.gz'),K=A.querySelector('.gk'),wh=A.querySelector('.gws');
+  var w=[22,16,11][M.h],T=8000/(M.hot?1.15:1),need=T*.7,c=50,cv=0,x=50,hold=false,kb=false,inT=0,rot=0,sp=(.012+M.h*.006)*(M.hot?1.2:1),lastSp=0;
+  function setX(e){var r=tr.getBoundingClientRect();x=clamp((e.clientX-r.left)/r.width*100,0,100)}
+  tr.onpointerdown=function(e){e.preventDefault();try{tr.setPointerCapture(e.pointerId)}catch(_){}setX(e)};
+  tr.onpointermove=function(e){if(e.buttons||e.pointerType==='touch')setX(e)};
+  M.key=function(t){kb=true;hold=t==='keydown'};
+  mgLoop(function(dt,t){
+    cv+=(Math.random()-.5)*sp*.16*dt;cv=clamp(cv,-sp,sp);c+=cv*dt;
+    if(c<w/2+2){c=w/2+2;cv=Math.abs(cv)}if(c>98-w/2){c=98-w/2;cv=-Math.abs(cv)}
+    if(kb)x=clamp(x+(hold?.06:-.045)*dt,0,100);
+    Z.style.left=(c-w/2)+'%';Z.style.width=w+'%';K.style.left=x+'%';
+    var inn=Math.abs(x-c)<=w/2;if(inn)inT+=dt;
+    Z.style.background=inn?'rgba(251,191,36,.45)':'rgba(251,191,36,.18)';
+    rot+=dt*(inn?.7:.25);wh.style.transform='rotate('+rot+'deg)';
+    if(inn&&t-lastSp>220){lastSp=t;var p=centerOf(wh);sparks(.08,'#fbbf24',p[0],p[1]+40)}
+  });
+  mgTimer(A.querySelector('.mgt'),T,function(){mgEnd(Math.min(inT,need),need,[Math.round(inT/T*100)+'% on the edge'])});
+ },
+ // Draw and release: hold to build tension, let go in the band.
+ draw:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div style="display:flex;justify-content:center;margin:4px 0"><svg viewBox="0 0 120 140" width="110" height="128"><path d="M30 10 Q 92 70 30 130" stroke="#a16207" stroke-width="7" fill="none" stroke-linecap="round"/><path class="dstr" d="M30 10 L30 130" stroke="#e4e4e7" stroke-width="2" fill="none"/></svg></div><div class="dbar" style="position:relative;height:30px;border-radius:8px;background:#18181b;border:1px solid #3f3f46;overflow:hidden"><div class="dz" style="position:absolute;top:0;bottom:0;background:rgba(251,191,36,.3);border-left:2px solid #fbbf24;border-right:2px solid #fbbf24"></div><div class="df" style="position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#16a34a,#fbbf24,#ef4444);opacity:.85"></div></div><div class="rbeats"></div><button class="belb" style="width:130px;height:130px">Hold to draw</button>';
+  var Z=A.querySelector('.dz'),F=A.querySelector('.df'),S2=A.querySelector('.dstr'),B=A.querySelector('.rbeats'),btn=A.querySelector('.belb');
+  var N=4,w=[14,10,7][M.h],lo=0,v=0,on=false,wait=false,hits=[],sc=0,acc=(1+M.h*.2)*(M.hot?1.15:1);
+  function next(){lo=48+Math.random()*(40-w);Z.style.left=lo+'%';Z.style.width=w+'%';v=0;wait=false;draw()}
+  function draw(){F.style.width=v+'%';S2.setAttribute('d','M30 10 L'+(30+v*.55).toFixed(1)+' 70 L30 130')}
+  function release(snap){if(!on&&!snap)return;on=false;btn.classList.remove('on');if(wait)return;wait=true;
+    var mid=lo+w/2,q=snap?'miss':Math.abs(v-mid)<=w*.2?'perfect':(v>=lo&&v<=lo+w)?'good':'miss';
+    hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Z);mgHit(q,p[0],p[1]-14,'#a3e635');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgBeats(B,hits,N);
+    if(hits.length<N)mgLater(next,520);else mgEnd(sc,N*2,[hits.filter(function(x){return x==='perfect'}).length+' perfect of '+N])}
+  function press(){if(wait||M.done)return;on=true;btn.classList.add('on')}
+  btn.onpointerdown=function(e){e.preventDefault();press()};btn.onpointerup=btn.onpointerleave=btn.onpointercancel=function(){release(false)};
+  M.key=function(t){if(t==='keydown')press();else release(false)};
+  next();mgBeats(B,hits,N);
+  mgLoop(function(dt){if(!on||wait)return;v+=(.02+v*.0011)*dt*acc;if(v>=100){v=100;draw();release(true);return}draw()});
+ },
+ // Skim the slag: tap the dark bubbles before they sink; spare the flux.
+ slag:function(M,A){
+  A.innerHTML='<div class="mgt"></div><div class="mgcombo"></div><div class="slp" style="position:relative;height:210px;border-radius:14px;background:radial-gradient(circle at 50% 50%,#fde047,#f97316 45%,#9a3412 92%);overflow:hidden;touch-action:manipulation;cursor:crosshair"></div><div class="sls" style="text-align:center;font-size:.8rem;color:var(--muted);margin-top:6px">Skimmed 0</div>';
+  var P=A.querySelector('.slp'),L=A.querySelector('.sls'),T=8000/(M.hot?1.15:1),every=[650,520,420][M.h]/(M.hot?1.15:1),life=[1500,1200,950][M.h]/(M.hot?1.15:1),live=[],spawned=0,got=0,bad=0;
+  function pop(b,ok){if(b.gone)return;b.gone=true;live=live.filter(function(x){return x!==b});var p=centerOf(b.el);
+    if(b.slag&&ok){got++;mgHit(performance.now()-b.t0<life*.45?'perfect':'good',p[0],p[1]-10,'#fde68a');sfx('chime',.4)}
+    else if(!b.slag&&ok){bad++;mgHit('miss',p[0],p[1]-10);sfx('fail',.5)}
+    b.el.style.transform='scale(0)';setTimeout(function(){b.el.remove()},160);L.textContent='Skimmed '+got+(bad?' · flux lost '+bad:'')}
+  function spawn(){if(M.done)return;var slag=Math.random()<.75,el=document.createElement('div'),sz=slag?36:30;
+    el.style.cssText='position:absolute;left:'+(6+Math.random()*82)+'%;top:'+(8+Math.random()*74)+'%;width:'+sz+'px;height:'+sz+'px;border-radius:50%;transition:transform .15s;cursor:pointer;'+(slag?'background:radial-gradient(circle at 35% 35%,#52525b,#18181b);box-shadow:0 0 0 2px #0008':'background:radial-gradient(circle at 35% 35%,#fff,#fef08a);box-shadow:0 0 14px #fff');
+    var b={el:el,slag:slag,t0:performance.now()};if(slag)spawned++;live.push(b);P.appendChild(el);
+    el.onpointerdown=function(e){e.preventDefault();e.stopPropagation();pop(b,true)};
+    mgLater(function(){if(!b.gone){b.gone=true;live=live.filter(function(x){return x!==b});el.style.opacity='0';setTimeout(function(){el.remove()},200)}},life);
+    mgLater(spawn,every*(.7+Math.random()*.6))}
+  M.key=function(t){if(t==='keydown'&&live.length)pop(live[0],true)};
+  spawn();
+  mgTimer(A.querySelector('.mgt'),T,function(){mgEnd(Math.max(0,got-bad),Math.max(1,spawned),[got+' of '+spawned+' skimmed'+(bad?', '+bad+' flux lost':'')])});
+ },
+ // Balance beam: keep the rolling work in the gold middle.
+ balance:function(M,A){
+  A.innerHTML='<div class="mgt"></div><div style="position:relative;height:150px;display:flex;align-items:center;justify-content:center"><div class="blb" style="position:relative;width:86%;height:10px;border-radius:5px;background:#a8a29e"><div class="blz" style="position:absolute;top:-8px;height:26px;background:rgba(251,191,36,.25);border-left:2px solid #fbbf24;border-right:2px solid #fbbf24"></div><div class="blo" style="position:absolute;top:-24px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#94a3b8 60%,#334155)"></div></div><div style="position:absolute;bottom:22px;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:30px solid #57534e"></div></div><div style="display:flex;gap:10px"><button class="b blL" style="flex:1;min-height:56px">◀ Tilt left</button><button class="b blR" style="flex:1;min-height:56px">Tilt right ▶</button></div>';
+  var beam=A.querySelector('.blb'),Z=A.querySelector('.blz'),O=A.querySelector('.blo');
+  var w=[32,24,17][M.h],T=8000/(M.hot?1.15:1),need=T*.55,x=50,v=0,tilt=0,inT=0,g=(1+M.h*.25)*(M.hot?1.15:1);
+  Z.style.left=(50-w/2)+'%';Z.style.width=w+'%';
+  function push(d){tilt=clamp(tilt+d*5,-16,16);sfx('tick',.4)}
+  A.querySelector('.blL').onpointerdown=function(e){e.preventDefault();push(-1)};A.querySelector('.blR').onpointerdown=function(e){e.preventDefault();push(1)};
+  M.key=function(t){if(t==='keydown')push(x>50?-1:1)};
+  function gust(){v+=(Math.random()<.5?-1:1)*(.007+M.h*.004)*g;var p=centerOf(beam);mgFloat('GUST!',p[0],p[1]-40,'#93c5fd');mgLater(gust,900+Math.random()*1300)}
+  mgLater(gust,1000);
+  mgLoop(function(dt){tilt*=Math.pow(.9975,dt);v+=tilt*.00007*dt*g;v*=Math.pow(.9985,dt);x+=v*dt;
+    if(x<2){x=2;v=Math.abs(v)*.4}if(x>98){x=98;v=-Math.abs(v)*.4}
+    beam.style.transform='rotate('+tilt.toFixed(1)+'deg)';O.style.left=x+'%';
+    var inn=Math.abs(x-50)<=w/2;if(inn)inT+=dt;Z.style.background=inn?'rgba(251,191,36,.45)':'rgba(251,191,36,.18)'});
+  mgTimer(A.querySelector('.mgt'),T,function(){mgEnd(Math.min(inT,need),need,[Math.round(inT/T*100)+'% in the middle'])});
  }
 };
 var rolling=false;
@@ -3366,7 +3467,7 @@ function askRoll(kind){
   else if(kind==='event'){die=10;label=st.title||st.name}
   else if(kind==='mat'){die=2;label='Choose the material'}
   else label='The Awakening';
-  NET.req={id:rid(),dc:kind==='check'||kind==='rhythm'?dcOf(st.rows[S.picks[st.id]]):0,kind:kind,g:mgForStage(st.name),ess:(kind==='check'||kind==='rhythm')?essOf(st.rows[S.picks[st.id]]).e:'',label:str(label,48),die:die,h:h,hot:S.inst>9,adv:(kind==='awaken'&&S.adv)||(kind==='check'&&!!(S.help&&S.help.sid===st.id)),help:kind==='check'&&S.help&&S.help.sid===st.id?npc(S.help.id).n:'',to:str(to,32),stage:st.id,ts:Date.now()};
+  NET.req={id:rid(),dc:kind==='check'||kind==='rhythm'?dcOf(st.rows[S.picks[st.id]]):0,kind:kind,g:mgFor(st),ess:(kind==='check'||kind==='rhythm')?essOf(st.rows[S.picks[st.id]]).e:'',label:str(label,48),die:die,h:h,hot:S.inst>9,adv:(kind==='awaken'&&S.adv)||(kind==='check'&&!!(S.help&&S.help.sid===st.id)),help:kind==='check'&&S.help&&S.help.sid===st.id?npc(S.help.id).n:'',to:str(to,32),stage:st.id,ts:Date.now()};
   if(kind==='check'){var rw=st.rows[S.picks[st.id]];NET.req.hands=handsFor(st);NET.req.hplus=S.help&&S.help.sid===st.id?S.help.plus:0;NET.req.cat=S.cat;NET.req.chs=rw.ess.length>1?rw.ess.slice(0,3):[];NET.req.apx={careful:[apMod('careful'),apInst('careful')],reckless:[apMod('reckless'),apInst('reckless')]}}
   if(kind==='mat'){NET.req.dc=0;NET.req.mats=st.rows.map(function(r){return[str(r.name,28)]});NET.req.label=st.kind==='material'?'Choose the material':str('Choose a technique: '+st.name,48)}
   lg('Called '+(to||'the table')+' to roll: '+NET.req.label,'au');sfx('chime');render();

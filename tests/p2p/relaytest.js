@@ -5,7 +5,7 @@ const wss=new WebSocketServer({host:'127.0.0.1',port:9200,handleProtocols:()=> '
 const seen=[];aedes.on('publish',(p,c)=>{if(c&&p.topic.startsWith('dndforge'))seen.push({t:p.topic,len:p.payload.length,txt:p.payload.toString('utf8')})});
 const D=OUT;
 (async()=>{const b=await chromium.launch({args:['--disable-features=LocalNetworkAccessChecks','--no-proxy-server']});const errs=[];
-const mk=async()=>{const c=await b.newContext({viewport:{width:1280,height:850},reducedMotion:'reduce'});await c.addInitScript(()=>{window.FORGE_MQTT_BROKERS=['ws://127.0.0.1:9200'];try{localStorage.setItem('grandforge.mgknown',JSON.stringify({hammer:1,bellows:1,quench:1,aim:1,runes:1,rivets:1,essence:1,polish:1}))}catch(e){}window.FORGE_PEER_OPTS={host:'127.0.0.1',port:9299,path:'/',secure:false}});return c};
+const mk=async()=>{const c=await b.newContext({viewport:{width:1280,height:850},reducedMotion:'reduce'});await c.addInitScript(()=>{window.FORGE_MG_FIXED=true;window.FORGE_MQTT_BROKERS=['ws://127.0.0.1:9200'];try{localStorage.setItem('grandforge.mgknown',JSON.stringify({hammer:1,bellows:1,quench:1,aim:1,runes:1,rivets:1,essence:1,polish:1}))}catch(e){}window.FORGE_PEER_OPTS={host:'127.0.0.1',port:9299,path:'/',secure:false}});return c};
 const pg=async(u)=>{const p=await (await mk()).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(u);await p.evaluate(()=>{SND.on=false});return p};
 const dm=await pg('file://'+ROOT+'GrandForge.html');
 await dm.waitForFunction(()=>NET.conn===true,null,{timeout:20000});const code=await dm.evaluate(()=>NET.room.code);
