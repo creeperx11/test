@@ -481,6 +481,7 @@ td.nm{font-weight:800;white-space:nowrap}
 </nav>
 <main id="main">
   <div class="lp">
+    <div id="bkN" style="display:none;padding:10px 12px 0"></div>
     <div id="benchB"></div>
     <div class="track" id="track"></div>
     <div class="lps">
@@ -1327,7 +1328,10 @@ function omen(){return S&&S.omen!=null?OMENS[S.omen]:null}
 function apMod(ap){var o=omen();if(ap==='careful'&&o&&o.careFree)return 0;return APPROACH[ap].mod}
 function apInst(ap){var o=omen();if(ap==='reckless'&&o&&o.recklessFree)return Math.max(0,(S.patron==='vulkar'?1:APPROACH.reckless.inst)-1);if(ap==='reckless'&&S.patron==='vulkar')return 1;if(ap==='careful'&&S.patron==='ysolde')return -2;return APPROACH[ap].inst}
 function F(){return DATA[S.forge]}
-function stages(){return F().stages}
+function stages(){var a=F().stages;return S&&S.quick?a.filter(function(s){return s.kind!=='event'}):a}
+function quickCount(){return F().stages.filter(function(s){return s.kind==='event'}).length}
+function quickBonus(){return S&&S.quick?F().stages.filter(function(s){return s.kind==='event'}).length:0}
+function setQuick(v){if(!S||S.si>0)return;S.quick=!!v;lg(v?'⚡ Quick Forge: the events, the Chaos roll and crossroads are skipped':'Full forging: every step is played','au');render()}
 function cur(){return stages()[S.si]}
 function stageIdx(id){return stages().findIndex(function(s){return s.id===id})}
 function save(){SH.push(JSON.stringify(S))}
@@ -1852,7 +1856,7 @@ function useShard(kind,arg){
 /* Crossroads flow. */
 var XR=null;
 function maybeCrossroads(){
-  if((S.xrCount||0)>=2||S.done)return false;
+  if((S.xrCount||0)>=2||S.done||S.quick)return false;
   var st=cur();if(!st||st.kind!=='method'||!S.res[st.id])return false;
   if(Math.random()>.5)return false;
   var seen=S.xrSeen||[],pool=CROSSROADS.map(function(c,i){return i}).filter(function(i){return seen.indexOf(i)<0});if(!pool.length)return false;
@@ -2330,7 +2334,7 @@ function newSession(ok){if(!ok){askConfirm('Start a new session? The current rec
 function seedRand(seed){var h=2166136261;for(var i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}return function(){h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%100000)/100000}}
 function awakenPreview(){
   var an=analyzeEss(),bo=analyzeBonds(),fi=Math.max(0,S.inst+an.instAdd+bo.inst-(hasUp('hearth')?2:0)-(rk()>=4?2:0)),st=stateFor(fi);
-  var base=S.fp+an.bonus+bo.pts+S.cat+(st.n==='Serene'?2:0)+(S.patron==='none'?2:0)+(S.awBonus||0)+(S.wish||0)+(rk()>=5?3:0)+(rk()>=9?2:0)+(omen()&&omen().awBonus||0);
+  var base=S.fp+an.bonus+bo.pts+S.cat+(st.n==='Serene'?2:0)+(S.patron==='none'?2:0)+(S.awBonus||0)+(S.wish||0)+(rk()>=5?3:0)+(rk()>=9?2:0)+quickBonus()+(omen()&&omen().awBonus||0);
   return{an:an,bo:bo,instFinal:fi,state:st,base:base};
 }
 function awaken(nat){
@@ -2545,6 +2549,7 @@ function renderAct(){
     if(p!=null){var r=st.rows[p];h+='<div class="sel"><div class="nm">'+esc(r.name)+'</div><div class="sb">'+r.ess.map(chip).join('')+'</div><div class="sb" style="margin-top:5px">'+esc(r.passive)+'</div></div><div class="bh">'+bondHintHtml(st,p)+'</div>'}
     else h+='<div class="hint">Pick a material from the table, or let fate choose. Its essences set the direction of the whole forging.</div>';
     if(p==null)h+=askHtml('mat');
+    if(S.si===0)h+='<label class="tg" style="margin:8px 0;color:#fde68a"><input type="checkbox" '+(S.quick?'checked':'')+' onchange="setQuick(this.checked)"> ⚡ Quick Forge: skip the events, the Chaos roll and crossroads (about half the steps). +'+quickCount()+' at the Awakening makes up for them.</label>';
     h+='<div class="fl">Pledge to a patron</div><div class="pgrid">'+PATRON_ORDER.map(function(k){var x=PATRONS[k];return'<button class="'+(S.patron===k?'on':'')+'" style="'+(S.patron===k?'color:'+x.c+';border-color:'+x.c:'')+'" onclick="setPatron(\''+k+'\')" title="'+esc(x.p)+'"><b>'+x.g+'</b>'+esc(x.n.split(',')[0])+'</button>'}).join('')+'</div>';
     var PP=PATRONS[S.patron];
     h+='<div class="pdesc"><b style="color:'+PP.c+'">'+esc(PP.n)+'.</b> '+esc(PP.p)+(PP.b?'<br><b>Boon, '+esc(PP.b)+':</b> '+esc(PP.bd):'')+'</div>';
@@ -2829,11 +2834,12 @@ function saveArmory(){
   a.unshift(D.rec?JSON.parse(JSON.stringify(D.rec)):armRecord());
   try{localStorage.setItem(AK,JSON.stringify(a));toast('Saved to the Armory');render()}catch(e){toast('Could not save (storage blocked)',true)}
 }
+function safetyHtml(){var L=snaps();return'<details style="margin:0 0 10px"><summary class="fl" style="cursor:pointer">🛟 Safety snapshots and moving to another device</summary><p class="hint" style="margin:6px 0">The forge keeps up to three automatic snapshots in this browser (once a day, and before any restore). If something goes wrong, go back to one.</p>'+(L.length?L.map(function(o,i){return'<div class="row" style="margin:0 0 4px;align-items:center"><span style="flex:1;font-size:.82rem">'+new Date(o.t).toLocaleString()+' · '+esc(o.why)+'</span><button class="nb" onclick="restoreSnap('+i+')">Go back</button></div>'}).join(''):'<p class="hint">No snapshots yet.</p>')+'<p class="hint" style="margin:8px 0 0"><b>Moving to another computer or browser:</b> press Back up progress here, copy the file to the other device (email it to yourself, or use a USB stick), open the forge there and press Restore a backup. Renown, coin, Star Shards, the Armory, purses, trophies, statistics and the forging in progress all move with it.</p></details>'}
 function openArmory(){
-  var a=armory(),h='';
+  var a=armory(),h=safetyHtml()+kinHtml();
   if(!a.length)h='<div class="empty">Nothing saved yet. Forge an item and press "Save to Armory".</div>';
   a.forEach(function(x,i){h+='<div class="ae"><div class="at"><div style="display:flex;gap:10px;align-items:center">'+(x.c?sigil(x.c,46):'')+'<div><b>'+esc(x.name)+'</b><span class="lvl">Lv '+levelOf(x.xp||0)+'</span><div style="font-size:.74rem;color:var(--muted)">'+esc(x.forge)+' · '+esc(x.tier)+' · score '+x.total+' · '+new Date(x.date).toLocaleDateString()+'</div></div></div><div style="display:flex;gap:5px"><button class="nb" onclick="armView('+i+')">View</button><button class="nb" onclick="armCopy('+i+')">Copy</button><button class="nb" onclick="armReforge('+i+')" title="Use as the heirloom core of a new forging">⚜ Reforge</button><button class="nb" onclick="armSalvage('+i+')" title="Break it down for coin and Star Shards">♻ Salvage</button><button class="nb" onclick="armDel('+i+')">Delete</button></div></div><pre id="arm'+i+'" style="display:none">'+esc(armMd(x))+'</pre>'+armOwnerHtml(x,i)+armPowers(x,i)+armEchoes(x,i)+armGrowth(x,i)+'</div>'});
-  h='<div class="pl" style="margin-bottom:10px;align-items:center"><span style="color:var(--muted)">Your progress lives in this browser. Back it up now and then.</span><button class="nb" onclick="exportProgress()">⤓ Back up progress</button><label class="nb" style="cursor:pointer">⤒ Restore a backup<input type="file" accept=".json,application/json" style="display:none" onchange="importProgress(this.files[0])"></label></div><datalist id="ownL">'+players().map(function(p){return'<option value="'+esc(str(p.presence.name,32))+'">'}).join('')+'</datalist>'+h;
+  h='<div class="pl" style="margin-bottom:10px;align-items:center"><span style="color:var(--muted)">Your progress lives in this browser. Back it up now and then.'+(backupAge()>=0?' Last backup: '+(backupAge()===0?'today':backupAge()+' days ago')+'.':' No backup yet.')+'</span><button class="nb" onclick="exportProgress()">⤓ Back up progress</button><label class="nb" style="cursor:pointer">⤒ Restore a backup<input type="file" accept=".json,application/json" style="display:none" onchange="importProgress(this.files[0])"></label></div><datalist id="ownL">'+players().map(function(p){return'<option value="'+esc(str(p.presence.name,32))+'">'}).join('')+'</datalist>'+h;
   document.getElementById('armB').innerHTML=h;document.getElementById('armO').classList.add('vi');
   itemsPush();
 }
@@ -2856,9 +2862,15 @@ function armReforge(i){
 // The DM's Armory is the record; a wielded item is sent to its player as a
 // compact, already-scaled summary (under 4 KB, the room's message limit).
 function armMd(x){var md=x.md||'';if(x.pw&&x.pw.length){var st=x.st!=null?x.st:1;md+='\n\n### Current powers ('+SCALE[st].n+', level '+levelOf(x.xp||0)+')\n'+x.pw.map(function(p){return'- **'+p.t+'.** '+(p.bad?scaleBad(p.e,st):scaleFx(p.e,st))}).join('\n');var g=GROWTH[x.dom]||GROWTH.iron,l=levelOf(x.xp||0);for(var k=0;k<l-1;k++)md+='\n- **Level '+(k+2)+'.** '+g[k]}return md}
+// Kindred Resonance: items held by different players that share a dominant essence.
+function kindredMap(){var by={};armory().forEach(function(x){if(!x.owner||!x.dom||!ESS[x.dom])return;var k=x.owner.trim().toLowerCase();by[x.dom]=by[x.dom]||{};if(!by[x.dom][k])by[x.dom][k]={owner:x.owner,item:x.name.split(',')[0]}});var out={};Object.keys(by).forEach(function(e){var L=Object.keys(by[e]).map(function(k){return by[e][k]});if(L.length>=2)out[e]=L});return out}
+function kinText(e,n){var E=ESS[e].n;return'While bearers of Kindred '+E+' items are within 30 ft of each other, each adds +1 to saving throws.'+(n>=3?' Once per long rest, a bearer can give another bearer advantage on an attack, check or save.':'')+(n>=4?' When a bearer drops to 0 HP, another bearer within 30 ft can use their reaction to let them drop to 1 HP instead (once per long rest each).':'')}
+function kinHtml(){var K=kindredMap(),ks=Object.keys(K);if(!ks.length)return'<p class="hint" style="margin:0 0 10px">🔗 <b>Kindred Resonance:</b> when two or more players each hold an item with the same dominant essence, their items resonate. None yet.</p>';
+  return'<div style="margin:0 0 10px"><div class="fl">🔗 Kindred Resonance</div>'+ks.map(function(e){var L=K[e];return'<div class="hint" style="margin:2px 0">'+chip(e)+' <b>Kindred '+ESS[e].n+'</b> ('+L.length+' bearers): '+L.map(function(x){return esc(x.owner)+' ('+esc(x.item)+')'}).join(', ')+'. <i>'+esc(kinText(e,L.length))+'</i></div>'}).join('')+'</div>'}
 function itemPayload(x){
   var st=x.st!=null?x.st:1,l=levelOf(x.xp||0),g=GROWTH[x.dom]||GROWTH.iron;
-  var o={id:String(x.date),to:x.owner||'',name:x.name,tier:x.tier,forge:x.forge,work:SCALE[st].n,lv:l,xp:x.xp||0,next:LEVELS[l]!=null?LEVELS[l]:null,c:x.c||null,
+  var K=x.owner&&x.dom?kindredMap()[x.dom]:null,kin=K&&K.some(function(y){return y.owner.toLowerCase()===x.owner.trim().toLowerCase()})?[ESS[x.dom].n,K.length,K.filter(function(y){return y.owner.toLowerCase()!==x.owner.trim().toLowerCase()}).map(function(y){return y.owner+' ('+y.item+')'}).join(', '),kinText(x.dom,K.length)]:null;
+  var o={id:String(x.date),to:x.owner||'',name:x.name,kin:kin,tier:x.tier,forge:x.forge,work:SCALE[st].n,lv:l,xp:x.xp||0,next:LEVELS[l]!=null?LEVELS[l]:null,c:x.c||null,
     pw:(x.pw||[]).map(function(p){return[p.t,p.bad?scaleBad(p.e,st):scaleFx(p.e,st),p.bad?1:0]}),
     gr:g.slice(0,l-1),
     ech:(x.ech||[]).map(function(e){return[e.n,scaleFx(e.r,e.st!=null?e.st:st),e.t,e.done?1:0]}),
@@ -3061,11 +3073,24 @@ function armOwnerHtml(x,i){
   return'<div class="gr" style="align-items:center"><span class="fl" style="margin:0">Wielded by</span><input type="text" id="own'+i+'" list="ownL" maxlength="32" value="'+esc(x.owner||'')+'" placeholder="Character name" style="width:170px;font-size:.8rem;text-align:left;padding:5px 8px"><button class="nb" onclick="armGive('+i+',document.getElementById(\'own'+i+'\').value)">'+(x.owner?'Update':'Give to player')+'</button>'+(x.owner?'<button class="nb" onclick="armGive('+i+',\'\')">Take back</button><span class="hint" style="margin:0">'+(names.indexOf(x.owner)>=0?'On '+esc(x.owner)+'\'s screen now':esc(x.owner)+' sees it when they connect')+'</span>':'')+'</div>';
 }
 // ---- Backup and restore ---------------------------------------------------
-function backupData(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('grandforge.')===0)d[k]=localStorage.getItem(k)}return{app:'grand-forge',v:1,saved:new Date().toISOString(),data:d}}
+function backupData(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('grandforge.')===0&&k!=='grandforge.snaps')d[k]=localStorage.getItem(k)}return{app:'grand-forge',v:1,saved:new Date().toISOString(),data:d}}
+// Data safety: a reminder to download a backup, and automatic snapshots kept in this browser.
+function markBackup(){try{localStorage.setItem('grandforge.lastbackup',String(Date.now()));localStorage.setItem('grandforge.bkitems',String(armory().length))}catch(e){}renderBackupNag()}
+function hasProgress(){return armory().length>0||(REN.xp||0)>0||Object.keys(REN.wallet||{}).length>0}
+function snaps(){try{return JSON.parse(localStorage.getItem('grandforge.snaps')||'[]')||[]}catch(e){return[]}}
+function snapshot(why){try{if(!hasProgress())return;var d=backupData(),t=JSON.stringify(d);if(t.length>1500000)return;var L=snaps();L.unshift({t:Date.now(),why:why,d:d});L=L.slice(0,3);localStorage.setItem('grandforge.snaps',JSON.stringify(L))}catch(e){try{var L2=snaps().slice(0,1);localStorage.setItem('grandforge.snaps',JSON.stringify(L2))}catch(e2){}}}
+function restoreSnap(i,ok){var L=snaps(),o=L[i];if(!o)return;if(!ok){askConfirm('Go back to the snapshot from '+new Date(o.t).toLocaleString()+' ('+esc(o.why)+')? Everything since then in this browser is replaced, and the page reloads.',function(){restoreSnap(i,true)});return}
+  try{Object.keys(localStorage).filter(function(k){return k.indexOf('grandforge.')===0&&k!=='grandforge.snaps'}).forEach(function(k){localStorage.removeItem(k)});Object.keys(o.d.data).forEach(function(k){localStorage.setItem(k,o.d.data[k])})}catch(e){toast('Could not write to this browser\'s storage',true);return}location.reload()}
+function backupAge(){var t=+localStorage.getItem('grandforge.lastbackup')||0;return t?Math.floor((Date.now()-t)/86400000):-1}
+function renderBackupNag(){var el=document.getElementById('bkN');if(!el)return;var age=backupAge(),since=armory().length-(+localStorage.getItem('grandforge.bkitems')||0);
+  var need=hasProgress()&&!NET.bkLater&&(age<0||age>=7||since>=5);
+  el.style.display=need?'':'none';if(!need)return;
+  el.innerHTML='<div class="cd" style="border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.06);padding:10px 12px"><div style="font-size:.82rem;line-height:1.4">💾 <b>Your forge lives in this browser.</b> '+(age<0?'You have never downloaded a backup.':'Last backup '+age+' day'+(age===1?'':'s')+' ago'+(since>0?', '+since+' new item'+(since===1?'':'s')+' since':'')+'.')+'</div><div class="row" style="margin:6px 0 0"><button class="b gd sm" onclick="exportProgress()">Download a backup</button><button class="b sm" onclick="NET.bkLater=1;renderBackupNag()">Later</button></div></div>';}
 function exportProgress(){
   var t;try{t=JSON.stringify(backupData(),null,1)}catch(e){toast('Could not read this browser\'s storage',true);return}
   var name='grand-forge-backup-'+new Date().toISOString().slice(0,10)+'.json';
-  if(HOSTED){if(DLS)DLS.save({filename:name,data:t}).then(function(){toast('Backup saved')},function(e){if(e&&e.code!=='declined')copyBox('Backup (save this text as a .json file)',t)});else copyBox('Backup (save this text as a .json file)',t);return}
+  if(HOSTED){if(DLS)DLS.save({filename:name,data:t}).then(function(){markBackup();toast('Backup saved')},function(e){if(e&&e.code!=='declined')copyBox('Backup (save this text as a .json file)',t)});else copyBox('Backup (save this text as a .json file)',t);return}
+  markBackup();
   var u=URL.createObjectURL(new Blob([t],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1500);toast('Backup downloaded');
 }
 function importProgress(file){
@@ -3074,7 +3099,7 @@ function importProgress(file){
     if(!o||o.app!=='grand-forge'||!o.data||typeof o.data!=='object'){toast('That file is not a Grand Forge backup',true);return}
     var keys=Object.keys(o.data).filter(function(k){return k.indexOf('grandforge.')===0&&typeof o.data[k]==='string'});
     askConfirm('Restore the backup from '+(o.saved?new Date(o.saved).toLocaleString():'an unknown date')+'? It replaces the renown, coin, Workshop, Armory, trophies and trust in this browser ('+keys.length+' saved parts). The page reloads.',function(){
-      try{Object.keys(localStorage).filter(function(k){return k.indexOf('grandforge.')===0}).forEach(function(k){localStorage.removeItem(k)});keys.forEach(function(k){localStorage.setItem(k,o.data[k])})}catch(e){toast('Could not write to this browser\'s storage',true);return}
+      snapshot('before restoring a backup');try{Object.keys(localStorage).filter(function(k){return k.indexOf('grandforge.')===0&&k!=='grandforge.snaps'}).forEach(function(k){localStorage.removeItem(k)});keys.forEach(function(k){localStorage.setItem(k,o.data[k])})}catch(e){toast('Could not write to this browser\'s storage',true);return}
       location.reload();
     });
   };
@@ -3769,7 +3794,7 @@ function liveFx(){try{var an=analyzeEss(),o=[];an.res.forEach(function(r){o.push
 function tableState(){
   var an=analyzeEss(),st=cur(),ss=stateFor(S.inst),mp=S.picks.material;
   return{forge:F().title,stage:S.done?'Awakened':st.name,kind:S.done?'done':st.kind,step:S.si+1,steps:stages().length,fp:S.fp,inst:S.inst,state:ss.n,mom:S.mom,c:an.c,
-    mat:mp!=null?stages()[0].rows[mp].name:'',bench:[BENCH.cur+1,BENCH.list.length,S.owner||''],fx:liveFx(),ch:!S.done&&!(NET.req&&NET.req.kind==='mat')&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]==null?st.rows.slice(0,30).map(function(r){return str(r.name,28)}):[],pk:!S.done&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]!=null&&st.rows[S.picks[st.id]]?str(st.rows[S.picks[st.id]].name,28):'',omen:S.omen,patron:S.patron,tier:S.tier,
+    mat:mp!=null?stages()[0].rows[mp].name:'',bench:[BENCH.cur+1,BENCH.list.length,S.owner||''],fx:liveFx(),q:S.quick?1:0,cho:S.chorus?Object.keys(S.chorus.ans).map(function(n){return[str(n,20),S.chorus.ans[n]]}):S.chorusDone?[['=',S.chorusDone.b,S.chorusDone.h?1:0]]:null,ch:!S.done&&!(NET.req&&NET.req.kind==='mat')&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]==null?st.rows.slice(0,30).map(function(r){return str(r.name,28)}):[],pk:!S.done&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]!=null&&st.rows[S.picks[st.id]]?str(st.rows[S.picks[st.id]].name,28):'',omen:S.omen,patron:S.patron,tier:S.tier,
     item:S.done?{name:S.done.name,tier:S.done.tier.tier,frac:Math.round(S.done.tFrac*100)/100,shat:!!S.done.shattered,date:S.done.date}:null};
 }
 function netPush(force){
@@ -4259,6 +4284,7 @@ function renderInviteP2P(){
   var ps=players(),link=playerLink(),h='';
   h+='<div class="inv"><ol>';
   h+='<li><b>Your table code</b><div style="font-family:ui-monospace,monospace;font-size:2.4rem;letter-spacing:8px;color:#a5f3fc;margin:4px 0">'+esc(NET.room.code)+'</div>Players need <b>no account</b>. Anyone with the code can join, so share it only with your table. <button class="nb" onclick="newTable()">New code</button></li>';
+  if(link)h+='<li><b>Table display (TV):</b> open <input type="text" readonly value="'+esc(link.replace('Player.html','Player.html?tv'))+'" onclick="this.select()" style="width:100%;font-size:.8rem;text-align:left"> on a TV or second screen: it shows the anvil, the item taking shape, the Chorus and the Awakening, big, for everyone to watch.</li>';
   if(link)h+='<li><b>Send them the player link</b> (the code is built in), or let them scan the code:<div class="big"><input type="text" readonly value="'+esc(link)+'" onclick="this.select()"><button class="b pr" onclick="copyText(playerLink(),\'Player link\')">Copy link</button></div></li>';
   else h+='<li><b>Give them the player page.</b> You opened the forge from a file, so there is no web address to send. Send each player the <b>Player.html</b> file (from the same folder); they open it and type the code. Putting both files on a website (for example GitHub Pages) gives you a link instead.</li>';
   h+='<li><b>They type their character\'s name.</b> It appears here and in the Table card. Keep this forge open while you play: it is the table, and players drop off if you close it.</li>';
@@ -4295,6 +4321,7 @@ document.addEventListener('keydown',function(e){
 ['resO','cdxO','armO'].forEach(function(id){document.getElementById(id).addEventListener('click',function(e){if(e.target.id===id)closeO(id)})});
 if(location.hash==='#player'||location.hash==='#solo')toPlayer();
 fxSize();renderRenB();
+(function(){var last=snaps()[0];if(!last||Date.now()-last.t>86400000)snapshot('daily snapshot')})();setTimeout(renderBackupNag,800);
 S=null;if(loadForging()){render();setTimeout(function(){toast('Your forging was restored'+(BENCH.list.length>1?' ('+BENCH.list.length+' benches)':''))},500)}else{S=fresh('weapon');lg('The Weapon forge is lit.','au');render()}
 if(!RM)requestAnimationFrame(ambLoop);
 netInit();

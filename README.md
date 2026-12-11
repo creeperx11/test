@@ -446,3 +446,17 @@ The Practice Yard lists the games by forge.
 ### The Awakening Chorus
 
 At the Awakening step, the DM can **call the Awakening Chorus**: every connected player gets the call and plays a quick crafting game of the forge at the same moment, and their voices appear on the DM's panel as they sing. When everyone has sung (or the DM seals it), the chorus adds up to **+3 to the Awakening** (the table's average result × 1.5, rounded). If two or more players all play perfectly, **Harmony**: the item wakes with one more Echo. Once per forging.
+
+## Quick Forge, the table display, data safety and Kindred Resonance
+
+- **⚡ Quick Forge.** At the material step, tick Quick Forge to skip the d10 events, the Chaos roll and crossroads: about half the steps (6 instead of 11 for a weapon). The Awakening gets +1 for each event skipped, so items come out about as strong.
+- **Table display (TV).** The invite window has a second link, `Player.html?tv#CODE`. Open it on a TV or second screen: it shows only the anvil (large), the item taking shape, the Awakening Chorus as voices land, and the table's rolls. It never counts as a player.
+- **Data safety.**
+  - A reminder appears on the forge when you have never downloaded a backup, when the last one is a week old, or after five new items.
+  - The forge keeps up to three **automatic snapshots** in the browser (once a day and before any restore); the Armory's "Safety snapshots" section lets you go back to one.
+  - The same section explains how to **move to another device**: back up here, restore there.
+- **🔗 Kindred Resonance.** When two or more players each hold an item with the same dominant essence, their items resonate:
+  - 2 bearers: within 30 ft of each other, each adds +1 to saving throws.
+  - 3 bearers: also, once per long rest, a bearer can give another advantage on an attack, check or save.
+  - 4 or more: also, once per long rest each, a bearer can keep another from dropping to 0 HP (they drop to 1).
+  The Armory lists every Kindred group, and each player's item shows who it resonates with.

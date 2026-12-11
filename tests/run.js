@@ -1,7 +1,7 @@
 // Runs every test in turn and reports which passed. Build first: node ../tools/build.js
 // The no-login tests (p2p/) start a local PeerJS server and MQTT relay on 127.0.0.1.
 const {execFileSync}=require('child_process');const path=require('path');
-const tests=['err.js','test3.js','net.js','net3.js','ham.js','mg2.js','mgtest2.js','feat.js','npctest.js','camptest.js','uniq.js','chtest.js','mobile2.js','itemtest.js','shoptest.js','shop2test.js','shop3.js','dmtest.js','ranktest.js','startest.js','scaletest.js','bandtest.js','badtest.js','dcview2.js','invtest.js','benchtest.js','picktest.js','locktest.js','rentest.js','p2test.js','p3test.js','p4test.js','p5test.js','p7test.js','savetest.js','p9test.js','chorustest.js','p2p/p2ptest.js','p2p/relaytest.js','p2p/dualtest.js','p2p/itemp2p.js'];
+const tests=['err.js','test3.js','net.js','net3.js','ham.js','mg2.js','mgtest2.js','feat.js','npctest.js','camptest.js','uniq.js','chtest.js','mobile2.js','itemtest.js','shoptest.js','shop2test.js','shop3.js','dmtest.js','ranktest.js','startest.js','scaletest.js','bandtest.js','badtest.js','dcview2.js','invtest.js','benchtest.js','picktest.js','locktest.js','rentest.js','p2test.js','p3test.js','p4test.js','p5test.js','p7test.js','savetest.js','p9test.js','chorustest.js','p10test.js','p2p/p2ptest.js','p2p/relaytest.js','p2p/dualtest.js','p2p/itemp2p.js'];
 let failed=0;
 for(const t of tests){
   let out='';try{out=execFileSync(process.execPath,[path.join(__dirname,t)],{cwd:path.dirname(path.join(__dirname,t)),encoding:'utf8',timeout:600000,env:Object.assign({},process.env,{NO_PROXY:'127.0.0.1,localhost'})})}catch(e){out=(e.stdout||'')+(e.stderr||'')+'\nFAIL'}
