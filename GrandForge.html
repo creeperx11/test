@@ -5141,9 +5141,9 @@ function saveArmory(){
 }
 function safetyHtml(){var L=snaps();return'<details style="margin:0 0 10px"><summary class="fl" style="cursor:pointer">🛟 Safety snapshots and moving to another device</summary><p class="hint" style="margin:6px 0">The forge keeps up to three automatic snapshots in this browser (once a day, and before any restore). If something goes wrong, go back to one.</p>'+(L.length?L.map(function(o,i){return'<div class="row" style="margin:0 0 4px;align-items:center"><span style="flex:1;font-size:.82rem">'+new Date(o.t).toLocaleString()+' · '+esc(o.why)+'</span><button class="nb" onclick="restoreSnap('+i+')">Go back</button></div>'}).join(''):'<p class="hint">No snapshots yet.</p>')+'<p class="hint" style="margin:8px 0 0"><b>Moving to another computer or browser:</b> press Back up progress here, copy the file to the other device (email it to yourself, or use a USB stick), open the forge there and press Restore a backup. Renown, coin, Star Shards, the Armory, purses, trophies, statistics and the forging in progress all move with it.</p></details>'}
 function openArmory(){
-  var a=armory(),h=safetyHtml()+kinHtml();
+  pbInit();var a=armory(),h=safetyHtml()+pbHtml()+kinHtml();
   if(!a.length)h='<div class="empty">Nothing saved yet. Forge an item and press "Save to Armory".</div>';
-  a.forEach(function(x,i){h+='<div class="ae"><div class="at"><div style="display:flex;gap:10px;align-items:center">'+(x.c?sigil(x.c,46):'')+'<div><b>'+esc(x.name)+'</b><span class="lvl">Lv '+levelOf(x.xp||0)+'</span><div style="font-size:.74rem;color:var(--muted)">'+esc(x.forge)+' · '+esc(x.tier)+' · score '+x.total+' · '+new Date(x.date).toLocaleDateString()+'</div></div></div><div style="display:flex;gap:5px"><button class="nb" onclick="armView('+i+')">View</button><button class="nb" onclick="armCopy('+i+')">Copy</button><button class="nb" onclick="armReforge('+i+')" title="Use as the heirloom core of a new forging">⚜ Reforge</button><button class="nb" onclick="armSalvage('+i+')" title="Break it down for coin and Star Shards">♻ Salvage</button><button class="nb" onclick="armDel('+i+')">Delete</button></div></div><pre id="arm'+i+'" style="display:none">'+esc(armMd(x))+'</pre>'+armOwnerHtml(x,i)+armPowers(x,i)+armEchoes(x,i)+armGrowth(x,i)+'</div>'});
+  a.forEach(function(x,i){h+='<div class="ae"><div class="at"><div style="display:flex;gap:10px;align-items:center">'+(x.c?sigil(x.c,46):'')+'<div><b>'+esc(x.name)+'</b><span class="lvl">Lv '+levelOf(x.xp||0)+'</span><div style="font-size:.74rem;color:var(--muted)">'+esc(x.forge)+' · '+esc(x.tier)+' · score '+x.total+' · '+new Date(x.date).toLocaleDateString()+'</div></div></div><div style="display:flex;gap:5px"><button class="nb" onclick="armView('+i+')">View</button><button class="nb" onclick="armCopy('+i+')">Copy</button><button class="nb" onclick="armReforge('+i+')" title="Use as the heirloom core of a new forging">⚜ Reforge</button><button class="nb" onclick="lsExport('+i+')" title="Download this item as LootStash JSON">📦 LootStash</button>'+(PB.mcp?(x.pb?(x.pb.link&&/^https:\/\//.test(x.pb.link)?'<a class="nb" href="'+esc(x.pb.link)+'" target="_blank" rel="noopener" style="text-decoration:none">📘 In DndPlaybook ↗</a>':'<span class="nb" style="opacity:.7">📘 Sent</span>'):'<button class="nb" '+(PB.busy[x.date]?'disabled':'')+' onclick="pbSend('+i+')">'+(PB.busy[x.date]?'Sending…':'📘 To DndPlaybook')+'</button>'):'')+'<button class="nb" onclick="armSalvage('+i+')" title="Break it down for coin and Star Shards">♻ Salvage</button><button class="nb" onclick="armDel('+i+')">Delete</button></div></div><pre id="arm'+i+'" style="display:none">'+esc(armMd(x))+'</pre>'+armOwnerHtml(x,i)+armPowers(x,i)+armEchoes(x,i)+armGrowth(x,i)+'</div>'});
   h='<div class="pl" style="margin-bottom:10px;align-items:center"><span style="color:var(--muted)">Your progress lives in this browser. Back it up now and then.'+(backupAge()>=0?' Last backup: '+(backupAge()===0?'today':backupAge()+' days ago')+'.':' No backup yet.')+'</span><button class="nb" onclick="exportProgress()">⤓ Back up progress</button><label class="nb" style="cursor:pointer">⤒ Restore a backup<input type="file" accept=".json,application/json" style="display:none" onchange="importProgress(this.files[0])"></label></div><datalist id="ownL">'+players().map(function(p){return'<option value="'+esc(str(p.presence.name,32))+'">'}).join('')+'</datalist>'+h;
   document.getElementById('armB').innerHTML=h;document.getElementById('armO').classList.add('vi');
   itemsPush();
@@ -5172,10 +5172,67 @@ function kindredMap(){var by={};armory().forEach(function(x){if(!x.owner||!x.dom
 function kinText(e,n){var E=ESS[e].n;return'While bearers of Kindred '+E+' items are within 30 ft of each other, each adds +1 to saving throws.'+(n>=3?' Once per long rest, a bearer can give another bearer advantage on an attack, check or save.':'')+(n>=4?' When a bearer drops to 0 HP, another bearer within 30 ft can use their reaction to let them drop to 1 HP instead (once per long rest each).':'')}
 function kinHtml(){var K=kindredMap(),ks=Object.keys(K);if(!ks.length)return'<p class="hint" style="margin:0 0 10px">🔗 <b>Kindred Resonance:</b> when two or more players each hold an item with the same dominant essence, their items resonate. None yet.</p>';
   return'<div style="margin:0 0 10px"><div class="fl">🔗 Kindred Resonance</div>'+ks.map(function(e){var L=K[e];return'<div class="hint" style="margin:2px 0">'+chip(e)+' <b>Kindred '+ESS[e].n+'</b> ('+L.length+' bearers): '+L.map(function(x){return esc(x.owner)+' ('+esc(x.item)+')'}).join(', ')+'. <i>'+esc(kinText(e,L.length))+'</i></div>'}).join('')+'</div>'}
+
+// ---- LootStash export: one JSON item per forged item (D&D 5.5e inventory format) ----
+var LS_VALUE={'common':{gp:100},'uncommon':{gp:400},'rare':{gp:4000},'very-rare':{gp:40000},'legendary':{gp:200000}};
+function lsType(forge){var f=String(forge||'').toLowerCase();return/armor/.test(f)?'Armor':/arcane/.test(f)?'Wondrous Item':'Weapon'}
+function lsItem(o,nick){
+  var L=[],rar=o.rar||'unknown';
+  L.push('*'+o.tier+' '+(o.forge||'')+' item, '+(o.work||'')+'. Forged at the Grand Forge.*');
+  if((o.pw||[]).length){L.push('','**What it does**');o.pw.forEach(function(p){L.push('- **'+p[0]+'.** '+p[1]+(p[2]?' *(drawback)*':''))})}
+  if((o.gr||[]).length){L.push('','**Grown powers**');o.gr.forEach(function(g,k){L.push('- **Level '+(k+2)+'.** '+g)})}
+  if((o.ech||[]).length){L.push('','**Echoes** (dormant powers that wake through deeds)');o.ech.forEach(function(e){L.push('- **'+e[0]+(e[3]?' (awakened)':' (dormant)')+'.** '+e[1]+' *Trial: '+e[2]+'*')})}
+  if(o.curse)L.push('','**Curse: '+o.curse[0]+(o.curse[3]?' (lifted)':'')+'.** '+o.curse[1]+' *To lift it: '+o.curse[2]+'*');
+  if(o.kin)L.push('','**Kindred '+o.kin[0]+'.** '+o.kin[3]);
+  var it={name:String(nick||o.name||'Forged item').slice(0,80),type:lsType(o.forge),rarity:rar,magic:true,edition:'5.5e',description:L.join('\n')};
+  if(LS_VALUE[rar])it.value=LS_VALUE[rar];
+  if(o.att)it.stats={attunement:true};
+  return it;
+}
+function rarityOf(x){var k=Object.keys(DATA).find(function(f){return DATA[f].title===x.forge})||'weapon',aw=DATA[k].awaken,i=aw.findIndex(function(t){return t.tier===x.tier});if(i<0)return{r:'unknown',att:false};var f=i/(aw.length-1),tn=String(x.tier).toLowerCase(),named=/artifact/.test(tn)?'artifact':/legendary/.test(tn)?'legendary':/very rare/.test(tn)?'very-rare':/uncommon/.test(tn)?'uncommon':/\brare/.test(tn)?'rare':/common/.test(tn)?'common':'';if(named&&k==='arcane')return{r:named,att:i>2};return{r:f<.2?'common':f<.4?'uncommon':f<.6?'rare':f<.8?'very-rare':f<.95?'legendary':'artifact',att:i>2}}
+function lsOf(x){var o=itemPayload(x),R=rarityOf(x);o.rar=R.r;o.att=R.att;return lsItem(o)}
+function lsDownload(list,name){var t=JSON.stringify(list,null,2);
+  if(HOSTED){if(DLS)DLS.save({filename:name,data:t}).then(function(){toast('Saved '+name)},function(e){if(e&&e.code!=='declined')copyBox('LootStash JSON',t)});else copyBox('LootStash JSON',t);return}
+  var u=URL.createObjectURL(new Blob([t],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1500);toast('Saved '+name)}
+function lsExport(i){var a=armory(),L=i==null?a:[a[i]];if(!L.length||!L[0]){toast('The Armory is empty',true);return}lsDownload(L.map(lsOf),i==null?'grand-forge-lootstash.json':(a[i].name.split(',')[0].replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'item')+'-lootstash.json')}
+function lsCopy(i){var a=armory(),L=i==null?a:[a[i]];copyBox('LootStash JSON',JSON.stringify(L.map(lsOf),null,2))}
+// ---- DndPlaybook: send Armory items to the user's DndPlaybook library (Claude-hosted page only) ----
+var PB={mcp:null,tried:false,camps:null,camp:'',busy:{}};
+function pbInit(){if(PB.tried||!window.claude||typeof claude.use!=='function')return;PB.tried=true;claude.use('mcp').then(function(m){PB.mcp=m||PB.mcp||null;if(m&&document.getElementById('armO').classList.contains('vi'))openArmory()},function(){})}
+function pbCall(tool,input){var m=PB.mcp;if(!m)return Promise.reject(new Error('DndPlaybook is not available here'));
+  var p=typeof m.server==='function'?Promise.resolve(m.server('DndPlaybook')).then(function(s){return s[tool](input)}):m.callTool('DndPlaybook',tool,input).then(function(r){return r&&r.payload!==undefined?r.payload:r});return p}
+function pbText(v){try{return typeof v==='string'?v:JSON.stringify(v)}catch(e){return String(v)}}
+function pbCampaigns(){pbCall('list_campaigns',{query:''}).then(function(r){var t=pbText(r),re=/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi,m,out=[];
+  if(r&&typeof r==='object'){var arr=Array.isArray(r)?r:(r.campaigns||r.items||[]);arr.forEach(function(c){if(c&&(c.uuid||c.id))out.push({id:c.uuid||c.id,n:c.name||c.title||'Campaign'})})}
+  if(!out.length)while((m=re.exec(t))){var before=t.slice(Math.max(0,m.index-80),m.index).split(/[\n"]/).filter(function(x){return x.trim()}).pop()||'Campaign';out.push({id:m[1],n:before.replace(/[*:\-\(\[]+\s*$/,'').trim().slice(0,40)})}
+  PB.camps=out;openArmory()},function(e){toast('DndPlaybook: '+((e&&e.message)||'could not list campaigns'),true)})}
+function pbFrac(x){var k=Object.keys(DATA).find(function(f){return DATA[f].title===x.forge})||'weapon',aw=DATA[k].awaken,i=aw.findIndex(function(t){return t.tier===x.tier});return i<0?.3:i/(aw.length-1)}
+function pbSend(i){
+  var a=armory(),x=a[i];if(!x||PB.busy[x.date])return;var R=rarityOf(x),ls=lsOf(x);PB.busy[x.date]=1;openArmory();
+  var rar={'very-rare':'Very Rare'}[R.r]||(R.r.charAt(0).toUpperCase()+R.r.slice(1));
+  var page='# '+x.name+'\n\n'+ls.description+(x.owner?'\n\n*Wielded by '+x.owner+'.*':'');
+  pbCall('create_item',{name:x.name.slice(0,120),type:ls.type==='Wondrous Item'?'Wondrous item':ls.type,rarity:rar,draft:false,content:page}).then(function(r){
+    var t=pbText(r),id=(t.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)||[])[0]||'',link=(t.match(/https:\/\/[^\s"')\]]+/)||[])[0]||'';
+    var a2=armory(),y=a2.find(function(z){return z.date===x.date});if(y){y.pb={id:id,link:link,t:Date.now()};try{localStorage.setItem(AK,JSON.stringify(a2))}catch(e){}}
+    delete PB.busy[x.date];toast('Sent to DndPlaybook: '+x.name.split(',')[0]);sfx('chime');
+    if(PB.camp&&id)pbCall('add_to_campaign',{campaign:PB.camp,add:[id]}).then(function(){toast('Added to the campaign')},function(){toast('Created, but could not add it to the campaign',true)});
+    openArmory();
+  },function(e){delete PB.busy[x.date];toast('DndPlaybook: '+((e&&e.message)||'could not create the item'),true);openArmory()});
+}
+function pbSendAll(){var a=armory();a.forEach(function(x,i){if(!x.pb)setTimeout(function(){pbSend(i)},i*900)})}
+function pbHtml(){
+  var h='<details style="margin:0 0 10px"'+(PB.mcp?' open':'')+'><summary class="fl" style="cursor:pointer">📘 DndPlaybook and 📦 LootStash</summary><div style="margin-top:6px">';
+  h+='<div class="row" style="margin:0 0 6px;flex-wrap:wrap"><button class="nb" onclick="lsExport()">📦 Download all as LootStash JSON</button><button class="nb" onclick="lsCopy()">Copy all as LootStash JSON</button></div><p class="hint" style="margin:0 0 8px">LootStash JSON (D&D 5.5e): each item\'s name, type, rarity, value, attunement and every power, growth, Echo and curse in its description. Import the file in LootStash.</p>';
+  if(!PB.mcp)h+='<p class="hint" style="margin:0">📘 <b>DndPlaybook:</b> open the forge from its Claude page (with your DndPlaybook connector) to send items straight to your DndPlaybook library.</p>';
+  else{var sent=armory().filter(function(x){return x.pb}).length;
+    h+='<div class="row" style="margin:0;flex-wrap:wrap;align-items:center"><span class="fl" style="margin:0">📘 DndPlaybook</span>'+(PB.camps==null?'<button class="nb" onclick="pbCampaigns()">Load campaigns</button>':PB.camps.length?'<select onchange="PB.camp=this.value" style="width:auto"><option value="">Library only</option>'+PB.camps.map(function(c){return'<option value="'+esc(c.id)+'"'+(PB.camp===c.id?' selected':'')+'>'+esc(c.n)+'</option>'}).join('')+'</select>':'<span class="hint" style="margin:0">No campaigns yet: items go to your library.</span>')+'<button class="nb" onclick="pbSendAll()">Send every unsent item</button><span class="hint" style="margin:0">'+sent+' of '+armory().length+' sent</span></div>';}
+  return h+'</div></details>';
+}
 function itemPayload(x){
   var st=x.st!=null?x.st:1,l=levelOf(x.xp||0),g=GROWTH[x.dom]||GROWTH.iron;
   var K=x.owner&&x.dom?kindredMap()[x.dom]:null,kin=K&&K.some(function(y){return y.owner.toLowerCase()===x.owner.trim().toLowerCase()})?[ESS[x.dom].n,K.length,K.filter(function(y){return y.owner.toLowerCase()!==x.owner.trim().toLowerCase()}).map(function(y){return y.owner+' ('+y.item+')'}).join(', '),kinText(x.dom,K.length)]:null;
-  var o={id:String(x.date),to:x.owner||'',name:x.name,kin:kin,tier:x.tier,forge:x.forge,work:SCALE[st].n,lv:l,xp:x.xp||0,next:LEVELS[l]!=null?LEVELS[l]:null,c:x.c||null,
+  var RR=rarityOf(x);
+  var o={id:String(x.date),to:x.owner||'',name:x.name,kin:kin,rar:RR.r,att:RR.att,tier:x.tier,forge:x.forge,work:SCALE[st].n,lv:l,xp:x.xp||0,next:LEVELS[l]!=null?LEVELS[l]:null,c:x.c||null,
     pw:(x.pw||[]).map(function(p){return[p.t,p.bad?scaleBad(p.e,st):scaleFx(p.e,st),p.bad?1:0]}),
     gr:g.slice(0,l-1),
     ech:(x.ech||[]).map(function(e){return[e.n,scaleFx(e.r,e.st!=null?e.st:st),e.t,e.done?1:0]}),

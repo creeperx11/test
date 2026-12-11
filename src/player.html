@@ -1500,6 +1500,7 @@ function parseItem(o,id){
   var it={id:id,name:str(o.name,90),tier:str(o.tier,30),forge:str(o.forge,20),work:str(o.work,30),lv:num(o.lv,1,5),xp:num(o.xp,0,9999),next:o.next==null?null:num(o.next,0,9999),c:null,
     pw:rows(o.pw,40).map(function(r){return[str(r&&r[0],60),str(r&&r[1],160),r&&r[2]?1:0]}),gr:rows(o.gr,4).map(function(t){return str(t,160)}),
     ech:rows(o.ech,3).map(function(r){return[str(r&&r[0],40),str(r&&r[1],160),str(r&&r[2],160),r&&r[3]?1:0]}),
+    rar:['common','uncommon','rare','very-rare','legendary','artifact','unknown'].indexOf(o.rar)>=0?o.rar:'unknown',att:!!o.att,
     kin:Array.isArray(o.kin)?[str(o.kin[0],20),num(o.kin[1],0,20),str(o.kin[2],300),str(o.kin[3],300)]:null,
     curse:Array.isArray(o.curse)?[str(o.curse[0],40),str(o.curse[1],160),str(o.curse[2],160),o.curse[3]?1:0]:null,v:num(o.v,0,9e15)};
   if(o.c&&typeof o.c==='object'){it.c={};ESS_ORDER.forEach(function(e){it.c[e]=num(o.c[e],0,30)})}
@@ -1516,6 +1517,26 @@ function plClaim(id){var it=OFFERS[id];if(!it||!dmPeer())return;if(!PL.name){toa
 function itemText(it){var L=[it.name,it.tier+' · '+it.forge+' · '+it.work+' · level '+it.lv,''];if(it.pw.length){L.push('What it does:');it.pw.forEach(function(p){L.push('- '+p[0]+'. '+p[1]+(p[2]?' (drawback)':''))})}if(it.gr.length){L.push('','Grown powers:');it.gr.forEach(function(g,k){L.push('- Level '+(k+2)+'. '+g)})}if(it.ech.length){L.push('','Echoes:');it.ech.forEach(function(e){L.push('- '+e[0]+(e[3]?' (awakened)':' (dormant)')+'. '+e[1]+' Trial: '+e[2])})}if(it.curse)L.push('','Curse: '+it.curse[0]+(it.curse[3]?' (lifted)':'')+'. '+it.curse[1]+' To lift it: '+it.curse[2]);L.push('','Forged at the Grand Forge.');return L.join('\n')}
 function plNick(id,v){if(!MYI[id])return;MYI[id].nick=str(v,40).trim();saveMyI();plRender()}
 function plNote(id,v){if(!MYI[id])return;MYI[id].note=String(v||'').slice(0,400);saveMyI()}
+
+// ---- LootStash export: one JSON item per forged item (D&D 5.5e inventory format) ----
+var LS_VALUE={'common':{gp:100},'uncommon':{gp:400},'rare':{gp:4000},'very-rare':{gp:40000},'legendary':{gp:200000}};
+function lsType(forge){var f=String(forge||'').toLowerCase();return/armor/.test(f)?'Armor':/arcane/.test(f)?'Wondrous Item':'Weapon'}
+function lsItem(o,nick){
+  var L=[],rar=o.rar||'unknown';
+  L.push('*'+o.tier+' '+(o.forge||'')+' item, '+(o.work||'')+'. Forged at the Grand Forge.*');
+  if((o.pw||[]).length){L.push('','**What it does**');o.pw.forEach(function(p){L.push('- **'+p[0]+'.** '+p[1]+(p[2]?' *(drawback)*':''))})}
+  if((o.gr||[]).length){L.push('','**Grown powers**');o.gr.forEach(function(g,k){L.push('- **Level '+(k+2)+'.** '+g)})}
+  if((o.ech||[]).length){L.push('','**Echoes** (dormant powers that wake through deeds)');o.ech.forEach(function(e){L.push('- **'+e[0]+(e[3]?' (awakened)':' (dormant)')+'.** '+e[1]+' *Trial: '+e[2]+'*')})}
+  if(o.curse)L.push('','**Curse: '+o.curse[0]+(o.curse[3]?' (lifted)':'')+'.** '+o.curse[1]+' *To lift it: '+o.curse[2]+'*');
+  if(o.kin)L.push('','**Kindred '+o.kin[0]+'.** '+o.kin[3]);
+  var it={name:String(nick||o.name||'Forged item').slice(0,80),type:lsType(o.forge),rarity:rar,magic:true,edition:'5.5e',description:L.join('\n')};
+  if(LS_VALUE[rar])it.value=LS_VALUE[rar];
+  if(o.att)it.stats={attunement:true};
+  return it;
+}
+function plLS(id){var L=(id?[id]:Object.keys(MYI)).map(function(k){var it=MYI[k];return it&&lsItem(it,it.nick)}).filter(Boolean);if(!L.length){toast('No items yet',true);return}var txt=JSON.stringify(L,null,2),fn=(id?(MYI[id].nick||MYI[id].name).split(',')[0].replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-'):'my-items')+'-lootstash.json';
+  var plain=function(){try{var u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast('Saved '+fn)}catch(e){toast('Could not save here',true)}};
+  if(window.claude&&typeof claude.use==='function'){claude.use('downloads').then(function(d){if(!d)throw 0;return d.save({filename:fn,data:txt})}).then(function(){toast('Saved '+fn)},function(e){if(!(e&&e.code==='declined'))plain()})}else plain()}
 function plSaveCopy(id){var it=MYI[id];if(!it)return;var txt=itemText(it),fn=it.name.split(',')[0].replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.txt';
   var plain=function(){try{var u=URL.createObjectURL(new Blob([txt],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast('Saved '+fn)}catch(e){toast('Could not save here',true)}};
   if(window.claude&&typeof claude.use==='function'){claude.use('downloads').then(function(d){return d.save({filename:fn,data:new TextEncoder().encode(txt)})}).then(function(){toast('Saved '+fn)},function(e){if(!(e&&e.code==='declined'))plain()})}else plain()}
@@ -1540,11 +1561,12 @@ function itemsHtml(){
   var ids=Object.keys(MYI),h='<h3>Your items'+(ids.length?' <span style="font-size:.85rem;color:var(--muted)">('+ids.length+')</span>':'')+'</h3>'+offersHtml();
   if(!ids.length&&Object.keys(OFFERS).length)return h;
   if(!ids.length)return h+'<div class="hint">Nothing yet. When an item is finished at the forge, you can keep it here (or the DM gives it to '+esc(PL.name||'your character')+'). It shows everything it does, and you can save a copy or ask to reforge or temper it.</div>';
+  h+='<div class="callrow" style="margin:0 0 8px"><button class="b sm" onclick="plLS()">📦 All my items as LootStash JSON</button></div>';
   return h+ids.map(function(id){var it=MYI[id];
     var h='<details class="myi"'+(ids.length===1?' open':'')+'><summary><span style="display:flex;gap:10px;align-items:center">'+(it.c?sigil(it.c,40):'')+'<span><b>'+esc(it.nick||it.name)+'</b>'+(it.nick?'<br><small style="color:var(--muted)">'+esc(it.name)+'</small>':'')+'<br><small>'+esc(it.tier)+' · '+esc(it.forge)+' · '+esc(it.work)+' · level '+it.lv+'</small></span></span></summary>';
     h+=itemBody(it);
     h+='<div class="fl">Your name for it, and notes</div><input type="text" maxlength="40" placeholder="Give it a name" value="'+esc(it.nick||'')+'" onchange="plNick(\''+id+'\',this.value)" style="text-align:left"><textarea rows="2" maxlength="400" placeholder="Notes: where you found it, what it did..." onchange="plNote(\''+id+'\',this.value)" style="width:100%;margin-top:6px;background:#0b0b0d;color:inherit;border:1px solid var(--bdr);border-radius:8px;padding:8px;font:inherit;font-size:.85rem">'+esc(it.note||'')+'</textarea>';
-    h+='<div class="callrow" style="margin:8px 0"><button class="b sm" onclick="plSaveCopy(\''+id+'\')">⤓ Save a copy</button><button class="b sm" onclick="plCopyItem(\''+id+'\')">Copy text</button></div>';
+    h+='<div class="callrow" style="margin:8px 0"><button class="b sm" onclick="plSaveCopy(\''+id+'\')">⤓ Save a copy</button><button class="b sm" onclick="plLS(\''+id+'\')">📦 LootStash JSON</button><button class="b sm" onclick="plCopyItem(\''+id+'\')">Copy text</button></div>';
     h+=askRow(id,it);
     return h+'</details>'}).join('');
 }
