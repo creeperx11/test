@@ -455,6 +455,7 @@ function mergeExpansion(f) {
     const ess = m[2].split(',').map(x => x.trim());
     const row = { roll: mat.rows.length + 1, name: m[0], passive: m[1], syn: '', risk: '', lore: '', ess, kw: keywordsFor(m[0], ess) };
     if (f.key === 'arcane') row.lore = 'Aspects: ' + m[3] + ' / ' + m[4]; else { row.syn = m[3]; row.risk = m[4]; }
+    row._exp = 1;
     mat.rows.push(row);
   });
   Object.keys(X.methods).forEach(stName => {
@@ -462,11 +463,89 @@ function mergeExpansion(f) {
     if (!st) throw new Error(f.key + ': no step ' + stName);
     X.methods[stName].forEach(r => {
       const ess = r[9].split(',').map(x => x.trim());
-      st.rows.push({ name: r[0], check: r[1], dcs: [r[2], r[2] + 3, r[2] + 6], out: { nat1: r[3], fail: r[4], basic: r[5], great: r[6], legendary: r[7], nat20: r[8] }, syn: r[10], risk: r[11], ess, kw: keywordsFor(r[0], ess) });
+      st.rows.push({ _exp: 1, name: r[0], check: r[1], dcs: [r[2], r[2] + 3, r[2] + 6], out: { nat1: r[3], fail: r[4], basic: r[5], great: r[6], legendary: r[7], nat20: r[8] }, syn: r[10], risk: r[11], ess, kw: keywordsFor(r[0], ess) });
     });
   });
 }
 Object.values(forges).forEach(mergeExpansion);
+
+/* ------------------------------------------------------------------ */
+/* 3d. Rebalance: spread all thirty essences over materials and steps  */
+/* ------------------------------------------------------------------ */
+// Keyword patterns for the twenty newer essences (the first ten use ESS[e].re).
+const RE_NEW = {
+  mind: /mind|psychic|psion|thought|telepath|memory|brain|intellect|insight|charm|enchant/i,
+  beast: /beast|wolf|bear|owl|eagle|lion|hawk|feral|claw|fang|hide|pelt|horn|tusk|hunt|pack|drake|griffon|basilisk|mammoth|animal|totem/i,
+  order: /\blaw|order|judge|oath|edict|measur|precision|clockwork|modron|rule|disciplin|paragon|balance|plumb|perfect/i,
+  chaos: /chaos|wild|surge|random|limbo|slaad|warp|prism|trick|erratic|scatter|mad/i,
+  song: /song|sing|choir|bell|harp|lute|hymn|chorus|music|bard|tune|siren|inspire|perf|resonan/i,
+  silence: /silen|hush|quiet|mute|still|whisper|stealth|muffl|unseen|unheard/i,
+  luck: /luck|fortune|clover|gambl|dice|coin|reroll|horseshoe|wish/i,
+  doom: /doom|grave|death|reaper|hangman|bane|curse|fate|dread|execut|funeral|banshee|gallows/i,
+  spirit: /spirit|ghost|soul|ancestor|ethereal|wraith|haunt|spectral|medium|phantom/i,
+  flesh: /flesh|blood|sinew|\bheart\b|vampir|troll|lifesteal|muscle|\bgut\b|vital/i,
+  time: /time|chrono|haste|slow|clock|hourglass|eternal|moment|instant|quick|age\b|ancient/i,
+  rot: /\brot\b|decay|mould|mold|wither|blight|bog|rust|corro|fung|plague|sick/i,
+  dream: /dream|illusion|sleep|glamour|mirage|phantasm|invis|mirror|image|gossamer/i,
+  truth: /truth|true|reveal|sight|scope|detect|honest|lens|\beye|seeing/i,
+  tide: /tide|\bsea\b|wave|water|coral|kraken|ocean|current|salt|brine|pearl|deep|trough|swim/i,
+  sand: /sand|desert|dust|dune|glass|grit|erosion|scour/i,
+  venom: /venom|poison|acid|toxin|sting|serpent|spider|wyvern|nettle|psn/i,
+  balm: /balm|heal|cure|restor|salve|herb|mend|purif|sooth|regen/i,
+  crown: /crown|king|queen|royal|regal|command|lord|noble|glory|gold|sovereign|dominat|gild/i,
+  chain: /chain|bind|bound|shackle|restrain|grapple|\bnet\b|lock|cage|tether|anchor|\bhold\b|rivet|link/i
+};
+const ALL_ESS = ESS_ORDER.concat(Object.keys(RE_NEW));
+const OPP = { flame: 'frost', radiant: 'shadow', life: 'void', storm: 'stone', aether: 'iron', mind: 'beast', order: 'chaos', song: 'silence', luck: 'doom', spirit: 'flesh', time: 'rot', dream: 'truth', tide: 'sand', venom: 'balm', crown: 'chain' };
+Object.keys(OPP).forEach(k => { OPP[OPP[k]] = k; });
+const reOf = e => (ESS[e] && ESS[e].re) || RE_NEW[e];
+function affinity(row, e) {
+  const re = reOf(e), name = row.name, text = row.out ? Object.values(row.out).join(' ') : (row.passive || '') + ' ' + (row.lore || '');
+  let s = re.test(name) ? 4 : 0;
+  const m = String(text).match(new RegExp(re.source, 'gi'));
+  if (m) s += Math.min(3, m.length);
+  const i = (row._was || []).indexOf(e);
+  if (i === 0) s += row._exp ? 6 : 3; else if (i > 0) s += row._exp ? 5 : 3;
+  return s;
+}
+// Every row keeps its main essence. Second essences go to the strongest
+// keyword affinities, within a cap per essence; essences still below their
+// minimum are then added to the expansion rows that suit them best (the
+// original tables are never given an essence without a reason in their text).
+function balance(rows, cap, min) {
+  const count = {}; ALL_ESS.forEach(e => count[e] = 0);
+  rows.forEach(r => { r._was = r.ess.slice(); r.ess = [r._was[0]]; count[r._was[0]]++; });
+  const pairs = [];
+  rows.forEach((r, ri) => ALL_ESS.forEach((e, ei) => { if (e === r.ess[0] || OPP[r.ess[0]] === e) return; const a = affinity(r, e); if (a >= 3) pairs.push([a, ri, ei, e]); }));
+  pairs.sort((x, y) => y[0] - x[0] || x[1] - y[1] || x[2] - y[2]);
+  pairs.forEach(([a, ri, , e]) => {
+    const r = rows[ri];
+    if (r.ess.length >= 2 || count[e] >= cap) return;
+    r.ess.push(e); count[e]++;
+  });
+  ALL_ESS.forEach(e => {
+    while (count[e] < min) {
+      const ok = r => r.ess.length === 1 && OPP[r.ess[0]] !== e && r.ess[0] !== e;
+      const byFit = (x, y) => affinity(y, e) - affinity(x, e) || count[y.ess[0]] - count[x.ess[0]];
+      const cand = rows.filter(r => ok(r) && affinity(r, e) >= 1).sort(byFit)[0] || rows.filter(r => ok(r) && r._exp).sort(byFit)[0];
+      if (!cand) break;
+      cand.ess.push(e); count[e]++;
+    }
+  });
+  rows.forEach(r => { r.kw = [...new Set(r.kw.concat(keywordsFor(r.name, r.ess)))]; delete r._was; });
+  return count;
+}
+const balanceReport = [];
+Object.values(forges).forEach(f => {
+  const mats = f.stages[0].rows;
+  const mc = balance(mats, 8, 4);
+  const methods = f.stages.filter(s => s.kind === 'method');
+  const all = methods.flatMap(s => s.rows);
+  const tc = balance(all, 5, 2);
+  const lo = o => Math.min(...Object.values(o)), hi = o => Math.max(...Object.values(o));
+  balanceReport.push(f.key + ' materials ' + lo(mc) + '-' + hi(mc) + ', techniques ' + lo(tc) + '-' + hi(tc));
+});
+console.log('Essences per forge (fewest-most):', balanceReport.join('; '));
 console.log('Rows:', Object.values(forges).map(f => f.key + ' ' + f.stages[0].rows.length + ' materials, ' + f.stages.filter(s => s.kind === 'method').reduce((a, s) => a + s.rows.length, 0) + ' techniques').join('; '));
 Object.values(forges).forEach(tune);
 console.log('Average DC I:', Object.values(forges).map(f => f.key + ' ' + f.dcAvg).join(', '));
@@ -486,6 +565,7 @@ if (report) {
   });
 }
 
+Object.values(forges).forEach(f => f.stages.forEach(st => (st.rows || []).forEach(r => { delete r._exp; })));
 const tpl = fs.readFileSync(path.join(ROOT, 'src', 'app.html'), 'utf8');
 const data = JSON.stringify(forges).replace(/</g, '\\u003c');
 // PeerJS (MIT, see vendor/peerjs.LICENSE) powers the no-login table; it is inlined so neither page needs a download.

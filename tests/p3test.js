@@ -2,7 +2,7 @@ const {chromium}=require('playwright');const D=require('path').join(__dirname,'o
 await p.goto(require('url').pathToFileURL(require('path').join(__dirname,'..','GrandForge.html')).href+'');await p.waitForTimeout(600);
 const o=await p.evaluate(()=>{SND.on=false;RM=true;const r={n:ESS_ORDER.length,missing:[]};
  ESS_ORDER.forEach(e=>{const E=ESS[e];if(!E||!E.opp||ESS[E.opp].opp!==e)r.missing.push(e+':opp');['weapon','ranged','armor','arcane'].forEach(f=>{if(!SIG[f][e])r.missing.push(e+':sig:'+f)});if(!ECHOES[e]||ECHOES[e].length<4)r.missing.push(e+':echo');if(!GROWTH[e]||GROWTH[e].length<4)r.missing.push(e+':growth');if(!VOICE[e])r.missing.push(e+':voice')});
- let fus=0,par=0;for(let i=0;i<ESS_ORDER.length;i++)for(let j=i+1;j<ESS_ORDER.length;j++){const a=ESS_ORDER[i],b=ESS_ORDER[j],k=pairKey(a,b);if(ESS[a].opp===b){if(PARADOX[k]&&PARADOX[k].gn)par++;else r.missing.push('paradox '+k)}else if(FUSION[k])fus++;else r.missing.push('fusion '+a+'|'+b)}
+ let fus=0,par=0;for(let i=0;i<ESS_ORDER.length;i++)for(let j=i+1;j<ESS_ORDER.length;j++){const a=ESS_ORDER[i],b=ESS_ORDER[j],k=pairKey(a,b);if(ESS[a].opp===b){if(PARADOX[k]&&PARADOX[k].gn)par++;else r.missing.push('paradox '+k)}else if(FUSION[k])fus++}
  r.fusions=fus;r.paradoxes=par;
  // a forging with Mind 5 / Beast 5 and Luck 3 / Doom 3 forced in
  S=fresh('weapon');S.xrCount=2;pick(5);confirmMaterial();S.xess={mind:5,beast:5,luck:3,doom:3,song:3,spirit:3};

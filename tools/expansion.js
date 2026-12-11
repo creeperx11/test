@@ -208,23 +208,23 @@ ranged: {
  ],
  methods: {
   Heating: [
-   ["Hearth Song", "Cha (Perf)", 15, "Shrieking Flame: Deaf 1 rnd", "Off-key", "1d4 Thunder on crit", "+1d4 Thunder", "Inspire 1/d (+1d6)", "Choir Fire: +2d6 Thunder, allies +1 Atk", "song,flame", "If Core uses Song: Singing Arrow.", "If Fletching uses Silence: Mute."],
-   ["Grave Kiln", "Wis (Med)", 16, "Grave Rot: 1d6 to you", "Sickly", "Target -1 next save", "+1d4 Necrotic", "Bane 1/d", "Death Kiln: +2d6 Necrotic, no healing 1 rnd", "doom,flame", "If Fletching uses Doom: Fated Arrow.", "If Core uses Luck: Clashes."]
+   ["Hearth Song", "Cha (Perf)", 15, "Shrieking Flame: Deaf 1 rnd", "Off-key", "1d4 Thunder on crit", "+1d4 Thunder", "Inspire 1/d (+1d6)", "Choir Fire: +2d6 Thunder, allies +1 Atk", "song,balm", "If Core uses Song: Singing Arrow.", "If Fletching uses Silence: Mute."],
+   ["Grave Kiln", "Wis (Med)", 16, "Grave Rot: 1d6 to you", "Sickly", "Target -1 next save", "+1d4 Necrotic", "Bane 1/d", "Death Kiln: +2d6 Necrotic, no healing 1 rnd", "doom,rot", "If Fletching uses Doom: Fated Arrow.", "If Core uses Luck: Clashes."]
   ],
   Shaping: [
-   ["Feral Curve", "Wis (Surv)", 15, "Snaps Back: 1d4 to you", "Clumsy", "+1d4 Pierce", "+5 Range. Adv vs Prone", "Pack Hunter", "Primal Bow: +2d6, Hunter's Mark 1/d", "beast", "If Core uses Beast: Pack Hunter.", "If Engraving uses Order: Unruly."],
+   ["Feral Curve", "Wis (Surv)", 15, "Snaps Back: 1d4 to you", "Clumsy", "+1d4 Pierce", "+5 Range. Adv vs Prone", "Pack Hunter", "Primal Bow: +2d6, Hunter's Mark 1/d", "beast,sand", "If Core uses Beast: Pack Hunter.", "If Engraving uses Order: Unruly."],
    ["Measured Tiller", "Int (Inv)", 15, "Over-measured: -1 Atk", "Stiff", "Min 2 Dmg dice", "Long range no Disadv", "+1 Atk", "Perfect Draw: Max Dmg 1/turn", "order", "If Engraving uses Order: True Line.", "If Core uses Chaos: Warped."]
   ],
   Fletching: [
-   ["Lucky Fletch", "Cha (Persu)", 15, "Unlucky: Nat 1 on 1-2", "Fickle", "Reroll 1 Dmg die", "Reroll 1 Atk/d", "Crit 19-20", "Fortune Arrows: Crit 18-20, Reroll any 1/d", "luck", "If Core uses Luck: Long Shot.", "If Heating uses Doom: Cursed."],
-   ["Ghost Vanes", "Wis (Relig)", 16, "Haunted: Disadv Wis", "Pale", "Hits Ethereal", "+1d4 Necrotic", "Through walls 1ft", "Spirit Arrows: +2d8 vs Undead, ignore cover", "spirit", "If Core uses Spirit: +1d6 vs Undead.", "If Shaping uses Flesh: Rejected."]
+   ["Lucky Fletch", "Cha (Persu)", 15, "Unlucky: Nat 1 on 1-2", "Fickle", "Reroll 1 Dmg die", "Reroll 1 Atk/d", "Crit 19-20", "Fortune Arrows: Crit 18-20, Reroll any 1/d", "luck,tide", "If Core uses Luck: Long Shot.", "If Heating uses Doom: Cursed."],
+   ["Ghost Vanes", "Wis (Relig)", 16, "Haunted: Disadv Wis", "Pale", "Hits Ethereal", "+1d4 Necrotic", "Through walls 1ft", "Spirit Arrows: +2d8 vs Undead, ignore cover", "spirit,tide", "If Core uses Spirit: +1d6 vs Undead.", "If Shaping uses Flesh: Rejected."]
   ],
   Engraving: [
    ["Mind Sight", "Int (Arc)", 16, "Migraine: Disadv Int", "Faint", "Ignore blindness 1/d", "See Invisible 30ft", "Stun Arrow 1/d", "Third Eye: Truesight 30ft, Telepathy", "mind", "If Core uses Mind: Thoughtseeker.", "If Shaping uses Beast: Wild."],
    ["Chaos Glyph", "Cha (Decep)", 15, "Wild Surge on you", "Erratic", "1d4 random element", "Scatter Shot 1/d", "Surge on crit (your choice)", "Wild Bow: 2d6 random, arrows split", "chaos", "If Fletching uses Chaos: Scatter.", "If Shaping uses Measured: Snaps."]
   ],
   Core: [
-   ["Silent Heart", "Dex (Stealth)", 14, "Deaf 1 hr", "Muffled", "Silent shots", "Adv Stealth", "Unheard shots stay hidden", "Hush Core: Silence 3/d, +3d6 from hiding", "silence", "If Fletching uses Silence: Unheard.", "If Heating uses Song: Hums."],
+   ["Silent Heart", "Dex (Stealth)", 14, "Deaf 1 hr", "Muffled", "Silent shots", "Adv Stealth", "Unheard shots stay hidden", "Hush Core: Silence 3/d, +3d6 from hiding", "silence,balm", "If Fletching uses Silence: Unheard.", "If Heating uses Song: Hums."],
    ["Blood Nock", "Con (Surv)", 15, "Bleeds you: 1d6", "Rusty", "Heal 1 on hit", "Lifesteal 1d4", "Blood Arrow 1/d (+2d6)", "Crimson Core: Lifesteal 2d6, Regen 2/turn", "flesh", "If Shaping uses Feral: +1d4.", "If Fletching uses Ghost: Rejected."]
   ]
  }
