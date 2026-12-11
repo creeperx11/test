@@ -1642,7 +1642,7 @@ function renderBench(){
   var el=document.getElementById('benchB');if(!el)return;var L=benchAll(),names=tableNames();
   var h='<div class="bench">';
   if(L.length>1)h+='<div class="bnr">'+L.map(function(s,i){var st=s.done?(s.done.shattered?'shattered':'done ★'):s.si===0?'not started':'step '+(s.si+1);return'<span class="bt'+(i===BENCH.cur?' on':'')+'"><button onclick="benchGo('+i+')">⚒ '+esc(s.owner||'Bench '+(i+1))+' <small>'+st+'</small></button><button class="x" title="Close this bench" onclick="benchClose('+i+')">×</button></span>'}).join('')+'</div>';
-  h+='<div class="bwr"><span>Forging for</span><input type="text" list="benchL" maxlength="32" value="'+esc(S.owner||'')+'" placeholder="Anyone (type a name)" onchange="benchWho(this.value)"><datalist id="benchL">'+names.map(function(n){return'<option value="'+esc(n)+'">'}).join('')+'</datalist><button class="nb" onclick="benchNew()" title="Forge another item at the same time, for another player">+ Another bench</button>'+(S.owner?'<label style="display:flex;align-items:center;justify-content:flex-start;gap:6px;cursor:pointer;color:#fde68a;font-size:.78rem;flex:1 1 100%"><input type="checkbox" style="width:auto;min-width:0;flex:0 0 auto;margin:0;padding:0" '+(S.unlock?'':'checked')+' onchange="benchLock(this.checked)">🔒 Only '+esc(benchOnline()||S.owner)+' rolls for this bench</label>':'')+'</div>';
+  h+='<div class="bwr"><span>Forging for</span><input type="text" id="benchWhoIn" list="benchL" maxlength="32" value="'+esc(S.owner||'')+'" placeholder="Anyone (type a name)" onchange="benchWho(this.value)"><datalist id="benchL">'+names.map(function(n){return'<option value="'+esc(n)+'">'}).join('')+'</datalist><button class="nb" onclick="benchNew()" title="Forge another item at the same time, for another player">+ Another bench</button>'+(S.owner?'<label style="display:flex;align-items:center;justify-content:flex-start;gap:6px;cursor:pointer;color:#fde68a;font-size:.78rem;flex:1 1 100%"><input type="checkbox" style="width:auto;min-width:0;flex:0 0 auto;margin:0;padding:0" '+(S.unlock?'':'checked')+' onchange="benchLock(this.checked)">🔒 Only '+esc(benchOnline()||S.owner)+' rolls for this bench</label>':'')+'</div>';
   h+='</div>';
   if(el.dataset.h!==h&&!(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')){el.dataset.h=h;el.innerHTML=h}
 }
@@ -1942,7 +1942,7 @@ function nameOptions(){
   }
   return out;
 }
-function renameItem(n){n=str(n,80).trim();if(!n||!S.done)return;var old=S.done.name;S.done.name=n;S.hist.push({s:'Naming',r:'Named '+n+' (was '+old+')',t:'my'});lg('The item is named '+n,'my');splash(n,'#fde68a','Named');sfx('myth');render();showResult()}
+function renameItem(n){n=str(n,80).trim();if(!n||!S.done)return;if(window.forgetDraft)forgetDraft('renameIn');var old=S.done.name;S.done.name=n;S.hist.push({s:'Naming',r:'Named '+n+' (was '+old+')',t:'my'});lg('The item is named '+n,'my');splash(n,'#fde68a','Named');sfx('myth');render();showResult()}
 
 
 /* =====================================================================
@@ -2800,7 +2800,7 @@ function showResult(){
   var D=S.done;if(!D)return;
   var f=F(),ts=tierStyle(D.tFrac,D.shattered),col=collect(),mat=selections()[0].row,i=0;
   var h='<div class="ih" style="background:'+ts.bg+'">'+(D.tFrac>.45&&!D.shattered?'<div class="sh2"></div>':'')+sigil(D.an.c,132);
-  h+='<div class="tx"><span class="chip" style="color:'+stateFor(D.instFinal).c+';border-color:currentColor;background:rgba(0,0,0,.4)">'+D.state+'</span><h1 class="it" style="color:'+ts.c+';text-shadow:0 0 34px '+ts.c+'88">'+esc(D.tier.tier.toUpperCase())+'</h1><div class="iin">'+esc(D.name)+'</div><div class="isub">'+esc(f.title)+(D.stage!=null&&(SCALE[D.stage].f||SCALE[D.stage].s)?' · '+esc(SCALE[D.stage].n)+': powers scaled':'')+(D.tIdx>2?' · Requires Attunement':'')+(D.gen>1?' · Generation '+ROMAN[Math.min(10,D.gen)]:'')+'</div>'+(D.heir?'<div class="isub" style="letter-spacing:1px;text-transform:none">⚜ Reforged from '+esc(D.heir)+'</div>':'')+'<div class="is">'+scoreLine(D)+'</div>'+(D.tIdx>1?'<div class="nm2">'+nameOptions().map(function(n){return'<button onclick="renameItem(this.textContent)">'+esc(n)+'</button>'}).join('')+'<input type="text" maxlength="80" placeholder="Or name it yourself, then Enter" onkeydown="if(event.key===\'Enter\')renameItem(this.value)"></div>':'')+'</div></div>';
+  h+='<div class="tx"><span class="chip" style="color:'+stateFor(D.instFinal).c+';border-color:currentColor;background:rgba(0,0,0,.4)">'+D.state+'</span><h1 class="it" style="color:'+ts.c+';text-shadow:0 0 34px '+ts.c+'88">'+esc(D.tier.tier.toUpperCase())+'</h1><div class="iin">'+esc(D.name)+'</div><div class="isub">'+esc(f.title)+(D.stage!=null&&(SCALE[D.stage].f||SCALE[D.stage].s)?' · '+esc(SCALE[D.stage].n)+': powers scaled':'')+(D.tIdx>2?' · Requires Attunement':'')+(D.gen>1?' · Generation '+ROMAN[Math.min(10,D.gen)]:'')+'</div>'+(D.heir?'<div class="isub" style="letter-spacing:1px;text-transform:none">⚜ Reforged from '+esc(D.heir)+'</div>':'')+'<div class="is">'+scoreLine(D)+'</div>'+(D.tIdx>1?'<div class="nm2">'+nameOptions().map(function(n){return'<button onclick="renameItem(this.textContent)">'+esc(n)+'</button>'}).join('')+'<input type="text" id="renameIn" maxlength="80" placeholder="Or name it yourself (Enter, or click away)" onkeydown="if(event.key===\'Enter\')this.blur()" onchange="if(this.value.trim())renameItem(this.value)"></div>':'')+'</div></div>';
   h+='<div class="ibd"><div class="il">';
   h+='<div class="idb"><p><b>'+esc(mat.name)+'.</b> '+esc(mat.passive)+'</p><p><b>'+esc(D.tier.tier)+'.</b> '+esc(D.tier.props)+'</p>'+(D.mood?'<p style="font-style:italic;color:#e9d5ff">Temperament: '+esc(D.mood)+'</p>':'')+skyLine(D)+'</div>'+(D.voice?'<div class="voice">“'+esc(D.voice)+'”</div>':'');
   if(D.echoes&&D.echoes.length){
@@ -3001,7 +3001,7 @@ function cmKeep(){['who','c','r','n','e','t'].forEach(function(k){var el=documen
 function cmAdd(c){c.id='c'+Date.now().toString(36)+Math.floor(Math.random()*99);c.by='';c.done=0;c.d=Date.now();cmList().unshift(c);if(REN.cms.length>40)REN.cms.length=40;saveRen();
   lg('📜 New commission: '+c.who+' wants a '+cmWant(c)+' ('+c.coin+' coin, '+c.ren+' renown)','au');sessEvent('Commission posted: '+c.who+' wants a '+cmWant(c));toast('Commission posted');sfx('chime');netPush(true);openCms()}
 function cmPost(){cmKeep();var f=CMF.f,t=Math.max(0,Math.min(DATA[f].awaken.length-1,parseInt(CMF.t,10)||0)),who=str(CMF.who||'',40).trim()||CM_PATRONS[Math.floor(Math.random()*CM_PATRONS.length)];
-  cmAdd({who:who,f:f,t:t,e:ESS[CMF.e]?CMF.e:'',coin:Math.max(0,Math.min(999,parseInt(CMF.c,10)||0)),ren:Math.max(0,Math.min(99,parseInt(CMF.r,10)||0)),note:str(CMF.n||'',100)});CMF={f:f}}
+  var c={who:who,f:f,t:t,e:ESS[CMF.e]?CMF.e:'',coin:Math.max(0,Math.min(999,parseInt(CMF.c,10)||0)),ren:Math.max(0,Math.min(99,parseInt(CMF.r,10)||0)),note:str(CMF.n||'',100)};CMF={f:f};cmAdd(c)}
 function cmRandom(){var ks=Object.keys(DATA),f=ks[Math.floor(Math.random()*ks.length)],n=DATA[f].awaken.length,t=Math.round((n-1)*(.25+Math.random()*.3)),e=Math.random()<.5?ESS_ORDER[Math.floor(Math.random()*ESS_ORDER.length)]:'';
   cmAdd({who:CM_PATRONS[Math.floor(Math.random()*CM_PATRONS.length)],f:f,t:t,e:e,coin:4+2*t+(e?3:0),ren:3+t+(e?2:0),note:''})}
 function cmSet(id,who){var c=cmList().find(function(z){return z.id===id});if(!c)return;c.by=str(who,32);saveRen();netPush(true);openCms()}
@@ -3113,18 +3113,17 @@ function legendPow(D){var L=D&&D.lgd&&LEGENDS[D.lgd];return L?{t:'Legendary: '+L
 // ---- Forge setups: named on/off lists of materials and techniques -----------
 // A setup turns materials and techniques off so one table can run several
 // forges with different stock (a dwarven hold, an elven workshop...).
-function setups(){REN.setups=REN.setups||{list:[],cur:''};return REN.setups}
-function curSetup(){var s=setups();return s.list.find(function(x){return x.id===s.cur})||null}
+function setups(){REN.setups=REN.setups||{list:[],cur:''};REN.setups.base=REN.setups.base||{id:'',name:'Default stock',off:{}};return REN.setups}
+function curSetup(){var s=setups();return s.list.find(function(x){return x.id===s.cur})||s.base}
 function offList(c,fk,st){if(!c)return null;var o=c.off&&c.off[fk];if(!o)return null;return st.kind==='material'?o.mat:(o.m&&o.m[st.id])}
 function rowOff(fk,st,row){if(!row||row.trophy||row.legend)return false;var L=offList(curSetup(),fk,st);return!!(L&&L.indexOf(row.name)>=0)}
 function onRows(st){return st.rows.map(function(r,i){return i}).filter(function(i){return!rowOff(S.forge,st,st.rows[i])})}
 var SU={f:null,q:''};
 function openSetups(){
   var s=setups(),c=curSetup(),fk=SU.f||S.forge;
-  var h='<p class="hint" style="margin-top:0">A setup is a named list of what this forge has in stock. Turn materials and techniques off to make different forges (a dwarven hold, an elven workshop, a pirate smithy...). Turned-off rows disappear from the tables, the dice and the players\' choices. <b>No setup</b> means everything is on.</p>';
-  h+='<div class="row" style="flex-wrap:wrap;gap:6px;margin:0 0 10px;align-items:center"><span class="fl" style="margin:0">Using</span><select onchange="suUse(this.value)" style="width:auto"><option value="">No setup (everything on)</option>'+s.list.map(function(x){return'<option value="'+esc(x.id)+'"'+(x.id===s.cur?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select>'+
-    '<input id="su_new" placeholder="New setup name, e.g. Dwarven Hold" maxlength="40" style="flex:1;min-width:180px"><button class="b gd sm" onclick="suNew()">+ New setup</button>'+(c?'<button class="nb" onclick="suRename()">Rename</button><button class="nb" onclick="suCopy()">Copy</button><button class="nb" onclick="suDel()">Delete</button>':'')+'</div>';
-  if(!c){h+='<div class="empty">Pick or make a setup to choose what it has in stock.</div>';document.getElementById('suB').innerHTML=h;document.getElementById('suO').classList.add('vi');return}
+  var h='<p class="hint" style="margin-top:0">A setup is a named list of what this forge has in stock. Turn materials and techniques off to make different forges (a dwarven hold, an elven workshop, a pirate smithy...). Turned-off rows disappear from the tables, the dice and the players\' choices. You can also turn rows on and off without a named setup: that is the <b>Default stock</b>.</p>';
+  h+='<div class="row" style="flex-wrap:wrap;gap:6px;margin:0 0 10px;align-items:center"><span class="fl" style="margin:0">Using</span><select onchange="suUse(this.value)" style="width:auto"><option value="">Default stock (no named setup)</option>'+s.list.map(function(x){return'<option value="'+esc(x.id)+'"'+(x.id===s.cur?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select>'+
+    '<input id="su_new" placeholder="New setup name, e.g. Dwarven Hold" maxlength="40" style="flex:1;min-width:180px"><button class="b gd sm" onclick="suNew()">+ New setup</button>'+(c.id?'<button class="nb" onclick="suRename()">Rename</button><button class="nb" onclick="suDel()">Delete</button>':'')+'<button class="nb" onclick="suCopy()" title="Make a named setup from this one">Copy as new setup</button></div>';
   h+='<div class="row" style="flex-wrap:wrap;gap:6px;margin:0 0 8px;align-items:center"><span class="fl" style="margin:0">Forge</span><div class="seg" style="flex:1">'+Object.keys(DATA).map(function(k){return'<button class="'+(k===fk?'on s':'')+'" onclick="SU.f=\''+k+'\';openSetups()">'+esc(DATA[k].title)+'</button>'}).join('')+'</div><input placeholder="Filter by name" value="'+esc(SU.q)+'" oninput="SU.q=this.value;suFilter()" style="width:160px"></div>';
   DATA[fk].stages.filter(function(st){return st.kind==='material'||st.kind==='method'}).forEach(function(st){
     var rows=st.rows.filter(function(r){return!r.trophy&&!r.legend}),L=offList(c,fk,st)||[],on=rows.filter(function(r){return L.indexOf(r.name)<0}).length;
@@ -3135,11 +3134,11 @@ function openSetups(){
 }
 function suFilter(){var q=SU.q.trim().toLowerCase();document.querySelectorAll('#suB .sur').forEach(function(l){l.style.display=!q||l.dataset.n.indexOf(q)>=0?'':'none'})}
 function suSave(){saveRen();render();netPush(true)}
-function suUse(id){setups().cur=id;suSave();var c=curSetup();toast(c?'Using the setup: '+c.name:'Everything is on');lg(c?'⚙ Forge setup: '+c.name:'⚙ No forge setup: everything is on','au');openSetups()}
+function suUse(id){setups().cur=id;suSave();var c=curSetup();toast('Using: '+c.name);lg('⚙ Forge setup: '+c.name,'au');openSetups()}
 function suNew(){var el=document.getElementById('su_new'),n=str(el&&el.value||'',40).trim();if(!n){toast('Name the setup first',true);return}var x={id:'s'+Date.now().toString(36),name:n,off:{}};setups().list.push(x);setups().cur=x.id;suSave();toast('Made the setup: '+n);openSetups()}
-function suRename(){var c=curSetup();if(!c)return;var n=null;try{n=prompt('New name for this setup',c.name)}catch(e){}n=str(n||'',40).trim();if(!n)return;c.name=n;suSave();openSetups()}
-function suCopy(){var c=curSetup();if(!c)return;var x=JSON.parse(JSON.stringify(c));x.id='s'+Date.now().toString(36);x.name=(c.name+' (copy)').slice(0,40);setups().list.push(x);setups().cur=x.id;suSave();openSetups()}
-function suDel(){var c=curSetup();if(!c)return;askConfirm('Delete the setup "'+c.name+'"? Everything will be on again.',function(){var s=setups();s.list=s.list.filter(function(x){return x.id!==c.id});s.cur='';suSave();openSetups()})}
+function suRename(){var c=curSetup();if(!c||!c.id)return;var n=null;try{n=prompt('New name for this setup',c.name)}catch(e){}n=str(n||'',40).trim();if(!n)return;c.name=n;suSave();openSetups()}
+function suCopy(){var c=curSetup();if(!c)return;var x=JSON.parse(JSON.stringify(c));x.id='s'+Date.now().toString(36);x.name=(c.id?c.name+' (copy)':'My setup').slice(0,40);setups().list.push(x);setups().cur=x.id;suSave();openSetups()}
+function suDel(){var c=curSetup();if(!c||!c.id)return;askConfirm('Delete the setup "'+c.name+'"? The forge goes back to the Default stock.',function(){var s=setups();s.list=s.list.filter(function(x){return x.id!==c.id});s.cur='';suSave();openSetups()})}
 function suList(fk,sid,make){var c=curSetup();if(!c)return null;c.off=c.off||{};var o=c.off[fk]||(c.off[fk]={mat:[],m:{}});var st=DATA[fk].stages.find(function(x){return x.id===sid});if(st.kind==='material')return o.mat;o.m=o.m||{};return o.m[sid]||(o.m[sid]=[])}
 function suSet(fk,sid,name,on){var L=suList(fk,sid);if(!L)return;var st=DATA[fk].stages.find(function(x){return x.id===sid}),total=st.rows.filter(function(r){return!r.trophy&&!r.legend}).length,i=L.indexOf(name);
   if(on){if(i>=0)L.splice(i,1)}else{if(i<0){if(L.length>=total-1){toast('Keep at least one '+(st.kind==='material'?'material':'technique')+' on',true);openSetups();return}L.push(name)}}suSave();openSetups()}
@@ -4530,7 +4529,7 @@ function renderSolo(){
   document.getElementById('netC').style.display='none';
   var ib=document.getElementById('invBtn');if(ib)ib.style.display='none';
   if(C.dataset.built)return;C.dataset.built='1';
-  C.innerHTML='<div class="ch">Your own forge</div><div class="hint">You are forging your own item. When it awakens, the table sees it on the DM\'s screen.</div><div class="fl">Character</div><input type="text" maxlength="32" value="'+esc(soloName())+'" oninput="soloSetName(this.value)" placeholder="Your character\'s name"><div class="row" style="margin:8px 0 0"><button class="b sm" onclick="location.replace(\'Player.html\')">← Back to the table</button></div>';
+  C.innerHTML='<div class="ch">Your own forge</div><div class="hint">You are forging your own item. When it awakens, the table sees it on the DM\'s screen.</div><div class="fl">Character</div><input type="text" id="soloNameIn" maxlength="32" value="'+esc(soloName())+'" oninput="soloSetName(this.value)" placeholder="Your character\'s name"><div class="row" style="margin:8px 0 0"><button class="b sm" onclick="location.replace(\'Player.html\')">← Back to the table</button></div>';
 }
 
 /* =====================================================================
@@ -4843,6 +4842,26 @@ fxSize();renderRenB();
 S=null;if(loadForging()){render();setTimeout(function(){toast('Your forging was restored'+(BENCH.list.length>1?' ('+BENCH.list.length+' benches)':''))},500)}else{S=fresh('weapon');lg('The Weapon forge is lit.','au');render()}
 if(!RM)requestAnimationFrame(ambLoop);
 netInit();
+
+// ---- Keep what people type: panels redraw often; text typed into a field is
+// remembered (by the field's id) and put back after any redraw, with the cursor.
+(function(){
+  var DRAFT={},pend=null;window.forgetDraft=function(k){delete DRAFT[k]};
+  function key(el){return el&&el.id&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&el.type!=='password'&&el.type!=='checkbox'&&el.type!=='radio'&&el.type!=='file'?el.id:null}
+  document.addEventListener('input',function(e){var k=key(e.target);if(k)DRAFT[k]=e.target.value},true);
+  document.addEventListener('change',function(e){var k=key(e.target);if(k)DRAFT[k]=e.target.value},true);
+  // A button press in a panel means its fields were used (posted, sent...): forget them.
+  function used(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;var box=b.closest('.mb,.pcard,.cd,.mo')||b.closest('.row,.callrow')||b.parentNode;if(!box)return;box.querySelectorAll('input[id],textarea[id],select[id]').forEach(function(el){delete DRAFT[el.id]})}
+  document.addEventListener('pointerdown',used,true);document.addEventListener('click',used,true);
+  document.addEventListener('focusout',function(e){var el=e.target,k=key(el);if(!k)return;var pos=null;try{pos=el.selectionStart}catch(x){}setTimeout(function(){if(!el.isConnected)pend={k:k,pos:pos};else if(pend&&pend.k===k)pend=null},0)},true);
+  var LAST=null;document.addEventListener('focusin',function(e){if(pend&&e.target.id!==pend.k)pend=null;var k=key(e.target);LAST=k?{el:e.target,k:k}:null},true);
+  document.addEventListener('keyup',function(e){if(LAST&&e.target===LAST.el){try{LAST.pos=e.target.selectionStart}catch(x){}}},true);
+  new MutationObserver(function(ms){var added=false;ms.forEach(function(m){if(m.addedNodes.length)added=true});if(!added)return;
+    Object.keys(DRAFT).forEach(function(k){var el=document.getElementById(k);if(el&&el!==document.activeElement&&el.value!==DRAFT[k]){if(el.tagName==='SELECT'&&!Array.prototype.some.call(el.options,function(o){return o.value===DRAFT[k]}))return;el.value=DRAFT[k]}});
+    if(LAST&&!LAST.el.isConnected&&(document.activeElement===document.body||!document.activeElement)){var ne=document.getElementById(LAST.k);if(ne){var lp=LAST.pos;LAST.el=ne;try{ne.focus({preventScroll:true});var q=lp!=null?lp:ne.value.length;if(ne.setSelectionRange)ne.setSelectionRange(q,q)}catch(x){}pend=null}}
+    if(pend){var el=document.getElementById(pend.k);if(el&&(document.activeElement===document.body||!document.activeElement)){var p=pend;pend=null;try{el.focus({preventScroll:true});if(p.pos!=null&&el.setSelectionRange)el.setSelectionRange(p.pos,p.pos)}catch(x){}}}
+  }).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
