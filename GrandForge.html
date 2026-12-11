@@ -459,6 +459,11 @@ td.nm{font-weight:800;white-space:nowrap}
 .lp .cd.fold>.ch::after{content:'▸'}
 .lp .cd.fold>.ch{margin-bottom:0}
 .lp .cd.fold>:not(.ch){display:none!important}
+
+/* Colour-blind friendly mode: shapes and outlines as well as colours */
+body.cbm .chip{border-style:dashed!important;font-weight:800}
+body.cbm td.fl,body.cbm td.n1,body.cbm .fr .bad{text-decoration:underline wavy}
+body.cbm .ei{border-left-width:5px!important}
 </style>
 </head>
 <body>
@@ -485,6 +490,9 @@ td.nm{font-weight:800;white-space:nowrap}
     <button class="nb" onclick="openCms()" title="Requests from people of the world">📜 Commissions</button>
     <button class="nb" onclick="openLegends()" title="Call down a rare legendary event on this forging">🌘 Legends</button>
     <button class="nb" onclick="openAuction()" title="Sell unwanted items to NPC buyers">🏛 Auction</button>
+    <button class="nb" onclick="openExpeditions()" title="Send the party after rare materials">🧭 Expeditions</button>
+    <button class="nb" onclick="openHomebrew()" title="Add your own materials, techniques and supplies">✎ Homebrew</button>
+    <button class="nb" id="dispBtn" onclick="openDisplay()" title="Text size, colour-blind mode, guided tour">Aa Display</button>
     <button class="nb" id="suBtn" onclick="openSetups()" title="Named setups: which materials and techniques this forge has">⚙ Setups</button>
     <button class="nb" onclick="openArmory()">Armory <span id="armN"></span></button>
   </div>
@@ -523,6 +531,9 @@ td.nm{font-weight:800;white-space:nowrap}
 <div class="ov" id="lgdO"><div class="mo" style="max-width:900px"><div class="mh"><h3>🌘 Legendary forge events</h3><button class="mx" onclick="closeO('lgdO')">Close</button></div><div class="mb" id="lgdB"></div></div></div>
 <div class="ov" id="suO"><div class="mo" style="max-width:980px"><div class="mh"><h3>⚙ Forge setups</h3><button class="mx" onclick="closeO('suO')">Close</button></div><div class="mb" id="suB"></div></div></div>
 <div class="ov" id="aucO"><div class="mo" style="max-width:860px"><div class="mh"><h3>🏛 The auction house</h3><button class="mx" onclick="closeO('aucO')">Close</button></div><div class="mb" id="aucB"></div></div></div>
+<div class="ov" id="expO"><div class="mo" style="max-width:900px"><div class="mh"><h3>🧭 Material expeditions</h3><button class="mx" onclick="closeO('expO')">Close</button></div><div class="mb" id="expB"></div></div></div>
+<div class="ov" id="hbO"><div class="mo" style="max-width:900px"><div class="mh"><h3>✎ Homebrew</h3><button class="mx" onclick="closeO('hbO')">Close</button></div><div class="mb" id="hbB"></div></div></div>
+<div class="ov" id="dispO"><div class="mo" style="max-width:520px"><div class="mh"><h3>Aa Display</h3><button class="mx" onclick="closeO('dispO')">Close</button></div><div class="mb" id="dispB"></div></div></div>
 <div class="ov" id="cmO"><div class="mo" style="max-width:860px"><div class="mh"><h3>📜 Commission board</h3><button class="mx" onclick="closeO('cmO')">Close</button></div><div class="mb" id="cmB"></div></div></div>
 <div class="ov" id="pyO"><div class="mo" style="max-width:860px"><div class="mh"><h3>◎ The Practice Yard</h3><button class="mx" onclick="closeO('pyO')">Close</button></div><div class="mb" id="pyB"></div></div></div>
 <div class="ov" id="altO"><div class="mo" style="max-width:820px"><div class="mh"><h3>✧ The Star Altar</h3><button class="mx" onclick="closeO('altO')">Close</button></div><div class="mb" id="altB"></div></div></div>
@@ -3488,6 +3499,7 @@ function unlock(id){
 function rankCheck(before){var now=rankOf(REN.xp);if(now>before)setTimeout(function(){splash(RANKS[now][1],'#fde68a','New rank');sparks(1.4,'#fbbf24');sfx('awaken',1)},RM?0:3400)}
 function renderRenB(){var bt=document.getElementById('renB');if(bt){var k0=rankOf(REN.xp);bt.title=RANKS[k0][1]+': '+RANK_PERKS.slice(1,k0+1).map(function(p){return p.n}).join(', ')+(rankDc()?' · DCs +'+rankDc():'')}var e=document.getElementById('renN');if(e)e.textContent=RANKS[rankOf(REN.xp)][2]}
 function recordForging(D){
+  try{chron('item',D.name+' ('+D.tier.tier+', '+F().title+')'+(S.owner?' for '+S.owner:'')+(D.shattered?': it shattered':''))}catch(e){}
   try{pbookRecord(D)}catch(e){}
   try{styleRecord()}catch(e){}
   REN.stats=REN.stats||[];REN.stats.push({st:D.stage!=null?D.stage:S.tier,f:S.forge,tf:Math.round(D.tFrac*100)/100,fu:D.an.fus.length,pa:D.an.par.length,sh:D.shattered?1:0,t:Date.now()});if(REN.stats.length>500)REN.stats.shift();
@@ -4488,12 +4500,13 @@ var TROPHIES=[
  {id:'tarrasque',n:'Tarrasque Scale',src:'the Tarrasque itself',ess:['stone','iron'],p:'+1 AC, and advantage on saves against being knocked prone.'}
 ];
 function trophyCount(id){return+((REN.trophies||{})[id])||0}
-function giveTrophy(id,n){REN.trophies=REN.trophies||{};REN.trophies[id]=Math.max(0,trophyCount(id)+(n||1));saveRen();var t=TROPHIES.find(function(x){return x.id===id});if(n>0){toast('Trophy added to the vault: '+t.n);sfx('chime')}renderCodex();render()}
+function giveTrophy(id,n){REN.trophies=REN.trophies||{};REN.trophies[id]=Math.max(0,trophyCount(id)+(n||1));saveRen();var t=allTrophies().find(function(x){return x.id===id});if(n>0&&t){toast('Trophy added to the vault: '+t.n);sfx('chime')}renderCodex();render()}
 // Owned trophies appear at the bottom of the material table while choosing.
 function syncTrophyRows(){
   if(!S||S.si>0||S.done)return;var st=stages()[0];
-  st.rows=st.rows.filter(function(r){return!r.trophy});
-  TROPHIES.forEach(function(t){if(trophyCount(t.id)>0)st.rows.push({roll:'★',name:t.n+' (trophy)',passive:t.p,syn:'',risk:'',ess:t.ess.slice(),kw:t.n.toLowerCase().split(/\W+/),lore:'From '+t.src,trophy:t.id})});
+  var hbr=st.rows.filter(function(r){return r.hb});st.rows=st.rows.filter(function(r){return!r.trophy&&!r.hb});
+  allTrophies().forEach(function(t){if(trophyCount(t.id)>0)st.rows.push({roll:'★',name:t.n+' (trophy)',passive:t.p,syn:'',risk:'',ess:t.ess.slice(),kw:t.n.toLowerCase().split(/\W+/),lore:'From '+t.src,trophy:t.id})});
+  hbr.forEach(function(r){st.rows.push(r)});
   if(S.picks.material!=null&&!st.rows[S.picks.material])delete S.picks.material;
 }
 // ---- Rival smiths ----------------------------------------------------
@@ -4674,7 +4687,7 @@ var SK='grandforge.session';
 var SESS=(function(){var r;try{r=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){r=null}if(!r||typeof r!=='object'||!Array.isArray(r.forged))r={start:Date.now(),forged:[],n20:[],n1:[],best:null,worst:null,events:[]};return r})();
 function saveSess(){try{localStorage.setItem(SK,JSON.stringify(SESS))}catch(e){}}
 function sessRoll(who,label,nat,total){if(nat===20)SESS.n20.push(who+' ('+label+')');if(nat===1)SESS.n1.push(who+' ('+label+')');if(total!=null&&(!SESS.best||total>SESS.best.t))SESS.best={w:who,l:label,t:total};if(total!=null&&(!SESS.worst||total<SESS.worst.t))SESS.worst={w:who,l:label,t:total};saveSess()}
-function sessEvent(t){SESS.events.push(t);if(SESS.events.length>80)SESS.events.shift();saveSess()}
+function sessEvent(t){try{if(!/^(Evolved|Expedition)/.test(t))chron('ev',t)}catch(e){}SESS.events.push(t);if(SESS.events.length>80)SESS.events.shift();saveSess()}
 function recapText(){
   var L=[],d0=new Date(SESS.start);L.push('THE GRAND FORGE: session of '+d0.toLocaleDateString()+' '+d0.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),'');
   L.push('Items forged ('+SESS.forged.length+'):');SESS.forged.forEach(function(f){L.push('  • '+f.name+' — '+f.tier+' ('+f.forge+', score '+f.total+')'+(f.by?' by '+f.by:'')+(f.extra?' · '+f.extra:''))});if(!SESS.forged.length)L.push('  none yet');
@@ -4683,7 +4696,7 @@ function recapText(){
   if(SESS.events.length){L.push('','Moments:');SESS.events.forEach(function(e){L.push('  • '+e)})}
   return L.join('\n');
 }
-function openRecap(){document.getElementById('rcB').innerHTML='<div class="rc">'+esc(recapText())+'</div><h4 style="margin:16px 0 6px">📊 Forge statistics (all sessions)</h4>'+statsHtml()+'<div class="row" style="margin-top:10px"><button class="b pr" onclick="copyText(recapText(),\'Recap\')">Copy recap</button><button class="b" onclick="newSession()">Start a new session</button></div>';document.getElementById('rcO').classList.add('vi')}
+function openRecap(){document.getElementById('rcB').innerHTML='<div class="rc">'+esc(recapText())+'</div><h4 style="margin:16px 0 6px">📊 Forge statistics (all sessions)</h4>'+statsHtml()+'<div class="row" style="margin-top:10px"><button class="b pr" onclick="copyText(recapText(),\'Recap\')">Copy recap</button><button class="b" onclick="newSession()">Start a new session</button><button class="b" onclick="chronPrint()">📜 Print the chronicle</button><button class="b" onclick="chronSave()">⤓ Save the chronicle</button></div>';document.getElementById('rcO').classList.add('vi')}
 function newSession(ok){if(!ok){askConfirm('Start a new session? The current recap is cleared.',function(){newSession(true)});return}SESS={start:Date.now(),forged:[],n20:[],n1:[],best:null,worst:null,events:[]};saveSess();openRecap()}
 
 /* =====================================================================
@@ -4789,6 +4802,7 @@ function sigil(c,size){
    ===================================================================== */
 function render(){
   if(typeof legendInject==='function')legendInject();
+  if(typeof hbInject==='function')hbInject();
   if(S&&S.scars&&S.scars.some(function(x){return typeof x==='string'})){S.fscar=(S.fscar||[]).concat(S.scars.filter(function(x){return typeof x==='string'}));S.scars=S.scars.filter(function(x){return x&&typeof x==='object'})}
   clearTimeout(window._fsT);window._fsT=setTimeout(saveForging,400);
   if(typeof syncTrophyRows==='function')syncTrophyRows();
@@ -5203,9 +5217,9 @@ function saveArmory(){
 }
 function safetyHtml(){var L=snaps();return'<details style="margin:0 0 10px"><summary class="fl" style="cursor:pointer">🛟 Safety snapshots and moving to another device</summary><p class="hint" style="margin:6px 0">The forge keeps up to three automatic snapshots in this browser (once a day, and before any restore). If something goes wrong, go back to one.</p>'+(L.length?L.map(function(o,i){return'<div class="row" style="margin:0 0 4px;align-items:center"><span style="flex:1;font-size:.82rem">'+new Date(o.t).toLocaleString()+' · '+esc(o.why)+'</span><button class="nb" onclick="restoreSnap('+i+')">Go back</button></div>'}).join(''):'<p class="hint">No snapshots yet.</p>')+'<p class="hint" style="margin:8px 0 0"><b>Moving to another computer or browser:</b> press Back up progress here, copy the file to the other device (email it to yourself, or use a USB stick), open the forge there and press Restore a backup. Renown, coin, Star Shards, the Armory, purses, trophies, statistics and the forging in progress all move with it.</p></details>'}
 function openArmory(){
-  pbInit();var a=armory(),h=safetyHtml()+pbHtml()+kinHtml();
+  pbInit();var a=armory(),h=safetyHtml()+pbHtml()+kinHtml()+setsHtml();
   if(!a.length)h='<div class="empty">Nothing saved yet. Forge an item and press "Save to Armory".</div>';
-  a.forEach(function(x,i){h+='<div class="ae"><div class="at"><div style="display:flex;gap:10px;align-items:center">'+(x.c?sigil(x.c,46):'')+'<div><b>'+esc(x.name)+'</b>'+(x.title?' <i style="color:#fde68a">“'+esc(x.title)+'”</i>':'')+'<span class="lvl">Lv '+levelOf(x.xp||0)+'</span><div style="font-size:.74rem;color:var(--muted)">'+esc(x.forge)+' · '+esc(x.tier)+' · score '+x.total+' · '+new Date(x.date).toLocaleDateString()+'</div></div></div><div style="display:flex;gap:5px"><button class="nb" onclick="armView('+i+')">View</button><button class="nb" onclick="armCopy('+i+')">Copy</button><button class="nb" onclick="armReforge('+i+')" title="Use as the heirloom core of a new forging">⚜ Reforge</button><button class="nb" onclick="lsExport('+i+')" title="Download this item as LootStash JSON">📦 LootStash</button><button class="nb" onclick="armDeedP('+i+')" title="'+esc((x.mem||[]).map(function(m){return'• '+m.t}).join('\n')||'Record something great this item did. '+DEED_AT)+'">✍ Deed'+((x.mem||[]).length?' ('+x.mem.length+')':'')+'</button>'+(PB.mcp?(x.pb?(x.pb.link&&/^https:\/\//.test(x.pb.link)?'<a class="nb" href="'+esc(x.pb.link)+'" target="_blank" rel="noopener" style="text-decoration:none">📘 In DndPlaybook ↗</a>':'<span class="nb" style="opacity:.7">📘 Sent</span>'):'<button class="nb" '+(PB.busy[x.date]?'disabled':'')+' onclick="pbSend('+i+')">'+(PB.busy[x.date]?'Sending…':'📘 To DndPlaybook')+'</button>'):'')+'<button class="nb" onclick="armSalvage('+i+')" title="Break it down for coin and Star Shards">♻ Salvage</button><button class="nb" onclick="armDel('+i+')">Delete</button></div></div><pre id="arm'+i+'" style="display:none">'+esc(armMd(x))+'</pre>'+armOwnerHtml(x,i)+armPowers(x,i)+armEchoes(x,i)+armGrowth(x,i)+'</div>'});
+  a.forEach(function(x,i){h+='<div class="ae"><div class="at"><div style="display:flex;gap:10px;align-items:center">'+(x.c?sigil(x.c,46):'')+'<div><b>'+esc(x.name)+'</b>'+(x.title?' <i style="color:#fde68a">“'+esc(x.title)+'”</i>':'')+'<span class="lvl">Lv '+levelOf(x.xp||0)+'</span><div style="font-size:.74rem;color:var(--muted)">'+esc(x.forge)+' · '+esc(x.tier)+' · score '+x.total+' · '+new Date(x.date).toLocaleDateString()+'</div></div></div><div style="display:flex;gap:5px"><button class="nb" onclick="armView('+i+')">View</button><button class="nb" onclick="armCopy('+i+')">Copy</button><button class="nb" onclick="armReforge('+i+')" title="Use as the heirloom core of a new forging">⚜ Reforge</button><button class="nb" onclick="lsExport('+i+')" title="Download this item as LootStash JSON">📦 LootStash</button><button class="nb" onclick="armDeedP('+i+')" title="'+esc((x.mem||[]).map(function(m){return'• '+m.t}).join('\n')||'Record something great this item did. '+DEED_AT)+'">✍ Deed'+((x.mem||[]).length?' ('+x.mem.length+')':'')+'</button>'+(evoReady(x)?'<button class="nb" style="border-color:#fbbf24;color:#fde68a" onclick="armEvolve('+i+')">⟳ Evolve</button>':'')+(PB.mcp?(x.pb?(x.pb.link&&/^https:\/\//.test(x.pb.link)?'<a class="nb" href="'+esc(x.pb.link)+'" target="_blank" rel="noopener" style="text-decoration:none">📘 In DndPlaybook ↗</a>':'<span class="nb" style="opacity:.7">📘 Sent</span>'):'<button class="nb" '+(PB.busy[x.date]?'disabled':'')+' onclick="pbSend('+i+')">'+(PB.busy[x.date]?'Sending…':'📘 To DndPlaybook')+'</button>'):'')+'<button class="nb" onclick="armSalvage('+i+')" title="Break it down for coin and Star Shards">♻ Salvage</button><button class="nb" onclick="armDel('+i+')">Delete</button></div></div><pre id="arm'+i+'" style="display:none">'+esc(armMd(x))+'</pre>'+armOwnerHtml(x,i)+armPowers(x,i)+armEchoes(x,i)+armGrowth(x,i)+'</div>'});
   h='<div class="pl" style="margin-bottom:10px;align-items:center"><span style="color:var(--muted)">Your progress lives in this browser. Back it up now and then.'+(backupAge()>=0?' Last backup: '+(backupAge()===0?'today':backupAge()+' days ago')+'.':' No backup yet.')+'</span><button class="nb" onclick="exportProgress()">⤓ Back up progress</button><label class="nb" style="cursor:pointer">⤒ Restore a backup<input type="file" accept=".json,application/json" style="display:none" onchange="importProgress(this.files[0])"></label></div><datalist id="ownL">'+players().map(function(p){return'<option value="'+esc(str(p.presence.name,32))+'">'}).join('')+'</datalist>'+h;
   document.getElementById('armB').innerHTML=h;document.getElementById('armO').classList.add('vi');
   itemsPush();
@@ -5521,6 +5535,127 @@ function openAuction(){var a=armory(),L=aucList().filter(function(l){return a.so
   L.forEach(function(l){var x=a.find(function(z){return String(z.date)===l.d});h+='<div class="ae"><div><b>'+esc(x.name)+'</b> <span style="color:var(--muted);font-size:.78rem">'+esc(x.tier)+(x.owner?' · '+esc(x.owner):'')+' · day '+(l.day+1)+'</span><div class="row" style="flex-wrap:wrap;gap:6px;margin:6px 0 0">'+
     l.of.map(function(o,k){return'<button class="nb" onclick="aucAccept(\''+esc(l.d)+'\','+k+')" title="'+esc(o.who)+'">'+esc(o.who)+': <b style="color:#fbbf24">'+o.amt+'¢</b></button>'}).join('')+'<button class="nb" onclick="aucDrop(\''+esc(l.d)+'\')">Take it back</button></div></div></div>'});
   document.getElementById('aucB').innerHTML=h;document.getElementById('aucO').classList.add('vi')}
+
+// ---- Display options: text size and colour-blind friendly marks --------------
+function dispGet(){try{return JSON.parse(localStorage.getItem('grandforge.display')||'{}')||{}}catch(e){return{}}}
+function dispApply(){var d=dispGet();document.documentElement.style.fontSize=d.size==='xl'?'130%':d.size==='l'?'115%':'';document.body.classList.toggle('cbm',!!d.cb)}
+function dispSet(k,v){var d=dispGet();d[k]=v;try{localStorage.setItem('grandforge.display',JSON.stringify(d))}catch(e){}dispApply();if(typeof openDisplay==='function'&&document.getElementById('dispO')&&document.getElementById('dispO').classList.contains('vi'))openDisplay()}
+function dispHtml(){var d=dispGet();return'<div class="fl" style="margin-top:0">Text size</div><div class="seg">'+[['','Normal'],['l','Large'],['xl','Larger']].map(function(o){return'<button class="'+((d.size||'')===o[0]?'on s':'')+'" onclick="dispSet(\'size\',\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div>'+
+  '<label class="tg" style="margin-top:12px"><input type="checkbox" '+(d.cb?'checked':'')+' onchange="dispSet(\'cb\',this.checked)"> Colour-blind friendly: outlines and symbols on results and essences, so nothing depends on colour alone</label>'+
+  '<div class="fl" style="margin-top:12px">Guided tour</div><button class="b sm" onclick="closeO(\'dispO\');tourStart(true)">Show me around again</button>'}
+// ---- Guided tour: points at each part of the page the first time -------------
+var TOUR=null;
+function tourStart(force){if(!force){if(navigator.webdriver)return;try{if(localStorage.getItem(TOUR_KEY))return}catch(e){}}var steps=TOUR_STEPS.filter(function(s){return document.querySelector(s[0])&&document.querySelector(s[0]).offsetParent!==null});if(!steps.length)return;TOUR={i:0,s:steps};tourShow()}
+function tourEnd(){TOUR=null;var t=document.getElementById('tourB');if(t)t.remove();var h=document.getElementById('tourH');if(h)h.remove();try{localStorage.setItem(TOUR_KEY,'1')}catch(e){}}
+function tourShow(){if(!TOUR)return;var st=TOUR.s[TOUR.i],el=document.querySelector(st[0]);if(!el){tourNext();return}try{el.scrollIntoView({block:'center',behavior:'instant'})}catch(e){el.scrollIntoView()}
+  var r=el.getBoundingClientRect(),h=document.getElementById('tourH')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'tourH'})),b=document.getElementById('tourB')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'tourB'}));
+  h.style.cssText='position:fixed;z-index:9998;pointer-events:none;border:3px solid #fbbf24;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);left:'+(r.left-6)+'px;top:'+(r.top-6)+'px;width:'+(r.width+12)+'px;height:'+(r.height+12)+'px';
+  var below=r.bottom+180<innerHeight,top=below?Math.min(innerHeight-170,r.bottom+14):Math.max(8,r.top-174);
+  b.style.cssText='position:fixed;z-index:9999;left:'+Math.max(8,Math.min(innerWidth-330,r.left))+'px;top:'+top+'px;width:min(320px,calc(100vw - 16px));background:#18181b;border:1px solid #fbbf24;border-radius:12px;padding:12px 14px;color:#f4f4f5;font-size:.9rem;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.5)';
+  b.innerHTML='<b style="color:#fde68a">'+st[1]+'</b><div style="margin:6px 0 10px">'+st[2]+'</div><div style="display:flex;gap:8px;align-items:center"><span style="color:#a1a1aa;font-size:.78rem;flex:1">'+(TOUR.i+1)+' of '+TOUR.s.length+'</span><button class="nb" onclick="tourEnd()">Skip</button><button class="b gd sm" onclick="tourNext()">'+(TOUR.i+1<TOUR.s.length?'Next':'Done')+'</button></div>'}
+function tourNext(){if(!TOUR)return;TOUR.i++;if(TOUR.i>=TOUR.s.length)tourEnd();else tourShow()}
+window.addEventListener('resize',function(){if(TOUR)tourShow()});
+function fileDownload(text,name,mime){
+  if(typeof HOSTED!=='undefined'&&HOSTED){if(typeof DLS!=='undefined'&&DLS)DLS.save({filename:name,data:text}).then(function(){toast('Saved '+name)},function(){});else toast('Downloads are not available here',true);return}
+  var u=URL.createObjectURL(new Blob([text],{type:mime||'text/plain'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1500);toast('Saved '+name)}
+
+var TOUR_KEY='grandforge.tour.dm';
+var TOUR_STEPS=[
+ ['#track','The steps','A forging moves through these steps, left to right: the material, techniques, events and the Awakening at the end.'],
+ ['#tbl','The table','Pick from this table. Every material and technique shows its essences, what it does, and what picking it would do to the item right now.'],
+ ['.meters','Forge Points and Instability','Good checks earn Forge Points for the Awakening. Bad ones raise Instability: Volatile and Critical give penalties and lasting scars.'],
+ ['#act','This step','Roll, ask a player to roll, use reagents and supplies. Click a panel title on the left to fold it away.'],
+ ['#netC','The Table','Your players appear here when they open their link. Call rolls, see requests, and lock a bench to its player.'],
+ ['#invBtn','Players','Send your players their link or QR code from here.'],
+ ['#suBtn','Setups','Turn materials and techniques on and off, or make named setups for different forges.'],
+ ['#armN','Armory','Saved items live here: give them to players, record deeds, evolve them, sell them, export them.'],
+ ['#dispBtn','Display','Text size, colour-blind mode, and this tour again.']];
+function openDisplay(){document.getElementById('dispB').innerHTML=dispHtml();document.getElementById('dispO').classList.add('vi')}
+
+// ---- Item evolution: deeds let an item grow into its next form ---------------
+var EVO_AT=[9,18],EVO_WORD=['','Ascended','Mythic'];
+function evoReady(x){var n=(x.mem||[]).length,e=x.evo||0;return e<EVO_AT.length&&n>=EVO_AT[e]}
+function armEvolve(i,ok){var a=armory(),x=a[i];if(!x)return;if(!evoReady(x)){toast('It needs '+EVO_AT[x.evo||0]+' deeds to evolve',true);return}
+  var fk=Object.keys(DATA).find(function(k){return DATA[k].title===x.forge})||'weapon',aw=DATA[fk].awaken,ti=aw.findIndex(function(t){return t.tier===x.tier}),nt=aw[Math.min(aw.length-1,ti+1)];
+  var e=(x.evo||0)+1,pre=ESS[x.dom]&&ESS[x.dom].pre?ESS[x.dom].pre[(e+1)%ESS[x.dom].pre.length]:EVO_WORD[e],base=x.name.replace(/^(Ascended|Mythic) /,'');
+  if(!ok){askConfirm('Evolve '+x.name.split(',')[0]+'? It becomes '+EVO_WORD[e]+' '+base.split(',')[0]+': its tier rises to '+(nt?nt.tier:x.tier)+', its powers work one campaign stage higher, and it keeps its deeds and Echoes.',function(){armEvolve(i,true)});return}
+  x.evo=e;x.name=EVO_WORD[e]+' '+base;if(nt&&ti>=0)x.tier=nt.tier;x.st=Math.min(SCALE.length-1,(x.st!=null?x.st:1)+1);x.total=(x.total||0)+10;
+  x.pw=x.pw||[];x.pw.push({t:EVO_WORD[e]+' form',e:(pre?pre+': ':'')+(ESS[x.dom]?ESS[x.dom].ab[Math.min(2,e)]||ESS[x.dom].ab[1]:'Once per long rest, reroll one d20 and use either result.')});
+  if(x.dom)x.say=itemSay('wake',x.name,x.dom);try{localStorage.setItem(AK,JSON.stringify(a))}catch(err){}
+  lg('⟳ '+base.split(',')[0]+' evolves: '+x.name+' ('+x.tier+')','my');splash('⟳ '+EVO_WORD[e],'#fde68a',x.name.split(',')[0]);sfx('myth');sessEvent('Evolved: '+x.name);chron('evo',x.name+' evolved into its '+EVO_WORD[e]+' form ('+x.tier+')');openArmory()}
+
+// ---- Set items: one bearer, the same main essence, items from different forges --
+function setMap(){var m={};armory().forEach(function(x){if(!x.owner||!x.dom)return;var k=pkey(x.owner)+'|'+x.dom;(m[k]=m[k]||[]).push(x)});Object.keys(m).forEach(function(k){var fs={};m[k].forEach(function(x){fs[x.forge]=1});if(Object.keys(fs).length<2)delete m[k]});return m}
+function setText(e,n){var E=ESS[e];return n>=3?'Full set: '+E.ab[1]+' Also, once per long rest, one item\'s Echo or 1/day power can be used again.':'Two-piece set: '+E.ab[1]}
+function setOf(x){if(!x.owner||!x.dom)return null;var L=setMap()[pkey(x.owner)+'|'+x.dom];if(!L)return null;return[ESS[x.dom].n,L.length,setText(x.dom,L.length),L.filter(function(y){return y.date!==x.date}).map(function(y){return y.name.split(',')[0]}).join(', ')]}
+function setsHtml(){var m=setMap(),ks=Object.keys(m);if(!ks.length)return'';return'<details style="margin:0 0 10px"><summary class="fl" style="cursor:pointer">⚔🛡 Item sets ('+ks.length+')</summary><p class="hint">When one character holds items from different forges whose strongest essence is the same, they form a set.</p>'+ks.map(function(k){var L=m[k],e=k.split('|')[1];return'<div class="inc" style="margin:4px 0"><b>'+esc(L[0].owner)+'</b>: '+ESS[e].g+' '+esc(ESS[e].n)+' set of '+L.length+'<div style="font-size:.8rem;color:var(--muted)">'+esc(L.map(function(x){return x.name.split(',')[0]}).join(' + '))+'</div><div style="font-size:.84rem">'+esc(setText(e,L.length))+'</div></div>'}).join('')+'</details>'}
+
+// ---- Material expeditions: rare materials found only on adventures ------------
+var REGIONS=[
+ {id:'ashen',n:'The Ashen Peaks',i:'🌋',haz:'A lava tube collapses behind you: 2d6 fire damage to the scout.',m:[['ashglass','Ashglass Shard',['flame','stone'],'Your fire damage ignores resistance once per turn.'],['emberheart','Ember Heart Ore',['flame','iron'],'Once per long rest, wreathe the item in flame: +1d6 fire for 1 minute.'],['wyrmcinder','Wyrm Cinder',['flame','crown'],'Dragons regard you as kin; advantage on Persuasion with them.']]},
+ {id:'drowned',n:'The Drowned Library',i:'🌊',haz:'The tide floods the stacks: every scout makes a DC 13 Con save or gains a level of exhaustion.',m:[['inkpearl','Ink Pearl',['tide','mind'],'You can read any written language while holding it.'],['coralscript','Coral Script',['tide','truth'],'Once per day, ask a question of the sea; the DM answers truthfully in one word.'],['leviathanscale','Leviathan Scale',['tide','storm'],'Swim speed equal to your walking speed; breathe water for 1 hour per day.']]},
+ {id:'feywild',n:'The Twilight Grove',i:'🌙',haz:'A fey bargain: a scout forgets their name until the next dawn.',m:[['moonpetal','Moonpetal Silver',['dream','life'],'Once per long rest, cast Sleep without a slot.'],['tricksterwood','Trickster\'s Wood',['chaos','luck'],'Once per day, reroll a roll made against you.'],['crownofthorns','Thornqueen\'s Thorn',['crown','venom'],'Your hits on charmed creatures deal +1d8 poison.']]},
+ {id:'underdark',n:'The Underdark Deeps',i:'🕳',haz:'Something hunts you in the dark: a scout is ambushed (DM\'s choice of foe).',m:[['voidstone','Voidstone',['void','shadow'],'Once per long rest, become invisible in darkness until you attack.'],['mindcoral','Mind Coral',['mind','void'],'Telepathy 60 ft with anyone you have touched today.'],['deepiron','Deepiron',['iron','silence'],'Silent and never rusts; advantage on Stealth in caves.']]},
+ {id:'frozen',n:'The Frozen Wastes',i:'❄',haz:'A whiteout: the party loses a day and one supply of your choice.',m:[['rimeheart','Rimeheart Ice',['frost','time'],'Once per long rest, freeze a creature in place (DC 14 Con) for 1 round.'],['mammothivory','Mammoth Ivory',['frost','beast'],'Advantage on saves against being knocked prone or pushed.'],['auroraglass','Aurora Glass',['frost','radiant'],'Sheds shifting light; once per day, cast Faerie Fire.']]},
+ {id:'graveyard',n:'The Hollow Necropolis',i:'⚰',haz:'A restless dead follows the party home.',m:[['gravegold','Grave Gold',['doom','crown'],'Undead must make a DC 13 Wis save to attack you first.'],['soulglass','Soulglass',['spirit','doom'],'Once per long rest, speak with a dead creature for 1 minute.'],['bonebloom','Bonebloom',['rot','life'],'When you kill a creature, regain 1d6 HP.']]},
+ {id:'skyruins',n:'The Sky Ruins',i:'☁',haz:'A floating stone drifts away mid-climb: a scout falls (3d6 damage).',m:[['stormsteel','Stormsteel',['storm','aether'],'Your lightning damage can arc to a second creature within 10 ft (half damage).'],['windfeather','Roc Windfeather',['storm','beast'],'Your falling speed is slowed (as Feather Fall) at will.'],['starstone','Fallen Starstone',['aether','void'],'Once per day, cast Magic Missile at 2nd level.']]},
+ {id:'desert',n:'The Glass Desert',i:'🏜',haz:'A sandstorm scatters the party: they spend a day finding each other.',m:[['sunglass','Sunglass',['sand','radiant'],'Blind a creature on a critical hit until the end of its next turn.'],['scorpionchitin','Scorpion Chitin',['venom','sand'],'Resistance to poison; your hits ignore poison resistance.'],['timesand','Hourglass Sand',['time','sand'],'Once per long rest, take an extra reaction this round.']]}];
+var EXMATS=[];REGIONS.forEach(function(R){R.m.forEach(function(m){EXMATS.push({id:'x_'+m[0],n:m[1],src:R.n,ess:m[2],p:m[3],exp:1})})});
+function allTrophies(){return TROPHIES.concat(EXMATS)}
+var EXL=[];
+function openExpeditions(){var h='<p class="hint" style="margin-top:0">Send the party (or a scout) to a region on an adventure, then roll a d20 for what they bring back. The rarest materials in the game are found only this way; what they find goes to your trophy vault and appears at the material step like any trophy.</p><div class="mkt">'+REGIONS.map(function(R){return'<div><b>'+R.i+' '+esc(R.n)+'</b><small>'+R.m.map(function(m){return esc(m[1])+' ('+m[2].map(function(e){return ESS[e].g}).join('')+')'}).join(' · ')+'</small><button class="b gd sm" onclick="expRoll(\''+R.id+'\')">Roll the d20</button></div>'}).join('')+'</div>';
+  h+='<p class="hint" style="margin-top:10px">1-5: trouble (the hazard happens, nothing found). 6-11: a little coin. 12-16: the region\'s first material. 17-19: its second. 20: its rarest.</p>'+(EXL.length?'<div class="fl">This session</div><ul class="myl">'+EXL.map(function(t){return'<li>'+esc(t)+'</li>'}).join('')+'</ul>':'');
+  document.getElementById('expB').innerHTML=h;document.getElementById('expO').classList.add('vi')}
+function expRoll(id){var R=REGIONS.find(function(r){return r.id===id});if(!R)return;showDice(20,function(n){var t;
+  if(n<=5){t=R.i+' '+R.n+': '+n+'. Trouble. '+R.haz;lg(t,'bd');sfx('fail')}
+  else if(n<=11){var c=2+Math.floor(n/3);addCoin(c,'expedition to '+R.n);t=R.i+' '+R.n+': '+n+'. Little of worth: '+c+' coin.';lg(t,'au')}
+  else{var m=R.m[n===20?2:n>=17?1:0];giveTrophy('x_'+m[0],1);t=R.i+' '+R.n+': '+n+'. Found '+m[1]+'!';lg(t,'my');splash(m[1],'#fde68a','Found in '+R.n);sfx('myth');chron('exp','Found '+m[1]+' in '+R.n);sessEvent('Expedition: found '+m[1]+' in '+R.n)}
+  EXL.unshift(t);if(EXL.length>10)EXL.pop();openExpeditions()})}
+
+// ---- The chronicle: a printable history of the forge ------------------------
+function chron(k,t){REN.chron=REN.chron||[];REN.chron.push({k:k,t:String(t).slice(0,200),d:Date.now()});if(REN.chron.length>600)REN.chron.shift();saveRen()}
+function chronHtml(){var L=REN.chron||[],a=armory(),days={};L.forEach(function(e){var k=new Date(e.d).toDateString();(days[k]=days[k]||[]).push(e)});
+  var ic={item:'⚒',deed:'✍',evo:'⟳',exp:'🧭',legend:'🌘',cm:'📜',sold:'🏛',rank:'★',ev:'•'};
+  var body='<h1>The Chronicle of the Forge</h1><p class="sub">'+L.length+' entries · '+a.length+' items in the Armory · made '+new Date().toLocaleDateString()+'</p>';
+  Object.keys(days).forEach(function(k){body+='<h2>'+esc(k)+'</h2><ul>'+days[k].map(function(e){return'<li><span>'+(ic[e.k]||'•')+'</span> '+esc(e.t)+'</li>'}).join('')+'</ul>'});
+  if(a.length)body+='<h2>The Armory</h2>'+a.map(function(x){return'<div class="it"><b>'+esc(x.name)+'</b> <i>'+esc(x.tier+' · '+x.forge+(x.owner?' · '+x.owner:''))+'</i>'+(x.title?'<div>Known as “'+esc(x.title)+'”</div>':'')+((x.mem||[]).length?'<div class="dd">Deeds: '+esc(x.mem.map(function(m){return m.t}).join('; '))+'</div>':'')+'</div>'}).join('');
+  return'<!DOCTYPE html><html><head><meta charset="utf-8"><title>Chronicle of the Forge</title><style>body{font-family:Georgia,serif;max-width:760px;margin:30px auto;padding:0 18px;color:#2a1d12;background:#f7f0e1;line-height:1.5}h1{text-align:center;font-size:2.2rem;margin-bottom:0}.sub{text-align:center;color:#7a5c3a}h2{border-bottom:1px solid #c9a96e;margin-top:28px;color:#5b3d1e}ul{padding-left:0;list-style:none}li{margin:4px 0}li span{display:inline-block;width:1.6em}.it{margin:10px 0;padding:8px 10px;border-left:3px solid #c9a96e;background:#fffaf0}.dd{font-size:.9rem;color:#5b4a35}@media print{body{background:#fff}}</style></head><body>'+body+'</body></html>'}
+function chronSave(){fileDownload(chronHtml(),'forge-chronicle.html','text/html')}
+function chronPrint(){var w=window.open('','_blank');if(!w){chronSave();return}w.document.write(chronHtml());w.document.close();setTimeout(function(){try{w.print()}catch(e){}},400)}
+
+// ---- Homebrew: your own materials, techniques and supplies ------------------
+function hb(){REN.home=REN.home||{mat:[],m:[],sup:[]};return REN.home}
+function hbInject(){var H=hb();Object.keys(DATA).forEach(function(k){DATA[k].stages.forEach(function(st){if(st.kind!=='material'&&st.kind!=='method')return;
+    var want=st.kind==='material'?H.mat.filter(function(r){return r.f===k}):H.m.filter(function(r){return r.f===k&&r.sid===st.id}),have=st.rows.filter(function(r){return r.hb});
+    if(have.map(function(r){return r.name+'|'+r.hv}).join(';')===want.map(function(r){return r.n+'|'+r.v}).join(';')&&(!have.length||st.rows[st.rows.length-have.length]===have[0]))return;
+    st.rows=st.rows.filter(function(r){return!r.hb});
+    want.forEach(function(r){var e=r.e.filter(function(x){return ESS[x]});if(st.kind==='material')st.rows.push({roll:'HB',name:r.n,passive:r.p||'',syn:r.syn||'',risk:r.risk||'',lore:'Homebrew',ess:e,kw:r.n.toLowerCase().split(/\W+/),hb:1,hv:r.v});
+      else st.rows.push({name:r.n,check:r.c||'Str (Athl)',dcs:[r.dc,r.dc+3,r.dc+6],out:{nat1:r.o[5]||'—',fail:r.o[4]||'—',basic:r.o[0]||'—',great:r.o[1]||'—',legendary:r.o[2]||'—',nat20:r.o[3]||'—'},syn:'',risk:'',ess:e,kw:r.n.toLowerCase().split(/\W+/),hb:1,hv:r.v})})})});
+  MARKET=MARKET.filter(function(m){return!m.hb});H.sup.forEach(function(s){MARKET.push({id:s.id,n:s.n,i:'✎',p:s.p,when:'any',d:s.d+' (homebrew)',hb:1,fx:s.fx,amt:s.amt})})}
+var HBF={k:'mat',f:'weapon'};
+function openHomebrew(){var H=hb(),f=HBF.f,stepOpts=DATA[f].stages.filter(function(s){return s.kind==='method'});
+  var h='<p class="hint" style="margin-top:0">Add things from your own campaign: a dragon\'s scale, your city\'s steel, a technique only one master knows, a supply sold in one town. They are saved with your backups and work with Setups.</p><div class="seg" style="margin-bottom:10px">'+[['mat','Material'],['m','Technique'],['sup','Supply']].map(function(o){return'<button class="'+(HBF.k===o[0]?'on s':'')+'" onclick="HBF.k=\''+o[0]+'\';openHomebrew()">'+o[1]+'</button>'}).join('')+'</div>';
+  var fsel='<select id="hb_f" onchange="HBF.f=this.value;openHomebrew()" style="width:auto">'+Object.keys(DATA).map(function(k){return'<option value="'+k+'"'+(k===f?' selected':'')+'>'+esc(DATA[k].title)+'</option>'}).join('')+'</select>';
+  var esel=function(id){return'<select id="'+id+'" style="width:auto"><option value="">—</option>'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].g+' '+ESS[e].n+'</option>'}).join('')+'</select>'};
+  var inp=function(id,ph,w){return'<input id="'+id+'" placeholder="'+esc(ph)+'" style="'+(w?'width:'+w:'flex:1;min-width:160px')+'">'};
+  h+='<div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px"><div class="row" style="flex-wrap:wrap;gap:6px;margin:0 0 6px">';
+  if(HBF.k==='mat')h+=fsel+inp('hb_n','Name, e.g. Vexarith\'s Scale')+esel('hb_e1')+esel('hb_e2')+'</div><div class="row" style="flex-wrap:wrap;gap:6px;margin:0">'+inp('hb_p','Passive: what it does on its own')+inp('hb_s','Synergy (optional)')+inp('hb_r','Risk (optional)');
+  else if(HBF.k==='m')h+=fsel+'<select id="hb_sid" style="width:auto">'+stepOpts.map(function(s){return'<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join('')+'</select>'+inp('hb_n','Technique name')+inp('hb_c','Check, e.g. Dex (Sleight)','160px')+'<input id="hb_dc" type="number" min="5" max="30" value="15" style="width:70px" title="DC I">'+esel('hb_e1')+esel('hb_e2')+'</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px">'+[['hb_o0','Basic success'],['hb_o1','Great success'],['hb_o2','Legendary success'],['hb_o3','Natural 20'],['hb_o4','Failure'],['hb_o5','Natural 1']].map(function(o){return inp(o[0],o[1],'100%')}).join('')+'</div><div class="row" style="margin:6px 0 0">';
+  else h+=inp('hb_n','Supply name, e.g. Saint Ilsa\'s Oil')+'<select id="hb_fx" style="width:auto"><option value="mod">+N to the next check</option><option value="calm">−N Instability</option><option value="fp">+N Forge Points</option></select><input id="hb_amt" type="number" min="1" max="5" value="2" style="width:60px" title="N"><input id="hb_p" type="number" min="1" max="99" value="5" style="width:70px" title="Price in coin"></div><div class="row" style="margin:0">'+inp('hb_d','Description');
+  h+='<button class="b gd sm" onclick="hbAdd()">Add</button></div></div>';
+  var list=[].concat(H.mat.map(function(r,i){return['mat',i,'⛏ '+r.n+' · '+DATA[r.f].title+' material']}),H.m.map(function(r,i){var st=DATA[r.f].stages.find(function(s){return s.id===r.sid});return['m',i,'⚒ '+r.n+' · '+DATA[r.f].title+(st?' · '+st.name:'')+' · DC '+r.dc]}),H.sup.map(function(r,i){return['sup',i,'✎ '+r.n+' · supply · '+r.p+' coin']}));
+  h+=list.length?'<div class="fl">Your homebrew ('+list.length+')</div>'+list.map(function(x){return'<div class="row" style="margin:3px 0;align-items:center"><span style="flex:1">'+esc(x[2])+'</span><button class="nb" onclick="hbDel(\''+x[0]+'\','+x[1]+')">Remove</button></div>'}).join(''):'<div class="empty">Nothing homebrewed yet.</div>';
+  document.getElementById('hbB').innerHTML=h;document.getElementById('hbO').classList.add('vi')}
+function hbVal(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''}
+function hbAdd(){var H=hb(),n=str(hbVal('hb_n'),60);if(!n){toast('Give it a name',true);return}var es=[hbVal('hb_e1'),hbVal('hb_e2')].filter(function(e,i,a){return ESS[e]&&a.indexOf(e)===i}),v=Date.now();
+  if(HBF.k!=='sup'&&!es.length){toast('Pick at least one essence',true);return}
+  var dup=Object.keys(DATA).some(function(k){return DATA[k].stages.some(function(st){return(st.rows||[]).some(function(r){return r.name.toLowerCase()===n.toLowerCase()&&!r.hb})})});if(dup&&HBF.k!=='sup'){toast('That name is already taken',true);return}
+  if(HBF.k==='mat')H.mat.push({f:HBF.f,n:n,e:es,p:str(hbVal('hb_p'),200),syn:str(hbVal('hb_s'),120),risk:str(hbVal('hb_r'),120),v:v});
+  else if(HBF.k==='m')H.m.push({f:HBF.f,sid:hbVal('hb_sid'),n:n,c:str(hbVal('hb_c'),30)||'Str (Athl)',dc:Math.max(5,Math.min(30,parseInt(hbVal('hb_dc'),10)||15)),e:es,o:['hb_o0','hb_o1','hb_o2','hb_o3','hb_o4','hb_o5'].map(function(k){return str(hbVal(k),160)}),v:v});
+  else H.sup.push({id:'hb'+v.toString(36),n:n,fx:hbVal('hb_fx')||'mod',amt:Math.max(1,Math.min(5,parseInt(hbVal('hb_amt'),10)||1)),p:Math.max(1,Math.min(99,parseInt(hbVal('hb_p'),10)||5)),d:str(hbVal('hb_d'),140)||'A homebrew supply.',v:v});
+  saveRen();hbInject();lg('✎ Homebrew added: '+n,'au');toast('Added '+n);render();openHomebrew()}
+function hbDel(k,i){var H=hb();if(!H[k]||!H[k][i])return;var n=H[k][i].n;H[k].splice(i,1);saveRen();hbInject();render();toast('Removed '+n);openHomebrew()}
+function hbApply(m){if(!S||S.done){toast('Use it during a forging',true);return false}if(m.fx==='mod'){S.nextMod=(S.nextMod||0)+m.amt;lg(m.n+': +'+m.amt+' to the next check','au')}else if(m.fx==='calm'){addInst(-m.amt);lg(m.n+': −'+m.amt+' Instability','au')}else{S.fp+=m.amt;lg(m.n+': +'+m.amt+' Forge Points','au')}render();return true}
 function itemPayload(x){
   var st=x.st!=null?x.st:1,l=levelOf(x.xp||0),g=GROWTH[x.dom]||GROWTH.iron;
   var K=x.owner&&x.dom?kindredMap()[x.dom]:null,kin=K&&K.some(function(y){return y.owner.toLowerCase()===x.owner.trim().toLowerCase()})?[ESS[x.dom].n,K.length,K.filter(function(y){return y.owner.toLowerCase()!==x.owner.trim().toLowerCase()}).map(function(y){return y.owner+' ('+y.item+')'}).join(', '),kinText(x.dom,K.length)]:null;
@@ -5529,7 +5664,7 @@ function itemPayload(x){
     pw:(x.pw||[]).map(function(p){return[p.t,p.bad?scaleBad(p.e,st):scaleFx(p.e,st),p.bad?1:0]}),
     gr:g.slice(0,l-1),
     ech:(x.ech||[]).map(function(e){return[e.n,scaleFx(e.r,e.st!=null?e.st:st),e.t,e.done?1:0]}),
-    curse:x.curse?[x.curse.n,x.curse.e,x.curse.lift,x.curse.lifted?1:0]:null,ti:x.title||'',de:x.dom||'',tm:x.dom&&ESS[x.dom]?ESS[x.dom].mood:'',say:x.say||'',mk:x.mark||'',pty:x.party||null,au:(function(){var l=aucFind(x.date);return l?l.of.map(function(o){return[o.who,o.amt]}):null})(),mn:(x.mem||[]).length,mem:(x.mem||[]).slice(-3).map(function(m){return m.t.slice(0,80)}),v:(itemPayload.lv=Math.max(Date.now(),(itemPayload.lv||0)+1))};
+    curse:x.curse?[x.curse.n,x.curse.e,x.curse.lift,x.curse.lifted?1:0]:null,ti:x.title||'',ev:x.evo||0,evr:evoReady(x)?1:0,set:setOf(x),de:x.dom||'',tm:x.dom&&ESS[x.dom]?ESS[x.dom].mood:'',say:x.say||'',mk:x.mark||'',pty:x.party||null,au:(function(){var l=aucFind(x.date);return l?l.of.map(function(o){return[o.who,o.amt]}):null})(),mn:(x.mem||[]).length,mem:(x.mem||[]).slice(-3).map(function(m){return m.t.slice(0,80)}),v:(itemPayload.lv=Math.max(Date.now(),(itemPayload.lv||0)+1))};
   var cut=function(a,n){return a.map(function(r){return r.map(function(v){return typeof v==='string'&&v.length>n?v.slice(0,n-1)+'…':v})})};
   o.pw=cut(o.pw,140);o.ech=cut(o.ech,140);
   while(JSON.stringify(o).length>3700&&(o.pw.length>4||o.gr.length))if(o.pw.length>4)o.pw.pop();else o.gr.shift();
@@ -5567,7 +5702,7 @@ function insightFor(){
 }
 // Apply a supply on the forge. who: a player's name, or 'DM'. Returns false if it could not be used.
 function applySupply(sku,arg,who){
-  var m=mkt(sku);if(!m)return false;
+  var m=mkt(sku);if(!m)return false;if(m.hb)return hbApply(m);
   if(sku==='stardust'&&who!=='DM'){var wd=walletOf(who);wd.shards=(wd.shards||0)+2;saveRen();lg(who+' gathers 2 Star Shards','my');splash('✧ Stardust','#c4b5fd',who);sfx('myth');walletPush();return true}
   if(sku==='stardust'){REN.shards=(REN.shards||0)+2;saveRen();lg(who+' brings 2 Star Shards','my');splash('✧ Stardust','#c4b5fd',who);sfx('myth');return true}
   if(sku==='trophy'){var t=TROPHIES[Math.floor(Math.random()*TROPHIES.length)];giveTrophy(t.id,1);lg(who+' brings back a trophy: '+t.n,'my');splash(t.n,'#fde68a',who+'\'s trophy hunt');sfx('myth');return true}
@@ -5697,6 +5832,7 @@ function askDo(id){
   if(q.sku==='salvage'){askDrop(id);armSalvage(i,true,q.who);return}
   if(q.sku==='deed'){askDrop(id);armDeed(i,q.t,q.who);return}
   if(q.sku==='sell'){askDrop(id);aucPut(i,q.who);return}
+  if(q.sku==='evolve'){if(!evoReady(x)){toast('Not enough deeds yet',true);askDrop(id);return}askDrop(id);armEvolve(i);return}
   if(q.sku==='accept'){askDrop(id);aucAccept(x.date,q.k,false,q.who);return}
   if(q.sku==='trial'){var ek=q.k|0,ec=(x.ech||[])[ek];if(!ec||ec.done){toast('That Echo is already awake',true);askDrop(id);return}askDrop(id);armEcho(i,ek);return}
   if(q.sku==='lift'){if(!x.curse||x.curse.lifted){toast('Its curse is already lifted',true);askDrop(id);return}askDrop(id);armLift(i);return}
@@ -6002,7 +6138,7 @@ var PPERKS=['','1 coin off every supply in the shop (never below 1)','+1 to ever
 var PEARN=[['A check you roll','1 (failure) to 10 (natural 20): Basic 3, Great 5, Legendary 8'],['An event or Awakening you roll','1 and 3'],['An item you keep','2 or more, by how strong it is']];
 function prankOf(x){var k=0;PRANKS.forEach(function(r,i){if(x>=r[0])k=i});return k}
 function pPrice(m,k){return Math.max(1,m.p-(k>=1?1:0))}
-var ASKS={reforge:{n:'Reforge it',i:'⚜',d:'Melt it into a new forging as an heirloom core: half its essences carry over and the lineage grows.'},temper:{n:'Temper it',i:'⚒',d:'Bring its powers up to the campaign stage the forge works at now (the forge pays coin).'},echo:{n:'Wake an Echo',i:'✧',d:'Ask the DM to spend Star Shards to wake a dormant Echo.'},lift:{n:'Lift the curse',i:'☩',d:'Tell the DM you have met the condition that lifts its curse.'},salvage:{n:'Salvage it',i:'♻',d:'Break it down for parts: coin, and a Star Shard from strong items.'},trial:{n:'I met a trial',i:'✓',d:'Tell the DM you met an Echo\'s trial so it can wake.'},deed:{n:'Record a deed',i:'✍',d:'Tell the DM something great this item did.'},sell:{n:'Put it up for auction',i:'🏛',d:'NPC buyers bid on it. The bids change from day to day; accept one from here.'},accept:{n:'Accept an offer',i:'🏛',d:'Sell it to this buyer.'}};
+var ASKS={reforge:{n:'Reforge it',i:'⚜',d:'Melt it into a new forging as an heirloom core: half its essences carry over and the lineage grows.'},temper:{n:'Temper it',i:'⚒',d:'Bring its powers up to the campaign stage the forge works at now (the forge pays coin).'},echo:{n:'Wake an Echo',i:'✧',d:'Ask the DM to spend Star Shards to wake a dormant Echo.'},lift:{n:'Lift the curse',i:'☩',d:'Tell the DM you have met the condition that lifts its curse.'},salvage:{n:'Salvage it',i:'♻',d:'Break it down for parts: coin, and a Star Shard from strong items.'},trial:{n:'I met a trial',i:'✓',d:'Tell the DM you met an Echo\'s trial so it can wake.'},deed:{n:'Record a deed',i:'✍',d:'Tell the DM something great this item did.'},sell:{n:'Put it up for auction',i:'🏛',d:'NPC buyers bid on it. The bids change from day to day; accept one from here.'},accept:{n:'Accept an offer',i:'🏛',d:'Sell it to this buyer.'},evolve:{n:'Evolve it',i:'⟳',d:'Its deeds are enough: it grows into its next form.'}};
 var STARS=[
  {id:'rewind',n:'Rewind',i:'↺',p:2,d:'The last failed technique of this forging becomes a Basic success.'},
  {id:'starEss',n:'Star-touched',i:'✧',p:2,d:'+2 to an essence of your choice, any time during a forging.'},
@@ -7167,6 +7303,8 @@ netInit();
     if(pend){var el=document.getElementById(pend.k);if(el&&(document.activeElement===document.body||!document.activeElement)){var p=pend;pend=null;try{el.focus({preventScroll:true});if(p.pos!=null&&el.setSelectionRange)el.setSelectionRange(p.pos,p.pos)}catch(x){}}}
   }).observe(document.body,{childList:true,subtree:true});
 })();
+
+dispApply();setTimeout(function(){tourStart(false)},1800);
 </script>
 </body>
 </html>

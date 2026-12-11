@@ -493,3 +493,14 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **Your players (DM tools).** Rename a player (their items, purse, style and recipe book move with them), remove players who left, or add a player by name.
 
 - **Typing is kept.** Panels redraw often (when players connect, rolls arrive...). Text typed into any field is now remembered and put back after a redraw, with the cursor where it was; clicking away no longer loses it. Naming an item yourself now also saves when you click away, not only on Enter.
+
+## Evolution, sets, expeditions, chronicle, homebrew, cards, tours and display
+
+- **⟳ Item evolution.** At 9 deeds an item can evolve into its **Ascended** form, and at 18 into its **Mythic** form: its tier rises one step, its powers work one campaign stage higher, and it gains a power from its main essence. It keeps its deeds, title and Echoes. Evolve from the Armory, or players ask from their page.
+- **⚔🛡 Item sets.** When one character holds items from different forges whose strongest essence is the same, they form a set: two pieces give that essence's tier II power, three or more also let one Echo or daily power be used again once per long rest. Sets show in the Armory and on the player's items.
+- **🧭 Material expeditions.** Eight regions (the Ashen Peaks, the Drowned Library, the Twilight Grove, the Underdark Deeps, the Frozen Wastes, the Hollow Necropolis, the Sky Ruins, the Glass Desert), each with three rare materials found only there. Roll a d20 for what the party brings back: trouble, coin, or one of the materials (the rarest on a 20). Finds go to the trophy vault.
+- **📜 The chronicle.** Every forging, deed, evolution, expedition find, legendary event, commission and sale is written down. Print it or save it as a page from the Recap window.
+- **✎ Homebrew.** Add your own materials, techniques (with their check, DC and all six results) and supplies (+N to the next check, −N Instability or +N Forge Points) to any forge. They are saved with your backups and can be turned on and off in Setups. Homebrew supplies are for your own forging; players' shops don't sell them.
+- **🖼 Card pictures for players.** Each item on a player's page has a Card picture button that saves a printable picture of it.
+- **Guided tours.** The first time the DM forge or the player page opens, a short tour points out each part. Replay it from Aa Display.
+- **Aa Display.** Larger text (two sizes) and a colour-blind friendly mode, on both pages.

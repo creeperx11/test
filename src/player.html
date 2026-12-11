@@ -453,6 +453,11 @@ body.tv #pAnvil h3{font-size:1.8rem}
 @media(max-width:860px){.pwrap{grid-template-columns:minmax(0,1fr)}.dice6{grid-template-columns:repeat(4,minmax(0,1fr))}.pname{margin-left:0;width:100%}.pname input{flex:1;width:auto}}
 @media(max-width:900px){body{overflow:auto;height:auto}main{flex-direction:column;overflow:visible}.lp{width:100%;min-width:0;border-right:none;order:2}.lps{overflow:visible}.rp{order:1;max-height:62vh}.ibd{flex-direction:column;overflow:auto}.il,.ir{overflow:visible}.it{font-size:1.6rem}.navr{margin-left:0}.ih{flex-direction:column}#splash .sp{font-size:2.4rem}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Colour-blind friendly mode: shapes and outlines as well as colours */
+body.cbm .chip{border-style:dashed!important;font-weight:800}
+body.cbm td.fl,body.cbm td.n1,body.cbm .fr .bad{text-decoration:underline wavy}
+body.cbm .ei{border-left-width:5px!important}
 </style>
 </head>
 <body class="player">
@@ -482,6 +487,7 @@ body.tv #pAnvil h3{font-size:1.8rem}
     <div>
       <div class="pcard" id="pInit" style="display:none"></div>
       <div class="ptabs" id="pTabs"></div>
+      <div style="text-align:right;margin:0 0 6px"><button class="nb" id="dispBtnP" onclick="openDisplay()" style="font-size:.8rem">Aa Display</button></div>
       <div class="pcard" id="pItems"></div>
       <div class="pcard" id="pRen" style="border-color:rgba(251,191,36,.35)"></div>
       <div class="pcard" id="pStar" style="border-color:rgba(167,139,250,.45)"></div>
@@ -733,7 +739,7 @@ var PPERKS=['','1 coin off every supply in the shop (never below 1)','+1 to ever
 var PEARN=[['A check you roll','1 (failure) to 10 (natural 20): Basic 3, Great 5, Legendary 8'],['An event or Awakening you roll','1 and 3'],['An item you keep','2 or more, by how strong it is']];
 function prankOf(x){var k=0;PRANKS.forEach(function(r,i){if(x>=r[0])k=i});return k}
 function pPrice(m,k){return Math.max(1,m.p-(k>=1?1:0))}
-var ASKS={reforge:{n:'Reforge it',i:'⚜',d:'Melt it into a new forging as an heirloom core: half its essences carry over and the lineage grows.'},temper:{n:'Temper it',i:'⚒',d:'Bring its powers up to the campaign stage the forge works at now (the forge pays coin).'},echo:{n:'Wake an Echo',i:'✧',d:'Ask the DM to spend Star Shards to wake a dormant Echo.'},lift:{n:'Lift the curse',i:'☩',d:'Tell the DM you have met the condition that lifts its curse.'},salvage:{n:'Salvage it',i:'♻',d:'Break it down for parts: coin, and a Star Shard from strong items.'},trial:{n:'I met a trial',i:'✓',d:'Tell the DM you met an Echo\'s trial so it can wake.'},deed:{n:'Record a deed',i:'✍',d:'Tell the DM something great this item did.'},sell:{n:'Put it up for auction',i:'🏛',d:'NPC buyers bid on it. The bids change from day to day; accept one from here.'},accept:{n:'Accept an offer',i:'🏛',d:'Sell it to this buyer.'}};
+var ASKS={reforge:{n:'Reforge it',i:'⚜',d:'Melt it into a new forging as an heirloom core: half its essences carry over and the lineage grows.'},temper:{n:'Temper it',i:'⚒',d:'Bring its powers up to the campaign stage the forge works at now (the forge pays coin).'},echo:{n:'Wake an Echo',i:'✧',d:'Ask the DM to spend Star Shards to wake a dormant Echo.'},lift:{n:'Lift the curse',i:'☩',d:'Tell the DM you have met the condition that lifts its curse.'},salvage:{n:'Salvage it',i:'♻',d:'Break it down for parts: coin, and a Star Shard from strong items.'},trial:{n:'I met a trial',i:'✓',d:'Tell the DM you met an Echo\'s trial so it can wake.'},deed:{n:'Record a deed',i:'✍',d:'Tell the DM something great this item did.'},sell:{n:'Put it up for auction',i:'🏛',d:'NPC buyers bid on it. The bids change from day to day; accept one from here.'},accept:{n:'Accept an offer',i:'🏛',d:'Sell it to this buyer.'},evolve:{n:'Evolve it',i:'⟳',d:'Its deeds are enough: it grows into its next form.'}};
 var STARS=[
  {id:'rewind',n:'Rewind',i:'↺',p:2,d:'The last failed technique of this forging becomes a Basic success.'},
  {id:'starEss',n:'Star-touched',i:'✧',p:2,d:'+2 to an essence of your choice, any time during a forging.'},
@@ -1666,7 +1672,7 @@ function parseItem(o,id){
     ech:rows(o.ech,3).map(function(r){return[str(r&&r[0],40),str(r&&r[1],160),str(r&&r[2],160),r&&r[3]?1:0]}),
     rar:['common','uncommon','rare','very-rare','legendary','artifact','unknown'].indexOf(o.rar)>=0?o.rar:'unknown',att:!!o.att,
     kin:Array.isArray(o.kin)?[str(o.kin[0],20),num(o.kin[1],0,20),str(o.kin[2],300),str(o.kin[3],300)]:null,
-    curse:Array.isArray(o.curse)?[str(o.curse[0],40),str(o.curse[1],160),str(o.curse[2],160),o.curse[3]?1:0]:null,ti:str(o.ti,40),de:/^[a-z]{2,10}$/.test(String(o.de))?o.de:'',tm:str(o.tm,200),say:str(o.say,200),mk:str(o.mk,80),pty:Array.isArray(o.pty)?o.pty.slice(0,8).map(function(n){return str(n,32)}):null,au:Array.isArray(o.au)?o.au.slice(0,3).map(function(a){return[str(a&&a[0],40),num(a&&a[1],0,99999)]}):null,mn:num(o.mn,0,999),mem:rows(o.mem,3).map(function(t){return str(t,80)}),v:num(o.v,0,9e15)};
+    curse:Array.isArray(o.curse)?[str(o.curse[0],40),str(o.curse[1],160),str(o.curse[2],160),o.curse[3]?1:0]:null,ti:str(o.ti,40),ev:num(o.ev,0,9),evr:o.evr?1:0,set:Array.isArray(o.set)?[str(o.set[0],20),num(o.set[1],0,9),str(o.set[2],300),str(o.set[3],200)]:null,de:/^[a-z]{2,10}$/.test(String(o.de))?o.de:'',tm:str(o.tm,200),say:str(o.say,200),mk:str(o.mk,80),pty:Array.isArray(o.pty)?o.pty.slice(0,8).map(function(n){return str(n,32)}):null,au:Array.isArray(o.au)?o.au.slice(0,3).map(function(a){return[str(a&&a[0],40),num(a&&a[1],0,99999)]}):null,mn:num(o.mn,0,999),mem:rows(o.mem,3).map(function(t){return str(t,80)}),v:num(o.v,0,9e15)};
   if(o.c&&typeof o.c==='object'){it.c={};ESS_ORDER.forEach(function(e){it.c[e]=num(o.c[e],0,30)})}
   return it;
 }
@@ -1689,6 +1695,54 @@ function itemSay(kind,name,e){var L=SPEAK[kind]||SPEAK.deed,t=L[Math.floor(Math.
 
 function itemVoice(nat){var ids=Object.keys(MYI).filter(function(k){return MYI[k].de});if(!ids.length)return;var it=MYI[ids[Math.floor(Math.random()*ids.length)]],line=itemSay(nat===20?'n20':'n1',it.nick||it.ti||it.name,it.de);it.say=line;saveMyI();toast('🗣 '+line);plRender()}
 function plAccept(id,k){var it=MYI[id];if(!it||!it.au||!it.au[k]||!dmPeer())return;plSend({kind:'ask',sku:'accept',item:id,sc:k,label:'accepts '+it.au[k][0]+' ('+it.au[k][1]+' coin)',die:2,res:[],nat:0,mod:0,total:0});PL.asked=PL.asked||{};PL.asked[id+':accept']=1;toast('Asked the DM to sell it to '+it.au[k][0]);plRender()}
+
+// ---- Display options: text size and colour-blind friendly marks --------------
+function dispGet(){try{return JSON.parse(localStorage.getItem('grandforge.display')||'{}')||{}}catch(e){return{}}}
+function dispApply(){var d=dispGet();document.documentElement.style.fontSize=d.size==='xl'?'130%':d.size==='l'?'115%':'';document.body.classList.toggle('cbm',!!d.cb)}
+function dispSet(k,v){var d=dispGet();d[k]=v;try{localStorage.setItem('grandforge.display',JSON.stringify(d))}catch(e){}dispApply();if(typeof openDisplay==='function'&&document.getElementById('dispO')&&document.getElementById('dispO').classList.contains('vi'))openDisplay()}
+function dispHtml(){var d=dispGet();return'<div class="fl" style="margin-top:0">Text size</div><div class="seg">'+[['','Normal'],['l','Large'],['xl','Larger']].map(function(o){return'<button class="'+((d.size||'')===o[0]?'on s':'')+'" onclick="dispSet(\'size\',\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div>'+
+  '<label class="tg" style="margin-top:12px"><input type="checkbox" '+(d.cb?'checked':'')+' onchange="dispSet(\'cb\',this.checked)"> Colour-blind friendly: outlines and symbols on results and essences, so nothing depends on colour alone</label>'+
+  '<div class="fl" style="margin-top:12px">Guided tour</div><button class="b sm" onclick="closeO(\'dispO\');tourStart(true)">Show me around again</button>'}
+// ---- Guided tour: points at each part of the page the first time -------------
+var TOUR=null;
+function tourStart(force){if(!force){if(navigator.webdriver)return;try{if(localStorage.getItem(TOUR_KEY))return}catch(e){}}var steps=TOUR_STEPS.filter(function(s){return document.querySelector(s[0])&&document.querySelector(s[0]).offsetParent!==null});if(!steps.length)return;TOUR={i:0,s:steps};tourShow()}
+function tourEnd(){TOUR=null;var t=document.getElementById('tourB');if(t)t.remove();var h=document.getElementById('tourH');if(h)h.remove();try{localStorage.setItem(TOUR_KEY,'1')}catch(e){}}
+function tourShow(){if(!TOUR)return;var st=TOUR.s[TOUR.i],el=document.querySelector(st[0]);if(!el){tourNext();return}try{el.scrollIntoView({block:'center',behavior:'instant'})}catch(e){el.scrollIntoView()}
+  var r=el.getBoundingClientRect(),h=document.getElementById('tourH')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'tourH'})),b=document.getElementById('tourB')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'tourB'}));
+  h.style.cssText='position:fixed;z-index:9998;pointer-events:none;border:3px solid #fbbf24;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);left:'+(r.left-6)+'px;top:'+(r.top-6)+'px;width:'+(r.width+12)+'px;height:'+(r.height+12)+'px';
+  var below=r.bottom+180<innerHeight,top=below?Math.min(innerHeight-170,r.bottom+14):Math.max(8,r.top-174);
+  b.style.cssText='position:fixed;z-index:9999;left:'+Math.max(8,Math.min(innerWidth-330,r.left))+'px;top:'+top+'px;width:min(320px,calc(100vw - 16px));background:#18181b;border:1px solid #fbbf24;border-radius:12px;padding:12px 14px;color:#f4f4f5;font-size:.9rem;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.5)';
+  b.innerHTML='<b style="color:#fde68a">'+st[1]+'</b><div style="margin:6px 0 10px">'+st[2]+'</div><div style="display:flex;gap:8px;align-items:center"><span style="color:#a1a1aa;font-size:.78rem;flex:1">'+(TOUR.i+1)+' of '+TOUR.s.length+'</span><button class="nb" onclick="tourEnd()">Skip</button><button class="b gd sm" onclick="tourNext()">'+(TOUR.i+1<TOUR.s.length?'Next':'Done')+'</button></div>'}
+function tourNext(){if(!TOUR)return;TOUR.i++;if(TOUR.i>=TOUR.s.length)tourEnd();else tourShow()}
+window.addEventListener('resize',function(){if(TOUR)tourShow()});
+function fileDownload(text,name,mime){
+  if(typeof HOSTED!=='undefined'&&HOSTED){if(typeof DLS!=='undefined'&&DLS)DLS.save({filename:name,data:text}).then(function(){toast('Saved '+name)},function(){});else toast('Downloads are not available here',true);return}
+  var u=URL.createObjectURL(new Blob([text],{type:mime||'text/plain'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1500);toast('Saved '+name)}
+
+var TOUR_KEY='grandforge.tour.player';
+var TOUR_STEPS=[
+ ['#pName','Your name','Type your character\'s name exactly as the DM knows it. Your items, coin and renown follow this name.'],
+ ['#pCall','Roll calls','When the DM calls for a roll, it appears here with your bonuses. Roll it right here.'],
+ ['#pAnvil','The anvil','What is being forged right now: the choices at this step and what the item is turning into.'],
+ ['#pTabs','Your tabs','On a phone, switch between your items, renown, the Star Altar and the shop here.'],
+ ['#pItems','Your items','Everything you own, with its powers, voice and deeds. Ask the forge to reforge, evolve or sell it from here.'],
+ ['#pRen','Renown','Your rank and perks, your smithing style, commissions you can take, and your recipe book.'],
+ ['#dispBtnP','Display','Text size, colour-blind mode, and this tour again.']];
+function openDisplay(){var o=document.getElementById('dispO');o.querySelector('.mb').innerHTML=dispHtml();o.classList.add('vi')}
+function closeO(id){var o=document.getElementById(id);if(o)o.classList.remove('vi')}
+// A picture of the item, as a card to print or keep with a character sheet.
+function plCard(id){var it=MYI[id];if(!it)return;var W=600,c=document.createElement('canvas'),x=c.getContext('2d'),lines=[];
+  function wrap(t,font,max){x.font=font;var w=String(t).split(' '),L=[],cur='';w.forEach(function(s){var tt=cur?cur+' '+s:s;if(x.measureText(tt).width>max&&cur){L.push(cur);cur=s}else cur=tt});if(cur)L.push(cur);return L}
+  var body=[];if(it.ti)body.push(['i','Known as “'+it.ti+'”']);it.pw.forEach(function(p){body.push(['b',p[0]+'.'],['t',p[1]])});it.gr.forEach(function(g,k){body.push(['b','Level '+(k+2)+'.'],['t',g])});it.ech.forEach(function(e){body.push(['b','Echo: '+e[0]+(e[3]?'':' (dormant)')+'.'],['t',e[1]])});if(it.curse)body.push(['b','Curse: '+it.curse[0]+'.'],['t',it.curse[1]]);if(it.say)body.push(['i',it.say]);
+  var fonts={b:'bold 17px Georgia',t:'16px Georgia',i:'italic 16px Georgia'},rows=[];body.forEach(function(r){wrap(r[1],fonts[r[0]],W-70).forEach(function(l){rows.push([r[0],l])})});
+  var H=Math.min(2400,170+rows.length*22+60);c.width=W*2;c.height=H*2;x.scale(2,2);
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a1d12');g.addColorStop(1,'#120c07');x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle='#c9a96e';x.lineWidth=3;x.strokeRect(10,10,W-20,H-20);x.lineWidth=1;x.strokeRect(17,17,W-34,H-34);
+  x.fillStyle='#fde68a';var tl=wrap(it.nick||it.name,'bold 26px Georgia',W-70);x.font='bold 26px Georgia';tl.slice(0,2).forEach(function(l,k){x.fillText(l,35,58+k*30)});
+  var y=58+Math.min(2,tl.length)*30;x.fillStyle='#d6c4a0';x.font='italic 15px Georgia';x.fillText((it.tier+' · '+it.forge+' · '+it.work+' · level '+it.lv).slice(0,80),35,y);y+=14;x.strokeStyle='#c9a96e';x.beginPath();x.moveTo(35,y);x.lineTo(W-35,y);x.stroke();y+=26;
+  rows.forEach(function(r){x.font=fonts[r[0]];x.fillStyle=r[0]==='b'?'#fde68a':r[0]==='i'?'#c9b38a':'#f1e7d0';if(y<H-40)x.fillText(r[1],35,y);y+=22});
+  x.font='12px Georgia';x.fillStyle='#8a7350';x.fillText('Forged at the Grand Forge'+(it.mk?' · '+it.mk:''),35,H-26);
+  var name=((it.nick||it.name).split(',')[0].replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'item')+'-card.png';
+  c.toBlob(function(b){var u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1500);toast('Saved '+name)},'image/png')}
 function cmHtml(){var dm=dmPeer(),st=dm&&dm.presence.st,L=st&&Array.isArray(st.cm)?st.cm.slice(0,8):[];if(!L.length)return'';
   return'<div class="fl" style="margin-top:12px">📜 Commission board</div><div class="mkt">'+L.map(function(c){var id=String(c[0]||'').replace(/[^\w]/g,'').slice(0,16),by=str(c[5],32),mine=by&&sameName(by,PL.name);
     return'<div><b>'+esc(str(c[1],40))+'</b><small>Wants: '+esc(str(c[2],120))+'<br>Reward: '+num(c[3],0,9999)+' coin, '+num(c[4],0,999)+' renown'+(by?'<br>'+(mine?'You took this.':'Taken by '+esc(by)):'')+'</small><button class="b sm" '+(!by&&PL.name?'':'disabled')+' onclick="plCm(\''+id+'\')">'+(mine?'Yours ✓':by?'Taken':'Take it')+'</button></div>'}).join('')+'</div><div class="hint">Take one, forge something that fits, and the DM delivers it: the coin and renown are yours.</div>'}
@@ -1697,7 +1751,7 @@ function plDeed(id){var el=document.getElementById('dd_'+id),t=el&&el.value.trim
 function plTrial(id,k){var it=MYI[id],e=it&&it.ech[k];if(!e||!dmPeer())return;plSend({kind:'ask',sku:'trial',item:id,sc:k,label:'met the trial of '+e[0],die:2,res:[],nat:0,mod:0,total:0});PL.asked=PL.asked||{};PL.asked[id+':trial'+k]=1;toast('Told the DM: '+e[0]);plRender()}
 function plAsk(id,sku){var it=MYI[id],ak=ASKS[sku];if(!it||!ak||!dmPeer())return;plSend({kind:'ask',sku:sku,item:id,label:ak.n+': '+it.name.split(',')[0],die:2,res:[],nat:0,mod:0,total:0});PL.asked=PL.asked||{};PL.asked[id+':'+sku]=1;toast('Asked the DM: '+ak.n);plRender()}
 function askRow(id,it){
-  var live=!!dmPeer(),asked=PL.asked||{},ks=['reforge','temper','salvage'];if(!it.au)ks.push('sell');if(it.ech.some(function(e){return!e[3]}))ks.push('echo');if(it.curse&&!it.curse[3])ks.push('lift');
+  var live=!!dmPeer(),asked=PL.asked||{},ks=['reforge','temper','salvage'];if(!it.au)ks.push('sell');if(it.evr)ks.unshift('evolve');if(it.ech.some(function(e){return!e[3]}))ks.push('echo');if(it.curse&&!it.curse[3])ks.push('lift');
   var tr=it.ech.map(function(e,k){return e[3]?'':'<div><b>✓ '+esc(e[0])+'</b><small>Trial: '+esc(e[2])+'</small><button class="b sm" '+(live&&!asked[id+':trial'+k]?'':'disabled')+' onclick="plTrial(\''+id+'\','+k+')">'+(asked[id+':trial'+k]?'Reported ✓':'I met this trial')+'</button></div>'}).join('');
   var dd='<div class="fl">Report a deed</div><div class="callrow" style="margin:0 0 6px"><input type="text" id="dd_'+id+'" maxlength="70" placeholder="What did it do? e.g. Slew the troll king" style="flex:1;text-align:left"><button class="b sm" '+(live?'':'disabled')+' onclick="plDeed(\''+id+'\')">Tell the DM</button></div><div class="hint" style="margin:0 0 6px">3 deeds earn it a title, 6 wake an Echo, 9 make it a Legend.</div>';
   return dd+(tr?'<div class="fl">Echo trials</div><div class="mkt">'+tr+'</div>':'')+'<div class="fl">Ask the forge</div><div class="mkt">'+ks.map(function(k){var ak=ASKS[k],done=asked[id+':'+k];return'<div><b>'+ak.i+' '+ak.n+'</b><small>'+esc(ak.d)+'</small><button class="b sm" '+(live&&!done?'':'disabled')+' onclick="plAsk(\''+id+'\',\''+k+'\')">'+(done?'Asked ✓':'Ask the DM')+'</button></div>'}).join('')+'</div>'+(live?'':'<div class="hint">Connect to the forge to send a request.</div>');
@@ -1733,6 +1787,8 @@ function plCopyItem(id){var it=MYI[id];if(!it)return;var t=itemText(it);if(navig
 function itemBody(it){
     var h='';
     if(it.ti)h+='<div style="color:#fde68a;font-style:italic;margin:2px 0 6px">Known as “'+esc(it.ti)+'”</div>';
+    if(it.set)h+='<div class="fl" style="color:#fbbf24">⚔🛡 '+esc(it.set[0])+' set ('+it.set[1]+' pieces)</div><div style="font-size:.86rem;margin-bottom:6px">With '+esc(it.set[3])+'. '+esc(it.set[2])+'</div>';
+    if(it.ev)h+='<div style="font-size:.82rem;color:#fde68a;margin:0 0 4px">⟳ '+['','Ascended','Mythic'][it.ev]+' form</div>';
     if(it.mk)h+='<div style="font-size:.8rem;color:var(--muted);margin:0 0 4px">✒ Maker\'s mark: '+esc(it.mk)+'</div>';
     if(it.pty&&it.pty.length)h+='<div style="font-size:.82rem;color:#a5f3fc;margin:0 0 4px">👥 Party relic of '+esc(it.pty.join(', '))+'</div>';
     if(it.tm||it.say)h+='<div class="fl">🗣 Its voice</div>'+(it.tm?'<div style="font-size:.86rem;margin-bottom:3px">'+esc(it.tm)+'</div>':'')+(it.say?'<div style="font-style:italic;color:#fde68a;font-size:.88rem;margin-bottom:6px">'+esc(it.say)+'</div>':'');
@@ -1761,7 +1817,7 @@ function itemsHtml(){
     var h='<details class="myi"'+(ids.length===1?' open':'')+'><summary><span style="display:flex;gap:10px;align-items:center">'+(it.c?sigil(it.c,40):'')+'<span><b>'+esc(it.nick||it.name)+'</b>'+(it.nick?'<br><small style="color:var(--muted)">'+esc(it.name)+'</small>':'')+'<br><small>'+esc(it.tier)+' · '+esc(it.forge)+' · '+esc(it.work)+' · level '+it.lv+'</small></span></span></summary>';
     h+=itemBody(it);
     h+='<div class="fl">Your name for it, and notes</div><input type="text" id="nk_'+id+'" maxlength="40" placeholder="Give it a name" value="'+esc(it.nick||'')+'" onchange="plNick(\''+id+'\',this.value)" style="text-align:left"><textarea id="nt_'+id+'" rows="2" maxlength="400" placeholder="Notes: where you found it, what it did..." onchange="plNote(\''+id+'\',this.value)" style="width:100%;margin-top:6px;background:#0b0b0d;color:inherit;border:1px solid var(--bdr);border-radius:8px;padding:8px;font:inherit;font-size:.85rem">'+esc(it.note||'')+'</textarea>';
-    h+='<div class="callrow" style="margin:8px 0"><button class="b sm" onclick="plSaveCopy(\''+id+'\')">⤓ Save a copy</button><button class="b sm" onclick="plLS(\''+id+'\')">📦 LootStash JSON</button><button class="b sm" onclick="plCopyItem(\''+id+'\')">Copy text</button></div>';
+    h+='<div class="callrow" style="margin:8px 0"><button class="b sm" onclick="plSaveCopy(\''+id+'\')">⤓ Save a copy</button><button class="b sm" onclick="plLS(\''+id+'\')">📦 LootStash JSON</button><button class="b sm" onclick="plCard(\''+id+'\')">🖼 Card picture</button><button class="b sm" onclick="plCopyItem(\''+id+'\')">Copy text</button></div>';
     h+=askRow(id,it);
     return h+'</details>'}).join('');
 }
@@ -2032,6 +2088,10 @@ fxSize();plInit();netInit();
     if(pend){var el=document.getElementById(pend.k);if(el&&(document.activeElement===document.body||!document.activeElement)){var p=pend;pend=null;try{el.focus({preventScroll:true});if(p.pos!=null&&el.setSelectionRange)el.setSelectionRange(p.pos,p.pos)}catch(x){}}}
   }).observe(document.body,{childList:true,subtree:true});
 })();
+
+dispApply();setTimeout(function(){if(!/[?&]tv\b/.test(location.search))tourStart(false)},2200);
 </script>
+<div class="ov" id="dispO" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center"><div class="pcard" style="max-width:460px;width:92%;margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Aa Display</h3><button class="nb" onclick="closeO('dispO')">Close</button></div><div class="mb" style="margin-top:10px"></div></div></div>
+<style>#dispO.vi{display:flex!important}</style>
 </body>
 </html>
