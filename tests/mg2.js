@@ -2,7 +2,7 @@ const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.
 const {chromium}=require('playwright');const fs=require('fs');const D=OUT;
 const html=fs.readFileSync(ROOT+'GrandForge.html','utf8'),phtml=fs.readFileSync(ROOT+'Player.html','utf8');const mock=fs.readFileSync(__P.join(__dirname,'mockroom.js'),'utf8');
 (async()=>{const b=await chromium.launch();const errs=[];const ctx=await b.newContext({viewport:{width:1280,height:850},reducedMotion:'reduce'});
-await ctx.route('http://forge.test/**',r=>r.fulfill({body:r.request().url().includes('Player.html')?phtml:html,contentType:'text/html'}));await ctx.addInitScript(mock);
+await ctx.route('http://forge.test/**',r=>r.fulfill({body:r.request().url().includes('Player.html')?phtml:html,contentType:'text/html'}));await ctx.addInitScript(mock);await ctx.addInitScript(()=>{window.FORGE_MG_FIXED=true});
 const dm=await ctx.newPage(),pl=await ctx.newPage();for(const p of [dm,pl])p.on('pageerror',e=>errs.push(e.message));
 await dm.goto('http://forge.test/');await pl.goto('http://forge.test/#player');await pl.waitForURL('**/Player.html');for(const p of [dm,pl])await p.evaluate(()=>{SND.on=false});
 await pl.fill('#pName','Aria');await dm.waitForTimeout(300);

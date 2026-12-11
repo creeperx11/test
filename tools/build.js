@@ -546,6 +546,29 @@ Object.values(forges).forEach(f => {
   balanceReport.push(f.key + ' materials ' + lo(mc) + '-' + hi(mc) + ', techniques ' + lo(tc) + '-' + hi(tc));
 });
 console.log('Essences per forge (fewest-most):', balanceReport.join('; '));
+// A few glossary bonds need an essence at a step where no row carried it
+// (true of the original tables too); give one fitting row that essence.
+const BOND_FIX = {
+  ranged: { Shaping: { 'Compound Curve': 'storm' }, Engraving: { 'Warding Sigil': 'radiant' } },
+  armor: { Joining: { 'Cold Forge': 'stone' }, Tempering: { 'Law Quench': 'stone' } },
+  arcane: { Shape: { 'Gem Setting': 'frost' } }
+};
+Object.keys(BOND_FIX).forEach(k => Object.keys(BOND_FIX[k]).forEach(stName => {
+  const st = forges[k].stages.find(x => x.kind === 'method' && x.name === stName);
+  Object.keys(BOND_FIX[k][stName]).forEach(rn => {
+    const r = st && st.rows.find(x => x.name === rn); const e = BOND_FIX[k][stName][rn];
+    if (!r) throw new Error('BOND_FIX: no ' + k + ' ' + stName + ' ' + rn);
+    if (OPP[r.ess[0]] === e) throw new Error('BOND_FIX: ' + rn + ' cannot take its opposite ' + e);
+    r.ess = [r.ess[0], e]; r.kw = [...new Set(r.kw.concat(keywordsFor(r.name, r.ess)))];
+  });
+}));
+// Report any named bond that still cannot form (an essence end with no row carrying it).
+Object.values(forges).forEach(f => (f.bonds || []).forEach(b => [b.a, b.b].forEach(end => {
+  if (!String(end[1]).startsWith('ess:')) return;
+  const ids = end[0] === '*' ? f.stages.filter(x => x.kind === 'method' || x.kind === 'material').map(x => x.id) : end[0].split('/');
+  const es = end[1].slice(4);
+  if (!ids.some(id => { const S0 = f.stages.find(x => x.id === id); return S0 && S0.rows.some(r => r.ess.includes(es)); })) console.log('  ! bond cannot form: ' + f.key + ' ' + b.n);
+})));
 console.log('Rows:', Object.values(forges).map(f => f.key + ' ' + f.stages[0].rows.length + ' materials, ' + f.stages.filter(s => s.kind === 'method').reduce((a, s) => a + s.rows.length, 0) + ' techniques').join('; '));
 Object.values(forges).forEach(tune);
 console.log('Average DC I:', Object.values(forges).map(f => f.key + ' ' + f.dcAvg).join(', '));

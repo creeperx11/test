@@ -423,3 +423,11 @@ The Practice Yard lists the games by forge.
 - **Ten player ranks**: Hero 1100 (+2 instead of +1 on called checks), Paragon 1600 (Star Altar uses cost 1 shard less), Mythic 2300 (natural 20s on called checks leave a Star Shard), Immortal 3200 (once per forging, a failed check becomes a Basic Success).
 
 **Fixed:** Echoes are now drawn from each essence's full list (they were only ever drawn from the first two).
+
+## Repairs
+
+- **The forging in progress is saved.** Every bench (its forging and its log) is kept in the browser and restored after a reload, with a note saying so. A save made against an older version of the tables is ignored.
+- **Every named bond can form.** Five glossary bonds needed an essence at a step where no row carried it (Lightning Reach, the Light Sensitivity and God Engraving bonds, Heavy Rivet, Acid Quench, Bludgeon Fragmentation, Phase Shift); one fitting row in each of those steps now carries it. The build warns if a bond can ever not form again.
+- **Rhythm calls and tempering use the forge's own games** instead of always the Hammer.
+- **Smaller live messages:** the "choose the material" call sends the 100 names as one short string (about 1.7 KB instead of 2.1 KB), well under the 4 KB limit of Claude-hosted tables.
+- **Codex text** updated for thirty essences and the d20 omen.

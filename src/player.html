@@ -1592,7 +1592,7 @@ function minInit(){['pItems','pRen','pStar','pShop'].forEach(function(id){var c=
   document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var h=t.closest('.pcard.mn>h3');if(!h||t.closest('button,input,select,a'))return;var c=h.parentNode;c.classList.toggle('min');MINC[c.id]=c.classList.contains('min')?1:0;try{localStorage.setItem('grandforge.min',JSON.stringify(MINC))}catch(e2){}})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',minInit);else setTimeout(minInit,0);
 function plMat(i){
-  var dm=dmPeer(),q=dm&&dm.presence.req;if(!q||str(q.kind,10)!=='mat')return;var id=str(q.id,24);if(PL.answered[id])return;var m=Array.isArray(q.mats)&&q.mats[i];if(!m)return;PL.answered[id]=1;
+  var dm=dmPeer(),q=dm&&dm.presence.req;if(!q||str(q.kind,10)!=='mat')return;var id=str(q.id,24);if(PL.answered[id])return;var ml=Array.isArray(q.mats)?q.mats:typeof q.mats==='string'?q.mats.split('|').map(function(x){return[x]}):[],m=ml[i];if(!m)return;PL.answered[id]=1;
   sfx('chime');plSend({kind:'mat',label:str(m[0],28),die:2,res:[],nat:i+1,mod:0,total:0,reqId:id});toast('You chose '+str(m[0],28));
 }
 function plHelp(id){var dm=dmPeer(),q=dm&&dm.presence.req;if(!q||str(q.kind,10)!=='check')return;var qid=str(q.id,24);PL.helpAsk=PL.helpAsk||{};if(PL.helpAsk[qid])return;PL.helpAsk[qid]=1;plSend({kind:'help',sku:id,reqId:qid,label:'asks a forge hand',die:2,res:[],nat:0,mod:0,total:0});sfx('chime');plRender();setTimeout(function(){if(PL.helpAsk)delete PL.helpAsk[qid];plRender()},6000)}
@@ -1620,7 +1620,7 @@ function plAnswer(){
   var kind=str(q.kind,10),id=str(q.id,24),label=str(q.label,48);
   PL.answered[id]=1;
   if(kind==='rhythm'){
-    openMG({g:'hammer',h:num(q.h,0,2),hot:!!q.hot,cb:function(b,hits,fl,sc){plSend({kind:'rhythm',g:'hammer',label:label,die:20,res:[],nat:0,mod:0,total:b,bonus:b,hits:hits,sc:sc,fl:fl,reqId:id})}});
+    var rg=MINIGAMES[str(q.g,10)]?str(q.g,10):'hammer';openMG({g:rg,h:num(q.h,0,2),hot:!!q.hot,cb:function(b,hits,fl,sc){plSend({kind:'rhythm',g:rg,label:label,die:20,res:[],nat:0,mod:0,total:b,bonus:b,hits:hits,sc:sc,fl:fl,reqId:id})}});
     plRender();return;
   }
   var die=kind==='event'?10:20,mod=kind==='check'?num((document.getElementById('cMod')||{}).value,-50,50):0,adv=(kind==='awaken'||kind==='check')&&!!q.adv;
@@ -1683,8 +1683,8 @@ function plRender(){
     var k=str(q.kind,10);
     call.className='pcard call';
     ch='<div class="glowbar"></div><div class="fl" style="color:#67e8f9">The forge calls on you</div><div class="big">'+esc(str(q.label,48))+(num(q.dc,0,40)?' <span style="font-family:ui-monospace,monospace;font-size:.7em;color:#fde68a;white-space:nowrap">DC '+num(q.dc,0,40)+'</span>':'')+'</div>';
-    if(k==='mat'){var ms=Array.isArray(q.mats)?q.mats.slice(0,120):[];var isMat=/material/i.test(str(q.label,48));ch+='<div class="sub">'+(isMat?'Pick the material for this forging.':'Pick the technique for this step.')+' Only the names are shown: what each one does is the forge\'s secret until it is chosen.</div><div class="matl">'+ms.map(function(m,i){m=Array.isArray(m)?m:[];return'<button onclick="plMat('+i+')"><b>'+esc(str(m[0],28))+'</b></button>'}).join('')+'</div><div class="sub" style="font-size:.8rem;margin-top:8px">Tap one to choose it.</div>'}
-    else if(k==='rhythm')ch+='<div class="sub">Take the hammer. Strike three times as the spark crosses the gold band.</div><div class="callrow"><button class="b gd" onclick="plAnswer()">Take the hammer</button></div>';
+    if(k==='mat'){var ms=(Array.isArray(q.mats)?q.mats:typeof q.mats==='string'?q.mats.split('|').map(function(x){return[x]}):[]).slice(0,120);var isMat=/material/i.test(str(q.label,48));ch+='<div class="sub">'+(isMat?'Pick the material for this forging.':'Pick the technique for this step.')+' Only the names are shown: what each one does is the forge\'s secret until it is chosen.</div><div class="matl">'+ms.map(function(m,i){m=Array.isArray(m)?m:[];return'<button onclick="plMat('+i+')"><b>'+esc(str(m[0],28))+'</b></button>'}).join('')+'</div><div class="sub" style="font-size:.8rem;margin-top:8px">Tap one to choose it.</div>'}
+    else if(k==='rhythm'){var RG=MINIGAMES[str(q.g,10)]||MINIGAMES.hammer;ch+='<div class="sub">'+esc(RG.how)+'</div><div class="callrow"><button class="b gd" onclick="plAnswer()">'+RG.i+' Play '+esc(RG.n)+'</button></div>'}
     else if(k==='check'){
       var hm=PL.hammer[str(q.id,24)],Gq=MINIGAMES[str(q.g,10)]||MINIGAMES.hammer;
       if(q.adv&&q.help)ch+='<div style="margin-bottom:8px;color:#c4b5fd;font-size:.9rem;line-height:1.45">✋ '+esc(str(q.help,32))+' is helping you: roll with <b>advantage</b> (two d20, keep the higher)'+(num(q.hplus,0,5)?' and <b>+'+num(q.hplus,0,5)+'</b>':'')+'.</div>';

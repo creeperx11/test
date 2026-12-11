@@ -6,7 +6,7 @@ const html=fs.readFileSync(ROOT+'GrandForge.html','utf8'),phtml=fs.readFileSync(
 const mock=fs.readFileSync(__P.join(__dirname,'mockroom.js'),'utf8');
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
 await ctx.route('http://forge.test/**',r=>r.fulfill({body:r.request().url().includes('Player.html')?phtml:html,contentType:'text/html'}));
-await ctx.addInitScript(mock);
+await ctx.addInitScript(mock);await ctx.addInitScript(()=>{window.FORGE_MG_FIXED=true});
 const errs=[];const dm=await ctx.newPage(),pl=await ctx.newPage();
 for(const p of [dm,pl]){p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())})}
 await dm.goto('http://forge.test/');await pl.goto('http://forge.test/#player');
@@ -22,7 +22,7 @@ await dm.evaluate(()=>{next();if(cur().kind==='event')askRoll('event')});
 await pl.waitForTimeout(300);await pl.click('text=Roll the d10');await dm.waitForTimeout(800);
 console.log('event:',JSON.stringify(await dm.evaluate(()=>{const r=S.res[cur().id];return r&&{eff:r.eff,fm:r.fm}})));
 await dm.evaluate(()=>{next();pick(0);askRoll('rhythm')});
-await pl.waitForTimeout(300);await pl.click('button:has-text("Take the hammer")');
+await pl.waitForTimeout(300);await pl.click('#pCall button.gd');
 for(let i=0;i<3;i++){await pl.waitForTimeout(250);await pl.keyboard.press('Space')}
 await pl.waitForTimeout(1500);
 console.log('rhythm:',JSON.stringify(await dm.evaluate(()=>UI.rh)));
