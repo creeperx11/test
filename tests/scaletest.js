@@ -10,7 +10,7 @@ const forge=async(t)=>p.evaluate((t)=>{localStorage.setItem('grandforge.mgknown'
 console.log('APPRENTICE',JSON.stringify(await forge(1)));console.log('MYTHIC    ',JSON.stringify(await forge(5)));
 await p.waitForTimeout(1200);await p.screenshot({path:D+'sc_res.png'});
 // save at Apprentice-equivalent, temper up to Master
-await p.evaluate(()=>{closeO('resO');S.done.stage=1;saveArmory();REN.coin=50;saveRen();S=fresh('weapon');S.tier=4;render();openArmory()});
+await p.evaluate(()=>{closeO("resO");S.done.stage=1;if(S.done.rec)S.done.rec.st=1;saveArmory();REN.coin=50;saveRen();S=fresh('weapon');S.tier=4;render();openArmory()});
 console.log('armory before:',await p.evaluate(()=>{const x=armory()[0];return 'st '+x.st+' | '+scaleFx(x.pw[0].e,x.st)}));
 await p.screenshot({path:D+'sc_arm.png'});
 await p.click('button:has-text("Temper up to Master")');await p.waitForSelector('#mgGo');await p.click('#mgGo');

@@ -401,6 +401,43 @@ const forges = {};
 const stats = { bonds: {}, unresolved: [] };
 Object.keys(DEFS).forEach(k => { forges[k] = buildForge(k); attachGlossary(forges[k], stats); });
 console.log('Bonds:', JSON.stringify(stats.bonds), 'unresolved:', stats.unresolved.length);
+
+/* ------------------------------------------------------------------ */
+/* 3c. Tuning: ranged skill checks, DCs, Awakening ranges               */
+/* ------------------------------------------------------------------ */
+// The ranged forge's original tables name bare abilities; give each technique
+// the same "Ability (Skill)" form as the other forges.
+const RANGED_SKILL = {
+  'Steam Bend': 'Con (Surv)', 'Forge Heat': 'Con (Athl)', 'Cold Quench': 'Int (Nat)', 'Alch Soak': 'Int (Arc)', 'Necro Pit': 'Wis (Relig)',
+  'Void Furnace': 'Con (Arc)', 'Solar': 'Wis (Relig)', 'Shadow Oil': 'Cha (Decep)', 'Arcane Flux': 'Int (Arc)', 'Acid Bath': 'Con (Surv)',
+  'Rough Carve': 'Str (Athl)', 'Steam Tillering': 'Dex (Sleight)', 'Laminating': 'Int (Tink)', 'Stock Carve': 'Wis (Perc)', 'Soul Fold': 'Wis (Insight)',
+  'Heavy Draw': 'Str (Athl)', 'Delicate Carve': 'Dex (Sleight)', 'Phase Cut': 'Int (Arc)', 'Compound Curve': 'Int (Inv)', 'Spirit Graft': 'Wis (Nat)',
+  'Feather Fletch': 'Dex (Sleight)', 'Bone Vanes': 'Int (Nat)', 'Gut String': 'Con (Surv)', 'Ice Fletch': 'Int (Arc)', 'Coal Dust': 'Con (Athl)',
+  'Gold Leaf': 'Int (Inv)', 'Shadow Feathers': 'Dex (Stealth)', 'Astral Silk': 'Wis (Insight)', 'Steel Tip': 'Str (Athl)', 'Wind Walker': 'Dex (Acro)',
+  'Simple Sight': 'Wis (Perc)', 'Long Scope': 'Int (Inv)', 'Rune Precision': 'Int (Arc)', 'Warding Sigil': 'Wis (Relig)', 'Runed Scope': 'Int (Arc)',
+  'Repeater Gear': 'Int (Tink)', 'Heavy Rune': 'Str (Athl)', 'True Sight Glyph': 'Wis (Perc)', "Hunter's Mark": 'Wis (Surv)', 'Pain Glyph': 'Cha (Intim)',
+  'Wooden Nock': 'Wis (Nat)', 'Gem Nock': 'Int (Inv)', 'Spirit String': 'Wis (Relig)', 'Demon Gut': 'Cha (Intim)', 'Angel Feather': 'Wis (Relig)',
+  'Giant Knuckle': 'Str (Athl)', 'Clockwork': 'Int (Tink)', 'Essence Bind': 'Int (Arc)', 'Crystal Heart': 'Int (Inv)', 'Fey Strand': 'Cha (Persu)'
+};
+const ABILITY_SKILL = { Str: 'Str (Athl)', Dex: 'Dex (Sleight)', Con: 'Con (Surv)', Int: 'Int (Arc)', Wis: 'Wis (Perc)', Cha: 'Cha (Persu)', Tinker: 'Int (Tink)' };
+function tune(f) {
+  const methods = f.stages.filter(s => s.kind === 'method');
+  methods.forEach(st => st.rows.forEach(r => {
+    if (!/\(/.test(r.check)) r.check = (f.key === 'ranged' && RANGED_SKILL[r.name]) || ABILITY_SKILL[r.check.trim()] || r.check;
+  }));
+  // DC I is centred so the forge's average is 15 at the first campaign stage.
+  const all = methods.flatMap(st => st.rows);
+  const avg = all.reduce((a, r) => a + r.dcs[0], 0) / all.length, adj = 15 - avg;
+  all.forEach(r => { const d = Math.round(r.dcs[0] + adj) - r.dcs[0]; r.dcs = r.dcs.map(x => x + d); });
+  // Awakening: the higher the tier, the wider the gap to reach it.
+  const aw = f.awaken;
+  const mins = aw.map((t, i) => (i === 0 || t.min <= 0) ? t.min : Math.round(t.min * (1 + 0.015 * i)));
+  for (let i = 1; i < mins.length; i++) if (mins[i] <= mins[i - 1]) mins[i] = mins[i - 1] + 1;
+  aw.forEach((t, i) => { t.min = mins[i]; t.max = i < aw.length - 1 ? mins[i + 1] - 1 : 999; });
+  f.dcAvg = Math.round(all.reduce((a, r) => a + r.dcs[0], 0) / all.length * 10) / 10;
+}
+Object.values(forges).forEach(tune);
+console.log('Average DC I:', Object.values(forges).map(f => f.key + ' ' + f.dcAvg).join(', '));
 if (process.argv.includes('--report')) stats.unresolved.forEach(x => console.log('  ? ' + x));
 
 /* ------------------------------------------------------------------ */

@@ -232,7 +232,7 @@ The **⚿ DM tools** button in the forge's top bar opens a panel locked by the D
   | Mother Moss | Dormant synergies still wake as Kindled | **Overgrowth:** every essence you have grows by 1 |
 
 - **Campaign stages with their own DC lists.** There are six stages: Novice (levels 1–2), Apprentice (3–4), Journeyman (5–8), Veteran (9–12), Master (13–16) and Mythic (17–20).
-  - DCs are built from a technique's first printed DC: DC I ±0, ±0, +1, +1, +2 and +3.
+  - DCs are built from a technique's first printed DC (DC I). Each forge's DC I values are centred so they average 15, then each campaign stage adds 1: averages 15, 16, 17, 18, 19 and 20 from Novice to Mythic.
   - They rise more slowly than characters improve, so smiths get better at the forge as they level. With a typical bonus, an average technique fails about a third of the time for a new character and about a fifth at Mythic.
   - A **Checks** setting in the top bar (Gentle −2, Standard, Tough +2) tunes every check for your table.
   - The Codex **DC lists** tab shows every technique's DC at every stage, plus the odds for an average technique.
@@ -344,3 +344,7 @@ Players see their rank, progress and perks on the **Your renown** card. The DM s
 ## Forge hands and players
 
 When the forge calls a player for a check and forge hands are hired, the player's call card offers **Ask … to help**. The hand rolls on the DM's forge as usual; if it helps, the player rolls with advantage (and +2 on brilliant help). If the DM asks a hand for help after calling a player, the player's call updates to advantage too.
+
+## Awakening ranges
+
+The higher an Awakening tier, the wider the gap to reach it: each tier's minimum score is raised by 1.5% per tier step (the weapon forge's top tier now needs 79 instead of 65). Ranged techniques use "Ability (Skill)" checks like the other forges.

@@ -698,12 +698,12 @@ var PATRON_ORDER=['none','vulkar','ysolde','choir','marrow','thessaly','oona','k
 // time for a new character and about 20% at Mythic. The printed DC I is the anchor.
 // m: a typical bonus for a proficient character at that level.
 var CAMPAIGN=[
- {n:'Novice',lv:'Levels 1–2',d:'DC I',m:4,f:function(r){return r.dcs[0]}},
- {n:'Apprentice',lv:'Levels 3–4',d:'DC I',m:5,f:function(r){return r.dcs[0]}},
- {n:'Journeyman',lv:'Levels 5–8',d:'DC I + 1',m:6,f:function(r){return r.dcs[0]+1}},
- {n:'Veteran',lv:'Levels 9–12',d:'DC I + 1',m:7,f:function(r){return r.dcs[0]+1}},
- {n:'Master',lv:'Levels 13–16',d:'DC I + 2',m:8,f:function(r){return r.dcs[0]+2}},
- {n:'Mythic',lv:'Levels 17–20',d:'DC I + 3',m:10,f:function(r){return r.dcs[0]+3}}
+ {n:'Novice',lv:'Levels 1–2',d:'DC I (average 15)',m:4,f:function(r){return r.dcs[0]}},
+ {n:'Apprentice',lv:'Levels 3–4',d:'DC I + 1 (average 16)',m:5,f:function(r){return r.dcs[0]+1}},
+ {n:'Journeyman',lv:'Levels 5–8',d:'DC I + 2 (average 17)',m:6,f:function(r){return r.dcs[0]+2}},
+ {n:'Veteran',lv:'Levels 9–12',d:'DC I + 3 (average 18)',m:7,f:function(r){return r.dcs[0]+3}},
+ {n:'Master',lv:'Levels 13–16',d:'DC I + 4 (average 19)',m:8,f:function(r){return r.dcs[0]+4}},
+ {n:'Mythic',lv:'Levels 17–20',d:'DC I + 5 (average 20)',m:10,f:function(r){return r.dcs[0]+5}}
 ];
 // The DM's own dial for the whole table: Gentle, Standard or Tough.
 var CHECKS={gentle:{n:'Gentle',v:-2},standard:{n:'Standard',v:0},tough:{n:'Tough',v:2}};
