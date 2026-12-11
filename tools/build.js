@@ -469,8 +469,7 @@ function mergeExpansion(f) {
 }
 Object.values(forges).forEach(mergeExpansion);
 // Expansion 2: every method step goes to 20 techniques.
-const EXP2 = require('./expansion2.js');
-Object.values(forges).forEach(f => {
+[require('./expansion2.js'), require('./expansion3.js')].forEach((EXP2, xn) => Object.values(forges).forEach(f => {
   const X = EXP2[f.key]; if (!X) return;
   const seen = new Set(f.stages.flatMap(s => (s.rows || []).map(r => r.name.toLowerCase())));
   Object.keys(X).forEach(stName => {
@@ -482,9 +481,9 @@ Object.values(forges).forEach(f => {
       const ess = r[9].split(',').map(x => x.trim());
       st.rows.push({ _exp: 1, name: r[0].replace(/ \(gamble\)$/, ""), check: r[1], dcs: [r[2], r[2] + 3, r[2] + 6], out: { nat1: r[3], fail: r[4], basic: r[5], great: r[6], legendary: r[7], nat20: r[8] }, syn: r[10], risk: r[11], ess, kw: keywordsFor(r[0], ess), gamble: /\(gamble\)/.test(r[0]) ? 1 : undefined });
     });
-    if (st.rows.length !== 20) throw new Error(f.key + ' ' + stName + ' has ' + st.rows.length + ' techniques');
+    if (st.rows.length !== 20 + 10 * xn) throw new Error(f.key + ' ' + stName + ' has ' + st.rows.length + ' techniques');
   });
-});
+}));
 
 /* ------------------------------------------------------------------ */
 /* 3d. Rebalance: spread all thirty essences over materials and steps  */
