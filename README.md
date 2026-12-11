@@ -431,3 +431,18 @@ The Practice Yard lists the games by forge.
 - **Rhythm calls and tempering use the forge's own games** instead of always the Hammer.
 - **Smaller live messages:** the "choose the material" call sends the 100 names as one short string (about 1.7 KB instead of 2.1 KB), well under the 4 KB limit of Claude-hosted tables.
 - **Codex text** updated for thirty essences and the d20 omen.
+
+## Clearer choices, more for players, and the Awakening Chorus
+
+- **Choice previews.** Under each technique (and material) the table shows what picking it would do for this item right now, assuming a Basic Success: an essence tier it unlocks (→ Flame II), a Fusion or Paradox it completes, or Discord it risks (⚠).
+- **Forge statistics.** Every finished item is recorded. The Recap window shows, per campaign stage, how many items were forged, how far up the Awakening ladder they land on average, how many reach the top third, and how often Fusions, Paradoxes and shatters happen, so you can tune with real numbers.
+- **📖 Recipe book.** A new Codex tab records every Fusion and Paradox your table forges, with who found it and in which item; a new recipe is announced when it is first found.
+- **♻ Salvage.** Break an Armory item down for coin (a quarter of its score) and a Star Shard if it was strong. Players can ask to salvage their own items; the parts go into their purse.
+- **Players' items.** Players can give items their own names and keep notes (kept on their device across updates), and report an Echo trial they met; the DM confirms it under Requests and the Echo wakes.
+- **Live progress on the anvil.** The player page shows what the item is turning into: active resonances, Fusions, Paradoxes and the next Fusion within reach.
+- **Phone tabs.** On narrow screens the player page shows Items, Renown, Altar and Shop as tabs instead of one long scroll.
+- **Upgrades for all 16 games** in the Workshop.
+
+### The Awakening Chorus
+
+At the Awakening step, the DM can **call the Awakening Chorus**: every connected player gets the call and plays a quick crafting game of the forge at the same moment, and their voices appear on the DM's panel as they sing. When everyone has sung (or the DM seals it), the chorus adds up to **+3 to the Awakening** (the table's average result × 1.5, rounded). If two or more players all play perfectly, **Harmony**: the item wakes with one more Echo. Once per forging.

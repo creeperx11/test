@@ -4917,6 +4917,7 @@ function renderAct(){
     var P=awakenPreview();
     h+='<div class="pv">'+F().points+' <b>'+S.fp+'</b><br>Essence (resonance'+(P.an.pure?', purity':'')+(P.an.fus.length?', fusion':'')+') <b>+'+P.an.bonus+'</b><br>Bonds <b>'+(P.bo.pts>=0?'+':'')+P.bo.pts+'</b><br>Unspent reagents <b>+'+S.cat+'</b><br>Instability <b>'+S.inst+(P.an.instAdd?' +'+P.an.instAdd+' essence':'')+(P.bo.inst?' +'+P.bo.inst+' bonds':'')+' = '+P.instFinal+'</b> → <b style="color:'+P.state.c+'">'+P.state.n+'</b><br><span style="font-size:.7rem">'+P.state.d+'</span><br>Base before d20: <b style="color:var(--gold);font-size:1rem">'+P.base+'</b>'+(S.patron==='none'?'<br><span style="font-size:.7rem">Includes +2 Unbeholden</span>':'')+'</div>';
     h+=boons('aw');
+    h+=chorusHtml();
     h+=askHtml('awaken');
     if(S.adv)h+='<div class="hint" style="color:#fde68a">Loaded Die: roll 2d20 and keep the higher. Roll for me does this automatically.</div>';
     h+=catBar({salt:true});
@@ -6023,7 +6024,7 @@ function num(v,a,b){v=Math.round(+v);return isFinite(v)?clamp(v,a,b):a}
 function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
-  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use','star','ask','mat','claim','help'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)||starU(r.sku)||ASKS[r.sku]||(r.kind==='help'&&/^[a-z]{2,12}$/.test(String(r.sku)))?r.sku:'',item:str(r.item,40),arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,5).filter(function(x){var m=mkt(x);return(m&&m.when==='check')||x==='starfall'}):[],label:str(r.label,r.kind==='item'?90:r.kind==='ask'?70:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use','star','ask','mat','claim','help','chorus'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)||starU(r.sku)||ASKS[r.sku]||(r.kind==='help'&&/^[a-z]{2,12}$/.test(String(r.sku)))?r.sku:'',item:str(r.item,40),arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,5).filter(function(x){var m=mkt(x);return(m&&m.when==='check')||x==='starfall'}):[],label:str(r.label,r.kind==='item'?90:r.kind==='ask'?70:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
     total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,2),rb:num(r.rb,0,2),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,24)}):[],g:str(r.g,10),sc:num(r.sc,0,99),fl:!!r.fl,ap:['careful','standard','reckless'].indexOf(r.ap)>=0?r.ap:'',qs:!!r.qs,ch:ESS[r.ch]?r.ch:'',reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 async function netInit(){
@@ -6083,7 +6084,7 @@ function netPush(force){
   NET.room.presence(pres).catch(function(){});
 }
 function askHtml(kind,row){
-  if(!NET.on||!isDM())return'';
+  if(!NET.on||!isDM()||(S&&S.chorus))return'';
   var st=cur();
   if(NET.req&&NET.req.stage===st.id){
     return'<div class="ask"><div class="pend"><i class="dot wait"></i>Waiting for '+(NET.req.to?esc(NET.req.to):'any player')+' to roll: <b>'+esc(NET.req.label)+'</b></div><div class="row"><button class="b sm" onclick="cancelAsk()">Cancel the call</button></div></div>';
@@ -6118,12 +6119,42 @@ function askRoll(kind){
   if(kind==='mat'){NET.req.dc=0;NET.req.mats=st.rows.map(function(r){return str(r.name,24).replace(/\|/g,'/')}).join('|');NET.req.label=st.kind==='material'?'Choose the material':str('Choose a technique: '+st.name,48)}
   lg('Called '+(to||'the table')+' to roll: '+NET.req.label,'au');sfx('chime');render();
 }
+// ---- The Awakening Chorus: the whole table lends its strength at the Awakening ----
+function chorusHtml(){
+  if(!NET.on||!isDM()||SOLO||!S)return'';var ps=players();
+  if(S.chorusDone)return'<div class="hint" style="color:#f5d0fe">🎶 The Awakening Chorus sang ('+S.chorusDone.n+' voice'+(S.chorusDone.n>1?'s':'')+'): +'+S.chorusDone.b+' to the Awakening'+(S.chorusDone.h?', and Harmony: one more Echo':'')+'.</div>';
+  if(!ps.length&&!S.chorus)return'';
+  var box='<div class="ask" style="border-color:rgba(240,171,252,.6);background:rgba(240,171,252,.06)"><div class="fl" style="color:#f0abfc">🎶 The Awakening Chorus</div>';
+  if(S.chorus){var A=S.chorus.ans,names=Object.keys(A),G=MINIGAMES[S.chorus.g];return box+'<div class="hint" style="margin:0 0 6px">The table plays '+G.i+' '+esc(G.n)+'. '+names.length+' of '+ps.length+' have sung.</div>'+(names.length?'<div class="chl" style="margin-bottom:6px">'+names.map(function(n){return'<span style="color:#f5d0fe">'+esc(n)+' +'+A[n]+'</span>'}).join('')+'</div>':'')+'<div class="row" style="margin:0"><button class="b gd sm" onclick="sealChorus()">Seal the chorus</button><button class="b sm" onclick="cancelChorus()">Call it off</button></div></div>'}
+  return box+'<div class="hint" style="margin:0 0 6px">Call the whole table: every player plays a quick game of this forge at the same moment. Together they add up to +3 to the Awakening, and if everyone plays perfectly, Harmony gives the item one more Echo.</div><button class="b sm" style="border-color:#f0abfc;color:#f5d0fe" onclick="callChorus()">🎶 Call the Awakening Chorus</button></div>';
+}
+function callChorus(){
+  if(!S||S.chorusDone||S.chorus)return;var st=cur(),gs=FORGE_GAMES[S.forge]||FORGE_GAMES.weapon,g=gs[Math.floor(Math.random()*gs.length)],id=rid();
+  NET.req={id:id,kind:'chorus',label:'The Awakening Chorus',g:g,h:1,hot:false,die:2,dc:0,to:'',stage:st.id,ts:Date.now()};
+  S.chorus={id:id,g:g,ans:{}};lg('🎶 The Awakening Chorus is called: the whole table plays '+MINIGAMES[g].n,'my');splash('🎶 The Awakening Chorus','#f0abfc','The whole table sings');sparks(.8,'#f0abfc');sfx('chime');render();
+}
+function gotChorus(r){
+  if(!S||!S.chorus||r.reqId!==S.chorus.id)return;var w=str(r.who,32);if(!w||S.chorus.ans[w]!=null)return;
+  S.chorus.ans[w]=clamp(r.bonus|0,0,2);lg('🎶 '+w+' sings: +'+S.chorus.ans[w],'au');sparks(.4,'#f0abfc');sfx('chime',.6);
+  if(Object.keys(S.chorus.ans).length>=players().length)setTimeout(sealChorus,RM?0:800);else render();
+}
+function cancelChorus(){if(!S||!S.chorus)return;S.chorus=null;if(NET.req&&NET.req.kind==='chorus')NET.req=null;lg('The chorus was called off','bd');render()}
+function sealChorus(){
+  if(!S||!S.chorus)return;var A=S.chorus.ans,v=Object.keys(A).map(function(k){return A[k]}),n=v.length;
+  var avg=n?v.reduce(function(a,b){return a+b},0)/n:0,b=Math.min(3,Math.round(avg*1.5)),h=n>=2&&v.every(function(x){return x===2});
+  save();S.awBonus=(S.awBonus||0)+b;if(h)S.bell=1;S.chorusDone={b:b,h:h,n:n};S.chorus=null;if(NET.req&&NET.req.kind==='chorus')NET.req=null;
+  S.hist.push({s:'Awakening Chorus',r:n+' voice'+(n===1?'':'s')+': +'+b+(h?', Harmony (one more Echo)':''),t:'my'});
+  lg('🎶 The chorus is sealed: '+n+' voice'+(n===1?'':'s')+', +'+b+' to the Awakening'+(h?'. Harmony! The item will wake with one more Echo':''),'my');
+  sessEvent('The Awakening Chorus sang'+(h?' in perfect Harmony':'')+' (+'+b+')');
+  splash(h?'🎶 Harmony!':'🎶 The Chorus: +'+b,'#f0abfc',n+' voice'+(n===1?'':'s'));sparks(h?1.8:1,'#f0abfc');sfx('myth');render();
+}
 function cancelAsk(){NET.req=null;render()}
 function dmGotRoll(r){
   if(r.kind==='buy'){gotBuy(r);return}
   if(r.kind==='use'){gotUse(r);return}
   if(r.kind==='star'){gotStar(r);return}
   if(r.kind==='ask'){gotAsk(r);return}
+  if(r.kind==='chorus'){gotChorus(r);return}
   if(r.kind==='claim'){gotClaim(r);return}
   if(r.kind==='help'){var qh=NET.req,sth=cur();if(!qh||qh.kind!=='check'||r.reqId!==qh.id||qh.stage!==sth.id||(qh.to&&qh.to.toLowerCase()!==str(r.who,32).toLowerCase())||(S.hired||[]).indexOf(r.sku)<0)return;lg(r.who+' asks '+npc(r.sku).n+' for a hand','au');askHelp(r.sku,r.who);return}
   if(r.kind==='mat'){var qm=NET.req,stm=cur();if(!qm||qm.kind!=='mat'||r.reqId!==qm.id||qm.stage!==stm.id||(stm.kind!=='material'&&stm.kind!=='method')||S.picks[stm.id]!=null||S.res[stm.id]||S.done)return;var mi=r.nat-1;if(!stm.rows[mi])return;var wt=stm.kind==='material'?'the material':'the technique';NET.req=null;if(!S.owner&&stm.kind==='material')S.owner=str(r.who,32);pick(mi);lg('⛏ '+r.who+' chose '+wt+': '+stm.rows[mi].name,'my');splash(stm.rows[mi].name,'#a5f3fc',r.who+' chose '+wt);renderNet();return}
@@ -6208,6 +6239,7 @@ function feedRows(n){
   return NET.feed.slice(0,n).map(function(r){
     if(r.kind==='buy'||r.kind==='use'||r.kind==='star'||r.kind==='help')return'';
     if(false){var mm=mkt(r.sku);return'<div class="fr"><span class="tot">'+(mm?mm.i:'◈')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+(r.kind==='buy'?'bought':'used')+' '+esc(mm?mm.n:'a supply')+(r.arg?' ('+esc(ESS[r.arg].n)+')':'')+'</span></div></div>'}
+    if(r.kind==='chorus')return'<div class="fr"><span class="tot" style="color:#f0abfc">🎶</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">sings in the Awakening Chorus:</span> <b>+'+r.bonus+'</b></div></div>';
     if(r.kind==='mat')return'<div class="fr"><span class="tot" style="color:#a5f3fc">⛏</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">chose</span> <b>'+esc(r.label)+'</b></div></div>';
     if(r.kind==='claim')return'<div class="fr"><span class="tot c20">★</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">'+esc(r.label)+'</span></div></div>';
     if(r.kind==='ask'){var ak=ASKS[r.sku];return'<div class="fr"><span class="tot" style="color:#fde68a">'+(ak?ak.i:'?')+'</span><div style="min-width:0"><span class="who">'+esc(r.who)+'</span> <span class="lb">asks:</span> <b>'+esc(r.label)+'</b></div></div>'}
