@@ -2994,9 +2994,18 @@ var PATRONS={
  rust:{n:'The Rust Prophet',g:'⚙',c:'#b45309',p:'A failed technique costs no points, but adds 1 more Instability.',b:'Prophecy',bd:'Once, before a check: it becomes a Great Success, whatever the die says.'},
  hollis:{n:'Brother Hollis, the Bell-Ringer',g:'♫',c:'#fcd34d',p:'Your crafting minigames are worth +1 more, if you land anything at all.',b:'Great Bell',bd:'Once: your momentum jumps straight to In the Zone.'},
  cartographer:{n:'The Cartographer',g:'⌖',c:'#93c5fd',p:'You may chart around any event: skip it, with no roll and no points.',b:'Redraw the Sky',bd:'Once: read a new omen, undoing the old one.'},
- moss:{n:'Mother Moss',g:'❦',c:'#86efac',p:'Dormant synergy bonds still wake as Kindled (+1).',b:'Overgrowth',bd:'Once: every essence you already have grows by 1.'}
+ moss:{n:'Mother Moss',g:'❦',c:'#86efac',p:'Dormant synergy bonds still wake as Kindled (+1).',b:'Overgrowth',bd:'Once: every essence you already have grows by 1.'},
+ gorran:{n:'Gorran Deepdelve, the Mountain King',g:'⛰',c:'#a8a29e',p:'Stone and Iron gain +1 on every success.',pess:['stone','iron'],b:'Bedrock',bd:'Once: remove 4 Instability.'},
+ seraphel:{n:'Seraphel, the Dawn Warden',g:'☀',c:'#fde047',p:'A Great Success needs only DC + 3.',great:3,b:'Dawnlight',bd:'Once, at Awakening: +4 to the total.'},
+ nyx:{n:'Nyx, the Velvet Thief',g:'☾',c:'#6366f1',p:'Shadow and Void gain +1 on every success.',pess:['shadow','void'],b:'Pickpocket',bd:'Once: the forge gains 2 Star Shards.'},
+ tom:{n:'Old Tom Bellwether, Shepherd of Sparks',g:'❈',c:'#fdba74',p:'A failure drops your momentum by one step instead of all the way to Cold.',momKeep:true,b:'Second Wind',bd:'Once: gain 2 reagents.'},
+ quill:{n:'Quill, the Archivist',g:'✒',c:'#cbd5e1',p:'Every Fusion is worth +1 more at Awakening.',fusionPlus:1,b:'Footnote',bd:'Once, before a check: +3 to that roll.'},
+ grizzla:{n:'Grizzla, the Wild Huntress',g:'❂',c:'#65a30d',p:'Life and Storm gain +1 on every success.',pess:['life','storm'],b:'Trophy Take',bd:'Once: a random trophy material goes into the forge\'s vault.'},
+ banker:{n:'The Pale Banker',g:'¤',c:'#e5e7eb',p:'Each finished item earns 3 more coin, but the forge starts at 1 Instability.',coinPlus:3,startInst:1,b:'Collateral',bd:'Once: +4 points now, +2 Instability.'},
+ calla:{n:'Ember-Saint Calla',g:'♨',c:'#ef4444',p:'Flame gains +1 on every success, and the forge stays Serene up to 2 more Instability.',pess:['flame'],serene:2,b:'Purifying Fire',bd:'Once: this item cannot shatter at the Awakening.'},
+ echoqueen:{n:'The Echo Queen',g:'❖',c:'#f0abfc',p:'Items of the third tier and up awaken with one more Echo.',echoPlus:1,b:'Resonant Chord',bd:'Once: +1 to each of your two strongest essences.'}
 };
-var PATRON_ORDER=['none','vulkar','ysolde','choir','marrow','thessaly','oona','kethra','rust','hollis','cartographer','moss'];
+var PATRON_ORDER=['none','vulkar','ysolde','choir','marrow','thessaly','oona','kethra','rust','hollis','cartographer','moss','gorran','seraphel','nyx','tom','quill','grizzla','banker','calla','echoqueen'];
 // Campaign stages: each has its own DC list, built from a technique's three printed DCs (I / II / III).
 // Campaign stages. DCs rise more slowly than characters grow, so a smith gets
 // better at the forge as they level: an average technique fails about 35% of the
@@ -3112,9 +3121,9 @@ function renownForge(D){
   if((S.hired||[]).length>=2)unlock('crew');if(NPCS.some(function(n){return trustOf(n.id)>=5}))unlock('devoted');
   if(D.rival){REN.rivals=REN.rivals||{};var rec=REN.rivals[D.rival.id]=REN.rivals[D.rival.id]||{w:0,l:0};var RV2=RIVALS.find(function(r){return r.id===D.rival.id});if(D.rival.won){rec.w++;REN.xp+=30;setTimeout(function(){splash('Rival beaten','#fde68a',RV2.n+': '+RV2.lose)},RM?0:3300)}else{rec.l++;setTimeout(function(){splash(RV2.n+' wins','#ef4444',RV2.win)},RM?0:3300)}lg('Rival '+RV2.n+': '+D.rival.total+' against your '+D.total+(D.rival.won?' (you win)':' (they win)'),D.rival.won?'my':'bd')}
   var cm=COMMISSIONS.find(function(c){return c.id===D.commission});
-  if(cm){D.cmDone=!D.shattered&&cm.ok(D);if(D.cmDone){REN.xp+=cm.r;REN.contracts=(REN.contracts||0)+1;setTimeout(function(){splash('Commission fulfilled','#fde68a',cm.n+' · +'+cm.r+' renown');sfx('myth')},RM?0:2600)}lg('Commission '+cm.n+': '+(D.cmDone?'fulfilled (+'+cm.r+' renown)':'not met'),D.cmDone?'my':'bd')}
+  if(cm){D.cmDone=!D.shattered&&cm.ok(D);if(D.cmDone){var cmr=S.charter?Math.round(cm.r*1.5):cm.r;REN.xp+=cmr;REN.contracts=(REN.contracts||0)+1;setTimeout(function(){splash('Commission fulfilled','#fde68a',cm.n+' · +'+cm.r+' renown');sfx('myth')},RM?0:2600)}lg('Commission '+cm.n+': '+(D.cmDone?'fulfilled (+'+cm.r+' renown)':'not met'),D.cmDone?'my':'bd')}
   if(D.shattered){REN.shards=(REN.shards||0)+3;lg('The shattered item leaves 3 Star Shards','my')}
-  var coin=D.shattered?0:Math.max(1,D.tIdx);if(cm&&D.cmDone)coin+=Math.round(cm.r/10);if(D.rival&&D.rival.won)coin+=5;setTimeout(function(){addCoin(coin,'forging'+(cm&&D.cmDone?', commission':'')+(D.rival&&D.rival.won?', rival beaten':''))},0);
+  var oc0=omen(),Pc=PATRONS[S.patron]||{};var coin=D.shattered?0:Math.max(1,D.tIdx)*(oc0&&oc0.coinX||1)+(Pc.coinPlus||0)+(S.coinUp||0);if(cm&&D.cmDone)coin+=Math.round(cm.r/10);if(D.rival&&D.rival.won)coin+=5;setTimeout(function(){addCoin(coin,'forging'+(cm&&D.cmDone?', commission':'')+(D.rival&&D.rival.won?', rival beaten':''))},0);
   var by=D.credits?Object.keys(D.credits).map(function(k){return D.credits[k]}).filter(function(v,i,a){return a.indexOf(v)===i}):[];
   SESS.forged.push({name:D.name,tier:D.tier.tier,total:D.total,forge:F().title,by:by.join(', '),extra:[D.curse?'cursed':'',D.rival?(D.rival.won?'beat '+D.rival.n:'lost to '+D.rival.n):'',cm?(D.cmDone?'commission paid':'commission failed'):''].filter(Boolean).join(', ')});saveSess();
   if(D.rival&&D.rival.won)unlock('rival');if(by.length>=3)unlock('party');if(D.trophy)unlock('trophy');if(D.curse)unlock('cursed');
@@ -3155,20 +3164,28 @@ var OMENS=[
  {n:'Verdant Bloom',g:'✿',c:'#4ade80',d:'Life gains +1 on every success. The forge stays Serene up to 6 Instability.',ess:['life'],sereneMax:6},
  {n:'Starfall',g:'✦',c:'#e879f9',d:'Aether gains +1 on every success. Legendary needs only DC + 7.',ess:['aether'],leg:7},
  {n:'Iron Veil',g:'◆',c:'#94a3b8',d:'Iron and Stone gain +1 on every success. Demanding techniques add no Instability.',ess:['iron','stone'],noHard:true},
- {n:'The Convergence',g:'✺',c:'#fbbf24',d:'Every essence gains +1 on every success, but each technique adds +1 Instability.',all:true,instTech:1}
+ {n:'The Convergence',g:'✺',c:'#fbbf24',d:'Every essence gains +1 on every success, but each technique adds +1 Instability.',all:true,instTech:1},
+ {n:'Red Wind',g:'≈',c:'#fb923c',d:'Flame and Storm gain +1 on every success. Reckless work adds 1 less Instability.',ess:['flame','storm'],recklessFree:true},
+ {n:'Silent Bell',g:'◌',c:'#cbd5e1',d:'The air is perfectly still: every crafting minigame is one difficulty easier.',mgEasy:true},
+ {n:'Wolf Moon',g:'☽',c:'#a3a3a3',d:'Life and Shadow gain +1 on every success. A natural 20 also leaves a Star Shard.',ess:['life','shadow'],n20Shard:true},
+ {n:'Ashfall',g:'⁂',c:'#78716c',d:'Stone gains +1 on every success. Event rolls get −1, but you get a fourth reagent.',ess:['stone'],evBonus:-1,extraCat:1},
+ {n:'Aurora',g:'❋',c:'#5eead4',d:'Frost and Radiant gain +1 on every success. A Great Success needs only DC + 3.',ess:['frost','radiant'],great:3},
+ {n:'The Black Sun',g:'●',c:'#71717a',d:'Void gains +1 on every success, but the forge stops being Serene above 3 Instability.',ess:['void'],sereneMax:3},
+ {n:'Golden Hour',g:'☼',c:'#fbbf24',d:'The item earns double coin, and the Awakening gets +2.',coinX:2,awBonus:2},
+ {n:'Shattered Sky',g:'✸',c:'#f43f5e',d:'Legendary needs only DC + 7, but natural 1s happen on a 1 or 2 and the forge starts at 1 Instability.',leg:7,natLow:2,startInst:1}
 ];
 // Echoes: dormant powers an item unlocks through deeds in play. [trial, name, reward]
 var ECHOES={
- flame:[['Land a killing blow with fire damage.','Kindled Heart','Once per long rest, reroll all fire damage dice of one hit and take either result.'],['Walk through true fire (taking its damage) and keep fighting.','Phoenix Ash','Once per long rest, when you drop to 0 HP, burst into flame: creatures within 5 ft take 2d6 fire.']],
- frost:[['Survive a night of deadly cold without a fire.','Winter Patience','You can hold your breath ten times longer and ignore difficult terrain made of ice or snow.'],['Slow or freeze three foes in a single fight.','Frostbite Mark','Creatures you have slowed take +1d6 cold the next time you hit them.']],
- radiant:[['Protect an innocent who could never repay you.','Witness Light','Once per long rest, as a reaction, give an ally within 30 ft +5 AC against one attack.'],['Destroy an undead or fiend whose CR is at least your level.','Sunbrand','Undead and fiends you hit cannot turn invisible or ethereal for 1 minute.']],
- shadow:[['Learn a secret no living creature was meant to know.','Keeper of Names','Once per long rest, ask the item one question about a creature you can see. It answers truthfully in one word.'],['Escape certain death unseen.','Last Shadow','Once per long rest, when an attack hits you, become invisible until the start of your next turn.']],
- life:[['Bring a dying creature back from 0 HP.','Second Bloom','The first time each day you heal a creature, it also gains 2d4 temporary HP.'],['Plant the item in living earth overnight and wake to find it rooted.','Rootkin','Plants and beasts treat you as a friend unless you harm them first.']],
- void:[['Cross to another plane, or through a portal, carrying the item.','Fold Walker','Once per short rest, teleport 15 ft as part of your movement.'],['Look upon something that should not be seen and pass a DC 15 Wis save.','Starless Gaze','You can see invisible creatures within 10 ft.']],
- storm:[['Be struck by lightning, natural or magical, while holding the item.','Thunderborn','Immunity to thunder damage.'],['Win a battle fought in rain or storm.','Sky Answer','Once per long rest, call a bolt onto a creature within 60 ft: 3d10 lightning (DC 15 Dex half).']],
- stone:[['Hold a doorway, bridge or line alone for three rounds.','Unbroken','Once per long rest, when you would drop to 0 HP, drop to 1 instead.'],['Carry the item through deep caves or under a mountain for a full day.','Deepsense','Tremorsense 15 ft while you touch the ground.']],
- aether:[['Witness a spell of 6th level or higher.','Echo of Power','Once per long rest, regain one spell slot of 3rd level or lower (or gain 1d6+2 temporary HP if you cast no spells).'],['Decipher a script or rune nobody else could read.','Polyglot Glyphs','You can read every written language while you hold the item.']],
- iron:[['Maintain the item every day for a month.','Well Kept','The item\'s bonus to attacks or AC increases by 1 (max +3).'],['Defeat a foe who wields better gear than you.','Proven Steel','Advantage on checks to disarm, to shove, and to resist being disarmed.']]
+ flame:[['Land a killing blow with fire damage.','Kindled Heart','Once per long rest, reroll all fire damage dice of one hit and take either result.'],['Walk through true fire (taking its damage) and keep fighting.','Phoenix Ash','Once per long rest, when you drop to 0 HP, burst into flame: creatures within 5 ft take 2d6 fire.'],['Keep a forge, hearth or pyre burning through a whole night of storm.','Undying Ember','You can light or snuff a fire within 30 ft as a bonus action, and once per long rest your fire damage ignores resistance for one turn.'],['Defeat a creature that is immune to fire.','Smelter\'s Due','Once per long rest, a hit deals an extra 3d6 fire damage; a creature immune to fire takes half of it instead.']],
+ frost:[['Survive a night of deadly cold without a fire.','Winter Patience','You can hold your breath ten times longer and ignore difficult terrain made of ice or snow.'],['Slow or freeze three foes in a single fight.','Frostbite Mark','Creatures you have slowed take +1d6 cold the next time you hit them.'],['Cross frozen water or a glacier on foot, carrying the item.','Glacier Stride','Once per long rest, walk on water and ice as if it were solid ground for 1 minute.'],['Keep your nerve while a friend falls beside you.','Cold Resolve','You cannot be frightened while you are above half your HP.']],
+ radiant:[['Protect an innocent who could never repay you.','Witness Light','Once per long rest, as a reaction, give an ally within 30 ft +5 AC against one attack.'],['Destroy an undead or fiend whose CR is at least your level.','Sunbrand','Undead and fiends you hit cannot turn invisible or ethereal for 1 minute.'],['Keep a promise that costs you dearly.','Oathlight','Once per long rest, an ally within 30 ft regains 2d8 HP plus your level.'],['Stand in a god\'s holy place and be judged worthy.','Halo','You shed dim light 10 ft at will; while it shines, fiends and undead have disadvantage on their first attack against you each turn.']],
+ shadow:[['Learn a secret no living creature was meant to know.','Keeper of Names','Once per long rest, ask the item one question about a creature you can see. It answers truthfully in one word.'],['Escape certain death unseen.','Last Shadow','Once per long rest, when an attack hits you, become invisible until the start of your next turn.'],['Go unseen for an entire day in a city that hunts you.','Unremarked','Once per long rest, cast Disguise Self through the item without a spell slot.'],['Make a deal with something that lives in the dark, and keep it.','Dark Bargain','Once per long rest, turn a hit against you into a miss; you take 1d6 necrotic damage.']],
+ life:[['Bring a dying creature back from 0 HP.','Second Bloom','The first time each day you heal a creature, it also gains 2d4 temporary HP.'],['Plant the item in living earth overnight and wake to find it rooted.','Rootkin','Plants and beasts treat you as a friend unless you harm them first.'],['Raise a creature from birth or seed to full strength.','Grower\'s Hand','Once per long rest, cast Goodberry through the item without a spell slot.'],['Spare a beast or monster that would have killed you.','Kin of the Wild','You can speak with beasts at will.']],
+ void:[['Cross to another plane, or through a portal, carrying the item.','Fold Walker','Once per short rest, teleport 15 ft as part of your movement.'],['Look upon something that should not be seen and pass a DC 15 Wis save.','Starless Gaze','You can see invisible creatures within 10 ft.'],['Fall from a great height and live.','Weightless','While you are conscious you fall only 60 ft per round and take no falling damage.'],['Listen to the silence between the stars for an hour, alone.','Null Shell','Once per long rest, gain resistance to force damage and advantage on saves against spells for 1 minute.']],
+ storm:[['Be struck by lightning, natural or magical, while holding the item.','Thunderborn','Immunity to thunder damage.'],['Win a battle fought in rain or storm.','Sky Answer','Once per long rest, call a bolt onto a creature within 60 ft: 3d10 lightning (DC 15 Dex half).'],['Outrun a storm, a stampede or a mounted foe.','Gale Step','Your walking speed increases by 10 ft.'],['Strike the first blow in three fights in a row.','Thunderclap','Once per short rest, a hit deals an extra 2d8 thunder damage and pushes the target 10 ft.']],
+ stone:[['Hold a doorway, bridge or line alone for three rounds.','Unbroken','Once per long rest, when you would drop to 0 HP, drop to 1 instead.'],['Carry the item through deep caves or under a mountain for a full day.','Deepsense','Tremorsense 15 ft while you touch the ground.'],['Dig, climb or break your own way out after being trapped.','Stoneborn Grip','You have a climbing speed equal to your walking speed on stone.'],['Take a blow that should have killed you, and keep standing.','Granite Skin','Once per long rest, reduce the damage of one hit by 3d10.']],
+ aether:[['Witness a spell of 6th level or higher.','Echo of Power','Once per long rest, regain one spell slot of 3rd level or lower (or gain 1d6+2 temporary HP if you cast no spells).'],['Decipher a script or rune nobody else could read.','Polyglot Glyphs','You can read every written language while you hold the item.'],['Survive or counter a spell of 5th level or higher.','Spell Sink','Advantage on saving throws against spells of 3rd level or lower.'],['Teach the item\'s secret to an apprentice.','Mentor\'s Mark','Once per long rest, give an ally within 30 ft advantage on one check, attack or save.']],
+ iron:[['Maintain the item every day for a month.','Well Kept','The item\'s bonus to attacks or AC increases by 1 (max +3).'],['Defeat a foe who wields better gear than you.','Proven Steel','Advantage on checks to disarm, to shove, and to resist being disarmed.'],['Win a duel of honour with the item.','Duelist\'s Edge','+2 to damage rolls against a creature when no other creature is within 5 ft of either of you.'],['Repair the item with your own hands after it breaks.','Mended Twice','The item cannot be broken by non-magical means, and you have resistance to the first hit you take in each fight.']]
 };
 var VOICE={
  flame:['Faster. They are still breathing.','I was born to burn, not to wait.','Warm your hands on me later. Fight now.'],
@@ -3194,7 +3211,7 @@ function fresh(fk){return{forge:fk,tier:S?S.tier:1,si:0,fp:0,inst:0,cat:3+(typeo
   patron:S&&S.patron?S.patron:'none',omen:null,boonUsed:false,whisper:null,ward:false,adv:false,heir:null,devour:null,prophecy:false,overgrow:false,xess:null,nextMod:0,stake:0,gifts:[],scars:[],hired:[],help:null,helpsUsed:{},helpLog:[],tavSeed:Math.floor(Math.random()*NPCS.length),commission:null,offerSeed:Math.floor(Math.random()*12),xrCount:0,xrSeen:[]}}
 function omen(){return S&&S.omen!=null?OMENS[S.omen]:null}
 function apMod(ap){var o=omen();if(ap==='careful'&&o&&o.careFree)return 0;return APPROACH[ap].mod}
-function apInst(ap){if(ap==='reckless'&&S.patron==='vulkar')return 1;if(ap==='careful'&&S.patron==='ysolde')return -2;return APPROACH[ap].inst}
+function apInst(ap){var o=omen();if(ap==='reckless'&&o&&o.recklessFree)return Math.max(0,(S.patron==='vulkar'?1:APPROACH.reckless.inst)-1);if(ap==='reckless'&&S.patron==='vulkar')return 1;if(ap==='careful'&&S.patron==='ysolde')return -2;return APPROACH[ap].inst}
 function F(){return DATA[S.forge]}
 function stages(){return F().stages}
 function cur(){return stages()[S.si]}
@@ -3214,9 +3231,10 @@ function resolveCheck(nat,total,dc,approach){
   if(nat>=hi)return'nat20';
   if(total<dc)return'fail';
   if(total>=dc+lg2)return'legendary';
-  if(total>=dc+BAND.great)return'great';
+  if(total>=dc+greatBand())return'great';
   return'basic';
 }
+function greatBand(){var o=omen(),P=S&&PATRONS[S.patron];return Math.min(o&&o.great||BAND.great,P&&P.great||BAND.great)}
 function fpFor(outcome,approach){var v=OUT[outcome].fp,o=omen();if(approach==='careful'&&outcome==='fail')v=-1;if(S&&S.patron==='rust'&&outcome==='fail')v=0;if(OUT[outcome].bad&&o&&o.failX)v-=o.failX;return v}
 // Difficulty heat uses the technique's base (tier I) DC: it measures how
 // demanding the technique is, not how high-level the campaign is.
@@ -3229,7 +3247,7 @@ function instFor(outcome,row,approach){
 }
 function momBonus(){return S.mom>=2?1:0}
 function eventPenalty(){return Math.floor(S.inst/4)}
-function stateFor(inst){var o=omen();if(inst<=(o&&o.sereneMax||4))return STATES[0];for(var i=1;i<STATES.length;i++)if(inst<=STATES[i].max)return STATES[i];return STATES[3]}
+function stateFor(inst){var o=omen(),P=S&&PATRONS[S.patron];if(inst<=(o&&o.sereneMax||4)+(S&&S.sereneUp||0)+(P&&P.serene||0))return STATES[0];for(var i=1;i<STATES.length;i++)if(inst<=STATES[i].max)return STATES[i];return STATES[3]}
 function addInst(v){S.inst=Math.max(0,S.inst+v)}
 
 function selections(){
@@ -3264,9 +3282,11 @@ function essenceCounts(sels){
     es.forEach(function(e){
       c[e]+=w+(es.length<s.row.ess.length?1:0);
       if(tech&&o&&(o.all||(o.ess&&o.ess.indexOf(e)>=0)))c[e]+=1;
+      if(tech&&S&&PATRONS[S.patron]&&PATRONS[S.patron].pess&&PATRONS[S.patron].pess.indexOf(e)>=0)c[e]+=1;
     });
   });
   if(S&&S.overgrow)ESS_ORDER.forEach(function(e){if(c[e]>0)c[e]+=1});
+  if(S&&S.prism)ESS_ORDER.forEach(function(e){if(c[e]>0)c[e]+=1});
   if(S&&S.devour)c[S.devour]=0;
   return c;
 }
@@ -3295,7 +3315,7 @@ function analyzeEss(sels){
   var pure=!!(dom&&dom.n>=5&&res.length===1);
   var o=omen(),pI=3,dI=2;
   if(o&&o.parFree){pI=0;dI=0}else if(S&&S.patron==='choir'){pI=1;dI=0}
-  var bonus=(dom?[0,1,2,4][dom.t]:0)+(pure?2:0)+fus.length*(o&&o.fusion||1);
+  var bonus=(dom?[0,1,2,4][dom.t]:0)+(pure?2:0)+fus.length*((o&&o.fusion||1)+(S&&PATRONS[S.patron]&&PATRONS[S.patron].fusionPlus||0));
   var instAdd=par.length*pI+dis.length*dI;
   return{c:c,res:res,dom:dom,par:par,dis:dis,fus:fus,near:near,pure:pure,bonus:bonus,instAdd:instAdd};
 }
@@ -3487,7 +3507,7 @@ function rollOmen(n){
   var o=OMENS[n-1];S.omen=n-1;
   if(o.startInst)addInst(o.startInst);
   if(o.extraCat)S.cat+=o.extraCat;
-  lg('Omen (d12 '+n+'): '+o.n+'. '+o.d,'au');
+  lg('Omen (d'+OMENS.length+' '+n+'): '+o.n+'. '+o.d,'au');
   S.hist.push({s:'Omen',r:o.n+': '+o.d,t:'n'});
   splash(o.g+' '+o.n,o.c,'The sky over the forge');sfx('myth');
 }
@@ -3501,7 +3521,8 @@ function confirmMaterial(){
   if(S.patron&&S.patron!=='none'){S.hist.push({s:'Patron',r:PATRONS[S.patron].n,t:'n'});lg('Pledged to '+PATRONS[S.patron].n,'au')}
   if(S.heir){addInst(1);S.hist.push({s:'Heirloom',r:'Reforged from '+S.heir.name+' (+1 Instability)',t:'n'});lg('Heirloom core: '+S.heir.name,'au')}
   S.si++;sfx('clang',.6);sparks(.5,ESS[row.ess[0]].c);
-  if(S.omen==null)rollOmen(d(12));
+  if(PATRONS[S.patron]&&PATRONS[S.patron].startInst){addInst(PATRONS[S.patron].startInst);lg(PATRONS[S.patron].n+': the forge starts at '+S.inst+' Instability','au')}
+  if(S.omen==null)rollOmen(d(OMENS.length));
   render();
 }
 // Patron boons: each usable once per forging.
@@ -3520,7 +3541,16 @@ function useBoon(kind,arg){
   else if(kind==='rust'){save();S.prophecy=true}
   else if(kind==='hollis'){save();S.mom=3}
   else if(kind==='moss'){save();S.overgrow=true}
-  else if(kind==='cartographer'){save();var o0=omen();if(o0){if(o0.startInst)addInst(-o0.startInst);if(o0.extraCat)S.cat=Math.max(0,S.cat-o0.extraCat)}setTimeout(function(){rollOmen(d(12));render()},RM?0:1100)}
+  else if(kind==='gorran'){if(S.inst<1)return;save();addInst(-4)}
+  else if(kind==='seraphel'){save();S.awBonus=(S.awBonus||0)+4}
+  else if(kind==='nyx'){save();REN.shards=(REN.shards||0)+2;saveRen()}
+  else if(kind==='tom'){save();S.cat+=2}
+  else if(kind==='quill'){save();S.nextMod=(S.nextMod||0)+3}
+  else if(kind==='grizzla'){save();var tg=TROPHIES[Math.floor(Math.random()*TROPHIES.length)];giveTrophy(tg.id,1);lg('Grizzla brings back '+tg.n,'my')}
+  else if(kind==='banker'){save();S.fp+=4;addInst(2)}
+  else if(kind==='calla'){save();S.phoenix=1}
+  else if(kind==='echoqueen'){save();var ce2=essenceCounts();var top=ESS_ORDER.slice().sort(function(a,b){return ce2[b]-ce2[a]}).filter(function(e){return ce2[e]>0}).slice(0,2);if(!top.length){SH.pop();return}S.xess=S.xess||{};top.forEach(function(e){S.xess[e]=(S.xess[e]||0)+1})}
+  else if(kind==='cartographer'){save();var o0=omen();if(o0){if(o0.startInst)addInst(-o0.startInst);if(o0.extraCat)S.cat=Math.max(0,S.cat-o0.extraCat)}setTimeout(function(){rollOmen(d(OMENS.length));render()},RM?0:1100)}
   else if(kind==='oona'){
     var st2=cur(),r2=S.res[st2.id];if(!r2||!r2.row)return;save();S.boonUsed=true;
     lg('Boon of '+P.n+': '+P.b,'my');splash(P.b,P.c,P.n);sfx('myth');
@@ -3547,6 +3577,7 @@ function strike(nat,manual){
   var total=nat+mod+apMod(ap)+(qs?3:0)+mb+rb+nm+eye;
   var oc=manual||resolveCheck(nat,total,dc,ap),proph=false;
   if((S.charm||S.rankCharm)&&!manual&&!FROM_PLAYER&&OUT[oc].bad){if(S.charm)S.charm=0;else{S.rankCharm=false;lg('Master\'s Touch','my')}var n2=d(20);lg('Reroll Charm: '+nat+' becomes '+n2,'my');total+=n2-nat;nat=n2;oc=resolveCheck(nat,total,dc,ap)}
+  if(S.floorBasic&&oc==='fail'){S.floorBasic=0;oc='basic';lg('The Spirit Anvil holds: the failure becomes a Basic Success','my')}
   if((S.ward1||S.rankWard)&&oc==='nat1'){if(S.ward1)S.ward1=0;else S.rankWard=false;oc='fail';lg('The Warding Rune holds: the natural 1 is only a failure','my')}
   if(S.starfall&&!manual){S.starfall=0;if(oc!=='nat20'){oc='legendary';lg('Starfall Strike: the work lands as a Legendary','my')}}
   if(S.prophecy&&!manual){oc='great';proph=true}
@@ -3557,7 +3588,7 @@ function strike(nat,manual){
   var zone=false;
   if(!OUT[oc].bad&&S.mom>=3&&UPG[oc]){zone=oc;oc=UPG[oc]}
   var om=omen();
-  if(OUT[oc].bad)S.mom=0;else if(oc==='nat20')S.mom=3;else S.mom=zone?1:Math.min(3,S.mom+(om&&om.mom2?2:1));
+  if(OUT[oc].bad)S.mom=(PATRONS[S.patron]||{}).momKeep?Math.max(0,S.mom-1):0;else if(oc==='nat20')S.mom=3;else S.mom=zone?1:Math.min(3,S.mom+(om&&om.mom2?2:1));
   var fp=fpFor(oc,ap),ins=instFor(oc,row,ap);
   if(S.oil&&OUT[oc].bad){S.oil=0;fp=0;ins=Math.max(0,ins-(oc==='nat1'?3:1));lg('Tempering Oil: the failure costs nothing','my')}
   S.fp+=fp;addInst(ins);
@@ -3575,6 +3606,7 @@ function strike(nat,manual){
   if(S.stake){var sk=S.stake;S.stake=0;S.fp+=OUT[oc].bad?-sk:sk;lg('The bet: '+(OUT[oc].bad?'lost (−':'won (+')+sk+' points)',OUT[oc].bad?'bd':'go')}
   if(oc==='nat1'&&!manual){if(FROM_PLAYER){var wf=walletOf(FROM_PLAYER);wf.shards=(wf.shards||0)+1;saveRen();lg('A Star Shard chips off the work: '+FROM_PLAYER+' keeps it','my');setTimeout(walletPush,0)}else{REN.shards=(REN.shards||0)+1;saveRen();lg('A Star Shard chips off the work (+1 shard)','my')}}
   if(FROM_PLAYER&&!manual)addPRen(FROM_PLAYER,{nat1:1,fail:1,basic:3,great:5,legendary:8,nat20:10}[oc]||0,'check');
+  if(oc==='nat20'&&!manual&&omen()&&omen().n20Shard){if(FROM_PLAYER){var wn=walletOf(FROM_PLAYER);wn.shards=(wn.shards||0)+1;setTimeout(walletPush,0)}else REN.shards=(REN.shards||0)+1;saveRen();lg('Wolf Moon: the natural 20 leaves a Star Shard','my')}
   if(oc==='nat20'&&!manual&&!proph)unlock('nat20');if(zone)unlock('zone');
   bump('fpV');render();
 }
@@ -3608,7 +3640,7 @@ function temperSalt(){if(S.cat<1||S.inst<=0)return;save();S.cat--;var b=S.inst;a
 function essOf(row){var e=row&&row.ess&&row.ess[0]||'aether';return{e:e,g:ESS[e].g,c:ESS[e].c,n:ESS[e].n}}
 function playStageGame(){
   var st=cur(),row=st.rows[S.picks[st.id]],g=mgForStage(st.name),G=MINIGAMES[g];
-  var easy=S.incense?1:0;if(easy){S.incense=0;lg('Focus Incense: the minigame is easier','my')}
+  var easy=S.incense?1:0;if(easy){S.incense=0;lg('Focus Incense: the minigame is easier','my')}if(omen()&&omen().mgEasy)easy++;
   openMG({g:g,h:Math.max(0,hardness(row)-easy),hot:S.inst>9,ess:essOf(row),cb:function(b,det,fl,sc){
     if(cur()!==st||S.res[st.id])return;
     if(S.patron==='hollis'&&sc>0)b+=1;
@@ -3936,7 +3968,17 @@ var TROPHIES=[
  {id:'beholder',n:'Beholder Lens',src:'a beholder',ess:['aether','void'],p:'Once per day, cast Detect Thoughts through it.'},
  {id:'heartwood',n:'Treant Heartwood',src:'an ancient treant',ess:['life','stone'],p:'Regain 1 HP at the start of your turn while you stand on soil.'},
  {id:'stariron',n:'Fallen Star Iron',src:'a meteor crater',ess:['radiant','iron'],p:'Ignore half cover; it glows faintly under an open sky.'},
- {id:'demonhorn',n:'Demon\'s Horn',src:'a demon of the Abyss',ess:['flame','shadow'],p:'Fiends treat you as one of their own until you attack them.'}
+ {id:'demonhorn',n:'Demon\'s Horn',src:'a demon of the Abyss',ess:['flame','shadow'],p:'Fiends treat you as one of their own until you attack them.'},
+ {id:'wyvern',n:'Wyvern Stinger',src:'a wyvern',ess:['shadow','storm'],p:'Once per day, a hit forces a DC 13 Con save or the target is poisoned for 1 minute.'},
+ {id:'owlbear',n:'Owlbear Pelt',src:'an owlbear',ess:['life','stone'],p:'Advantage on Strength checks to grapple, and to break free of a grapple.'},
+ {id:'mindflayer',n:'Mind Flayer Tendril',src:'a mind flayer',ess:['aether','shadow'],p:'Once per day, cast Detect Thoughts through it. Advantage on saves against being charmed.'},
+ {id:'salamander',n:'Salamander Scale',src:'a fire salamander',ess:['flame','stone'],p:'Resistance to fire damage, and you can hold red-hot metal unharmed.'},
+ {id:'banshee',n:'Banshee\'s Last Wail',src:'a banshee, laid to rest',ess:['shadow','radiant'],p:'Once per day, as an action, each creature within 15 ft makes a DC 13 Wis save or is frightened until the end of its next turn.'},
+ {id:'pegasus',n:'Pegasus Plume',src:'a pegasus, freely given',ess:['storm','radiant'],p:'You take no damage from a fall of 60 ft or less.'},
+ {id:'golem',n:'Iron Golem Core',src:'a destroyed iron golem',ess:['iron','aether'],p:'Immunity to the poisoned condition.'},
+ {id:'yeti',n:'Yeti Fang',src:'a yeti',ess:['frost','life'],p:'You ignore difficult terrain made of snow or ice, and cold weather never slows you.'},
+ {id:'displacer',n:'Displacer Hide',src:'a displacer beast',ess:['void','shadow'],p:'Once per short rest, the first attack against you in a fight has disadvantage.'},
+ {id:'tarrasque',n:'Tarrasque Scale',src:'the Tarrasque itself',ess:['stone','iron'],p:'+1 AC, and advantage on saves against being knocked prone.'}
 ];
 function trophyCount(id){return+((REN.trophies||{})[id])||0}
 function giveTrophy(id,n){REN.trophies=REN.trophies||{};REN.trophies[id]=Math.max(0,trophyCount(id)+(n||1));saveRen();var t=TROPHIES.find(function(x){return x.id===id});if(n>0){toast('Trophy added to the vault: '+t.n);sfx('chime')}renderCodex();render()}
@@ -4116,7 +4158,7 @@ function newSession(ok){if(!ok){askConfirm('Start a new session? The current rec
 function seedRand(seed){var h=2166136261;for(var i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}return function(){h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%100000)/100000}}
 function awakenPreview(){
   var an=analyzeEss(),bo=analyzeBonds(),fi=Math.max(0,S.inst+an.instAdd+bo.inst-(hasUp('hearth')?2:0)-(rk()>=4?2:0)),st=stateFor(fi);
-  var base=S.fp+an.bonus+bo.pts+S.cat+(st.n==='Serene'?2:0)+(S.patron==='none'?2:0)+(S.awBonus||0)+(S.wish||0)+(rk()>=5?3:0);
+  var base=S.fp+an.bonus+bo.pts+S.cat+(st.n==='Serene'?2:0)+(S.patron==='none'?2:0)+(S.awBonus||0)+(S.wish||0)+(rk()>=5?3:0)+(omen()&&omen().awBonus||0);
   return{an:an,bo:bo,instFinal:fi,state:st,base:base};
 }
 function awaken(nat){
@@ -4147,7 +4189,7 @@ function awaken(nat){
   var sentient=/sentien|soul/i.test(tier.props+' '+tier.tier)||(an.dom&&an.dom.t===3)||(tFrac>=.85&&!shattered);
   var echoes=[];
   if(!shattered&&tIdx>1){
-    var ne=Math.min(4,(tFrac<.5?1:tFrac<.8?2:3)+(S.bell?1:0)+(rk()>=5?1:0)),srcs=an.res.map(function(r){return r.e});if(!srcs.length)srcs=mat.ess.slice();
+    var ne=Math.min(5,(tFrac<.5?1:tFrac<.8?2:3)+(S.bell?1:0)+(rk()>=5?1:0)+(tFrac>=.25&&PATRONS[S.patron]&&PATRONS[S.patron].echoPlus||0)),srcs=an.res.map(function(r){return r.e});if(!srcs.length)srcs=mat.ess.slice();
     for(var k=0;k<ne*2&&echoes.length<ne;k++){
       var e=srcs[k%srcs.length],v=ECHOES[e][(Math.floor(rnd()*2)+k)%2];
       if(echoes.some(function(x){return x.n===v[1]}))v=ECHOES[e][1-ECHOES[e].indexOf(v)];
@@ -4253,7 +4295,7 @@ function renderMeters(){
   var me=document.getElementById('mom');me.innerHTML=m;me.className='mom'+(S.mom>=3?' zone':'');
   document.getElementById('momS').textContent=['Cold','Warming','Hot Streak +1','In the Zone'][S.mom];
   var o=omen(),P2=PATRONS[S.patron||'none'],sk='';
-  sk+='<div title="'+esc(o?o.d:'The omen is read when you begin forging (d12).')+'"><div class="l">Omen</div><div class="v" style="color:'+(o?o.c:'var(--dim)')+'">'+(o?o.g+' '+esc(o.n):'Unread sky')+'</div><div class="s">'+(o?'Hover for its effect':'Rolled when you begin')+'</div></div>';
+  sk+='<div title="'+esc(o?o.d:'The omen is read when you begin forging (d20).')+'"><div class="l">Omen</div><div class="v" style="color:'+(o?o.c:'var(--dim)')+'">'+(o?o.g+' '+esc(o.n):'Unread sky')+'</div><div class="s">'+(o?'Hover for its effect':'Rolled when you begin')+'</div></div>';
   sk+='<div title="'+esc(P2.p+(P2.b?' Boon: '+P2.b+'. '+P2.bd:''))+'"><div class="l">Patron</div><div class="v" style="color:'+P2.c+'">'+P2.g+' '+esc(P2.n.split(',')[0])+'</div><div class="s">'+(P2.b?(S.boonUsed?'Boon spent':'Boon: '+esc(P2.b)):'+2 at Awakening')+'</div></div>';
   if(S.heir)sk+='<div title="'+esc('Reforged from '+S.heir.name)+'"><div class="l">Heirloom</div><div class="v" style="color:var(--gold)">⚜ Gen '+ROMAN[Math.min(10,(S.heir.gen||1)+1)]+'</div><div class="s">'+esc(S.heir.name)+'</div></div>';
   document.getElementById('sky').innerHTML=sk;
@@ -4390,7 +4432,7 @@ function renderAct(){
   el.innerHTML=h;
   if(st.kind==='method'&&!S.res[st.id]&&S.picks[st.id]!=null)prev();
 }
-var BOON_AT={vulkar:['mres'],ysolde:['mpre','evres','aw'],choir:['mpre','evres','aw'],marrow:['aw'],thessaly:['aw'],oona:['evres'],kethra:['mpre','evres','aw'],rust:['mpre'],hollis:['mpre'],cartographer:['mpre','evres','aw'],moss:['mpre','evres','aw']};
+var BOON_AT={vulkar:['mres'],ysolde:['mpre','evres','aw'],choir:['mpre','evres','aw'],marrow:['aw'],thessaly:['aw'],oona:['evres'],kethra:['mpre','evres','aw'],rust:['mpre'],hollis:['mpre'],cartographer:['mpre','evres','aw'],moss:['mpre','evres','aw'],gorran:['mpre','evres','aw'],seraphel:['aw'],nyx:['mpre','evres','aw'],tom:['mpre','evres','aw'],quill:['mpre'],grizzla:['mpre','evres','aw'],banker:['mpre','evres','aw'],calla:['mpre','evres','aw'],echoqueen:['mpre','evres','aw']};
 function boons(ctx,r0){var k=S.patron;if(!BOON_AT[k]||BOON_AT[k].indexOf(ctx)<0)return'';if(k==='vulkar'&&(!r0||r0.outcome!=='fail'))return'';if(k==='oona'){var r1=S.res[cur().id];if(!r1||!r1.row||!r1.nat)return''}return boonBar(k)}
 function boonBar(k){
   if(S.patron!==k||S.boonUsed)return'';
@@ -4408,7 +4450,7 @@ function prev(){
   var st=cur(),row=st.rows[S.picks[st.id]],dc=dcOf(row);
   var nat=parseInt(document.getElementById('natI').value,10),mod=parseInt(document.getElementById('modI').value,10)||0;
   var adj=mod+apMod(UI.approach)+(UI.qs?3:0)+momBonus()+(rk()>=2?1:0)+(S.nextMod||0)+(S.help&&S.help.sid===st.id?S.help.plus:0)+(UI.rh&&UI.rh.sid===st.id?UI.rh.b:0),lgx=omen()&&omen().leg||BAND.leg;
-  var th='Need <b>'+(dc-adj)+'+</b> basic · <b>'+(dc+BAND.great-adj)+'+</b> great · <b>'+(dc+lgx-adj)+'+</b> legendary';
+  var th='Need <b>'+(dc-adj)+'+</b> basic · <b>'+(dc+greatBand()-adj)+'+</b> great · <b>'+(dc+lgx-adj)+'+</b> legendary';
   if(nat>=1&&nat<=20){var oc=resolveCheck(nat,nat+adj,dc,UI.approach);if(!OUT[oc].bad&&S.mom>=3&&UPG[oc])oc=UPG[oc];th+='<br>'+nat+' '+(adj>=0?'+':'')+adj+' = <b>'+(nat+adj)+'</b> → <b class="'+OUT[oc].cls+'">'+OUT[oc].l+'</b>'}
   el.innerHTML=th;
 }
@@ -4692,8 +4734,17 @@ function applySupply(sku,arg,who){
   else if(sku==='horseshoe')S.awBonus=(S.awBonus||0)+2;
   else if(sku==='phoenix')S.phoenix=1;
   else if(sku==='bell')S.bell=1;
-  else if(sku==='candle'){var o1=omen();if(o1){if(o1.startInst)addInst(-o1.startInst);if(o1.extraCat)S.cat=Math.max(0,S.cat-o1.extraCat)}rollOmen(d(12))}
+  else if(sku==='candle'){var o1=omen();if(o1){if(o1.startInst)addInst(-o1.startInst);if(o1.extraCat)S.cat=Math.max(0,S.cat-o1.extraCat)}rollOmen(d(OMENS.length))}
   else if(sku==='salts')addInst(-2);
+  else if(sku==='coolant')addInst(-4);
+  else if(sku==='brazier'){if(!S.boonUsed||S.patron==='none'){S=JSON.parse(SH.pop());toast(S.patron==='none'?'Pledge to a patron first':'Your patron\'s boon is still unused',true);return false}S.boonUsed=false}
+  else if(sku==='chalk')S.starBond=1;
+  else if(sku==='anvil')S.floorBasic=1;
+  else if(sku==='prism')S.prism=1;
+  else if(sku==='tonic'){var nt=stages().filter(function(x){var r=S.res[x.id];return x.kind==='method'&&r&&!OUT[r.outcome].bad}).length;S.fp+=Math.min(4,nt)}
+  else if(sku==='charter'){if(!commissionOf()){S=JSON.parse(SH.pop());toast('Take a commission first',true);return false}S.charter=1}
+  else if(sku==='censer')S.sereneUp=(S.sereneUp||0)+2;
+  else if(sku==='goldleaf')S.coinUp=(S.coinUp||0)+5;
   else if(sku==='vial'){if(!ESS[arg]){S=JSON.parse(SH.pop());return false}S.xess=S.xess||{};S.xess[arg]=(S.xess[arg]||0)+1}
   if(sku!=='insight')lg(who+' uses '+m.n+(arg?' ('+ESS[arg].n+')':''),'my');
   S.hist.push({s:'Supply',r:m.n+(arg?' ('+ESS[arg].n+')':'')+' from '+who,t:'my'});
@@ -4848,7 +4899,7 @@ function renderCodex(){
     h+='<h4>Bonds</h4><p>Bonds are the named synergies and risks from the glossaries, plus the short "Condition: Effect" notes in the tables. They form when both parts are in your build. Some bind to an essence instead of one exact method (for example "any Flame heating method"). Each table row shows the bonds it would form now (★ / ⚠) and how many it could still form later.</p>';
     h+='<p><b>Synergies grow with craft.</b> A synergy is as strong as its weaker half: <b>Kindled</b> (Basic, +1), <b>Forged</b> (Great or material, +1), <b>Resonant</b> (Legendary, +2), <b>Mythic</b> (natural 20 on both, +3). If either half failed, the bond stays <b>Dormant</b>.</p>';
     h+='<p><b>Risks can be contained.</b> If both halves succeeded, the risk is <b>Contained</b> and only manifests when you roll a natural 1 with the item. If a half failed it is <b>Fractured</b> (-1, +1 Instability); a natural 1 makes it <b>Catastrophic</b> (-2, +2 Instability).</p>';
-    h+='<h4>The Living Forge</h4><ul><li><b>Patrons.</b> Before you begin, pledge to one of five forge spirits (or none). Each changes one rule for the whole forging and grants a single <b>Boon</b>. Going Unbeholden gives +2 at Awakening instead.</li><li><b>Omens.</b> Beginning the forging reads the sky (d12). Each omen bends the rules for that forging only: feeding certain essences, changing the natural-1 range, making fusions worth more, and so on.</li><li><b>Channeling.</b> When a technique carries two or more essences, you can pour everything into one of them (+1 extra; the others get nothing). This is how you reach a Signature on purpose.</li><li><b>Crafting minigames.</b> Every technique step has its own optional minigame, worth up to +2 on that check: '+MG_ORDER.map(function(k){return'<b>'+MINIGAMES[k].i+' '+MINIGAMES[k].n+'</b> ('+MINIGAMES[k].how.split('.')[0].toLowerCase()+')'}).join(', ')+'. Heating uses the Bellows, Quench and Tempering the Quench, Fletching Steady Aim, Engraving and Runes Rune Memory, Joining and Lattice the Rivets, Soul, Core and Infuse Essence Catch, Finish and Polish the Polish; shaping steps keep the Hammer. Harder techniques make them harder and a Critical forge makes them faster. Landing nothing at all adds +1 Instability. When players are connected, they play the minigame on their own screen before rolling.</li><li><b>Echoes.</b> Items of the third tier and up awaken with 1 to 3 dormant powers drawn from their essences. Each wakes when its <b>trial</b> happens in play: tick it off in the Armory. An item whose echoes have all woken is <b>Ascended</b>.</li><li><b>Heirlooms.</b> Reforge a saved item into a new one. Half of each of its essences (max 3) carries over, the lineage counts up (Generation II, III...), and the old soul adds +1 Instability.</li><li><b>Voices.</b> Sentient items speak, in the temper of their dominant essence.</li></ul>';
+    h+='<h4>The Living Forge</h4><ul><li><b>Patrons.</b> Before you begin, pledge to one of twenty forge spirits (or none). Each changes one rule for the whole forging and grants a single <b>Boon</b>. Going Unbeholden gives +2 at Awakening instead.</li><li><b>Omens.</b> Beginning the forging reads the sky (d12). Each omen bends the rules for that forging only: feeding certain essences, changing the natural-1 range, making fusions worth more, and so on.</li><li><b>Channeling.</b> When a technique carries two or more essences, you can pour everything into one of them (+1 extra; the others get nothing). This is how you reach a Signature on purpose.</li><li><b>Crafting minigames.</b> Every technique step has its own optional minigame, worth up to +2 on that check: '+MG_ORDER.map(function(k){return'<b>'+MINIGAMES[k].i+' '+MINIGAMES[k].n+'</b> ('+MINIGAMES[k].how.split('.')[0].toLowerCase()+')'}).join(', ')+'. Heating uses the Bellows, Quench and Tempering the Quench, Fletching Steady Aim, Engraving and Runes Rune Memory, Joining and Lattice the Rivets, Soul, Core and Infuse Essence Catch, Finish and Polish the Polish; shaping steps keep the Hammer. Harder techniques make them harder and a Critical forge makes them faster. Landing nothing at all adds +1 Instability. When players are connected, they play the minigame on their own screen before rolling.</li><li><b>Echoes.</b> Items of the third tier and up awaken with 1 to 3 dormant powers drawn from their essences. Each wakes when its <b>trial</b> happens in play: tick it off in the Armory. An item whose echoes have all woken is <b>Ascended</b>.</li><li><b>Heirlooms.</b> Reforge a saved item into a new one. Half of each of its essences (max 3) carries over, the lineage counts up (Generation II, III...), and the old soul adds +1 Instability.</li><li><b>Voices.</b> Sentient items speak, in the temper of their dominant essence.</li></ul>';
     h+='<h4>Sigils</h4><p>Every item gets a sigil drawn from its essence profile, so no two builds look the same.</p>';
   }else if(CX==='ess'){
     h+='<table><thead><tr><th>Essence</th><th>Opposes</th><th>I (3+)</th><th>II (5+)</th><th>III (7+)</th></tr></thead><tbody>'+ESS_ORDER.map(function(e){var x=ESS[e];return'<tr><td>'+chip(e)+'</td><td>'+chip(x.opp)+'</td><td>'+esc(x.ab[0])+'</td><td>'+esc(x.ab[1])+'</td><td style="color:var(--muted)">'+Object.keys(DATA).map(function(k){return esc(SIG[k][e][0])}).join(' / ')+'</td></tr>'}).join('')+'</tbody></table>';
@@ -4881,7 +4932,7 @@ function renderCodex(){
       h+='<h4>'+esc(DATA[fk].title)+' · '+esc(st.name)+'</h4><table class="dct"><thead><tr><th>Technique</th><th>Check</th>'+CAMPAIGN.map(function(c,i){return'<th class="'+(i===S.tier?'on':'')+'">'+c.n+'</th>'}).join('')+'</tr></thead><tbody>'+st.rows.map(function(r){return'<tr><td class="nm">'+esc(r.name)+'</td><td>'+esc(r.check)+'</td>'+CAMPAIGN.map(function(c,i){return'<td class="fmv'+(i===S.tier?' on':'')+'">'+c.f(r)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>'});
   }else if(CX==='living'){
     h+='<h4>Patrons</h4><table><thead><tr><th>Patron</th><th>Rule</th><th>Boon (once)</th></tr></thead><tbody>'+PATRON_ORDER.map(function(k){var x=PATRONS[k];return'<tr><td class="nm" style="color:'+x.c+'">'+x.g+' '+esc(x.n)+'</td><td>'+esc(x.p)+'</td><td>'+(x.b?'<b>'+esc(x.b)+'.</b> ':'')+esc(x.bd)+'</td></tr>'}).join('')+'</tbody></table>';
-    h+='<h4>Omens (d12, read when forging begins)</h4><table><tbody>'+OMENS.map(function(o,i){return'<tr><td class="fmv" style="width:34px">'+(i+1)+'</td><td class="nm" style="color:'+o.c+'">'+o.g+' '+esc(o.n)+'</td><td>'+esc(o.d)+'</td></tr>'}).join('')+'</tbody></table>';
+    h+='<h4>Omens (d20, read when forging begins)</h4><table><tbody>'+OMENS.map(function(o,i){return'<tr><td class="fmv" style="width:34px">'+(i+1)+'</td><td class="nm" style="color:'+o.c+'">'+o.g+' '+esc(o.n)+'</td><td>'+esc(o.d)+'</td></tr>'}).join('')+'</tbody></table>';
   }else if(CX==='echo'){
     h+='<p>Items of the third tier and above wake with 1 echo, the top tiers with 2 or 3. They are drawn from the item\'s strongest essences. Each stays dormant until its trial happens at the table.</p><table><thead><tr><th>Essence</th><th>Echo</th><th>Trial</th><th>Power</th></tr></thead><tbody>'+ESS_ORDER.map(function(e){return ECHOES[e].map(function(v,j){return'<tr>'+(j?'':'<td rowspan="2">'+chip(e)+'</td>')+'<td class="nm">'+esc(v[1])+'</td><td style="color:var(--muted)">'+esc(v[0])+'</td><td>'+esc(v[2])+'</td></tr>'}).join('')}).join('')+'</tbody></table>';
     h+='<h4>Voices</h4><table><tbody>'+ESS_ORDER.map(function(e){return'<tr><td style="width:120px">'+chip(e)+'</td><td style="font-style:italic;color:#fde68a">'+VOICE[e].map(function(v){return'“'+esc(v)+'”'}).join(' · ')+'</td></tr>'}).join('')+'</tbody></table>';
@@ -5001,7 +5052,16 @@ var MARKET=[
  {id:'phoenix',n:'Phoenix Ash',i:'♆',p:10,when:'any',d:'This forging\'s item cannot shatter at the Awakening.'},
  {id:'bell',n:'Echo Bell',i:'♫',p:10,when:'any',d:'The item awakens with one more Echo (if it reaches the third tier).'},
  {id:'candle',n:'Omen Candle',i:'☾',p:4,when:'any',d:'Snuff the sky: the omen is read again.'},
- {id:'stardust',n:'Stardust Pouch',i:'✧',p:15,when:'now',d:'Two Star Shards for the forge.'}
+ {id:'stardust',n:'Stardust Pouch',i:'✧',p:15,when:'now',d:'Two Star Shards for the forge.'},
+ {id:'coolant',n:'Frostwater Cask',i:'❅',p:8,when:'any',d:'−4 Instability on the forge.'},
+ {id:'brazier',n:'Patron\'s Brazier',i:'♨',p:9,when:'any',d:'Your patron\'s boon can be invoked once more this forging.'},
+ {id:'chalk',n:'Bonding Chalk',i:'⚭',p:14,when:'any',d:'Every dormant synergy bond in this forging wakes as Kindled (+1).'},
+ {id:'anvil',n:'Spirit Anvil',i:'⚒',p:9,when:'any',d:'Your next technique cannot end below a Basic Success (a natural 1 still fails).'},
+ {id:'prism',n:'Prism Shard',i:'◈',p:12,when:'any',d:'+1 to every essence the item already has.'},
+ {id:'tonic',n:'Smith\'s Tonic',i:'⚕',p:5,when:'any',d:'+1 point for each technique that has already succeeded in this forging (up to +4).'},
+ {id:'charter',n:'Guild Charter',i:'✒',p:6,when:'any',d:'Your commission pays half again as much renown this forging. Needs a commission.'},
+ {id:'censer',n:'Calming Censer',i:'☁',p:7,when:'any',d:'The forge stays Serene up to 2 more Instability this forging.'},
+ {id:'goldleaf',n:'Gilded Leaf',i:'❦',p:6,when:'any',d:'This forging\'s item earns 5 more coin when it is finished.'}
 ];
 // ---- The Star Altar: rare uses for Star Shards ----------------------------
 // ---- Player renown: each player's own standing at the forge ---------------
@@ -5354,7 +5414,7 @@ function benchRoller(){if(!S||!S.owner||S.unlock)return'';return benchOnline()||
 function benchLock(v){S.unlock=!v;render()}
 function askRoll(kind){
   var st=cur(),to=benchRoller()||(document.getElementById('askTo')||{}).value||'',label,die=20,h=0;
-  if(kind==='check'||kind==='rhythm'){var row=st.rows[S.picks[st.id]];h=hardness(row);label=kind==='rhythm'?'Hammer Rhythm for '+row.name:row.name+': '+row.check+' check'}
+  if(kind==='check'||kind==='rhythm'){var row=st.rows[S.picks[st.id]];h=Math.max(0,hardness(row)-(omen()&&omen().mgEasy?1:0));label=kind==='rhythm'?'Hammer Rhythm for '+row.name:row.name+': '+row.check+' check'}
   else if(kind==='event'){die=10;label=st.title||st.name}
   else if(kind==='mat'){die=2;label='Choose the material'}
   else label='The Awakening';

@@ -2,7 +2,7 @@ const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.
 const {chromium}=require('playwright');
 (async()=>{
  const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});
- const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+ const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/0\.peerjs\.com|tunnel via proxy/.test(m.text()))errs.push(m.text())});
  await p.goto('file://'+ROOT+'GrandForge.html');
  await p.evaluate(()=>{SND.on=false;RM=true;});
  const stats=await p.evaluate(()=>{const out={};

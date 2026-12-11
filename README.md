@@ -348,3 +348,11 @@ When the forge calls a player for a check and forge hands are hired, the player'
 ## Awakening ranges
 
 The higher an Awakening tier, the wider the gap to reach it: each tier's minimum score is raised by 1.5% per tier step (the weapon forge's top tier now needs 79 instead of 65). Ranged techniques use "Ability (Skill)" checks like the other forges.
+
+## Patrons, omens, supplies, trophies and echoes (expanded)
+
+- **20 patrons.** New: Gorran Deepdelve (Stone and Iron +1 on every success; boon −4 Instability), Seraphel (Great needs DC + 3; boon +4 at Awakening), Nyx (Shadow and Void +1; boon 2 Star Shards), Old Tom Bellwether (a failure drops momentum one step, not to Cold; boon 2 reagents), Quill (each Fusion +1 at Awakening; boon +3 to a check), Grizzla (Life and Storm +1; boon a random trophy), the Pale Banker (+3 coin per item, forge starts at 1 Instability; boon +4 points, +2 Instability), Ember-Saint Calla (Flame +1, Serene up to 2 more Instability; boon the item cannot shatter), the Echo Queen (tier III+ items gain an Echo; boon +1 to your two strongest essences).
+- **20 omens (d20).** New: Red Wind, Silent Bell (minigames one difficulty easier), Wolf Moon (natural 20s leave a Star Shard), Ashfall, Aurora (Great needs DC + 3), the Black Sun, Golden Hour (double coin, +2 Awakening) and Shattered Sky.
+- **30 supplies.** New: Frostwater Cask (−4 Instability) 8, Patron's Brazier (invoke your boon again) 9, Bonding Chalk (dormant synergies wake) 14, Spirit Anvil (next technique cannot end below Basic) 9, Prism Shard (+1 to every essence you have) 12, Smith's Tonic (+1 point per successful technique, up to 4) 5, Guild Charter (commission pays 1.5× renown) 6, Calming Censer (Serene up to 2 more) 7, Gilded Leaf (+5 coin for the item) 6.
+- **22 trophies**: Wyvern Stinger, Owlbear Pelt, Mind Flayer Tendril, Salamander Scale, Banshee's Last Wail, Pegasus Plume, Iron Golem Core, Yeti Fang, Displacer Hide and Tarrasque Scale join the vault.
+- **Four Echoes per essence** (was two), so awakened items draw from a wider pool.

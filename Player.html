@@ -540,7 +540,15 @@ var OMENS=[
  {n:'Verdant Bloom',g:'✿',c:'#4ade80',d:'Life gains +1 on every success. The forge stays Serene up to 6 Instability.',ess:['life'],sereneMax:6},
  {n:'Starfall',g:'✦',c:'#e879f9',d:'Aether gains +1 on every success. Legendary needs only DC + 6.',ess:['aether'],leg:6},
  {n:'Iron Veil',g:'◆',c:'#94a3b8',d:'Iron and Stone gain +1 on every success. Demanding techniques add no Instability.',ess:['iron','stone'],noHard:true},
- {n:'The Convergence',g:'✺',c:'#fbbf24',d:'Every essence gains +1 on every success, but each technique adds +1 Instability.',all:true,instTech:1}
+ {n:'The Convergence',g:'✺',c:'#fbbf24',d:'Every essence gains +1 on every success, but each technique adds +1 Instability.',all:true,instTech:1},
+ {n:'Red Wind',g:'≈',c:'#fb923c',d:'Flame and Storm gain +1 on every success. Reckless work adds 1 less Instability.',ess:['flame','storm'],recklessFree:true},
+ {n:'Silent Bell',g:'◌',c:'#cbd5e1',d:'The air is perfectly still: every crafting minigame is one difficulty easier.',mgEasy:true},
+ {n:'Wolf Moon',g:'☽',c:'#a3a3a3',d:'Life and Shadow gain +1 on every success. A natural 20 also leaves a Star Shard.',ess:['life','shadow'],n20Shard:true},
+ {n:'Ashfall',g:'⁂',c:'#78716c',d:'Stone gains +1 on every success. Event rolls get −1, but you get a fourth reagent.',ess:['stone'],evBonus:-1,extraCat:1},
+ {n:'Aurora',g:'❋',c:'#5eead4',d:'Frost and Radiant gain +1 on every success. A Great Success needs only DC + 3.',ess:['frost','radiant'],great:3},
+ {n:'The Black Sun',g:'●',c:'#71717a',d:'Void gains +1 on every success, but the forge stops being Serene above 3 Instability.',ess:['void'],sereneMax:3},
+ {n:'Golden Hour',g:'☼',c:'#fbbf24',d:'The item earns double coin, and the Awakening gets +2.',coinX:2,awBonus:2},
+ {n:'Shattered Sky',g:'✸',c:'#f43f5e',d:'Legendary needs only DC + 7, but natural 1s happen on a 1 or 2 and the forge starts at 1 Instability.',leg:7,natLow:2,startInst:1}
 ];
 var PATRONS={
  none:{n:'Unbeholden',g:'○',c:'#a1a1aa',p:'You answer to no one: +2 at Awakening.',b:null,bd:'No boon.'},
@@ -548,7 +556,22 @@ var PATRONS={
  ysolde:{n:'Ysolde, the Frost Widow',g:'❄',c:'#38bdf8',p:'Careful work removes 2 Instability instead of 1.',b:'Winter\'s Breath',bd:'Once: halve your Instability (round down).'},
  choir:{n:'The Hollow Choir',g:'◉',c:'#818cf8',p:'Discord adds no Instability, and a Paradox adds only +1.',b:'Whisper',bd:'Once: add 2 to an essence of your choice.'},
  marrow:{n:'Marrow, the Gambler',g:'⚄',c:'#fbbf24',p:'A natural 19 on a technique counts as a natural 20.',b:'Loaded Die',bd:'Once, at Awakening: roll 2d20 and keep the higher.'},
- thessaly:{n:'Sister Thessaly, the Weaver',g:'✾',c:'#4ade80',p:'Every active synergy bond is worth +1 more.',b:'Thread Fate',bd:'Once, before Awakening: every broken risk becomes Contained.'}
+ thessaly:{n:'Sister Thessaly, the Weaver',g:'✾',c:'#4ade80',p:'Every active synergy bond is worth +1 more.',b:'Thread Fate',bd:'Once, before Awakening: every broken risk becomes Contained.'},
+ oona:{n:'Oona, the Tidecaller',g:'≋',c:'#2dd4bf',p:'Event rolls get +1.',b:'Turn the Tide',bd:'Once, after an event: roll the d10 again and keep the better result.'},
+ kethra:{n:'Kethra, the Star-Eater',g:'✷',c:'#c084fc',p:'A Fusion needs only 3 in one essence and 2 in the other.',b:'Devour',bd:'Once: an essence of your choice drops to 0, and you gain +3 points.'},
+ rust:{n:'The Rust Prophet',g:'⚙',c:'#b45309',p:'A failed technique costs no points, but adds 1 more Instability.',b:'Prophecy',bd:'Once, before a check: it becomes a Great Success, whatever the die says.'},
+ hollis:{n:'Brother Hollis, the Bell-Ringer',g:'♫',c:'#fcd34d',p:'Your crafting minigames are worth +1 more, if you land anything at all.',b:'Great Bell',bd:'Once: your momentum jumps straight to In the Zone.'},
+ cartographer:{n:'The Cartographer',g:'⌖',c:'#93c5fd',p:'You may chart around any event: skip it, with no roll and no points.',b:'Redraw the Sky',bd:'Once: read a new omen, undoing the old one.'},
+ moss:{n:'Mother Moss',g:'❦',c:'#86efac',p:'Dormant synergy bonds still wake as Kindled (+1).',b:'Overgrowth',bd:'Once: every essence you already have grows by 1.'},
+ gorran:{n:'Gorran Deepdelve, the Mountain King',g:'⛰',c:'#a8a29e',p:'Stone and Iron gain +1 on every success.',pess:['stone','iron'],b:'Bedrock',bd:'Once: remove 4 Instability.'},
+ seraphel:{n:'Seraphel, the Dawn Warden',g:'☀',c:'#fde047',p:'A Great Success needs only DC + 3.',great:3,b:'Dawnlight',bd:'Once, at Awakening: +4 to the total.'},
+ nyx:{n:'Nyx, the Velvet Thief',g:'☾',c:'#6366f1',p:'Shadow and Void gain +1 on every success.',pess:['shadow','void'],b:'Pickpocket',bd:'Once: the forge gains 2 Star Shards.'},
+ tom:{n:'Old Tom Bellwether, Shepherd of Sparks',g:'❈',c:'#fdba74',p:'A failure drops your momentum by one step instead of all the way to Cold.',momKeep:true,b:'Second Wind',bd:'Once: gain 2 reagents.'},
+ quill:{n:'Quill, the Archivist',g:'✒',c:'#cbd5e1',p:'Every Fusion is worth +1 more at Awakening.',fusionPlus:1,b:'Footnote',bd:'Once, before a check: +3 to that roll.'},
+ grizzla:{n:'Grizzla, the Wild Huntress',g:'❂',c:'#65a30d',p:'Life and Storm gain +1 on every success.',pess:['life','storm'],b:'Trophy Take',bd:'Once: a random trophy material goes into the forge\'s vault.'},
+ banker:{n:'The Pale Banker',g:'¤',c:'#e5e7eb',p:'Each finished item earns 3 more coin, but the forge starts at 1 Instability.',coinPlus:3,startInst:1,b:'Collateral',bd:'Once: +4 points now, +2 Instability.'},
+ calla:{n:'Ember-Saint Calla',g:'♨',c:'#ef4444',p:'Flame gains +1 on every success, and the forge stays Serene up to 2 more Instability.',pess:['flame'],serene:2,b:'Purifying Fire',bd:'Once: this item cannot shatter at the Awakening.'},
+ echoqueen:{n:'The Echo Queen',g:'❖',c:'#f0abfc',p:'Items of the third tier and up awaken with one more Echo.',echoPlus:1,b:'Resonant Chord',bd:'Once: +1 to each of your two strongest essences.'}
 };
 var STATES=[{max:4,n:'Serene',c:'#10b981',d:'+2 to the Awakening roll.'},{max:9,n:'Tempered',c:'#a1a1aa',d:'No effect.'},{max:14,n:'Volatile',c:'#f97316',d:'Gains a Volatile Quirk. Awakening natural 1 shatters the item; natural 20 adds +5.'},{max:999,n:'Critical',c:'#ef4444',d:'As Volatile, plus a random surge of ±1d10 on the Awakening.'}];
 var RM=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -597,7 +620,16 @@ var MARKET=[
  {id:'phoenix',n:'Phoenix Ash',i:'♆',p:10,when:'any',d:'This forging\'s item cannot shatter at the Awakening.'},
  {id:'bell',n:'Echo Bell',i:'♫',p:10,when:'any',d:'The item awakens with one more Echo (if it reaches the third tier).'},
  {id:'candle',n:'Omen Candle',i:'☾',p:4,when:'any',d:'Snuff the sky: the omen is read again.'},
- {id:'stardust',n:'Stardust Pouch',i:'✧',p:15,when:'now',d:'Two Star Shards for the forge.'}
+ {id:'stardust',n:'Stardust Pouch',i:'✧',p:15,when:'now',d:'Two Star Shards for the forge.'},
+ {id:'coolant',n:'Frostwater Cask',i:'❅',p:8,when:'any',d:'−4 Instability on the forge.'},
+ {id:'brazier',n:'Patron\'s Brazier',i:'♨',p:9,when:'any',d:'Your patron\'s boon can be invoked once more this forging.'},
+ {id:'chalk',n:'Bonding Chalk',i:'⚭',p:14,when:'any',d:'Every dormant synergy bond in this forging wakes as Kindled (+1).'},
+ {id:'anvil',n:'Spirit Anvil',i:'⚒',p:9,when:'any',d:'Your next technique cannot end below a Basic Success (a natural 1 still fails).'},
+ {id:'prism',n:'Prism Shard',i:'◈',p:12,when:'any',d:'+1 to every essence the item already has.'},
+ {id:'tonic',n:'Smith\'s Tonic',i:'⚕',p:5,when:'any',d:'+1 point for each technique that has already succeeded in this forging (up to +4).'},
+ {id:'charter',n:'Guild Charter',i:'✒',p:6,when:'any',d:'Your commission pays half again as much renown this forging. Needs a commission.'},
+ {id:'censer',n:'Calming Censer',i:'☁',p:7,when:'any',d:'The forge stays Serene up to 2 more Instability this forging.'},
+ {id:'goldleaf',n:'Gilded Leaf',i:'❦',p:6,when:'any',d:'This forging\'s item earns 5 more coin when it is finished.'}
 ];
 // ---- The Star Altar: rare uses for Star Shards ----------------------------
 // ---- Player renown: each player's own standing at the forge ---------------
@@ -1491,7 +1523,7 @@ function plRender(){
   else{
     var c={},an;ESS_ORDER.forEach(function(e){c[e]=num(st.c&&st.c[e],0,30)});
     var dom=null,mx=0;ESS_ORDER.forEach(function(e){if(c[e]>mx){mx=c[e];dom=e}});
-    var om=st.omen!=null&&OMENS[num(st.omen,0,11)],pt=PATRONS[str(st.patron,10)]||PATRONS.none;
+    var om=st.omen!=null&&OMENS[num(st.omen,0,OMENS.length-1)],pt=PATRONS[str(st.patron,10)]||PATRONS.none;
     ah+='<div class="anv">'+sigil(c,120)+'<div class="mid"><div class="stg">'+esc(str(st.forge,30))+': '+esc(str(st.stage,30))+'</div><div class="meta">Step '+num(st.step,0,40)+' of '+num(st.steps,0,40)+(st.mat?' · '+esc(str(st.mat,30)):'')+(Array.isArray(st.bench)&&num(st.bench[1],1,20)>1?' · bench '+num(st.bench[0],1,20)+' of '+num(st.bench[1],1,20):'')+(Array.isArray(st.bench)&&str(st.bench[2],32)?' · for '+esc(str(st.bench[2],32)):'')+'</div><div class="meta">'+(om?'<span style="color:'+om.c+'">'+om.g+' '+esc(om.n)+'</span> · ':'')+'<span style="color:'+pt.c+'">'+esc(pt.n)+'</span></div>';
     var chs=Array.isArray(st.ch)?st.ch.slice(0,30):[];
     var chH=chs.length?'<div class="fl" style="margin-top:10px">Choices at this step</div><div class="chl">'+chs.map(function(n){return'<span>'+esc(str(n,28))+'</span>'}).join('')+'</div>':str(st.pk,28)?'<div class="fl" style="margin-top:10px">Chosen</div><div class="chl"><span class="on">'+esc(str(st.pk,28))+'</span></div>':'';
