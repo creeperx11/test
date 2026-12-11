@@ -467,9 +467,15 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **DndPlaybook.** On the Claude-hosted page, with the DndPlaybook connector, the Armory can send items straight to your DndPlaybook library (and into a campaign, if you have one). The GitHub site can't reach DndPlaybook.
 - **📜 Commission board.** Post requests from people of the world (or roll a random one): a forge, a minimum tier, optionally an essence, and a reward. Players take a commission from their Renown tab. When a matching item is in the Armory, deliver it: the item goes to the buyer, and the player who took it earns the coin and renown.
 - **✍ Deeds (item memory).** Record great things an item did, from the Armory or as a player's report the DM confirms. Each deed adds experience. 3 deeds: the item earns a title. 6: a dormant Echo wakes. 9: it becomes a Legend (a reroll once per long rest). Deeds and the title show on the player's page and in the LootStash export.
-- **◐ Focus mode.** One button hides the sky, rivals, Star Shards, essences, bonds and the log, leaving the step, the meters and the Table.
+- **Foldable panels.** Click the title of any panel on the left of the forge (the Table, Essence Resonance, Bonds, Forge Log, the step, rivals, Star Shards) to fold it away; click again to open it. The forge remembers which panels are folded.
 - **Harder forging.**
   - Instability now hurts: Volatile is −1 to every check, Critical −2 (and minigames one step harder).
   - Each time the forge climbs into Volatile or Critical, the work takes a **scar**, a debuff that lasts until the item is finished even if Instability comes back down: Hairline Crack, Warped Metal, Shaking Hands, Sputtering Coals, Cold Spot, Choking Fumes, Discordant Hum or Wild Embers.
   - Cooling is weaker: Tempering Salt −2, Frostwater Cask −3, Gorran's Bedrock −3, and Starquench halves Instability (and mends one scar) instead of zeroing it.
   - Minigames: a Masterful result (+2) needs 92% (was 85%), Steady (+1) needs 62% (was 50%). Techniques with DC 13+ play Hard and DC 17+ Very hard. Bonuses on one minigame are capped at +3.
+
+## Twenty techniques per step and legendary events
+
+- **20 techniques at every technique step** in all four forges (360 in all). One per step is a **🎲 Gamble**: DC 19, a harsh natural 1 and failure, but a much stronger top result. The other new techniques match the old ones (average DC 15) and fill in essences each step was missing.
+- **🌘 Legendary forge events** (top bar, once per forging, after the material is chosen): The Black Sun Eclipse, A Dragon Comes to the Forge, A God Turns Its Gaze, The Falling Star, The Hundred-Year Storm, The Lich's Bargain, The Fey Court Arrives, A Titan Wakes Below. Each adds +2 to two essences and +3 Instability, opens a unique technique at the next technique step (for this forging only), and, if the item survives its Awakening, gives it a unique Legendary power. Players see the event on their anvil.
+- **Item scars vs forge scars.** Scars from events still go on the item; the new instability scars are separate and only last for the forging.

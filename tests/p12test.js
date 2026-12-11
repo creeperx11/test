@@ -5,7 +5,7 @@ const html=fs.readFileSync(ROOT+'GrandForge.html','utf8'),phtml=fs.readFileSync(
 const ctx=await b.newContext({viewport:{width:1280,height:850},reducedMotion:'reduce'});await ctx.route('http://forge.test/**',r=>r.fulfill({body:r.request().url().includes('Player.html')?phtml:html,contentType:'text/html'}));await ctx.addInitScript(mock);
 const dm=await ctx.newPage();dm.on('pageerror',e=>errs.push('dm '+e.message));dm.on('dialog',d=>d.accept('Troll-Bane'));await dm.goto('http://forge.test/');
 // scars: instability climbing into Volatile and Critical
-const sc=await dm.evaluate(()=>{SND.on=false;RM=true;localStorage.removeItem('grandforge.armory.v1');pick(5);confirmMaterial();S.inst=0;S.scars=[];addInst(10);const a=S.scars.length,p1=instPen();addInst(6);const b2=S.scars.length,p2=instPen();addInst(-20);const after=S.scars.length;render();return{volatileScars:a,penVol:p1,critScars:b2,penCrit:p2,scarsStayAfterCooling:after,penCooled:instPen(),shown:document.getElementById('scarS').textContent.length>0}});
+const sc=await dm.evaluate(()=>{SND.on=false;RM=true;localStorage.removeItem('grandforge.armory.v1');pick(5);confirmMaterial();S.inst=0;S.fscar=[];addInst(10);const a=S.fscar.length,p1=instPen();addInst(6);const b2=S.fscar.length,p2=instPen();addInst(-20);const after=S.fscar.length;render();return{volatileScars:a,penVol:p1,critScars:b2,penCrit:p2,scarsStayAfterCooling:after,penCooled:instPen(),shown:document.getElementById('scarS').textContent.length>0}});
 console.log('scars:',JSON.stringify(sc));
 // minigame thresholds
 console.log('mg 0.9 gives:',await dm.evaluate(()=>new Promise(r=>{openMG({g:'hammer',h:0,noIntro:true,cb:b=>r(b)});setTimeout(()=>mgEnd(9,10,['t']),50)})),'(was 2)');
@@ -36,6 +36,10 @@ const m6=await dm.evaluate(()=>{const x=armory()[0];return{deeds:x.mem.length,ec
 await a.waitForFunction(()=>Object.values(MYI).some(i=>i.mn>=6),null,{timeout:8000});
 console.log('deeds:',JSON.stringify(m3),JSON.stringify(m6),'player sees:',await a.evaluate(()=>{const i=Object.values(MYI).find(i=>i.mn>=6);return i.ti+' / '+i.mn+' / '+i.mem.join('; ')}));
 console.log('lootstash has deeds:',await dm.evaluate(()=>/\*\*Deeds\*\*/.test(lsOf(armory()[0]).description)&&/Troll-Bane/.test(lsOf(armory()[0]).description)));
-// focus mode
-console.log('focus:',JSON.stringify(await dm.evaluate(()=>{closeO('armO');toggleFocus();const hid=getComputedStyle(document.getElementById('log').parentNode).display==='none',tbl=getComputedStyle(document.getElementById('netC')).display!=='none';toggleFocus();return{logHidden:hid,tableShown:tbl,off:!document.body.classList.contains('focus')}})));
+// foldable panels
+await dm.evaluate(()=>closeO('armO'));await dm.evaluate(()=>{document.querySelectorAll('.ov.vi').forEach(o=>o.classList.remove('vi'));document.querySelector('#logC>.ch').click()});
+const fo=await dm.evaluate(()=>({logHidden:getComputedStyle(document.getElementById('log')).display==='none',saved:!!JSON.parse(localStorage.getItem('grandforge.fold')||'{}').logC}));
+await dm.reload();await dm.waitForTimeout(500);
+fo.afterReload=await dm.evaluate(()=>document.getElementById('logC').classList.contains('fold'));await dm.evaluate(()=>{document.querySelectorAll('.ov.vi').forEach(o=>o.classList.remove('vi'));document.querySelector('#logC>.ch').click()});fo.reopened=await dm.evaluate(()=>!document.getElementById('logC').classList.contains('fold'));
+console.log('fold:',JSON.stringify(fo));
 console.log('errs',errs);await b.close()})();
