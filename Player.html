@@ -439,6 +439,13 @@ body.tv #pAnvil h3{font-size:1.8rem}
 .myi{border:1px solid var(--bdr);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#0d0d10}.myi summary{cursor:pointer;list-style:none}.myi summary::-webkit-details-marker{display:none}.myi small{color:var(--muted)}
 .myl{margin:4px 0 8px;padding-left:18px;font-size:.86rem;line-height:1.5;color:#d4d4d8}.myl li{margin-bottom:4px}.myl b{color:#fde68a}.myl li.bad,.myl li.bad b{color:#fca5a5}.myl li.dim{opacity:.6}
 .mkt{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:6px 0 10px}.mkt>div{border:1px solid var(--bdr);border-radius:10px;padding:9px 10px;background:#0d0d10;display:flex;flex-direction:column;gap:5px;font-size:.84rem}.mkt b{color:#fde68a}.mkt small{color:var(--muted);line-height:1.4;flex:1}.mkt .b{width:100%;min-height:40px}.mkt select{width:100%}
+.cer{text-align:center;position:relative;width:min(900px,96vw);padding:60px 20px}
+.cerring{position:relative;width:260px;height:260px;margin:0 auto 20px;animation:cerspin 9s linear infinite}
+.cerring span{position:absolute;left:50%;top:50%;font-size:2.4rem;transform:rotate(calc(360deg/var(--n)*var(--i))) translate(110px) rotate(calc(-360deg/var(--n)*var(--i)));margin:-20px 0 0 -14px;text-shadow:0 0 18px currentColor}
+@keyframes cerspin{to{transform:rotate(360deg)}}
+.certier{color:#fde68a;letter-spacing:6px;text-transform:uppercase;font-weight:800;font-size:1.2rem}
+.cername{font-family:Georgia,serif;font-size:clamp(1.8rem,5vw,3.4rem);color:#fff;min-height:1.3em;margin:10px 0;text-shadow:0 0 30px #f59e0b}
+.cersay{font-style:italic;color:#e9d5ff;font-size:1.3rem;transition:opacity 1.2s}
 .mktbig .mkt{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .mktbig .mkt>div{font-size:.98rem;padding:13px 14px}
 .mktbig .mkt b{font-size:1.05rem}
@@ -474,6 +481,7 @@ body.cbm .ei{border-left-width:5px!important}
   <div class="pwrap">
     <div>
       <div id="pOff"></div>
+      <div class="pcard call" id="pDuoC" style="display:none;border-color:#f9a8d4"></div>
       <div class="pcard call idle" id="pCall"></div>
       <div class="pcard"><h3>Dice tray</h3>
         <div class="dice6" id="pDice"></div>
@@ -506,6 +514,7 @@ body.cbm .ei{border-left-width:5px!important}
     </div>
   </div>
 </div>
+<div class="ov" id="cerO" style="z-index:120;cursor:pointer"></div>
 <div class="ov" id="pyO" style="z-index:105"><div class="mo" style="max-width:900px"><div class="mh"><h3 style="margin:0;flex:1">◎ Practice Yard</h3><button class="nb" onclick="closeO('pyO')">Close</button></div><div class="mb" id="pyB"></div></div></div>
 <div class="ov" id="mktO" style="z-index:104"><div class="mo" style="max-width:1200px"><div class="mh"><h3 style="margin:0;flex:1">🛒 The Market</h3><button class="nb" onclick="closeO('mktO')">Close</button></div><div class="mb mktbig" id="mktB"></div></div></div>
 <div class="ov" id="mgO"><div class="rhy mg"><div class="rt" id="mgT"></div><div class="rs" id="mgS"></div><div class="mga" id="mgA"></div><div class="rres" id="mgR"></div><button class="b gh" onclick="mgStop()">Skip this minigame</button></div></div>
@@ -2093,7 +2102,8 @@ function handCost(id){var N=NPCS.find(function(x){return x.id===id});return N?2+
 function handsHtml(st){var hr=st&&Array.isArray(st.hr)?st.hr:null,open=hr&&hr[0]&&(!hr[1]||sameName(hr[1],PL.name)),hired=hr&&Array.isArray(hr[2])?hr[2]:[];
   var h='<h3>✋ Forge hands</h3><div class="hint" style="margin:0 0 6px">Hire up to two hands for your own forging, from your purse, before it begins. A hand can help with a check: on a good roll you roll with advantage.</div>';
   if(!open)return h+'<div class="hint">You can hire hands when a forging for you is at its first step (choosing the material).</div>';
-  return h+'<div class="mkt">'+NPCS.map(function(N){var on=hired.indexOf(N.id)>=0,c=handCost(N.id);return'<div style="'+(on?'border-color:#fbbf24':'')+'"><b style="color:'+N.c+'">'+N.g+' '+esc(N.n)+'</b><small>'+esc(N.t)+' · skill '+N.sk+(N.spec&&MINIGAMES[N.spec]?' · '+esc(MINIGAMES[N.spec].n)+' specialist':'')+'<br><i>'+esc(N.say)+'</i></small>'+(on?'<span style="color:#fde68a;font-weight:800">Hired</span>':'<button class="b sm" '+(dmPeer()&&WAL.coin>=c&&hired.length<2?'':'disabled')+' onclick="plHire(\''+N.id+'\')">Hire · '+c+' coin</button>')+'</div>'}).join('')+'</div>'}
+  var off=Array.isArray(hr[3])?hr[3].slice(0,3).map(function(x){return str(x,24)}):[];var L=NPCS.filter(function(N){return off.indexOf(N.id)>=0||hired.indexOf(N.id)>=0});h+='<div class="hint" style="margin:0 0 6px">Three hands are looking for work right now; a new three turn up each time the forge asks what you are making.</div>';
+  return h+'<div class="mkt">'+L.map(function(N){var on=hired.indexOf(N.id)>=0,c=handCost(N.id);return'<div style="'+(on?'border-color:#fbbf24':'')+'"><b style="color:'+N.c+'">'+N.g+' '+esc(N.n)+'</b><small>'+esc(N.t)+' · skill '+N.sk+(N.spec&&MINIGAMES[N.spec]?' · '+esc(MINIGAMES[N.spec].n)+' specialist':'')+'<br><i>'+esc(N.say)+'</i></small>'+(on?'<span style="color:#fde68a;font-weight:800">Hired</span>':'<button class="b sm" '+(dmPeer()&&WAL.coin>=c&&hired.length<2?'':'disabled')+' onclick="plHire(\''+N.id+'\')">Hire · '+c+' coin</button>')+'</div>'}).join('')+'</div>'}
 function plHire(id){if(!dmPeer())return;var c=handCost(id);if(WAL.coin<c){toast('Not enough coin',true);return}plSend({kind:'hire',sku:id,label:'hires a forge hand',die:2,res:[],nat:0,mod:0,total:0});toast('Hiring…')}
 
 function myForge(){var dm=dmPeer(),st=dm&&dm.presence.st;if(!st)return false;var bo=Array.isArray(st.bench)?str(st.bench[2],32):'';return!st.lk||!bo||sameName(bo,PL.name)}
@@ -2216,6 +2226,20 @@ function mmHtml(){var M=WAL.mm||[],S2=WAL.ms||[],live=!!dmPeer();if(!M.length&&!
   var h='<div class="fl" style="margin-top:12px">⚖ Material market</div><div class="mkt">'+M.map(function(o){return'<div><b>'+esc(o[1])+'</b><small>'+esc(o[3])+'</small><button class="b sm" '+(live&&WAL.coin>=o[2]?'':'disabled')+' onclick="plMM(\''+esc(o[0])+'\',1)">Buy · '+o[2]+' coin</button></div>'}).join('')+'</div>';
   if(S2.length)h+='<div class="fl">Sell your finds</div><div class="mkt">'+S2.map(function(o,k){var t=tro[k];return'<div><b>'+esc(t?t[0]:o[0])+'</b><button class="b sm" '+(live?'':'disabled')+' onclick="plMM(\''+esc(o[0])+'\',2)">Sell · '+o[1]+' coin</button></div>'}).join('')+'</div>';return h}
 function plMM(id,mode){if(!dmPeer())return;id=String(id).replace(/[^\w-]/g,'').slice(0,40);plSend({kind:'mmkt',sku:id,label:mode===1?'buys a material':'sells a material',die:2,res:[],nat:mode,mod:0,total:0});toast(mode===1?'Buying…':'Selling…')}
+
+// ---- Duo forging, betting, the Forge Spirit and the Awakening ceremony on the player's page ----
+var DUOD={},BETD={},CER={last:null};
+function duoHtml(dm){var q=dm&&dm.presence.req;if(!q||str(q.kind,10)!=='check'||!q.duo||!sameName(str(q.duo,32),PL.name)||DUOD[str(q.id,24)])return'';var g=MINIGAMES[str(q.g,10)]?str(q.g,10):'hammer';return'<div class="glowbar"></div><div class="fl" style="color:#fbcfe8">🤝 Duo forging</div><div class="big">'+esc(str(q.label,48))+'</div><div class="sub">Work this step alongside '+esc(str(q.to,32)||'the smith')+': play '+esc(MINIGAMES[g].n)+'. A good result adds +1 or +2 to their check.</div><div class="callrow"><button class="b pr" onclick="plDuo()">🤝 Work the step together</button></div>'}
+function plDuo(){var dm=dmPeer(),q=dm&&dm.presence.req;if(!q||!q.duo)return;var id=str(q.id,24);if(DUOD[id])return;DUOD[id]=1;var g=MINIGAMES[str(q.g,10)]?str(q.g,10):'hammer';openMG({g:g,h:num(q.h,0,2),hot:false,cb:function(b){plSend({kind:'duo',label:'works the step together',die:2,res:[],nat:0,mod:0,total:b,bonus:b,reqId:id});toast(b?'You helped: +'+(b>=2?2:1):'No help this time');plRender()}});plRender()}
+function betHtml(st,canBet){if(!st)return'';var bt=Array.isArray(st.bt)?st.bt.slice(0,6):[],N={low:'Rough',mid:'Solid',high:'Masterpiece'},O={low:2,mid:2,high:4};var h='';
+  if(bt.length)h+='<div class="fl" style="margin-top:10px">🎲 Bets on this forging</div>'+bt.map(function(b){return'<div style="font-size:.85rem">'+esc(str(b[0],20))+': '+num(b[2],0,10)+' coin on '+esc(N[b[1]]||'?')+'</div>'}).join('');
+  if(canBet&&!document.body.classList.contains('tv')&&dmPeer()&&st.kind!=='done'&&st.kind!=='awaken'&&num(st.step,0,40)>1&&!bt.some(function(b){return sameName(str(b[0],20),PL.name)})){var key=str(st.bench&&st.bench[2],32)+num(st.step,0,40);h+='<div class="fl" style="margin-top:10px">🎲 Place a bet</div><div class="hint" style="margin:0 0 4px">How will this item turn out? Rough or Solid pays 2×, Masterpiece pays 4×.</div><div class="row" style="gap:4px;flex-wrap:wrap;margin:0"><input id="betAmt" type="number" min="1" max="10" value="2" style="width:70px">'+['low','mid','high'].map(function(b,i){return'<button class="nb" '+(WAL.coin>=1?'':'disabled')+' onclick="plBet('+(i+1)+')">'+N[b]+' '+O[b]+'×</button>'}).join('')+'</div>'}
+  return h}
+function plBet(k){var a=Math.max(1,Math.min(10,parseInt((document.getElementById('betAmt')||{}).value,10)||1));if(WAL.coin<a){toast('Not enough coin',true);return}plSend({kind:'bet',label:'places a bet',die:3,res:[],nat:k,mod:0,total:a});toast('Bet placed: '+a+' coin')}
+function ceremony(it,st){var o=document.getElementById('cerO');if(!o)return;var c=st&&st.c||{},ks=Object.keys(c).filter(function(e){return ESS[e]&&c[e]>0}).slice(0,8);
+  o.innerHTML='<div class="cer"><div class="cerring">'+ks.map(function(e,i){return'<span style="--i:'+i+';--n:'+ks.length+';color:'+ESS[e].c+'">'+ESS[e].g+'</span>'}).join('')+'</div><div class="certier">'+esc(str(it.tier,30))+'</div><div class="cername" id="cerName"></div>'+(it.say?'<div class="cersay" id="cerSay" style="opacity:0">“'+esc(str(it.say,140))+'”</div>':'')+'</div>';o.classList.add('vi');sfx('myth');
+  var nm=str(it.name,90),k=0,el=document.getElementById('cerName');var iv=setInterval(function(){k++;el.textContent=nm.slice(0,k);if(k>=nm.length){clearInterval(iv);var sy=document.getElementById('cerSay');if(sy)sy.style.opacity=1}},70);
+  setTimeout(function(){o.classList.remove('vi')},14000);o.onclick=function(){o.classList.remove('vi')}}
 var BST=null;function gotBench(msg){var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name)||!o.st||typeof o.st!=='object')return;if(BST&&num(o.v,0,9e15)<BST.v)return;BST={st:o.st,v:num(o.v,0,9e15),at:Date.now()};plRender()}
 function gotInsight(msg){var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name))return;INS={stage:str(o.stage,40),list:(Array.isArray(o.list)?o.list.slice(0,3):[]).map(function(x){return[str(x&&x[0],60),str(x&&x[1],200)]})};splash('✦ Insight','#c4b5fd',INS.stage);sfx('myth');plRender()}
 function plBuy(id){var m=mkt(id);if(!m||WAL.coin<pPrice(m,prankOf(WAL.ren||0))||!dmPeer())return;plSend({kind:'buy',sku:id,label:'bought '+m.n,die:2,res:[],nat:0,mod:0,total:0});toast('Buying '+m.n+'…')}
@@ -2447,16 +2471,19 @@ function plRender(){
       var fr=+it.frac||0,ts=tierStyle(fr,!!it.shat);
       ah+='<div class="reveal" style="background:'+ts.bg+';border-color:'+ts.b+'"><div class="t" style="color:'+ts.c+'">'+esc(str(it.tier,30).toUpperCase())+'</div><div class="n">'+esc(str(it.name,90))+'</div></div>';
       var key=str(it.date,30)+str(it.name,90);
-      if(PL.itemSeen!==key){if(PL.itemSeen!=='')(function(){splash(str(it.tier,30),ts.c,'Awakened');sparks(.6+fr*1.4,ts.c);sfx('awaken',fr)})();PL.itemSeen=key}
+      if(PL.itemSeen!==key){if(PL.itemSeen!=='')(function(){splash(str(it.tier,30),ts.c,'Awakened');sparks(.6+fr*1.4,ts.c);sfx('awaken',fr)})();if(PL.itemSeen!==''&&tvMode&&!it.shat&&CER.last!==key){CER.last=key;ceremony(it,st)}PL.itemSeen=key}
     }else if(PL.itemSeen==='')PL.itemSeen='-';
     document.documentElement.style.setProperty('--glow',dom?ESS[dom].c:'#e11d48');
+    if(st&&Array.isArray(st.sp))ah+='<div class="hint" style="margin-top:8px">'+esc(str(st.sp[0],4))+' The Forge Spirit is '+esc(str(st.sp[1],12))+(st.storm?' · ⛈ an essence storm rages at this step':'')+'</div>';
   }
+  if(st)ah+=betHtml(st,!!othersBench||!(Array.isArray(st.bench)&&sameName(str(st.bench[2],32),PL.name)));
   a.innerHTML=ah;
   var pdu=document.getElementById('pDuel'),dmS=dmPeer(),duh=duelHtml(dmS&&dmS.presence.st);if(pdu){pdu.style.display=duh?'':'none';if(pdu.dataset.h!==duh){pdu.dataset.h=duh;pdu.innerHTML=duh}}
   var prn=document.getElementById('pRen'),rnh=renHtml()+styleHtml()+achHtml()+cmHtml()+bookHtml();if(prn&&prn.dataset.h!==rnh){prn.dataset.h=rnh;prn.innerHTML=rnh}
   var pst=document.getElementById('pStar'),sth=starHtml();if(pst.dataset.h!==sth&&!(pst.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){pst.dataset.h=sth;pst.innerHTML=sth}
   var piv=document.getElementById('pInv'),ivh=invHtml();if(piv&&piv.dataset.h!==ivh&&!(piv.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){piv.dataset.h=ivh;piv.innerHTML=ivh}
   var pbw=document.getElementById('pBrew'),bwh=brewHtml();if(pbw&&pbw.dataset.h!==bwh){pbw.dataset.h=bwh;pbw.innerHTML=bwh}
+  var dk=document.getElementById('pDuoC');if(dk){var dh=duoHtml(dmPeer());dk.style.display=dh?'block':'none';if(dk.dataset.h!==dh){dk.innerHTML=dh;dk.dataset.h=dh}}
   var mko=document.getElementById('mktO');if(mko&&mko.classList.contains('vi')){var mb=document.getElementById('mktB'),nh=shopHtml()+mmHtml();if(mb.dataset.h!==nh){var sy=mb.scrollTop;mb.innerHTML=nh;mb.dataset.h=nh;mb.scrollTop=sy}}
   var dmH=dmPeer(),psh=document.getElementById('pShop'),sh=handsHtml(dmH&&dmH.presence.st)+'<hr style="border:none;border-top:1px solid var(--line);margin:14px 0"><button class="b sm" style="width:auto;float:right;margin:0 0 6px 8px" onclick="openMkt()">⤢ Full-size market</button>'+shopHtml()+mmHtml();if(psh.dataset.h!==sh&&!(psh.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){var op=psh.querySelector('details')&&psh.querySelector('details').open;psh.dataset.h=sh;psh.innerHTML=sh;var d2=psh.querySelector('details');if(d2&&op!=null)d2.open=op}
   var pi2=document.getElementById('pItems'),ih=itemsHtml();if(pi2.dataset.h!==ih){pi2.dataset.h=ih;var open=[].map.call(pi2.querySelectorAll('details[open]'),function(d){return d.querySelector('b').textContent});pi2.innerHTML=ih;[].forEach.call(pi2.querySelectorAll('details'),function(d){if(open.indexOf(d.querySelector('b').textContent)>=0)d.open=true})}
