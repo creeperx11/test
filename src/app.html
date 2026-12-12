@@ -4651,7 +4651,7 @@ var MG_GAMES={
  },
  // Quench: the blade cools through its colours; plunge it at the gold mark.
  quench:function(M,A){
-  A.innerHTML='<div class="mgcombo"></div><svg class="qs" viewBox="0 0 300 120"><rect x="40" y="70" width="220" height="48" rx="6" fill="#0c4a6e" opacity=".85"/><rect x="40" y="70" width="220" height="6" fill="#38bdf8" opacity=".6"/><g class="qb"><rect class="qbl" x="60" y="36" width="180" height="14" rx="7"/><rect x="232" y="38" width="34" height="10" rx="3" fill="#57534e"/></g></svg><div class="rbar qbar"><div class="rz2"></div><div class="rm"></div></div><div class="rbeats"></div>';
+  A.innerHTML='<div class="mgcombo"></div><svg class="qs" viewBox="0 0 300 120"><defs><linearGradient id="qwater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs><rect x="40" y="70" width="220" height="48" rx="6" fill="url(#qwater)" stroke="#7dd3fc" stroke-width="2"/><rect x="42" y="71" width="216" height="5" rx="2" fill="#e0f2fe" opacity=".75"/><g class="qb"><rect class="qbl" x="60" y="36" width="180" height="14" rx="7"/><rect x="232" y="38" width="34" height="10" rx="3" fill="#57534e"/></g></svg><div class="rbar qbar"><div class="rz2"></div><div class="rm"></div></div><div class="rbeats"></div>';
   var bar=A.querySelector('.rbar'),Z2=A.querySelector('.rz2'),K=A.querySelector('.rm'),B=A.querySelector('.rbeats'),qb=A.querySelector('.qb'),qbl=A.querySelector('.qbl');
   var w=[11,8,6][M.h],dur=[1800,1500,1250][M.h]/(M.hot?1.2:1),c=0,t0=0,pos=0,hits=[],sc=0,wait=false;
   function next(){c=30+Math.random()*52;Z2.style.left=(c-w/2)+'%';Z2.style.width=w+'%';t0=performance.now();wait=false;qb.classList.remove('dip')}
