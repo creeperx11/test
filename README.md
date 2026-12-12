@@ -472,7 +472,7 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
   - Instability now hurts: Volatile is −1 to every check, Critical −2 (and minigames one step harder).
   - Each time the forge climbs into Volatile or Critical, the work takes a **scar**, a debuff that lasts until the item is finished even if Instability comes back down: Hairline Crack, Warped Metal, Shaking Hands, Sputtering Coals, Cold Spot, Choking Fumes, Discordant Hum or Wild Embers.
   - Cooling is weaker: Tempering Salt −2, Frostwater Cask −3, Gorran's Bedrock −3, and Starquench halves Instability (and mends one scar) instead of zeroing it.
-  - Minigames: **Perfect (96% or more) adds +3**, Masterful (90%) +2, Steady (70%) +1. Techniques with DC 13+ play Hard and DC 17+ Very hard. Bonuses on one minigame are capped at +4.
+  - Minigames: on Hard and Very hard, **Perfect (96% or more) adds +3**, Masterful (90%) +2, Steady (70%) +1. On Normal it is easier: 90% +3, 80% +2, 55% +1. Normal also runs every game at three-quarters speed: slower targets, longer timers (a 5-second round lasts about 6½ seconds) and longer flashes. Techniques with DC 13+ play Hard and DC 17+ Very hard. Bonuses on one minigame are capped at +4.
 
 ## Twenty techniques per step and legendary events
 

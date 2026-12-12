@@ -822,12 +822,13 @@ function openMG(o){
   // The rules first: what to do, the controls, the scoring and how hard it is this time.
   var dif=['Normal','Hard','Very hard'][M.h]+(M.hot?'. The forge is Critical, so everything moves faster.':'.');
   $mg('mgS').textContent='';
-  A.innerHTML='<div class="mgi"><div class="fl">How to play</div><p>'+esc(G.how)+'</p><ul><li><b>Controls:</b> '+esc(MG_CTL[g])+'</li><li><b>Scoring:</b> 96% or better (Perfect) adds +3 to the check, 90% or better +2, 70% or better +1, less adds nothing.</li><li><b>Difficulty:</b> '+esc(dif)+'</li><li>There is a 3-2-1 countdown before it starts. You can skip the minigame at any time.</li></ul><label class="tg"><input type="checkbox" id="mgKnow"> Don\'t explain this minigame again</label><button class="b gd" id="mgGo" style="margin-top:10px;min-height:48px">I\'m ready: start</button></div>';
+  A.innerHTML='<div class="mgi"><div class="fl">How to play</div><p>'+esc(G.how)+'</p><ul><li><b>Controls:</b> '+esc(MG_CTL[g])+'</li><li><b>Scoring:</b> '+(M.h?'96% or better (Perfect) adds +3 to the check, 90% or better +2, 70% or better +1':'on Normal, 90% or better (Perfect) adds +3 to the check, 80% or better +2, 55% or better +1')+', less adds nothing.</li><li><b>Difficulty:</b> '+esc(dif)+'</li><li>There is a 3-2-1 countdown before it starts. You can skip the minigame at any time.</li></ul><label class="tg"><input type="checkbox" id="mgKnow"> Don\'t explain this minigame again</label><button class="b gd" id="mgGo" style="margin-top:10px;min-height:48px">I\'m ready: start</button></div>';
   function start(){var kb=document.getElementById('mgKnow');if(kb&&kb.checked){var k=mgKnown();k[g]=1;try{localStorage.setItem('grandforge.mgknown',JSON.stringify(k))}catch(e){}}go()}
   $mg('mgGo').onclick=start;M.key=function(t){if(t==='keydown')start()};
 }
-function mgLoop(fn){var M=MG,last=0;function step(t){if(MG!==M||M.done)return;var dt=last?Math.min(50,t-last):16;last=t;fn(dt,t);M.raf=requestAnimationFrame(step)}M.raf=requestAnimationFrame(step)}
-function mgLater(fn,ms){var M=MG;M.tm.push(setTimeout(function(){if(MG===M&&!M.done)fn()},ms))}
+// On Normal the whole game runs at three-quarters speed: slower targets, longer timers.
+function mgLoop(fn){var M=MG,last=0,k=M&&M.h===0?.75:1;function step(t){if(MG!==M||M.done)return;var dt=last?Math.min(50,t-last):16;last=t;fn(dt*k,t);M.raf=requestAnimationFrame(step)}M.raf=requestAnimationFrame(step)}
+function mgLater(fn,ms){var M=MG;M.tm.push(setTimeout(function(){if(MG===M&&!M.done)fn()},M&&M.h===0?ms/.75:ms))}
 function mgTimer(el,ms,onEnd){var M=MG,t0=performance.now();el.innerHTML='<i></i>';var bar=el.firstChild;mgLoop(function(){var f=1-(performance.now()-t0)/ms;bar.style.width=Math.max(0,f*100)+'%';el.classList.toggle('low',f<.25);if(f<=0&&!M.done)onEnd()})}
 function mgBeats(el,arr,n){el.innerHTML=Array.from({length:n},function(_,i){var x=arr[i];return'<span class="'+(x||'')+'">'+(x?x.toUpperCase():i+1)+'</span>'}).join('')}
 // Feedback at a point on screen: a floating word, sparks, a combo count, a shake on a miss.
@@ -841,10 +842,10 @@ function mgHit(q,x,y,col){
   var c=document.querySelector('#mgO .mgcombo');if(c){c.textContent=M.combo>1?'COMBO ×'+M.combo:'';c.classList.toggle('on',M.combo>1)}
 }
 function centerOf(el){var r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
-// score/max decides the bonus: 96% and up +3 (Perfect), 90% and up +2, 70% and up +1.
+// score/max decides the bonus: Normal: 90% and up +3 (Perfect), 80% +2, 55% +1. Hard and Very hard: 96% +3, 90% +2, 70% +1.
 function mgEnd(score,max,details){
   var M=MG;if(!M||M.done)return;M.done=true;cancelAnimationFrame(M.raf);
-  var f=max?Math.min(1,score/max):0,b=f>=.96?3:f>=.9?2:f>=.7?1:0,fl=f>=.999;
+  var f=max?Math.min(1,score/max):0,TH=M.h?[.96,.9,.7]:[.9,.8,.55],b=f>=TH[0]?3:f>=TH[1]?2:f>=TH[2]?1:0,fl=f>=.999;
   var gr=fl?['S','#fde68a','Flawless']:b===3?['S','#fde68a','Perfect']:b===2?['A','#fbbf24','Masterful']:b===1?['B','#34d399','Steady']:['C','#f87171',score>0?'Not quite':'Nothing landed'];
   $mg('mgR').innerHTML='<div class="mggr"><b style="color:'+gr[1]+';text-shadow:0 0 24px '+gr[1]+'">'+gr[0]+'</b><span style="color:'+gr[1]+'">'+gr[2]+(b?': +'+b+' to the check':': no bonus')+'<br><small style="color:var(--muted);font-weight:600">'+esc(details.join(' · '))+'</small></span></div>';
   sfx(b>=2?'myth':b?'chime':'fail');if(b>=2)sparks(b===3?1.5:1.1,'#fbbf24');
