@@ -552,3 +552,10 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **Harvesting from a list.** 🦴 Harvest now has 93 ready-made monsters (search by name or type): goblins to liches, owlbears to krakens, every dragon colour and age band, fiends, celestials, elementals, golems, oozes and more. Each has its own common, fine and prime part with its own name and power (a Troll Heart regenerates, a Medusa's Gaze petrifies, a Red Dragon Heart breathes fire). Pick the monster and a player rolls; parts of the same monster stack in the Vault. A creature that is not on the list can still be harvested by type and CR.
 - **Deleting from the Vault.** Each item has 🗑 Delete (the whole stack) and −1, and there is 🗑 Empty the vault.
 - A few names I had added that came from official D&D books were renamed (e.g. Eye Tyrant's Lens, Mind-Eater Thoughtorb, Hive-Mind Fragment).
+
+## Forge duels and trading
+
+- **⚔ Forge duels** (top bar): best of three rounds. Each round both smiths play the same crafting game at the same difficulty (pick Normal, Hard or Very hard, and one forge's games or any), and the higher score takes the round. Ties are replayed (five rounds at most, then stakes come back).
+  - **Player against player:** both stake coin from their purses; the winner takes the pot, +3 renown and the **Duelist** achievement. The duel card appears on both players' pages with a Play button each round; others can watch.
+  - **Player against an NPC smith:** eight NPCs from Brunna Ironbeard (60% skill) to the Grandmaster of the Forge (92%). The NPC matches the stake and puts up its own prize (a rare material, a gem, Star Shards or coin), won only by beating it.
+- **⇄ Trading:** on each item on a player's page, "Give it to another player": type their character name and offer it. The other player accepts or declines on their page, and accepted trades wait under your Requests for approval. Ownership, Kindred and sets update on their own.
