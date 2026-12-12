@@ -9,10 +9,10 @@ console.log('counts:',await dm.evaluate(()=>JSON.stringify({mythic:EXMATS.filter
 // the DM calls Aria to roll for the Sky Ruins
 await dm.evaluate(()=>{SND.on=false;RM=true;localStorage.removeItem('grandforge.armory.v1');REN.trophies={};openExpeditions();document.getElementById('expTo').value='Aria';expCall('skyruins')});
 await a.waitForFunction(()=>/Roll the d20/.test(document.getElementById('pCall').textContent),null,{timeout:8000});await a.click('#pCall button:has-text("Roll the d20")');
-await dm.waitForFunction(()=>Object.keys(REN.trophies||{}).some(k=>k.startsWith('m_')&&REN.trophies[k]>0),null,{timeout:8000});
-const found=await dm.evaluate(()=>{const k=Object.keys(REN.trophies).find(k=>k.startsWith('m_'));return{k,log:EXL[0]}});console.log('player roll:',JSON.stringify(found));
+await dm.waitForFunction(()=>Object.keys((walletOf('Aria')||{}).tro||{}).some(k=>k.startsWith('m_')),null,{timeout:8000});
+const found=await dm.evaluate(()=>{const k=Object.keys(walletOf('Aria').tro).find(k=>k.startsWith('m_'));return{k,log:EXL[0]}});console.log('player roll:',JSON.stringify(found));
 // forge with it: strength, bonds, no flaws, alloy refused
-const r=await dm.evaluate(()=>{syncTrophyRows();const st=F().stages[0],i=st.rows.findIndex(x=>x.myth);const row=st.rows[i];const base=essenceCounts([]);pick(i);confirmMaterial();const c=essenceCounts();
+const r=await dm.evaluate(()=>{S.owner='Aria';syncTrophyRows();const st=F().stages[0],i=st.rows.findIndex(x=>x.myth);const row=st.rows[i];const base=essenceCounts([]);pick(i);confirmMaterial();const c=essenceCounts();
   REN.shards=20;openAltar();const opts=[...document.getElementById('dmStarAlloy').options].map(o=>st.rows[+o.value]).filter(x=>x&&x.myth).length;closeO('altO');
   let g=0;while(!S.done&&g++<90){const s=cur();if(s.kind==='method'){if(S.picks[s.id]==null){const j=s.rows.findIndex(x=>x.ess.some(e=>row.ess.includes(e)));S.picks[s.id]=j>=0?j:1}if(!S.res[s.id])strike(15);else next()}else if(s.kind==='event'){if(!S.res[s.id])rollEvent&&rollEvent(5);else next()}else if(s.kind==='awaken'){S.phoenix=1;awaken(12)}else next()}
   closeO('resO');const bo=S.done.bo.live;return{row:row.name,ess:row.ess.length,perEss:row.ess.map(e=>c[e]-base[e]),mythicBonds:bo.filter(L=>L.b.myth).length,activePts:bo.filter(L=>L.b.myth&&L.s.st==='active').map(L=>L.s.pts),flaws:bo.filter(L=>L.b.t==='risk'&&(L.A.row.myth||L.B.row.myth)).length,core:rawPowers(S.done).some(p=>/Mythic Core/.test(p.t)),alloyOffersMythic:opts}});
