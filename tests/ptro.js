@@ -13,7 +13,7 @@ const r=await p.evaluate(()=>{
  // use one of Bram's
  const st=stages()[0];const i=st.rows.findIndex(r=>r.trophy);S.picks.material=i;const before=Object.values(walletOf('Bram').tro).reduce((a,b)=>a+b,0);const dl=(walletOf('Bram').deb||[]).length;confirmMaterial();out.bramUsed=before-Object.values(walletOf('Bram').tro||{}).reduce((a,b)=>a+b,0);out.debApplied=dl>0&&!(walletOf('Bram').deb||[]).length;
  // DM testing: no players
- window.players=()=>[];newForge&&0;S=fresh('weapon');S.owner='';syncTrophyRows();out.testRows=stages()[0].rows.filter(r=>r.trophy).length;
+ window.players=()=>[];newForge&&0;S=fresh('weapon');S.owner='';syncTrophyRows();out.testRows=stages()[0].rows.filter(r=>r.trophy).length;window.players=()=>[{presence:{name:'Aria',role:'player'}}];syncTrophyRows();out.dmAnyTime=stages()[0].rows.filter(r=>r.trophy).length;S.owner='Aria';askRoll('mat');out.ariaChoices=NET.reqMi.filter(i=>stages()[0].rows[i].trophy).length;NET.req=null;
  openVault();out.vault2=document.getElementById('vaultB').textContent.includes("Aria's finds");
  return out});
 console.log(JSON.stringify(r,null,1));console.log('errs',errs);await b.close()})();
