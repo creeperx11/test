@@ -490,6 +490,8 @@ body.cbm .ei{border-left-width:5px!important}
     <button class="nb" onclick="openCms()" title="Requests from people of the world">📜 Commissions</button>
     <button class="nb" onclick="openLegends()" title="Call down a rare legendary event on this forging">🌘 Legends</button>
     <button class="nb" onclick="openAuction()" title="Sell unwanted items to NPC buyers">🏛 Auction</button>
+    <button class="nb" onclick="openHarvest()" title="Harvest parts from defeated monsters">🦴 Harvest</button>
+    <button class="nb" id="seaBtn" onclick="openSeason()" title="Season and weather">🌱🌤</button>
     <button class="nb" onclick="openExpeditions()" title="Send the party after rare materials">🧭 Expeditions</button>
     <button class="nb" onclick="openHomebrew()" title="Add your own materials, techniques and supplies">✎ Homebrew</button>
     <button class="nb" id="dispBtn" onclick="openDisplay()" title="Text size, colour-blind mode, guided tour">Aa Display</button>
@@ -534,6 +536,9 @@ body.cbm .ei{border-left-width:5px!important}
 <div class="ov" id="expO"><div class="mo" style="max-width:900px"><div class="mh"><h3>🧭 Material expeditions</h3><button class="mx" onclick="closeO('expO')">Close</button></div><div class="mb" id="expB"></div></div></div>
 <div class="ov" id="hbO"><div class="mo" style="max-width:900px"><div class="mh"><h3>✎ Homebrew</h3><button class="mx" onclick="closeO('hbO')">Close</button></div><div class="mb" id="hbB"></div></div></div>
 <div class="ov" id="dispO"><div class="mo" style="max-width:520px"><div class="mh"><h3>Aa Display</h3><button class="mx" onclick="closeO('dispO')">Close</button></div><div class="mb" id="dispB"></div></div></div>
+<div class="ov" id="gemO"><div class="mo" style="max-width:720px"><div class="mh"><h3>💎 Gem sockets</h3><button class="mx" onclick="closeO('gemO')">Close</button></div><div class="mb" id="gemB"></div></div></div>
+<div class="ov" id="hvO"><div class="mo" style="max-width:760px"><div class="mh"><h3>🦴 Monster harvest</h3><button class="mx" onclick="closeO('hvO')">Close</button></div><div class="mb" id="hvB"></div></div></div>
+<div class="ov" id="seaO"><div class="mo" style="max-width:760px"><div class="mh"><h3>🌦 Season and weather</h3><button class="mx" onclick="closeO('seaO')">Close</button></div><div class="mb" id="seaB"></div></div></div>
 <div class="ov" id="cmO"><div class="mo" style="max-width:860px"><div class="mh"><h3>📜 Commission board</h3><button class="mx" onclick="closeO('cmO')">Close</button></div><div class="mb" id="cmB"></div></div></div>
 <div class="ov" id="pyO"><div class="mo" style="max-width:860px"><div class="mh"><h3>◎ The Practice Yard</h3><button class="mx" onclick="closeO('pyO')">Close</button></div><div class="mb" id="pyB"></div></div></div>
 <div class="ov" id="altO"><div class="mo" style="max-width:820px"><div class="mh"><h3>✧ The Star Altar</h3><button class="mx" onclick="closeO('altO')">Close</button></div><div class="mb" id="altB"></div></div></div>
@@ -3499,6 +3504,7 @@ function unlock(id){
 function rankCheck(before){var now=rankOf(REN.xp);if(now>before)setTimeout(function(){splash(RANKS[now][1],'#fde68a','New rank');sparks(1.4,'#fbbf24');sfx('awaken',1)},RM?0:3400)}
 function renderRenB(){var bt=document.getElementById('renB');if(bt){var k0=rankOf(REN.xp);bt.title=RANKS[k0][1]+': '+RANK_PERKS.slice(1,k0+1).map(function(p){return p.n}).join(', ')+(rankDc()?' · DCs +'+rankDc():'')}var e=document.getElementById('renN');if(e)e.textContent=RANKS[rankOf(REN.xp)][2]}
 function recordForging(D){
+  try{endHooks(D)}catch(e){}
   try{chron('item',D.name+' ('+D.tier.tier+', '+F().title+')'+(S.owner?' for '+S.owner:'')+(D.shattered?': it shattered':''))}catch(e){}
   try{pbookRecord(D)}catch(e){}
   try{styleRecord()}catch(e){}
@@ -3994,7 +4000,7 @@ function rollOmen(n){
   splash(o.g+' '+o.n,o.c,'The sky over the forge');sfx('myth');
 }
 function confirmMaterial(){
-  var st=cur(),row=st.rows[S.picks[st.id]];save();try{expDebApply()}catch(e){}
+  var st=cur(),row=st.rows[S.picks[st.id]];save();try{expDebApply()}catch(e){}try{startHooks()}catch(e){}
   S.hist.push({s:'Material',r:row.name+' ('+row.ess.map(function(e){return ESS[e].n}).join('/')+')',t:'n'});
   (S.hired||[]).forEach(function(id,i){var N=npc(id);if(i===1)S.cat=Math.max(0,S.cat-1);S.hist.push({s:'Forge hand',r:N.n+', '+N.t+(i===1?' (paid a reagent)':''),t:'n'});lg(N.n+' joins you at the forge','au')});
   var trow=stages()[0].rows[S.picks.material];if(trow&&trow.trophy){REN.trophies[trow.trophy]=Math.max(0,trophyCount(trow.trophy)-1);saveRen();S.xess=S.xess||{};trow.ess.forEach(function(e){S.xess[e]=(S.xess[e]||0)+1+(hasUp('case')?1:0)});S.usedTrophy=trow.trophy;S.hist.push({s:'Trophy',r:trow.name+': '+trow.lore,t:'my'});lg('A trophy goes into the work: '+trow.name,'my');sessEvent('A trophy, '+trow.name+', went into the forge')}
@@ -4057,7 +4063,7 @@ function strike(nat,manual){
   var nm=S.nextMod||0,hp=S.help&&S.help.sid===st.id?S.help.plus:0;nm+=hp;
   var eye=rk()>=2?1:0;
   var ipen=instPen();if(ipen)lg('Instability and scars: −'+ipen+' to the check','bd');
-  var total=nat+mod+apMod(ap)+(qs?(scar('sputter')?2:3):0)+mb+rb+nm+eye-ipen;
+  var total=nat+mod+apMod(ap)+(qs?(scar('sputter')?2:3):0)+mb+rb+nm+eye-ipen+roomCheck();if(FROM_PLAYER&&rb>=3)ach(FROM_PLAYER,'perfect');
   var oc=manual||resolveCheck(nat,total,dc,ap),proph=false;
   if((S.charm||S.rankCharm)&&!manual&&!FROM_PLAYER&&OUT[oc].bad){if(S.charm)S.charm=0;else{S.rankCharm=false;lg('Master\'s Touch','my')}var n2=d(20);lg('Reroll Charm: '+nat+' becomes '+n2,'my');total+=n2-nat;nat=n2;oc=resolveCheck(nat,total,dc,ap)}
   if(FROM_PLAYER&&!manual&&oc==='fail'&&prk(FROM_PLAYER)>=9){S.pfl=S.pfl||{};var kq=FROM_PLAYER.toLowerCase();if(!S.pfl[kq]){S.pfl[kq]=1;oc='basic';lg(FROM_PLAYER+' ('+PRANKS[prk(FROM_PLAYER)][1]+'): the failure becomes a Basic Success','my')}}
@@ -4076,6 +4082,7 @@ function strike(nat,manual){
   var fp=fpFor(oc,ap),ins=instFor(oc,row,ap);if(OUT[oc].bad&&scar('crack'))ins+=1;if(!OUT[oc].bad&&scar('warp')&&fp>0)fp-=1;
   if(S.oil&&OUT[oc].bad){S.oil=0;fp=0;ins=Math.max(0,ins-(oc==='nat1'?3:1));lg('Tempering Oil: the failure costs nothing','my')}
   S.fp+=fp;addInst(ins);
+  if(FROM_PLAYER&&!manual){if(oc==='legendary'||oc==='nat20')ach(FROM_PLAYER,'firstleg');if(oc==='nat20')ach(FROM_PLAYER,'nat20')}
   S.res[st.id]={outcome:oc,nat:manual?null:nat,total:manual?null:total,dc:dc,mod:mod,ap:ap,qs:qs,mb:mb,rb:rb,ch:ch,zone:zone,fp:fp,inst:ins,eff:row.out[oc]};
   UI.qs=false;
   lg(st.name+': '+OUT[oc].l+(zone?' (In the Zone: '+OUT[zone].l+' ↑)':'')+(manual?' (set manually)':' ['+total+' vs DC '+dc+']')+' → '+(row.out[oc]||'-')+' ('+(fp>=0?'+':'')+fp+')',OUT[oc].bad?'bd':(oc==='nat20'?'my':'go'));
@@ -4492,7 +4499,7 @@ function openDmTools(){
 function openWorkshop(){
   var h='<div class="pl" style="margin-bottom:10px"><span class="coin">'+(REN.coin||0)+' coin</span><span>✧ '+(REN.shards||0)+' Star Shards</span></div><p class="hint">Coin comes from every forging (more for higher tiers), from fulfilled commissions and from beating rivals. Upgrades last for good, in this browser.</p><div class="ws">';
   UPGRADES.forEach(function(u){var own=hasUp(u.id);h+='<div class="'+(own?'own':'')+'"><b>'+esc(u.n)+'</b>'+esc(u.d)+'<br>'+(own?'<span style="color:#34d399;font-weight:800">Built</span>':'<button class="b sm" style="width:auto;margin-top:6px" '+((REN.coin||0)<u.cost?'disabled':'')+' onclick="buyUp(\''+u.id+'\')">Build · '+u.cost+' coin</button>')+'</div>'});
-  h+='</div><h4 style="margin:16px 0 6px;color:#c4b5fd">✧ The Star Altar <span style="font-size:.8rem;color:var(--muted)">('+(REN.shards||0)+' shards)</span></h4><p class="hint">The altar has its own window now: the ✧ Star Altar button in the top bar.</p><button class="b sm" style="width:auto;border-color:#a78bfa;color:#ddd6fe" onclick="closeO(\'wsO\');openAltar()">Open the Star Altar</button><div class="ws" style="display:none">';
+  h+='</div>'+roomsHtml()+'<h4 style="margin:16px 0 6px;color:#c4b5fd">✧ The Star Altar <span style="font-size:.8rem;color:var(--muted)">('+(REN.shards||0)+' shards)</span></h4><p class="hint">The altar has its own window now: the ✧ Star Altar button in the top bar.</p><button class="b sm" style="width:auto;border-color:#a78bfa;color:#ddd6fe" onclick="closeO(\'wsO\');openAltar()">Open the Star Altar</button><div class="ws" style="display:none">';
   REN.dmInv=REN.dmInv||{};var inv=REN.dmInv;
   h+='</div><h4 style="margin:16px 0 6px;color:var(--gold)">The Market: forging supplies</h4><p class="hint">Single-use supplies for your own forging. Players buy the same ones in their own Workshop with the coin you give them.</p>'+['check','any','now'].map(function(w){return'<div class="fl" style="margin:10px 0 4px;color:#a5f3fc">'+WHEN_LABEL[w]+'</div><div class="ws">'+MARKET.filter(function(m){return m.when===w}).map(function(m){var n=inv[m.id]||0;return'<div><b>'+m.i+' '+esc(m.n)+'</b>'+esc(m.d)+'<br><button class="b sm" style="width:auto;margin-top:6px" '+((REN.coin||0)<m.p?'disabled':'')+' onclick="dmBuy(\''+m.id+'\')">Buy · '+m.p+' coin</button>'+(n?' <button class="b sm" style="width:auto;margin-top:6px;border-color:#a78bfa;color:#ddd6fe" onclick="dmUse(\''+m.id+'\')">Use ('+n+')</button>':'')+(n&&m.id==='vial'?'<select id="dmVial" style="margin-top:6px;width:100%">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'</div>'}).join('')+'</div>'}).join('');
   if(S.insightTxt&&S.insight&&!S.done)h+='<div class="cmn on" style="margin-top:12px"><b>✦ Insight for '+esc(S.insightTxt.stage)+'</b>'+S.insightTxt.top.map(function(x){return'<small><b style="color:#ddd6fe">'+esc(x.name)+':</b> '+esc(x.why)+'</small>'}).join('')+'</div>';
@@ -4829,6 +4836,7 @@ function sigil(c,size){
 function render(){
   if(typeof legendInject==='function')legendInject();
   if(typeof hbInject==='function')hbInject();
+  if(typeof renderSeasonBtn==='function')try{renderSeasonBtn()}catch(e){}
   if(S&&S.scars&&S.scars.some(function(x){return typeof x==='string'})){S.fscar=(S.fscar||[]).concat(S.scars.filter(function(x){return typeof x==='string'}));S.scars=S.scars.filter(function(x){return x&&typeof x==='object'})}
   clearTimeout(window._fsT);window._fsT=setTimeout(saveForging,400);
   if(typeof syncTrophyRows==='function')syncTrophyRows();
@@ -5044,7 +5052,7 @@ function prev(){
   var el=document.getElementById('pv');if(!el)return;
   var st=cur(),row=st.rows[S.picks[st.id]],dc=dcOf(row);
   var nat=parseInt(document.getElementById('natI').value,10),mod=parseInt(document.getElementById('modI').value,10)||0;
-  var adj=mod+apMod(UI.approach)+(UI.qs?(scar('sputter')?2:3):0)-instPen()+momBonus()+(rk()>=2?1:0)+(S.nextMod||0)+(S.help&&S.help.sid===st.id?S.help.plus:0)+(UI.rh&&UI.rh.sid===st.id?UI.rh.b:0),lgx=omen()&&omen().leg||BAND.leg;
+  var adj=mod+apMod(UI.approach)+(UI.qs?(scar('sputter')?2:3):0)-instPen()+roomCheck()+momBonus()+(rk()>=2?1:0)+(S.nextMod||0)+(S.help&&S.help.sid===st.id?S.help.plus:0)+(UI.rh&&UI.rh.sid===st.id?UI.rh.b:0),lgx=omen()&&omen().leg||BAND.leg;
   var th='Need <b>'+(dc-adj)+'+</b> basic · <b>'+(dc+greatBand()-adj)+'+</b> great · <b>'+(dc+lgx-adj)+'+</b> legendary';
   if(nat>=1&&nat<=20){var oc=resolveCheck(nat,nat+adj,dc,UI.approach);if(!OUT[oc].bad&&S.mom>=3&&UPG[oc])oc=UPG[oc];th+='<br>'+nat+' '+(adj>=0?'+':'')+adj+' = <b>'+(nat+adj)+'</b> → <b class="'+OUT[oc].cls+'">'+OUT[oc].l+'</b>'}
   el.innerHTML=th;
@@ -5247,9 +5255,9 @@ function saveArmory(){
 }
 function safetyHtml(){var L=snaps();return'<details style="margin:0 0 10px"><summary class="fl" style="cursor:pointer">🛟 Safety snapshots and moving to another device</summary><p class="hint" style="margin:6px 0">The forge keeps up to three automatic snapshots in this browser (once a day, and before any restore). If something goes wrong, go back to one.</p>'+(L.length?L.map(function(o,i){return'<div class="row" style="margin:0 0 4px;align-items:center"><span style="flex:1;font-size:.82rem">'+new Date(o.t).toLocaleString()+' · '+esc(o.why)+'</span><button class="nb" onclick="restoreSnap('+i+')">Go back</button></div>'}).join(''):'<p class="hint">No snapshots yet.</p>')+'<p class="hint" style="margin:8px 0 0"><b>Moving to another computer or browser:</b> press Back up progress here, copy the file to the other device (email it to yourself, or use a USB stick), open the forge there and press Restore a backup. Renown, coin, Star Shards, the Armory, purses, trophies, statistics and the forging in progress all move with it.</p></details>'}
 function openArmory(){
-  pbInit();var a=armory(),h=safetyHtml()+pbHtml()+kinHtml()+setsHtml();
+  pbInit();var a=armory(),h=safetyHtml()+pbHtml()+kinHtml()+setsHtml()+(a.length?'<div class="row" style="margin:0 0 10px;flex-wrap:wrap"><button class="nb" onclick="deckPrint()">🖨 Print the item deck</button><button class="nb" onclick="deckSave()">⤓ Save the item deck</button><span class="hint" style="margin:0">💎 Gems in the box: '+GEMS.filter(function(g){return gemsOf()[g.id]>0}).map(function(g){return g.i+gemsOf()[g.id]}).join(' ')+'</span></div>':'');
   if(!a.length)h='<div class="empty">Nothing saved yet. Forge an item and press "Save to Armory".</div>';
-  a.forEach(function(x,i){h+='<div class="ae"><div class="at"><div style="display:flex;gap:10px;align-items:center">'+(x.c?sigil(x.c,46):'')+'<div><b>'+esc(x.name)+'</b>'+(x.title?' <i style="color:#fde68a">“'+esc(x.title)+'”</i>':'')+'<span class="lvl">Lv '+levelOf(x.xp||0)+'</span><div style="font-size:.74rem;color:var(--muted)">'+esc(x.forge)+' · '+esc(x.tier)+' · score '+x.total+' · '+new Date(x.date).toLocaleDateString()+'</div></div></div><div style="display:flex;gap:5px"><button class="nb" onclick="armView('+i+')">View</button><button class="nb" onclick="armCopy('+i+')">Copy</button><button class="nb" onclick="armReforge('+i+')" title="Use as the heirloom core of a new forging">⚜ Reforge</button><button class="nb" onclick="lsExport('+i+')" title="Download this item as LootStash JSON">📦 LootStash</button><button class="nb" onclick="armDeedP('+i+')" title="'+esc((x.mem||[]).map(function(m){return'• '+m.t}).join('\n')||'Record something great this item did. '+DEED_AT)+'">✍ Deed'+((x.mem||[]).length?' ('+x.mem.length+')':'')+'</button>'+(evoReady(x)?'<button class="nb" style="border-color:#fbbf24;color:#fde68a" onclick="armEvolve('+i+')">⟳ Evolve</button>':'')+(PB.mcp?(x.pb?(x.pb.link&&/^https:\/\//.test(x.pb.link)?'<a class="nb" href="'+esc(x.pb.link)+'" target="_blank" rel="noopener" style="text-decoration:none">📘 In DndPlaybook ↗</a>':'<span class="nb" style="opacity:.7">📘 Sent</span>'):'<button class="nb" '+(PB.busy[x.date]?'disabled':'')+' onclick="pbSend('+i+')">'+(PB.busy[x.date]?'Sending…':'📘 To DndPlaybook')+'</button>'):'')+'<button class="nb" onclick="armSalvage('+i+')" title="Break it down for coin and Star Shards">♻ Salvage</button><button class="nb" onclick="armDel('+i+')">Delete</button></div></div><pre id="arm'+i+'" style="display:none">'+esc(armMd(x))+'</pre>'+armOwnerHtml(x,i)+armPowers(x,i)+armEchoes(x,i)+armGrowth(x,i)+'</div>'});
+  a.forEach(function(x,i){h+='<div class="ae"><div class="at"><div style="display:flex;gap:10px;align-items:center">'+(x.c?sigil(x.c,46):'')+'<div><b>'+esc(x.name)+'</b>'+(x.title?' <i style="color:#fde68a">“'+esc(x.title)+'”</i>':'')+'<span class="lvl">Lv '+levelOf(x.xp||0)+'</span><div style="font-size:.74rem;color:var(--muted)">'+esc(x.forge)+' · '+esc(x.tier)+' · score '+x.total+' · '+new Date(x.date).toLocaleDateString()+'</div></div></div><div style="display:flex;gap:5px"><button class="nb" onclick="armView('+i+')">View</button><button class="nb" onclick="armCopy('+i+')">Copy</button><button class="nb" onclick="armReforge('+i+')" title="Use as the heirloom core of a new forging">⚜ Reforge</button><button class="nb" onclick="lsExport('+i+')" title="Download this item as LootStash JSON">📦 LootStash</button><button class="nb" onclick="armDeedP('+i+')" title="'+esc((x.mem||[]).map(function(m){return'• '+m.t}).join('\n')||'Record something great this item did. '+DEED_AT)+'">✍ Deed'+((x.mem||[]).length?' ('+x.mem.length+')':'')+'</button><button class="nb" onclick="armSocketP('+i+')" title="Gem sockets">💎 '+(x.sock||[]).length+'/'+slotsOf(x)+'</button>'+(evoReady(x)?'<button class="nb" style="border-color:#fbbf24;color:#fde68a" onclick="armEvolve('+i+')">⟳ Evolve</button>':'')+(PB.mcp?(x.pb?(x.pb.link&&/^https:\/\//.test(x.pb.link)?'<a class="nb" href="'+esc(x.pb.link)+'" target="_blank" rel="noopener" style="text-decoration:none">📘 In DndPlaybook ↗</a>':'<span class="nb" style="opacity:.7">📘 Sent</span>'):'<button class="nb" '+(PB.busy[x.date]?'disabled':'')+' onclick="pbSend('+i+')">'+(PB.busy[x.date]?'Sending…':'📘 To DndPlaybook')+'</button>'):'')+'<button class="nb" onclick="armSalvage('+i+')" title="Break it down for coin and Star Shards">♻ Salvage</button><button class="nb" onclick="armDel('+i+')">Delete</button></div></div><pre id="arm'+i+'" style="display:none">'+esc(armMd(x))+'</pre>'+armOwnerHtml(x,i)+armPowers(x,i)+armEchoes(x,i)+armGrowth(x,i)+'</div>'});
   h='<div class="pl" style="margin-bottom:10px;align-items:center"><span style="color:var(--muted)">Your progress lives in this browser. Back it up now and then.'+(backupAge()>=0?' Last backup: '+(backupAge()===0?'today':backupAge()+' days ago')+'.':' No backup yet.')+'</span><button class="nb" onclick="exportProgress()">⤓ Back up progress</button><label class="nb" style="cursor:pointer">⤒ Restore a backup<input type="file" accept=".json,application/json" style="display:none" onchange="importProgress(this.files[0])"></label></div><datalist id="ownL">'+players().map(function(p){return'<option value="'+esc(str(p.presence.name,32))+'">'}).join('')+'</datalist>'+h;
   document.getElementById('armB').innerHTML=h;document.getElementById('armO').classList.add('vi');
   itemsPush();
@@ -5361,7 +5369,7 @@ function cmDeliver(id){
     if(x.owner&&NET.room&&NET.room.emit)NET.room.emit('item',{id:String(x.date),to:'',removed:1,v:Date.now()}).catch(function(){});
     var b=armory(),j=b.findIndex(function(z){return z.date===x.date});if(j>=0){b.splice(j,1);try{localStorage.setItem(AK,JSON.stringify(b))}catch(e){}}
     c.done=1;c.item=x.name;
-    if(c.by){var w=walletOf(c.by);if(w){w.name=w.name||c.by;w.coin+=c.coin;saveRen();addPRen(c.by,c.ren,'commission');walletPush()}}else addCoin(c.coin,'commission for '+c.who);
+    if(c.by){var w=walletOf(c.by);if(w){w.name=w.name||c.by;w.coin+=c.coin;saveRen();addPRen(c.by,c.ren,'commission');walletPush()}ach(c.by,'commission')}else addCoin(c.coin,'commission for '+c.who);
     saveRen();lg('📜 '+x.name+' delivered to '+c.who+(c.by?': '+c.by+' earns '+c.coin+' coin and '+c.ren+' renown':''),'my');splash('📜 Commission fulfilled','#fde68a',c.who+' receives '+x.name.split(',')[0]);sfx('myth');sessEvent('Commission fulfilled: '+x.name+' for '+c.who+(c.by?' (by '+c.by+')':''));netPush(true);openCms();render()})}
 function gotCm(r){var c=cmList().find(function(z){return z.id===r.item});if(!c||c.done)return;if(c.by&&pkey(c.by)!==pkey(r.who))return;if(c.by)return;c.by=str(r.who,32);saveRen();
   lg('📜 '+r.who+' takes the commission from '+c.who,'au');toast(r.who+' takes the commission from '+c.who);sfx('chime');netPush(true);if(document.getElementById('cmO').classList.contains('vi'))openCms()}
@@ -5393,6 +5401,7 @@ function armDeed(i,text,who){
   x.mem=x.mem||[];x.mem.push({t:text,by:str(who||'',32),d:Date.now()});x.xp=(x.xp||0)+3;var n=x.mem.length,msg='';
   if(n===3&&!x.title){var sug=(ESS[x.dom]?ESS[x.dom].n:'Storied')+'-Sworn',tt=null;try{tt=prompt(x.name.split(',')[0]+' has earned a title from its deeds. What do people call it?',sug)}catch(e){}x.title=str(tt||sug,40).trim()||sug;msg='earns the title “'+x.title+'”'}
   if(n===6){var e=(x.ech||[]).find(function(z){return!z.done});if(e){e.done=true;msg='wakes its Echo '+e.n+' through its deeds'}else{x.xp+=10;msg='grows through its deeds'}}
+  if(n===9&&x.owner)ach(x.owner,'legend');
   if(n===9){x.pw=x.pw||[];x.pw.push({t:'Legend'+(x.title?' ('+x.title+')':''),e:'Once per long rest, the bearer can reroll one d20 roll and use either result. Allies who can see the item gain +1 to saving throws against being frightened.'});msg='becomes a Legend'}
   if(x.dom){x.say=itemSay('deed',x.title||x.name,x.dom);lg('🗣 '+x.say,'au')}
   try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}
@@ -5579,7 +5588,7 @@ function aucDrop(d){REN.auc=aucList().filter(function(l){return l.d!==String(d)}
 function aucAccept(d,k,ok,payee){var l=aucFind(d),a=armory(),i=a.findIndex(function(z){return String(z.date)===String(d)}),x=a[i];if(!l||!x||!l.of[k]){toast('That offer is gone',true);return}var o=l.of[k],pay=x.owner||payee||'';
   if(!ok){askConfirm('Sell '+x.name.split(',')[0]+' to '+o.who+' for '+o.amt+' coin'+(pay?' (paid to '+pay+')':'')+'? The item leaves the Armory.',function(){aucAccept(d,k,true,payee)});return}
   if(x.owner&&NET.room&&NET.room.emit)NET.room.emit('item',{id:String(x.date),to:'',removed:1,v:Date.now()}).catch(function(){});
-  if(pay){var w=walletOf(pay);if(w){w.name=w.name||pay;w.coin+=o.amt;saveRen();walletPush()}}else addCoin(o.amt,'sold '+x.name.split(',')[0]);
+  if(pay){var w=walletOf(pay);if(w){w.name=w.name||pay;w.coin+=o.amt;saveRen();walletPush()}ach(pay,'sold')}else addCoin(o.amt,'sold '+x.name.split(',')[0]);
   a.splice(i,1);try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}REN.auc=aucList().filter(function(z){return z.d!==l.d});saveRen();
   lg('🏛 Sold: '+x.name+' to '+o.who+' for '+o.amt+' coin'+(pay?' ('+pay+')':''),'my');splash('🏛 Sold','#fde68a',x.name.split(',')[0]+' · '+o.amt+' coin');sfx('myth');sessEvent('Sold at auction: '+x.name+' for '+o.amt+' coin');openAuction()}
 function openAuction(){var a=armory(),L=aucList().filter(function(l){return a.some(function(x){return String(x.date)===l.d})});REN.auc=L;
@@ -5633,7 +5642,7 @@ function armEvolve(i,ok){var a=armory(),x=a[i];if(!x)return;if(!evoReady(x)){toa
   var fk=Object.keys(DATA).find(function(k){return DATA[k].title===x.forge})||'weapon',aw=DATA[fk].awaken,ti=aw.findIndex(function(t){return t.tier===x.tier}),nt=aw[Math.min(aw.length-1,ti+1)];
   var e=(x.evo||0)+1,pre=ESS[x.dom]&&ESS[x.dom].pre?ESS[x.dom].pre[(e+1)%ESS[x.dom].pre.length]:EVO_WORD[e],base=x.name.replace(/^(Ascended|Mythic) /,'');
   if(!ok){askConfirm('Evolve '+x.name.split(',')[0]+'? It becomes '+EVO_WORD[e]+' '+base.split(',')[0]+': its tier rises to '+(nt?nt.tier:x.tier)+', its powers work one campaign stage higher, and it keeps its deeds and Echoes.',function(){armEvolve(i,true)});return}
-  x.evo=e;x.name=EVO_WORD[e]+' '+base;if(nt&&ti>=0)x.tier=nt.tier;x.st=Math.min(SCALE.length-1,(x.st!=null?x.st:1)+1);x.total=(x.total||0)+10;
+  x.evo=e;x.name=EVO_WORD[e]+' '+base;if(x.owner)ach(x.owner,'evolve');if(nt&&ti>=0)x.tier=nt.tier;x.st=Math.min(SCALE.length-1,(x.st!=null?x.st:1)+1);x.total=(x.total||0)+10;
   x.pw=x.pw||[];x.pw.push({t:EVO_WORD[e]+' form',e:(pre?pre+': ':'')+(ESS[x.dom]?ESS[x.dom].ab[Math.min(2,e)]||ESS[x.dom].ab[1]:'Once per long rest, reroll one d20 and use either result.')});
   if(x.dom)x.say=itemSay('wake',x.name,x.dom);try{localStorage.setItem(AK,JSON.stringify(a))}catch(err){}
   lg('⟳ '+base.split(',')[0]+' evolves: '+x.name+' ('+x.tier+')','my');splash('⟳ '+EVO_WORD[e],'#fde68a',x.name.split(',')[0]);sfx('myth');sessEvent('Evolved: '+x.name);chron('evo',x.name+' evolved into its '+EVO_WORD[e]+' form ('+x.tier+')');openArmory()}
@@ -5693,8 +5702,8 @@ function expRoll(id){showDice(20,function(n){expResult(id,n,'')})}
 function expResult(id,n,who){var R=REGIONS.find(function(r){return r.id===id});if(!R)return;var t;(function(){
   if(n<=3){var DB=expDebuff(R);t=R.i+' '+R.n+': '+n+'. Trouble: '+R.haz+' '+DB.n+': '+DB.d;lg(t,'bd');sfx('fail');splash('⚠ '+DB.n,'#f87171',DB.d)}
   else if(n<=6){t=R.i+' '+R.n+': '+n+'. Nothing of worth this time.';lg(t,'au')}
-  else if(n<=10){var c=2+Math.floor(n/3);addCoin(c,'expedition to '+R.n);t=R.i+' '+R.n+': '+n+'. Little of worth: '+c+' coin.';lg(t,'au')}
-  else if(n>=19){var ML=MYTHIC[R.id]||[],my=ML[Math.floor(Math.random()*ML.length)];giveTrophy('m_'+my[0],1);t=R.i+' '+R.n+': '+n+'. A MYTHIC find: '+my[1]+'!';lg(t,'my');splash('✦ '+my[1],'#fde68a','Mythic material from '+R.n);sfx('myth');chron('exp','Found the mythic '+my[1]+' in '+R.n);sessEvent('Expedition: found the mythic '+my[1]+' in '+R.n)}
+  else if(n<=10){var c=(2+Math.floor(n/3))*(hasRoom('trophyhall')?2:1);addCoin(c,'expedition to '+R.n);if(Math.random()<.4)randomGem(who);t=R.i+' '+R.n+': '+n+'. Little of worth: '+c+' coin.';lg(t,'au')}
+  else if(n>=19){var ML=MYTHIC[R.id]||[],my=ML[Math.floor(Math.random()*ML.length)];giveTrophy('m_'+my[0],1);t=R.i+' '+R.n+': '+n+'. A MYTHIC find: '+my[1]+'!';if(who)ach(who,'mythic');lg(t,'my');splash('✦ '+my[1],'#fde68a','Mythic material from '+R.n);sfx('myth');chron('exp','Found the mythic '+my[1]+' in '+R.n);sessEvent('Expedition: found the mythic '+my[1]+' in '+R.n)}
   else{var m=R.m[n>=18?4:n>=17?3:n>=15?2:n>=13?1:0]||R.m[0];giveTrophy('x_'+m[0],1);t=R.i+' '+R.n+': '+n+'. Found '+m[1]+'!';lg(t,'my');splash(m[1],'#fde68a','Found in '+R.n);sfx('myth');chron('exp','Found '+m[1]+' in '+R.n);sessEvent('Expedition: found '+m[1]+' in '+R.n)}
   })();if(who)t=who+' rolled '+t.replace(R.i+' '+R.n+': ',R.i+' '+R.n+': ');EXL.unshift(t);if(EXL.length>10)EXL.pop();openExpeditions()}
 
@@ -5749,6 +5758,89 @@ function genSupply(m,who){if(!S||S.done||S.si===0){toast(m.n+' needs a forging i
   else if(m.fx==='top'){var c=essenceCounts(),top=ESS_ORDER.slice().sort(function(x,y){return c[y]-c[x]})[0];S.xess=S.xess||{};S.xess[top]=(S.xess[top]||0)+a}
   else if(m.fx==='mend'){if(!(S.fscar||[]).length){toast('No scar to mend',true);return false}S.fscar.pop()}
   lg(w+m.i+' '+m.n+': '+m.d,'au');sfx('chime');render();return true}
+
+// ---- Shared lists for the campaign features --------------------------------
+var ACH=[['firstleg','First Legendary','Roll a Legendary success on a check.'],['nat20','Touched by Fate','Roll a natural 20 on a called check.'],['perfect','Perfect Hands','Score a Perfect on a minigame.'],['critical','Fire Walker','Have an item survive a Critical forge.'],['mythic','Mythic Finder','Find a mythic material on an expedition.'],['harvest','Monster Hunter','Harvest a prime part from a monster.'],['evolve','It Grew With Me','Evolve one of your items.'],['legend','Living Legend','Give an item nine deeds.'],['sold','Merchant','Sell an item at the auction house.'],['commission','For Hire','Deliver a commission.'],['party','Fellowship','Be part of a party relic.'],['brewer','Brewer','Brew five consumables.']];
+var RECIPES=[{id:'heal',n:'Potion of Healing',i:'🧪',p:3,g:'arcane',d:'Regain 2d4+2 HP.',fine:'Regain 3d4+3 HP.'},{id:'greater',n:'Potion of Greater Healing',i:'⚗',p:8,g:'arcane',d:'Regain 4d4+4 HP.',fine:'Regain 5d4+5 HP.'},{id:'antitoxin',n:'Antitoxin',i:'💧',p:3,g:'arcane',d:'Advantage on saves against poison for 1 hour.',fine:'Also ends one poison on you.'},{id:'firebreath',n:'Potion of Fire Breath',i:'🔥',p:8,g:'arcane',d:'Breathe fire 3 times: 4d6 fire, 30 ft line (DC 13).',fine:'DC 15, 5d6.'},{id:'sharpoil',n:'Whetting Oil',i:'🛢',p:5,g:'weapon',d:'For 1 minute, a weapon deals +1d4 damage.',fine:'+1d6 instead.'},{id:'silveroil',n:'Silvering Oil',i:'🥈',p:5,g:'weapon',d:'For 1 hour, a weapon counts as silvered.',fine:'And +1 to its attack rolls.'},{id:'firearrows',n:'Fire Arrows (5)',i:'🏹',p:4,g:'ranged',d:'Five arrows that deal +1d4 fire.',fine:'Seven arrows.'},{id:'netarrows',n:'Snare Bolts (3)',i:'🕸',p:5,g:'ranged',d:'Three bolts that restrain on a hit (DC 12 Str).',fine:'DC 14.'},{id:'rivetkit',n:'Field Repair Kit',i:'🧰',p:4,g:'armor',d:'Restore 1d8+2 temporary HP to an armoured ally.',fine:'2d8+2.'},{id:'wardpaste',n:'Warding Paste',i:'🛡',p:6,g:'armor',d:'For 1 hour, +1 AC against the first hit each round.',fine:'+2 instead.'}];
+function achName(id){var a=ACH.find(function(x){return x[0]===id});return a?a[1]:id}
+
+// ---- Gem sockets: finished items take gems for extra powers ------------------
+var GEMS=[{id:'ruby',n:'Ruby',i:'🔴',e:'+1d4 fire damage once per turn.'},{id:'sapphire',n:'Sapphire',i:'🔵',e:'Resistance to cold.'},{id:'emerald',n:'Emerald',i:'🟢',e:'Regain 1d4 HP when you finish a short rest.'},{id:'topaz',n:'Topaz',i:'🟡',e:'+1d4 lightning damage once per turn.'},{id:'amethyst',n:'Amethyst',i:'🟣',e:'Advantage on saves against being charmed.'},{id:'onyx',n:'Onyx',i:'⚫',e:'+1d4 necrotic damage once per turn.'},{id:'diamond',n:'Diamond',i:'💎',e:'+1 to saving throws.'},{id:'pearl',n:'Pearl',i:'⚪',e:'Water breathing.'},{id:'opal',n:'Opal',i:'🔶',e:'Once per day, reroll one damage roll.'},{id:'jade',n:'Jade',i:'💚',e:'Advantage on saves against poison.'},{id:'garnet',n:'Garnet',i:'❤',e:'+5 maximum HP.'},{id:'moonstone2',n:'Moonstone',i:'🌙',e:'Darkvision 30 ft (or +30 ft).'}];
+function gemsOf(){REN.gems=REN.gems||{};return REN.gems}
+function giveGem(id,n,who){var g=GEMS.find(function(x){return x.id===id});if(!g)return;gemsOf()[id]=(gemsOf()[id]||0)+(n||1);saveRen();lg('💎 '+(who?who+' brings ':'')+g.i+' '+g.n+' to the gem box','my');toast(g.n+' added to the gem box')}
+function randomGem(who){giveGem(GEMS[Math.floor(Math.random()*GEMS.length)].id,1,who)}
+function slotsOf(x){var r=rarityOf(x).r,b={common:1,uncommon:1,rare:2,'very-rare':2,legendary:3,artifact:3}[r]||1;return b+(hasRoom('gemcutter')?1:0)}
+function armSocketP(i){var x=armory()[i];if(!x)return;var G=gemsOf(),have=GEMS.filter(function(g){return G[g.id]>0});var used=(x.sock||[]).length,sl=slotsOf(x);
+  var h='<p class="hint" style="margin-top:0">'+esc(x.name.split(',')[0])+' has '+sl+' socket'+(sl>1?'s':'')+' ('+used+' used). A socketed gem adds its power to the item. Taking a gem out breaks it.</p>';
+  h+=(x.sock||[]).map(function(id,k){var g=GEMS.find(function(z){return z.id===id});return'<div class="row" style="margin:3px 0;align-items:center"><span style="flex:1">'+g.i+' <b>'+esc(g.n)+'</b>: '+esc(g.e)+'</span><button class="nb" onclick="armUnsock('+i+','+k+')">Take out (breaks)</button></div>'}).join('');
+  h+=used>=sl?'<div class="hint">All sockets are full.</div>':have.length?'<div class="fl">Your gem box</div><div class="mkt">'+have.map(function(g){return'<div><b>'+g.i+' '+esc(g.n)+' ×'+G[g.id]+'</b><small>'+esc(g.e)+'</small><button class="b sm" onclick="armSocket('+i+',\''+g.id+'\')">Socket it</button></div>'}).join('')+'</div>':'<div class="empty">No gems yet. Expeditions sometimes turn them up, and the shop sells Gem Pouches.</div>';
+  document.getElementById('gemB').innerHTML=h;document.getElementById('gemO').classList.add('vi')}
+function armSocket(i,id){var a=armory(),x=a[i],g=GEMS.find(function(z){return z.id===id});if(!x||!g||!(gemsOf()[id]>0))return;x.sock=x.sock||[];if(x.sock.length>=slotsOf(x)){toast('No free socket',true);return}gemsOf()[id]--;x.sock.push(id);x.pw=x.pw||[];x.pw.push({t:'Gem: '+g.n,e:g.e,gem:id});
+  try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}saveRen();lg('💎 '+g.n+' socketed into '+x.name.split(',')[0],'my');sfx('chime');itemsPush();armSocketP(i);openArmory();document.getElementById('gemO').classList.add('vi')}
+function armUnsock(i,k){var a=armory(),x=a[i];if(!x||!x.sock||x.sock[k]==null)return;var id=x.sock.splice(k,1)[0],j=(x.pw||[]).findIndex(function(p){return p.gem===id});if(j>=0)x.pw.splice(j,1);try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}lg('A gem is prised out of '+x.name.split(',')[0]+' and breaks','bd');itemsPush();armSocketP(i);openArmory();document.getElementById('gemO').classList.add('vi')}
+
+// ---- Monster harvesting: parts from the creatures the party defeats ----------
+var HTYPES={aberration:[['mind','void','chaos'],['Eye','Tendril','Brain Coral']],beast:[['beast','life','flesh'],['Hide','Fang','Heart']],celestial:[['radiant','spirit','order'],['Feather','Halo Shard','Tear']],construct:[['iron','order','stone'],['Gear','Core','Plating']],dragon:[['flame','crown','beast'],['Scale','Fang','Heart']],elemental:[['storm','flame','stone'],['Essence','Core','Shard']],fey:[['dream','luck','chaos'],['Wing','Dust','Antler']],fiend:[['flame','doom','chaos'],['Horn','Ichor','Heart']],giant:[['stone','frost','crown'],['Knuckle','Tooth','Hair']],humanoid:[['iron','mind','crown'],['Signet','Blade Shard','Bone']],monstrosity:[['beast','venom','flesh'],['Claw','Gland','Hide']],ooze:[['rot','venom','chaos'],['Core','Slime','Residue']],plant:[['life','rot','venom'],['Heartwood','Spore','Thorn']],undead:[['doom','spirit','rot'],['Bone','Shroud','Soul Shard']]};
+function harvestList(){REN.harv=REN.harv||[];return REN.harv}
+var HV={t:'dragon',cr:5,name:''};
+function openHarvest(){var ps=players().map(function(p){return str(p.presence.name,32)}).filter(Boolean);
+  var h='<p class="hint" style="margin-top:0">After a fight, harvest the creature. A player rolls a d20 and adds half the creature\'s challenge rating. What they cut free goes to the trophy vault as a material for the next forging.</p><div class="row" style="flex-wrap:wrap;gap:6px;margin:0 0 8px">'+
+   '<input id="hv_n" placeholder="Creature (e.g. Young Red Dragon)" value="'+esc(HV.name)+'" style="flex:1;min-width:180px"><select id="hv_t" style="width:auto">'+Object.keys(HTYPES).map(function(k){return'<option value="'+k+'"'+(k===HV.t?' selected':'')+'>'+k.charAt(0).toUpperCase()+k.slice(1)+'</option>'}).join('')+'</select><input id="hv_cr" type="number" min="0" max="30" value="'+HV.cr+'" style="width:70px" title="Challenge rating">'+
+   (ps.length?'<select id="hv_to" style="width:auto"><option value="">Anyone rolls</option>'+ps.map(function(n){return'<option value="'+esc(n)+'">'+esc(n)+' rolls</option>'}).join('')+'</select><button class="b gd sm" onclick="hvCall()">Players roll the d20</button>':'<button class="b gd sm" onclick="hvRoll()">No players: roll it yourself</button>')+'</div>';
+  h+='<p class="hint">d20 + half the CR: 1-5 the part is ruined. 6-12 a common part (2 essences). 13-19 a fine part (3 essences). 20 or more (creatures of CR 5 and up): a <b style="color:#fde68a">prime part</b>, as strong as a mythic material.</p>';
+  var L=harvestList().slice(-8).reverse();if(L.length)h+='<div class="fl">Recent harvests</div><ul class="myl">'+L.map(function(x){return'<li>'+esc(x.n)+' ('+x.ess.map(function(e){return ESS[e].g}).join('')+')'+(x.myth?' ✦':'')+'</li>'}).join('')+'</ul>';
+  document.getElementById('hvB').innerHTML=h;document.getElementById('hvO').classList.add('vi')}
+function hvRead(){HV.name=str((document.getElementById('hv_n')||{}).value||'',40).trim();HV.t=(document.getElementById('hv_t')||{}).value||'beast';HV.cr=Math.max(0,Math.min(30,parseInt((document.getElementById('hv_cr')||{}).value,10)||0))}
+function hvCall(){hvRead();var to=(document.getElementById('hv_to')||{}).value||'';NET.req={id:rid(),kind:'harvest',ht:HV.t,cr:HV.cr,hn:HV.name,label:str('Harvest: '+(HV.name||HV.t),48),die:20,dc:0,to:str(to,32),stage:''};lg('🦴 '+(to||'The table')+' harvests '+(HV.name||'the '+HV.t),'au');netPush(true);renderNet();closeO('hvO');toast('Waiting for '+(to||'a player')+' to roll')}
+function hvRoll(){hvRead();showDice(20,function(n){hvResult(HV.t,HV.cr,HV.name,n,'')})}
+function gotHarvest(r){var q=NET.req;if(!q||q.kind!=='harvest'||r.reqId!==q.id)return;NET.req=null;hvResult(q.ht,q.cr,q.hn,Math.max(1,Math.min(20,r.nat|0)),r.who);netPush(true);renderNet()}
+function hvResult(t,cr,name,nat,who){var T=HTYPES[t]||HTYPES.beast,tot=nat+Math.floor((cr||0)/2)+(hasRoom('trophyhall')?1:0),base=(name||t.charAt(0).toUpperCase()+t.slice(1)),msg;
+  if(tot<=5){msg=base+': '+nat+' (total '+tot+'). The part is ruined.';lg('🦴 '+(who?who+': ':'')+msg,'bd');sfx('fail')}
+  else{var prime=tot>=20&&cr>=5,fine=tot>=13,ne=prime?4:fine?3:2,ess=T[0].slice();if(ne>3){var extra=ESS_ORDER.filter(function(e){return ess.indexOf(e)<0});ess.push(extra[Math.floor(Math.random()*extra.length)])}ess=ess.slice(0,ne);
+    var part=T[1][prime?2:fine?1:0],nm=(prime?'Prime ':fine?'Fine ':'')+base+' '+part,id='h_'+Date.now().toString(36),p=ess.slice(0,prime?2:1).map(function(e){return ESS[e].ab[prime?1:0]}).join(' ');
+    harvestList().push({id:id,n:nm,ess:ess,p:p,src:'a '+base.toLowerCase(),myth:prime?1:0});giveTrophy(id,1);msg=base+': '+nat+' (total '+tot+'). '+nm+'!';lg('🦴 '+(who?who+': ':'')+msg,'my');splash(nm,prime?'#fde68a':'#a3e635',prime?'A prime part!':'Harvested');sfx('myth');chron('exp','Harvested '+nm);if(prime&&who)ach(who,'harvest')}
+  saveRen();if(document.getElementById('hvO').classList.contains('vi'))openHarvest()}
+
+// ---- The smithy: rooms built with coin, each with a lasting bonus ------------
+var ROOMS=[{id:'quenchpool',n:'Quench Pool',i:'💧',c:20,d:'The forge stays Serene up to 1 more Instability.'},{id:'bellowstower',n:'Bellows Tower',i:'🌬',c:25,d:'Every forging starts with +2 Forge Points.'},{id:'dormitory',n:'Apprentice Dormitory',i:'🛏',c:25,d:'+1 reagent in every forging.'},{id:'weaponhall',n:'Weapon Hall',i:'⚔',c:30,d:'+1 to checks at the Weapon forge.'},{id:'fletcherloft',n:'Fletcher\'s Loft',i:'🏹',c:30,d:'+1 to checks at the Ranged forge.'},{id:'armourerbay',n:'Armourer\'s Bay',i:'🛡',c:30,d:'+1 to checks at the Armor forge.'},{id:'runelibrary',n:'Rune Library',i:'📚',c:30,d:'+1 to checks at the Arcane forge.'},{id:'gemcutter',n:'Gem Cutter\'s Bench',i:'💎',c:35,d:'Every item has one more gem socket.'},{id:'trophyhall',n:'Trophy Hall',i:'🦴',c:35,d:'+1 to harvest rolls; expedition coin is doubled.'},{id:'observatory',n:'Star Observatory',i:'🔭',c:40,d:'+1 Star Shard every third finished item.'}];
+function hasRoom(id){return!!(REN.rooms&&REN.rooms[id])}
+function buildRoom(id){var r=ROOMS.find(function(x){return x.id===id});if(!r||hasRoom(id))return;if((REN.coin||0)<r.c){toast('Building it costs '+r.c+' coin',true);return}REN.coin-=r.c;REN.rooms=REN.rooms||{};REN.rooms[id]=Date.now();saveRen();renderCoin();lg('🏰 The smithy grows: '+r.n+'. '+r.d,'my');splash('🏰 '+r.n,'#fde68a','A new room in the smithy');sfx('myth');chron('ev','Built the '+r.n);openWorkshop()}
+function roomsHtml(){return'<h4 style="margin:16px 0 6px;color:var(--gold)">🏰 Your smithy</h4><p class="hint">Rooms are built once and last for good.</p><div class="ws">'+ROOMS.map(function(r){var own=hasRoom(r.id);return'<div class="'+(own?'own':'')+'"><b>'+r.i+' '+esc(r.n)+'</b>'+esc(r.d)+'<br>'+(own?'<span style="color:#34d399;font-weight:800">Built</span>':'<button class="b sm" style="width:auto;margin-top:6px" '+((REN.coin||0)<r.c?'disabled':'')+' onclick="buildRoom(\''+r.id+'\')">Build · '+r.c+' coin</button>')+'</div>'}).join('')+'</div>'}
+function roomCheck(){var k=S&&S.forge;return(k==='weapon'&&hasRoom('weaponhall'))||(k==='ranged'&&hasRoom('fletcherloft'))||(k==='armor'&&hasRoom('armourerbay'))||(k==='arcane'&&hasRoom('runelibrary'))?1:0}
+
+// ---- Patron favour, seasons and weather: applied when a forging begins -------
+var SEASONS={spring:['Spring','🌱',['life','dream']],summer:['Summer','☀',['flame','radiant']],autumn:['Autumn','🍂',['rot','time']],winter:['Winter','❄',['frost','silence']]};
+var WEATHER={clear:['Clear skies','🌤',[]],rain:['Rain','🌧',['tide','life']],storm:['Thunderstorm','⛈',['storm','tide']],snow:['Snow','🌨',['frost']],heat:['Heatwave','🔥',['flame','sand']],fog:['Fog','🌫',['shadow','dream']],eclipse:['Eclipse','🌘',['shadow','void']],aurora:['Aurora','🌌',['radiant','aether']],wind:['High winds','🌬',['storm','chaos']],bloodmoon:['Blood moon','🌑',['flesh','doom']]};
+function cal(){REN.cal=REN.cal||{s:'spring',w:'clear'};return REN.cal}
+function openSeason(){var c=cal();var h='<p class="hint" style="margin-top:0">The season and the weather add +1 to their essences in every forging that begins while they last. Set them as the story moves on, or roll the weather.</p><div class="fl">Season</div><div class="seg">'+Object.keys(SEASONS).map(function(k){var S2=SEASONS[k];return'<button class="'+(c.s===k?'on s':'')+'" onclick="cal().s=\''+k+'\';saveRen();netPush(true);openSeason()">'+S2[1]+' '+S2[0]+'</button>'}).join('')+'</div>'+
+  '<div class="fl" style="margin-top:10px">Weather</div><div class="mkt">'+Object.keys(WEATHER).map(function(k){var W=WEATHER[k];return'<div style="'+(c.w===k?'border-color:#fbbf24':'')+'"><b>'+W[1]+' '+W[0]+'</b><small>'+(W[2].length?'+1 '+W[2].map(function(e){return ESS[e].n}).join(', +1 '):'No effect')+'</small><button class="b sm" onclick="cal().w=\''+k+'\';saveRen();netPush(true);openSeason()">'+(c.w===k?'Now':'Set')+'</button></div>'}).join('')+'</div><div class="row" style="margin-top:8px"><button class="nb" onclick="var ks=Object.keys(WEATHER);cal().w=ks[Math.floor(Math.random()*ks.length)];saveRen();netPush(true);openSeason()">🎲 Roll the weather</button></div>';
+  document.getElementById('seaB').innerHTML=h;document.getElementById('seaO').classList.add('vi');renderSeasonBtn()}
+function renderSeasonBtn(){var b=document.getElementById('seaBtn');if(b){var c=cal();b.textContent=SEASONS[c.s][1]+WEATHER[c.w][1]}}
+function favour(){REN.favour=REN.favour||{};return REN.favour}
+function favTier(p){var f=favour()[p]||0;return f>=10?2:f>=5?1:f<=-3?-1:0}
+function startHooks(){var c=cal(),add=[].concat(SEASONS[c.s][2],WEATHER[c.w][2]);S.xess=S.xess||{};add.forEach(function(e){S.xess[e]=(S.xess[e]||0)+1});if(add.length)lg(SEASONS[c.s][1]+WEATHER[c.w][1]+' '+SEASONS[c.s][0]+', '+WEATHER[c.w][0].toLowerCase()+': +1 '+add.map(function(e){return ESS[e].n}).join(', +1 '),'au');
+  if(hasRoom('bellowstower'))S.fp+=2;if(hasRoom('dormitory'))S.cat+=1;if(hasRoom('quenchpool'))S.sereneUp=(S.sereneUp||0)+1;
+  if(S.patron&&S.patron!=='none'&&PATRONS[S.patron]){var ft=favTier(S.patron);if(ft>0){S.awBonus=(S.awBonus||0)+ft;lg(PATRONS[S.patron].n+' favours you: +'+ft+' at the Awakening','my')}else if(ft<0){addInst(2);lg(PATRONS[S.patron].n+' is angry with you: +2 Instability','bd')}}}
+function endHooks(D){if(S.patron&&S.patron!=='none'&&PATRONS[S.patron]){var F0=favour(),b=F0[S.patron]||0,d=D.shattered?-2:D.tFrac>=.66?2:1;F0[S.patron]=b+d;var bt=b>=10?2:b>=5?1:0,at=F0[S.patron]>=10?2:F0[S.patron]>=5?1:0;
+    if(at>bt){lg('★ '+PATRONS[S.patron].n+'\'s favour grows ('+F0[S.patron]+'): +'+at+' at the Awakening from now on','my');if(at===2&&!(REN.patGift||{})[S.patron]){REN.patGift=REN.patGift||{};REN.patGift[S.patron]=1;var P2=PATRONS[S.patron],id='h_pat_'+S.patron;harvestList().push({id:id,n:P2.n.split(',')[0]+'\'s Token',ess:(P2.pess||['iron','radiant']).slice(0,2).concat(['spirit']).filter(function(e,i,a){return ESS[e]&&a.indexOf(e)===i}),p:'A gift of '+P2.n+'. '+(P2.bd||''),src:'a patron',myth:1});giveTrophy(id,1);splash('🎁 '+P2.n.split(',')[0]+'\'s Token','#fde68a','A gift from your patron')}}}
+  if(hasRoom('observatory')){REN.obs=(REN.obs||0)+1;if(REN.obs%3===0){REN.shards=(REN.shards||0)+1;lg('🔭 The observatory spots a falling star: +1 Star Shard','my')}}
+  if(S.owner&&D.state==='Critical'&&!D.shattered)ach(S.owner,'critical');(D.party||[]).forEach(function(m){ach(m,'party')});saveRen()}
+
+// ---- Achievements for players ------------------------------------------------
+function ach(who,id){who=str(who||'',32).trim();if(!who||!ACH.some(function(a){return a[0]===id}))return;var w=walletOf(who);if(!w)return;w.name=w.name||who;w.ach=w.ach||{};if(w.ach[id])return;w.ach[id]=Date.now();saveRen();
+  lg('🏅 '+who+' earns an achievement: '+achName(id),'my');splash('🏅 '+achName(id),'#fde68a',who);addPRen(who,5,'achievement');sessEvent(who+' earned '+achName(id));clearTimeout(NET.wpT);NET.wpT=setTimeout(walletPush,300)}
+
+// ---- Player consumables: brewed on their own page, paid from their purse -----
+function gotBrew(r){var R=RECIPES.find(function(x){return x.id===r.sku});if(!R)return;var w=walletOf(r.who);if(!w)return;w.name=w.name||r.who;if(w.coin<R.p){lg(r.who+' tried to brew '+R.n+' without enough coin','bd');return}w.coin-=R.p;var b=Math.max(0,Math.min(3,r.bonus|0));w.cons=w.cons||[];w.brews=(w.brews||0)+1;
+  if(b===0)lg('🧪 '+r.who+'\'s '+R.n+' is ruined ('+R.p+' coin spent)','bd');else{var q=b===3?'Perfect':b===2?'Fine':'Plain',qty=b===3?2:1;w.cons.push({id:R.id,q:q,n:qty});if(w.cons.length>40)w.cons.shift();lg('🧪 '+r.who+' brews '+(qty>1?qty+'× ':'')+q.toLowerCase()+' '+R.n,'au')}
+  if(w.brews>=5)ach(r.who,'brewer');saveRen();walletPush()}
+function gotConsume(r){var w=walletOf(r.who);if(!w||!w.cons)return;var k=r.sc|0,c=w.cons[k];if(!c)return;c.n--;if(c.n<=0)w.cons.splice(k,1);var R=RECIPES.find(function(x){return x.id===c.id});lg('🧪 '+r.who+' uses '+(R?R.n:'a consumable'),'au');saveRen();walletPush()}
+
+// ---- Printable item deck --------------------------------------------------------
+function deckHtml(){var a=armory();return'<!DOCTYPE html><html><head><meta charset="utf-8"><title>Item deck</title><style>body{font-family:Georgia,serif;margin:12px;background:#fff;color:#1c1209}.g{display:grid;grid-template-columns:repeat(3,63mm);gap:4mm}.c{border:2px solid #8a6d3b;border-radius:8px;padding:8px;height:88mm;overflow:hidden;box-sizing:border-box;background:#fffaf0;page-break-inside:avoid;font-size:9.5pt;line-height:1.3}.c h3{margin:0 0 2px;font-size:12pt;color:#5b3d1e}.t{font-style:italic;color:#7a5c3a;font-size:8.5pt;margin-bottom:4px;border-bottom:1px solid #c9a96e;padding-bottom:3px}.c b{color:#5b3d1e}.o{font-size:8pt;color:#7a5c3a;margin-top:4px}@media print{body{margin:0}}</style></head><body><div class="g">'+
+  a.map(function(x){return'<div class="c"><h3>'+esc(x.title?x.name.split(',')[0]+' “'+x.title+'”':x.name)+'</h3><div class="t">'+esc(x.tier+' · '+x.forge+(x.owner?' · '+x.owner:''))+'</div>'+(x.pw||[]).slice(0,8).map(function(p){return'<div><b>'+esc(p.t)+'.</b> '+esc(String(p.e).slice(0,140))+'</div>'}).join('')+((x.ech||[]).length?'<div class="o">Echoes: '+esc(x.ech.map(function(e){return e.n+(e.done?'':' (dormant)')}).join(', '))+'</div>':'')+'</div>'}).join('')+'</div></body></html>'}
+function deckPrint(){if(!armory().length){toast('The Armory is empty',true);return}var w=window.open('','_blank');if(!w){deckSave();return}w.document.write(deckHtml());w.document.close();setTimeout(function(){try{w.print()}catch(e){}},400)}
+function deckSave(){fileDownload(deckHtml(),'item-deck.html','text/html')}
 function itemPayload(x){
   var st=x.st!=null?x.st:1,l=levelOf(x.xp||0),g=GROWTH[x.dom]||GROWTH.iron;
   var K=x.owner&&x.dom?kindredMap()[x.dom]:null,kin=K&&K.some(function(y){return y.owner.toLowerCase()===x.owner.trim().toLowerCase()})?[ESS[x.dom].n,K.length,K.filter(function(y){return y.owner.toLowerCase()!==x.owner.trim().toLowerCase()}).map(function(y){return y.owner+' ('+y.item+')'}).join(', '),kinText(x.dom,K.length)]:null;
@@ -5770,7 +5862,7 @@ function walletOf(n){REN.wallet=REN.wallet||{};var k=pkey(n);if(!k)return null;v
 function spend(n,sku){var w=walletOf(n);if(w&&(w.inv[sku]||0)>0){w.inv[sku]--;saveRen();return true}return false}
 function walletPush(){
   if(!NET.room||!NET.room.emit||!isDM())return;
-  players().forEach(function(p){var n=str(p.presence.name,32);if(!n)return;var w=walletOf(n);NET.room.emit('wallet',{to:n,coin:w.coin,shards:w.shards||0,ren:+w.ren||0,inv:w.inv,bk:pbookFor(n),sty:(function(){var s=styleOf(n);return s?[s.name,s.lv,s.c,s.next,ESS[s.e].n]:null})(),v:Date.now()}).catch(function(){})});
+  players().forEach(function(p){var n=str(p.presence.name,32);if(!n)return;var w=walletOf(n);NET.room.emit('wallet',{to:n,coin:w.coin,shards:w.shards||0,ren:+w.ren||0,inv:w.inv,bk:pbookFor(n),ach:Object.keys(w.ach||{}),cons:(w.cons||[]).slice(-20).map(function(c){return[c.id,c.q,c.n]}),sty:(function(){var s=styleOf(n);return s?[s.name,s.lv,s.c,s.next,ESS[s.e].n]:null})(),v:Date.now()}).catch(function(){})});
 }
 function prk(n){var w=n&&walletOf(n);return w?prankOf(+w.ren||0):0}
 function addPRen(n,amt,why){
@@ -5796,6 +5888,7 @@ function insightFor(){
 // Apply a supply on the forge. who: a player's name, or 'DM'. Returns false if it could not be used.
 function applySupply(sku,arg,who){
   var m=mkt(sku);if(!m)return false;if(m.hb)return hbApply(m);if(m.fx)return genSupply(m,who);
+  if(sku==='gempouch'){randomGem(who&&who!=='DM'?who:'');return true}
   if(sku==='stardust'&&who!=='DM'){var wd=walletOf(who);wd.shards=(wd.shards||0)+2;saveRen();lg(who+' gathers 2 Star Shards','my');splash('✧ Stardust','#c4b5fd',who);sfx('myth');walletPush();return true}
   if(sku==='stardust'){REN.shards=(REN.shards||0)+2;saveRen();lg(who+' brings 2 Star Shards','my');splash('✧ Stardust','#c4b5fd',who);sfx('myth');return true}
   if(sku==='trophy'){var t=TROPHIES[Math.floor(Math.random()*TROPHIES.length)];giveTrophy(t.id,1);lg(who+' brings back a trophy: '+t.n,'my');splash(t.n,'#fde68a',who+'\'s trophy hunt');sfx('myth');return true}
@@ -6257,7 +6350,8 @@ var MARKET=[
  {id:'distilled',n:'Distilled Essence',i:'⚗',p:7,when:'any',fx:'top',amt:1,d:'+1 to the forging\'s strongest essence.'},
  {id:'mendwax',n:'Mending Wax',i:'🩹',p:6,when:'any',fx:'mend',amt:1,d:'Mends one forge scar.'},
  {id:'focusrune',n:'Rune of Steady Hands',i:'ᛉ',p:5,when:'any',fx:'easy',amt:1,d:'The next minigame is one step easier.'},
- {id:'ration',n:'Smith\'s Ration',i:'🍞',p:4,when:'any',fx:'both',amt:1,d:'−1 Instability and +1 Forge Point.'}
+ {id:'ration',n:'Smith\'s Ration',i:'🍞',p:4,when:'any',fx:'both',amt:1,d:'−1 Instability and +1 Forge Point.'},
+ {id:'gempouch',n:'Gem Pouch',i:'💎',p:10,when:'now',d:'A random gem for the forge\'s gem box, to socket into an item.'}
 ];
 // ---- The Star Altar: rare uses for Star Shards ----------------------------
 // ---- Player renown: each player's own standing at the forge ---------------
@@ -7065,8 +7159,8 @@ function num(v,a,b){v=Math.round(+v);return isFinite(v)?clamp(v,a,b):a}
 function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
-  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use','star','ask','mat','claim','help','chorus','cm','exped'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)||starU(r.sku)||ASKS[r.sku]||(r.kind==='help'&&/^[a-z]{2,12}$/.test(String(r.sku)))?r.sku:'',item:str(r.item,40),arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,5).filter(function(x){var m=mkt(x);return(m&&m.when==='check')||x==='starfall'}):[],label:str(r.label,r.kind==='item'?90:r.kind==='ask'?70:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
-    total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,3),rb:num(r.rb,0,4),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,24)}):[],g:str(r.g,10),sc:num(r.sc,0,99),fl:!!r.fl,ap:['careful','standard','reckless'].indexOf(r.ap)>=0?r.ap:'',qs:!!r.qs,ch:ESS[r.ch]?r.ch:'',reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use','star','ask','mat','claim','help','chorus','cm','exped','harvest','brew','consume'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)||starU(r.sku)||ASKS[r.sku]||(r.kind==='brew'&&RECIPES.some(function(x){return x.id===r.sku}))||(r.kind==='help'&&/^[a-z]{2,12}$/.test(String(r.sku)))?r.sku:'',item:str(r.item,40),arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,5).filter(function(x){var m=mkt(x);return(m&&m.when==='check')||x==='starfall'}):[],label:str(r.label,r.kind==='item'?90:r.kind==='ask'?70:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+    total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,3),sku2:'',rb:num(r.rb,0,4),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,24)}):[],g:str(r.g,10),sc:num(r.sc,0,99),fl:!!r.fl,ap:['careful','standard','reckless'].indexOf(r.ap)>=0?r.ap:'',qs:!!r.qs,ch:ESS[r.ch]?r.ch:'',reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 async function netInit(){
   if(!window.claude||typeof claude.use!=='function'){startP2P();return}
@@ -7115,7 +7209,7 @@ function liveFx(){try{var an=analyzeEss(),o=[];an.res.forEach(function(r){o.push
 function tableState(){
   var an=analyzeEss(),st=cur(),ss=stateFor(S.inst),mp=S.picks.material;
   return{forge:F().title,stage:S.done?'Awakened':st.name,kind:S.done?'done':st.kind,step:S.si+1,steps:stages().length,fp:S.fp,inst:S.inst,state:ss.n,mom:S.mom,c:an.c,
-    mat:mp!=null?stages()[0].rows[mp].name:'',bench:[BENCH.cur+1,BENCH.list.length,S.owner||''],cm:cmBoard(),lgd:S.legend&&LEGENDS[S.legend.id]?[LEGENDS[S.legend.id].i,LEGENDS[S.legend.id].n]:null,fx:liveFx(),q:S.quick?1:0,cho:S.chorus?Object.keys(S.chorus.ans).map(function(n){return[str(n,20),S.chorus.ans[n]]}):S.chorusDone?[['=',S.chorusDone.b,S.chorusDone.h?1:0]]:null,ch:!S.done&&!(NET.req&&NET.req.kind==='mat')&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]==null?st.rows.filter(function(r){return!rowOff(S.forge,st,r)}).slice(0,30).map(function(r){return str(r.name,28)}):[],pk:!S.done&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]!=null&&st.rows[S.picks[st.id]]?str(st.rows[S.picks[st.id]].name,28):'',omen:S.omen,patron:S.patron,tier:S.tier,
+    mat:mp!=null?stages()[0].rows[mp].name:'',bench:[BENCH.cur+1,BENCH.list.length,S.owner||''],cm:cmBoard(),sw:[SEASONS[cal().s][1]+' '+SEASONS[cal().s][0],WEATHER[cal().w][1]+' '+WEATHER[cal().w][0]],lgd:S.legend&&LEGENDS[S.legend.id]?[LEGENDS[S.legend.id].i,LEGENDS[S.legend.id].n]:null,fx:liveFx(),q:S.quick?1:0,cho:S.chorus?Object.keys(S.chorus.ans).map(function(n){return[str(n,20),S.chorus.ans[n]]}):S.chorusDone?[['=',S.chorusDone.b,S.chorusDone.h?1:0]]:null,ch:!S.done&&!(NET.req&&NET.req.kind==='mat')&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]==null?st.rows.filter(function(r){return!rowOff(S.forge,st,r)}).slice(0,30).map(function(r){return str(r.name,28)}):[],pk:!S.done&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]!=null&&st.rows[S.picks[st.id]]?str(st.rows[S.picks[st.id]].name,28):'',omen:S.omen,patron:S.patron,tier:S.tier,
     item:S.done?{name:S.done.name,tier:S.done.tier.tier,frac:Math.round(S.done.tFrac*100)/100,shat:!!S.done.shattered,date:S.done.date}:null};
 }
 function netPush(force){
@@ -7197,6 +7291,9 @@ function dmGotRoll(r){
   if(r.kind==='ask'){gotAsk(r);return}
   if(r.kind==='cm'){gotCm(r);return}
   if(r.kind==='exped'){gotExped(r);return}
+  if(r.kind==='harvest'){gotHarvest(r);return}
+  if(r.kind==='brew'){gotBrew(r);return}
+  if(r.kind==='consume'){gotConsume(r);return}
   if(r.kind==='chorus'){gotChorus(r);return}
   if(r.kind==='claim'){gotClaim(r);return}
   if(r.kind==='help'){var qh=NET.req,sth=cur();if(!qh||qh.kind!=='check'||r.reqId!==qh.id||qh.stage!==sth.id||(qh.to&&qh.to.toLowerCase()!==str(r.who,32).toLowerCase())||(S.hired||[]).indexOf(r.sku)<0)return;lg(r.who+' asks '+npc(r.sku).n+' for a hand','au');askHelp(r.sku,r.who);return}
@@ -7669,6 +7766,7 @@ netInit();
   }).observe(document.body,{childList:true,subtree:true});
 })();
 
+try{renderSeasonBtn()}catch(e){}
 dispApply();setTimeout(function(){tourStart(false)},1800);
 </script>
 </body>

@@ -535,3 +535,14 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
   - 4-6: nothing. 7-10: a little coin.
   - 11-18: one of the region's 5 materials (11-12, 13-14, 15-16, 17, 18).
   - 19-20: a mythic material.
+
+## Gems, harvests, the smithy, brewing, favour, achievements, the item deck and the weather
+
+- **💎 Gem sockets.** Items have 1 socket (common/uncommon), 2 (rare/very rare) or 3 (legendary/artifact). Gems (Ruby, Sapphire, Emerald, Topaz, Amethyst, Onyx, Diamond, Pearl, Opal, Jade, Garnet, Moonstone) each add a small power. Find them on expeditions (often with the coin results) or buy a Gem Pouch in the shop. Socket them from the 💎 button on each Armory item; taking a gem out breaks it.
+- **🦴 Monster harvesting.** After a fight, enter the creature, its type and its challenge rating; a player rolls a d20 + half the CR. 1-5 ruined, 6-12 a common part (2 essences), 13-19 a fine part (3), 20+ on CR 5 and up a **prime part** (4 essences, as strong as a mythic material). Parts go to the trophy vault.
+- **🏰 The smithy** (Workshop): ten rooms bought with coin, each a lasting bonus: Quench Pool, Bellows Tower, Apprentice Dormitory, Weapon Hall, Fletcher's Loft, Armourer's Bay, Rune Library, Gem Cutter's Bench, Trophy Hall, Star Observatory.
+- **🧪 Brew and fletch** (player Shop tab): players make potions, oils, special arrows and repair kits from their own coin by playing one crafting game. Plain, Fine or Perfect (Perfect makes two); nothing landed spoils the batch. The pack shows on their page with a Use button.
+- **Patron favour.** Every item forged under a patron raises its favour (+2 for a top-third item, −2 for a shattered one). At 5 favour, +1 at the Awakening when forging under that patron; at 10, +2 and a one-time gift: the patron's Token, a mythic-strength material. At −3 or lower, the patron is angry: +2 Instability.
+- **🏅 Achievements.** Twelve per player (First Legendary, Touched by Fate, Perfect Hands, Fire Walker, Mythic Finder, Monster Hunter, It Grew With Me, Living Legend, Merchant, For Hire, Fellowship, Brewer), each worth +5 renown, on the player's Renown tab.
+- **🖨 The item deck.** Print (or save) every Armory item as playing-card-sized cards.
+- **🌦 Season and weather** (top bar): the season and weather each add +1 to their essences in every forging that starts under them. Players see them on their anvil.
