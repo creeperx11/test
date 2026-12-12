@@ -513,7 +513,13 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
   - Armor: Align the Plates (rotation puzzle), Hammer Out Dents, Balance the Load (weights puzzle), Shield Wall (sorting by swaps), Match the Buckles (pairs).
   - Arcane: Unscramble the Word, Mirror the Rune, Ley Lines (pipe puzzle), Mix the Essence (colour matching), Trace the Glyph.
   Every technique draws 3 of its forge's 12. All are in the Practice Yard, each with a Workshop upgrade.
-- **50 mythic materials**, found only on expeditions (a 19 or 20), with 3 to 5 essences each and powers well beyond the normal 100. There are now 10 regions (new: the Astral Sea and the Abyssal Rift), each with 3 ordinary and 5 mythic materials. Mythic finds show as ✦ at the material step.
+- **80 mythic materials**, found only on expeditions, 8 in each of 10 regions (new: the Astral Sea and the Abyssal Rift). Each has 3 to 5 essences and a powerful passive, and:
+  - its essences count double what a normal material's do (+4 each instead of +2),
+  - +4 at the Awakening and a **Mythic Core** power,
+  - a **Mythic Bond** with every technique that shares one of its essences (worth +2 more than a normal bond when it wakes),
+  - no flaws (no risk bonds),
+  - it can't be used for a Star Alloy.
+- **Players roll for expeditions.** In 🧭 Expeditions, pick who rolls and press "Players roll the d20": the roll appears on that player's page. 1-5 trouble, 6-10 coin, 11-18 the region's ordinary materials, **19-20 a mythic material**. You can roll yourself only when no players are connected. Finds go to the trophy vault and show as ✦ at the material step.
 - **16 legendary events.** New: The Kraken Rises, The Red Plague, The Endless Aurora, A War-God's Challenge, The Hour That Repeats, The Song of Creation, The Prison Plane Opens, The Blood Moon.
 - **⚗ Star Alloy** (Star Altar, 5 shards, once per forging, DM only): fuse a second material into the forging. Its essences join the material (+2 each) and its passive becomes an Alloy power on the item. It works on materials only; nothing lets you use two techniques at once.
 - **51 shop supplies** (14 new): Chalk Line, Master's Plans, Icewater Bucket, Deep Quench Salts, Sack of Hard Coal, Gold Flux, Jar of Sparks, Reagent Satchel, Saint's Candle, Waking Chime, Distilled Essence, Mending Wax, Rune of Steady Hands, Smith's Ration. Players can buy and use them from their page.
