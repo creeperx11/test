@@ -548,3 +548,7 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **🌦 Season and weather** (top bar): the season and weather each add +1 to their essences in every forging that starts under them. Players see them on their anvil.
 
 - **🏆 The Trophy Vault** (top bar, with a count): everything collected, grouped as expedition materials, mythic expedition materials, harvested monster parts, patron gifts and trophies, with each one's essences, power and where it came from, plus the gem box. Search by name or essence, give one away, or hand out a trophy as loot. (Harvested parts now also appear at the material step, which they did not before.)
+
+- **Harvesting from a list.** 🦴 Harvest now has 93 ready-made monsters (search by name or type): goblins to liches, owlbears to krakens, every dragon colour and age band, fiends, celestials, elementals, golems, oozes and more. Each has its own common, fine and prime part with its own name and power (a Troll Heart regenerates, a Medusa's Gaze petrifies, a Red Dragon Heart breathes fire). Pick the monster and a player rolls; parts of the same monster stack in the Vault. A creature that is not on the list can still be harvested by type and CR.
+- **Deleting from the Vault.** Each item has 🗑 Delete (the whole stack) and −1, and there is 🗑 Empty the vault.
+- A few names I had added that came from official D&D books were renamed (e.g. Eye Tyrant's Lens, Mind-Eater Thoughtorb, Hive-Mind Fragment).

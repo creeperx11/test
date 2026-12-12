@@ -375,7 +375,7 @@ arcane: {
   ["Psion Crystal", "Detect Thoughts 1/d without a slot.", "mind,aether", "Psionic", "Overload"],
   ["Dreamcatcher", "Sleep +2d8 HP.", "mind,silence", "Dream", "Nightmare"],
   ["Memory Quartz", "Recall one spell slot of 1st level per day.", "mind,stone", "Recall", "Forget"],
-  ["Elder Brain Fragment", "Enchantment spells +1 DC.", "mind,shadow", "Dominion", "Whispers"],
+  ["Hive-Mind Fragment", "Enchantment spells +1 DC.", "mind,shadow", "Dominion", "Whispers"],
   ["Judge's Gavel", "Zone of Truth +2 DC.", "order,iron", "Verdict", "Rigid"],
   ["Modron Cube", "+1 Initiative. Never surprised.", "order,aether", "Clockwork", "Rote"],
   ["Oath Scroll Case", "Protection from Evil and Good 1/d.", "order,radiant", "Oath", "Zealotry"],

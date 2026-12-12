@@ -1,0 +1,17 @@
+const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const {chromium}=require('playwright');const fs=require('fs');const D=OUT;
+const html=fs.readFileSync(ROOT+'GrandForge.html','utf8'),phtml=fs.readFileSync(ROOT+'Player.html','utf8');const mock=fs.readFileSync(__P.join(__dirname,'mockroom.js'),'utf8');
+(async()=>{const b=await chromium.launch();const errs=[];
+const ctx=await b.newContext({viewport:{width:1280,height:900},reducedMotion:'reduce'});await ctx.route('http://forge.test/**',r=>r.fulfill({body:r.request().url().includes('Player.html')?phtml:html,contentType:'text/html'}));await ctx.addInitScript(mock);
+const dm=await ctx.newPage();dm.on('pageerror',e=>errs.push('dm '+e.message));await dm.goto('http://forge.test/');
+const a=await ctx.newPage();a.on('pageerror',e=>errs.push('aria '+e.message));await a.goto('http://forge.test/?guest#player');await a.waitForURL('**/Player.html');await a.evaluate(()=>{SND.on=false;window.showDice=(n,cb)=>cb(20)});await a.fill('#pName','Aria');await dm.waitForTimeout(900);
+const r0=await dm.evaluate(()=>{SND.on=false;RM=true;REN.trophies={};REN.harv=[];HVQ='troll';openHarvest();const list=[...document.querySelectorAll('#hvB button.nb')].map(b=>b.textContent).filter(t=>/CR/.test(t));HVQ='';HVM='youngred';openHarvest();return{monsters:MONSTERS.length,trollSearch:list,panel:/Red Dragon Heart/.test(document.getElementById('hvB').textContent)}});
+console.log('list:',JSON.stringify(r0));
+await dm.evaluate(()=>{document.getElementById('hv_to2').value='Aria';hvCallM()});
+await a.waitForFunction(()=>/Roll the d20/.test(document.getElementById('pCall').textContent),null,{timeout:8000});await a.click('#pCall button:has-text("Roll the d20")');
+await dm.waitForFunction(()=>harvestList().length>0,null,{timeout:8000});
+const r1=await dm.evaluate(()=>{const h=harvestList()[0];hvResult('dragon',10,'Young Red Dragon',20,'','youngred');return{part:h.n,ess:h.ess,myth:h.myth,power:h.p,stacked:trophyCount(h.id)}});
+console.log('harvest:',JSON.stringify(r1));
+const r2=await dm.evaluate(()=>new Promise(res=>{giveTrophy('phoenix',1);openVault();const before=[...document.querySelectorAll('#vaultB .mkt b')].length;vaultDel('h_youngred_p');setTimeout(()=>{document.getElementById('askY').click();setTimeout(()=>{const mid=trophyCount('h_youngred_p');vaultEmpty();setTimeout(()=>{document.getElementById('askY').click();setTimeout(()=>res({before,afterDelete:mid,afterEmpty:Object.values(REN.trophies).reduce((a,b)=>a+b,0)}),200)},100)},200)},100)}));
+console.log('vault:',JSON.stringify(r2));
+console.log('errs',errs);await b.close()})();

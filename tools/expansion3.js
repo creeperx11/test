@@ -214,7 +214,7 @@ arcane: {
   ["Truth Infusion", "Wis (Insight)", 15, "Self-Doubt", "Murky", "Detect Lies 1/d", "Zone of Truth 1/d", "See Invisibility 1/d", "Truth Focus: True Seeing at will", "truth", "Truth: Zone of Truth +1 DC", "Dream: Clouded (Disadv Insight)"],
   ["Chain Infusion", "Str (Athletics)", 15, "Seized", "Heavy", "Hold Person +1 DC", "Tether 1/d", "Hold Monster 1/d", "Chain Focus: Forcecage 1/week", "chain", "Chain: Hold +1 DC", "Chaos: Snaps (lose 1 slot)"],
   ["Time Infusion", "Int (History)", 16, "Time Slip", "Late", "+1 Init", "Haste 1/d", "Slow 1/d", "Chrono Focus: extra cantrip each turn", "time", "Time: Haste 1/d", "Rot: Ages (lose 1 slot)"],
-  ["Elder Brain Infusion (gamble)", "Int (Arcana)", 19, "Mind Flayed: Stunned 1 rnd, 3d6 Psychic", "Hollow Mind (lose 1 slot)", "+1 Psychic die", "Telepathy 120ft", "Synaptic Static 1/d", "Elder Focus: Dominate Monster 1/week, +2 Spell DC", "mind,void", "Mind: +1 DC Enchantment", "Beast: Feral (Disadv Concentration)"]
+  ["Hive-Mind Infusion (gamble)", "Int (Arcana)", 19, "Mind Seared: Stunned 1 rnd, 3d6 Psychic", "Hollow Mind (lose 1 slot)", "+1 Psychic die", "Telepathy 120ft", "Synaptic Static 1/d", "Elder Focus: Dominate Monster 1/week, +2 Spell DC", "mind,void", "Mind: +1 DC Enchantment", "Beast: Feral (Disadv Concentration)"]
  ],
  Polish: [
   ["Ember Polish", "Con (Performance)", 15, "Burned", "Smoky", "+1 Fire die", "Burning Hands 1/d", "Fireball +1d6", "Pyre Focus: Fire Storm 1/week", "flame", "Flame: +1 Fire die", "Frost: Cracks (lose 1 slot)"],
