@@ -3414,6 +3414,10 @@ var PATRONS={
  echoqueen:{n:'The Echo Queen',g:'❖',c:'#f0abfc',p:'Items of the third tier and up awaken with one more Echo.',echoPlus:1,b:'Resonant Chord',bd:'Once: +1 to each of your two strongest essences.'}
 };
 var PATRON_ORDER=['none','vulkar','ysolde','choir','marrow','thessaly','oona','kethra','rust','hollis','cartographer','moss','gorran','seraphel','nyx','tom','quill','grizzla','banker','calla','echoqueen'];
+// ---- The dragonmarked houses of Khorvaire as patrons; each boon works like an older patron's ('as') ----
+var HOUSES={"cannith": {"n": "House Cannith, the Mark of Making", "g": "⚙", "c": "#f59e0b", "p": "Iron and Order gain +1 on every success.", "pess": ["iron", "order"], "b": "Creation Schema", "bd": "Once, before a check: +3 to that roll.", "as": "quill"}, "lyrandar": {"n": "House Lyrandar, the Mark of Storm", "g": "⛈", "c": "#38bdf8", "p": "Storm and Tide gain +1 on every success.", "pess": ["storm", "tide"], "b": "Windwright's Calm", "bd": "Once: halve your Instability (round down).", "as": "ysolde"}, "orien": {"n": "House Orien, the Mark of Passage", "g": "🛤", "c": "#a78bfa", "p": "Void and Luck gain +1 on every success.", "pess": ["void", "luck"], "b": "Swift Route", "bd": "Once: read a new omen, undoing the old one.", "as": "cartographer"}, "sivis": {"n": "House Sivis, the Mark of Scribing", "g": "✒", "c": "#e5e7eb", "p": "Mind gains +1 on every success, and every Fusion is worth +1 more at the Awakening.", "pess": ["mind"], "fusionPlus": 1, "b": "Arcane Mark", "bd": "Once: add 2 to an essence of your choice.", "as": "choir"}, "kundarak": {"n": "House Kundarak, the Mark of Warding", "g": "🔒", "c": "#a8a29e", "p": "Stone gains +1 on every success, and the forge stays Serene up to 1 more Instability.", "pess": ["stone"], "serene": 1, "b": "Warded Vault", "bd": "Once: this item cannot shatter at the Awakening.", "as": "calla"}, "ghallanda": {"n": "House Ghallanda, the Mark of Hospitality", "g": "🍲", "c": "#fdba74", "p": "Balm gains +1 on every success, and a failure drops your momentum by one step instead of all the way.", "pess": ["balm"], "momKeep": true, "b": "Golden Dragon Welcome", "bd": "Once: gain 2 reagents.", "as": "tom"}, "jorasco": {"n": "House Jorasco, the Mark of Healing", "g": "✚", "c": "#86efac", "p": "Life and Balm gain +1 on every success.", "pess": ["life", "balm"], "b": "House of Healing", "bd": "Once: remove 3 Instability.", "as": "gorran"}, "deneith": {"n": "House Deneith, the Mark of Sentinel", "g": "🛡", "c": "#94a3b8", "p": "Iron gains +1 on every success, and a Great Success needs only DC + 3.", "pess": ["iron"], "great": 3, "b": "Shield Other", "bd": "Once: turn a failed technique (not a natural 1) into a Basic success. +2 Instability.", "as": "vulkar"}, "medani": {"n": "House Medani, the Mark of Detection", "g": "👁", "c": "#fde047", "p": "Mind and Luck gain +1 on every success.", "pess": ["mind", "luck"], "b": "Detect the Flaw", "bd": "Once, before Awakening: every broken risk becomes Contained.", "as": "thessaly"}, "phiarlan": {"n": "House Phiarlan, the Mark of Shadow", "g": "🎭", "c": "#c084fc", "p": "Shadow and Song gain +1 on every success, and items of the third tier and up awaken with one more Echo.", "pess": ["shadow", "song"], "echoPlus": 1, "b": "The Spy's Fee", "bd": "Once: the forge gains 2 Star Shards.", "as": "nyx"}, "thuranni": {"n": "House Thuranni, the Mark of Shadow", "g": "🗡", "c": "#6366f1", "p": "Shadow and Silence gain +1 on every success.", "pess": ["shadow", "silence"], "b": "Shadow Network", "bd": "Once, at Awakening: roll 2d20 and keep the higher.", "as": "marrow"}, "tharashk": {"n": "House Tharashk, the Mark of Finding", "g": "🧭", "c": "#d97706", "p": "Beast and Stone gain +1 on every success.", "pess": ["beast", "stone"], "b": "Dragonshard Find", "bd": "Once: a random trophy material goes into the forge's vault.", "as": "grizzla"}, "vadalis": {"n": "House Vadalis, the Mark of Handling", "g": "🐾", "c": "#65a30d", "p": "Beast and Life gain +1 on every success.", "pess": ["beast", "life"], "b": "Magebred Vigour", "bd": "Once: your momentum jumps straight to In the Zone.", "as": "hollis"}};
+Object.keys(HOUSES).forEach(function(k){var h=HOUSES[k];if(h.pess&&typeof ESS!=='undefined')h.pess=h.pess.filter(function(e){return ESS[e]});PATRONS[k]=h});
+PATRON_ORDER=PATRON_ORDER.concat(Object.keys(HOUSES));
 // Campaign stages: each has its own DC list, built from a technique's three printed DCs (I / II / III).
 // Campaign stages. DCs rise more slowly than characters grow, so a smith gets
 // better at the forge as they level: an average technique fails about 35% of the
@@ -4042,7 +4046,7 @@ function confirmMaterial(){
 }
 // Patron boons: each usable once per forging.
 function useBoon(kind,arg){
-  if(S.boonUsed)return;var P=PATRONS[S.patron];
+  if(S.boonUsed)return;var P=PATRONS[S.patron];if(P&&P.as&&kind===S.patron)kind=P.as;
   if(kind==='vulkar'){
     var st=cur(),r=S.res[st.id];if(!r||r.outcome!=='fail')return;
     var row=st.rows[S.picks[st.id]];save();
@@ -4061,7 +4065,7 @@ function useBoon(kind,arg){
   else if(kind==='nyx'){save();REN.shards=(REN.shards||0)+2;saveRen()}
   else if(kind==='tom'){save();S.cat+=2}
   else if(kind==='quill'){save();S.nextMod=(S.nextMod||0)+3}
-  else if(kind==='grizzla'){save();var tg=TROPHIES[Math.floor(Math.random()*TROPHIES.length)];giveTrophy(tg.id,1);lg('Grizzla brings back '+tg.n,'my')}
+  else if(kind==='grizzla'){save();var tg=TROPHIES[Math.floor(Math.random()*TROPHIES.length)];giveTrophy(tg.id,1);lg(P.n.split(',')[0]+' brings back '+tg.n,'my')}
   else if(kind==='banker'){save();S.fp+=4;addInst(2)}
   else if(kind==='calla'){save();S.phoenix=1}
   else if(kind==='echoqueen'){save();var ce2=essenceCounts();var top=ESS_ORDER.slice().sort(function(a,b){return ce2[b]-ce2[a]}).filter(function(e){return ce2[e]>0}).slice(0,2);if(!top.length){SH.pop();return}S.xess=S.xess||{};top.forEach(function(e){S.xess[e]=(S.xess[e]||0)+1})}
@@ -5085,16 +5089,16 @@ function renderAct(){
   if(st.kind==='method'&&!S.res[st.id]&&S.picks[st.id]!=null)prev();
 }
 var BOON_AT={vulkar:['mres'],ysolde:['mpre','evres','aw'],choir:['mpre','evres','aw'],marrow:['aw'],thessaly:['aw'],oona:['evres'],kethra:['mpre','evres','aw'],rust:['mpre'],hollis:['mpre'],cartographer:['mpre','evres','aw'],moss:['mpre','evres','aw'],gorran:['mpre','evres','aw'],seraphel:['aw'],nyx:['mpre','evres','aw'],tom:['mpre','evres','aw'],quill:['mpre'],grizzla:['mpre','evres','aw'],banker:['mpre','evres','aw'],calla:['mpre','evres','aw'],echoqueen:['mpre','evres','aw']};
-function boons(ctx,r0){var k=S.patron;if(!BOON_AT[k]||BOON_AT[k].indexOf(ctx)<0)return'';if(k==='vulkar'&&(!r0||r0.outcome!=='fail'))return'';if(k==='oona'){var r1=S.res[cur().id];if(!r1||!r1.row||!r1.nat)return''}return boonBar(k)}
+function boons(ctx,r0){var k=S.patron,ka=(PATRONS[k]||{}).as||k;if(!BOON_AT[ka]||BOON_AT[ka].indexOf(ctx)<0)return'';if(ka==='vulkar'&&(!r0||r0.outcome!=='fail'))return'';if(ka==='oona'){var r1=S.res[cur().id];if(!r1||!r1.row||!r1.nat)return''}return boonBar(k)}
 function boonBar(k){
   if(S.patron!==k||S.boonUsed)return'';
-  var P=PATRONS[k],st=cur(),bt='<div class="boon" style="border-color:'+P.c+'66"><div class="bt" style="color:'+P.c+'">'+P.g+' Boon of '+esc(P.n.split(',')[0])+': '+esc(P.b)+'</div>'+esc(P.bd);
-  if(k==='choir'||k==='kethra'){var ce=essenceCounts();return bt+'<div class="wh">'+ESS_ORDER.filter(function(e){return k==='choir'||ce[e]>0}).map(function(e){return'<button style="color:'+ESS[e].c+'" onclick="useBoon(\''+k+'\',\''+e+'\')">'+ESS[e].g+' '+ESS[e].n+(k==='kethra'?' '+ce[e]:'')+'</button>'}).join('')+'</div></div>'}
+  var P=PATRONS[k],ka=P.as||k,st=cur(),bt='<div class="boon" style="border-color:'+P.c+'66"><div class="bt" style="color:'+P.c+'">'+P.g+' Boon of '+esc(P.n.split(',')[0])+': '+esc(P.b)+'</div>'+esc(P.bd);
+  if(ka==='choir'||ka==='kethra'){var ce=essenceCounts();return bt+'<div class="wh">'+ESS_ORDER.filter(function(e){return ka==='choir'||ce[e]>0}).map(function(e){return'<button style="color:'+ESS[e].c+'" onclick="useBoon(\''+k+'\',\''+e+'\')">'+ESS[e].g+' '+ESS[e].n+(ka==='kethra'?' '+ce[e]:'')+'</button>'}).join('')+'</div></div>'}
   if(k==='rust'&&S.prophecy)return'';
-  if(k==='hollis'&&S.mom>=3)return'';
-  if(k==='ysolde'&&S.inst<2)return'';
-  if(k==='rust'&&S.prophecy)return'';
-  if(k==='thessaly'&&!analyzeBonds().live.some(function(L){return L.s.st==='fractured'||L.s.st==='catastrophic'}))return'';
+  if(ka==='hollis'&&S.mom>=3)return'';
+  if(ka==='ysolde'&&S.inst<2)return'';
+  if(ka==='rust'&&S.prophecy)return'';
+  if(ka==='thessaly'&&!analyzeBonds().live.some(function(L){return L.s.st==='fractured'||L.s.st==='catastrophic'}))return'';
   return bt+'<button class="b sm" style="border-color:'+P.c+';color:'+P.c+'" onclick="useBoon(\''+k+'\')">Invoke</button></div>';
 }
 function prev(){
