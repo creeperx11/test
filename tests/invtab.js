@@ -1,0 +1,13 @@
+const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const {chromium,devices}=require('playwright');const fs=require('fs');const D=OUT;
+const html=fs.readFileSync(ROOT+'GrandForge.html','utf8'),phtml=fs.readFileSync(ROOT+'Player.html','utf8');const mock=fs.readFileSync(__P.join(__dirname,'mockroom.js'),'utf8');
+(async()=>{const b=await chromium.launch();const errs=[];
+const ctx=await b.newContext({...devices['iPhone 13']});await ctx.route('http://forge.test/**',r=>r.fulfill({body:r.request().url().includes('Player.html')?phtml:html,contentType:'text/html'}));await ctx.addInitScript(mock);
+const dm=await ctx.newPage();dm.on('pageerror',e=>errs.push('dm '+e.message));await dm.goto('http://forge.test/');
+const a=await ctx.newPage();a.on('pageerror',e=>errs.push('aria '+e.message));await a.goto('http://forge.test/?guest#player');await a.waitForURL('**/Player.html');await a.evaluate(()=>{SND.on=false});await a.fill('#pName','Aria');await dm.waitForTimeout(900);
+await dm.evaluate(()=>{SND.on=false;const w=walletOf('Aria');w.name='Aria';w.coin=30;w.inv={chalkline:2,whet:1};w.cons=[{id:'heal',q:'Fine',n:2}];saveRen();walletPush();pick(0);confirmMaterial()});
+await a.waitForFunction(()=>WAL.inv&&WAL.inv.chalkline===2,null,{timeout:8000});await a.evaluate(()=>{ptab('inv');plRender()});await a.waitForTimeout(300);
+const r=await a.evaluate(()=>{const vis=id=>getComputedStyle(document.getElementById(id)).display!=='none';const t=document.getElementById('pInv').textContent;return{tabs:document.getElementById('pTabs').textContent,invShown:vis('pInv'),shopHidden:!vis('pShop'),hasSupply:/Chalk Line ×2/.test(t),hasBrew:/Potion of Healing ×2/.test(t),shopPointer:/Inventory/.test(document.getElementById('pShop').textContent)&&!/Chalk Line ×2/.test(document.getElementById('pShop').textContent)}});
+await a.evaluate(()=>{const bt=[...document.querySelectorAll('#pInv button')].find(b=>/Use/.test(b.textContent)&&b.closest('div').textContent.includes('Chalk'));bt.click()});await dm.waitForTimeout(800);
+r.usedOnForge=await dm.evaluate(()=>({left:walletOf('Aria').inv.chalkline,nextMod:S.nextMod}));
+await a.screenshot({path:D+'inv.png'});console.log(JSON.stringify(r));console.log('errs',errs);await b.close()})();
