@@ -469,6 +469,8 @@ body.cbm .ei{border-left-width:5px!important}
 </style>
 </head>
 <body>
+<div id="rescue" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9999;background:#1c1917;border:2px solid #f87171;border-radius:12px;padding:14px 18px;max-width:460px;color:#fde68a;font:15px system-ui,sans-serif;box-shadow:0 10px 40px #000">⚠ <b>The forge did not finish loading.</b><div style="color:#d6d3d1;margin:6px 0 10px;font-size:13px">Reset clears only the forging in progress. Your Armory, renown, purses, finds and settings stay.</div><a href="?reset" style="display:inline-block;background:#f59e0b;color:#000;font-weight:800;padding:8px 14px;border-radius:8px;text-decoration:none">⟲ Reset the forging in progress</a> <a href="javascript:location.reload()" style="color:#a8a29e;margin-left:10px">Reload</a></div>
+<a href="?reset" title="Clears only the forging in progress if the forge gets stuck" style="position:fixed;right:10px;bottom:8px;z-index:9998;font:12px system-ui,sans-serif;color:#71717a;text-decoration:none;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:6px">⟲ Stuck? Reset</a>
 <nav>
   <div class="brand">THE GRAND <span>FORGE</span></div>
   <div class="tabs" id="tabs"></div>
@@ -565,6 +567,14 @@ body.cbm .ei{border-left-width:5px!important}
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 
+<script>
+// Emergency reset: open the page with ?reset to clear only the forging in progress (Armory, renown, purses and finds stay).
+(function(){try{var q=location.search+location.hash;if(!/[?&#]reset\b/.test(q))return;
+  if(confirm('Reset the forging in progress?\n\nThis clears only the item being forged right now (and any extra benches). Your Armory, renown, purses, finds and settings stay.')){localStorage.removeItem('grandforge.forging');localStorage.removeItem('grandforge.forging.v1');}
+  history.replaceState(null,'',location.pathname)}catch(e){}})();
+// If the forge has not drawn after a few seconds, offer the reset.
+window.addEventListener('load',function(){setTimeout(function(){try{var A=document.getElementById('act');if(A&&A.innerHTML.trim().length>40)return;var d=document.getElementById('rescue');if(d)d.style.display='block'}catch(e){}},4000)});
+</script>
 <script>/*__PEERJS__*/</script>
 <script>/*__QRCODE__*/</script>
 <script>
@@ -1362,7 +1372,8 @@ function saveForging(){try{if(!S)return;var list=BENCH.list.map(function(b,i){va
 function loadForging(){try{var o=JSON.parse(localStorage.getItem(FK)||'null');if(!o||o.sig!==forgeSig()||!Array.isArray(o.list)||!o.list.length)return false;if(!o.list.some(function(b){return b&&b.S&&(b.S.si>0||b.S.done)}))return false;
   BENCH.list=o.list.filter(function(b){return b&&b.S&&DATA[b.S.forge]}).map(function(b){return{S:b.S,SH:[],log:b.log||'',req:null}});if(!BENCH.list.length){BENCH.list=[null];return false}
   BENCH.cur=Math.max(0,Math.min(BENCH.list.length-1,o.cur|0));var b=BENCH.list[BENCH.cur];S=b.S;SH=[];document.getElementById('log').innerHTML=b.log||'';return true}catch(e){BENCH={list:[null],cur:0};return false}}
-function fresh(fk){return{forge:fk,tier:S?S.tier:1,si:0,fp:0,inst:0,cat:3+(typeof REN!=='undefined'&&REN.up&&REN.up.shelf?1:0)+(typeof REN!=='undefined'&&rk()>=6?1:0),mom:rk()>=1?1:0,rankCharm:rk()>=3,rankWard:rk()>=4,picks:{},res:{},hist:[],mod:S?S.mod:0,done:null,
+function okTier(t){t=Math.round(+t);return isFinite(t)&&t>=0&&t<CAMPAIGN.length?t:1}
+function fresh(fk){return{forge:fk,tier:okTier(S?S.tier:1),si:0,fp:0,inst:0,cat:3+(typeof REN!=='undefined'&&REN.up&&REN.up.shelf?1:0)+(typeof REN!=='undefined'&&rk()>=6?1:0),mom:rk()>=1?1:0,rankCharm:rk()>=3,rankWard:rk()>=4,picks:{},res:{},hist:[],mod:S?S.mod:0,done:null,
   patron:S&&S.patron?S.patron:'none',omen:null,boonUsed:false,whisper:null,ward:false,adv:false,heir:null,devour:null,prophecy:false,overgrow:false,xess:null,nextMod:0,stake:0,gifts:[],scars:[],hired:[],help:null,helpsUsed:{},helpLog:[],tavSeed:Math.floor(Math.random()*NPCS.length),commission:null,offerSeed:Math.floor(Math.random()*12),xrCount:0,xrSeen:[]}}
 function omen(){return S&&S.omen!=null?OMENS[S.omen]:null}
 function apMod(ap){var o=omen();if(ap==='careful'&&o&&o.careFree)return 0;return APPROACH[ap].mod}
@@ -1646,7 +1657,7 @@ function setForge(k){
   document.getElementById('log').innerHTML='';
   lg('The '+F().title+' forge is lit.','au');render();
 }
-function setTier(v){S.tier=+v;render()}
+function setTier(v){S.tier=okTier(v);render()}
 // ---- Benches: several forgings at once, one per player ---------------------
 function F2(b){return DATA[b.forge]||F()}
 function benchAll(){return BENCH.list.map(function(b,i){return i===BENCH.cur?S:b&&b.S}).filter(Boolean)}
@@ -2548,6 +2559,7 @@ function sigil(c,size){
    RENDER
    ===================================================================== */
 function render(){
+  if(S){S.tier=okTier(S.tier);if(!S.picks||typeof S.picks!=='object')S.picks={};if(!S.res||typeof S.res!=='object')S.res={};if(!Array.isArray(S.hist))S.hist=[];if(!DATA[S.forge])S.forge='weapon'}
   if(typeof legendInject==='function')legendInject();
   if(typeof hbInject==='function')hbInject();
   if(typeof renderSeasonBtn==='function')try{renderSeasonBtn()}catch(e){}
@@ -5592,7 +5604,8 @@ function autoStep(){if(!S||!S.auto||S.done||!S.owner||S.unlock||!NET.on||NET.req
   if(st.kind==='event'){if(S.res[st.id]){next();return}askRoll('event');return}
   if(st.kind==='awaken'){askRoll('awaken')}}
 var AUTO_T=null;function autoKick(){if(!S||!S.auto)return;clearTimeout(AUTO_T);AUTO_T=setTimeout(function(){try{autoStep()}catch(e){}},1100)}
-(function(){var r0=render;render=function(){var x=r0.apply(this,arguments);try{autoKick()}catch(e){}return x}})();
+(function(){var r0=render;render=function(){var x;try{x=r0.apply(this,arguments)}catch(e){try{console.error(e);var A=document.getElementById('act');if(A)A.innerHTML='<div class="inc" style="border-color:#f87171;margin:20px"><b>⚠ This step could not be drawn.</b><div class="hint" style="margin:6px 0">'+esc(String(e&&e.message||e)).slice(0,200)+'</div><div class="hint">Your Armory, renown and purses are safe. If this keeps happening, start this forging over; send Claude this message if it does not help.</div><button class="b pr" style="width:auto;margin-top:8px" onclick="forgeReset()">Start this forging over</button></div>'}catch(e2){}}try{autoKick()}catch(e){}return x}})();
+function forgeReset(){var o=S&&S.owner,fk=S&&DATA[S.forge]?S.forge:'weapon';S=null;S=fresh(fk);if(o)S.owner=o;SH=[];try{saveForging()}catch(e){}render();toast('The forging was started over')}
 var BSP_T=null;function benchStatePush(){clearTimeout(BSP_T);BSP_T=setTimeout(function(){if(!NET.room||!NET.room.emit||!isDM())return;var s0=S,c0=BENCH.cur;
   BENCH.list.forEach(function(b,i){if(i===c0||!b||!b.S||!b.S.owner)return;var t;try{S=b.S;BENCH.cur=i;t=tableState()}catch(e){t=null}finally{S=s0;BENCH.cur=c0}if(t)NET.room.emit('bench',{to:str(b.S.owner,32),st:t,v:Date.now()}).catch(function(){})})},600)}
 S=null;if(loadForging()){render();setTimeout(function(){toast('Your forging was restored'+(BENCH.list.length>1?' ('+BENCH.list.length+' benches)':''))},500)}else{S=fresh('weapon');lg('The Weapon forge is lit.','au');render()}
