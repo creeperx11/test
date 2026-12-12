@@ -526,3 +526,12 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 
 - **Timed setting games.** Sharpen the Edge, Balance the Blade, Arc Shot, Tune the String and Read the Wind give five seconds per round (Mix the Essence eight), with a timer bar. Sharpen the Edge is now a curved edge drawn in one quick stroke; it and Trace the Glyph only give Perfect for a stroke that stays close to the line and is quick.
 - **Stalk the Prey** says plainly when the deer is grazing (green: move) or looking (red: freeze).
+
+## Thirty expeditions
+
+- **30 regions.** The 20 new ones: the Emerald Jungle, the Black Mire, the Smoking Isles, the Crystal Caverns, the Old Battlefield, the Clockwork City, the Thunderspire, the Sunken Reef, the Moonlit Vale, the Giant's Steps, the Witchwood, the Salt Flats, the Dragon Graveyard, the Mirror Lake, the Ironwood Forest, the Storm Coast, the Infinite Library, the Crimson Marsh, the Forgotten Temple and the Shadow Realm.
+- **Every region works the same way**, with 5 materials and its mythic materials (8 for the first ten regions, 2 for the new ones; 150 ordinary and 120 mythic in all). The d20:
+  - 1-3: trouble and a **debuff**: lost coin, a lost Star Shard, or a setback on the next forging (+3 Instability, −2 to the first check, a harder first minigame, −2 Forge Points, or one reagent fewer). Setbacks wait in the Expeditions window until the next forging starts.
+  - 4-6: nothing. 7-10: a little coin.
+  - 11-18: one of the region's 5 materials (11-12, 13-14, 15-16, 17, 18).
+  - 19-20: a mythic material.
