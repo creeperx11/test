@@ -10,7 +10,7 @@ const r={};
 await dm.evaluate(()=>{window.openMG=o=>setTimeout(()=>o.cb(3,[],false,10),10);BRDM.to='Aria';BRDM.free=true;brewDM('heal')});await dm.waitForTimeout(600);
 r.ariaPack=await dm.evaluate(()=>JSON.stringify(walletOf('Aria').cons));
 // 2. City: Renowned in Ironhold -> discount 2
-await dm.evaluate(()=>{REN.city='ironhold';REN.crep={ironhold:30};saveRen();renderCity();walletOf('Aria').coin=40;saveRen();walletPush()});
+await dm.evaluate(()=>{REN.city='sharn';REN.crep={sharn:30};saveRen();renderCity();walletOf('Aria').coin=40;saveRen();walletPush()});
 await aria.waitForFunction(()=>WAL.cd===2,null,{timeout:8000});r.price=await aria.evaluate(()=>{const m=MARKET.find(x=>x.id==='whet');return m.p+' -> '+pPrice(m,0)});r.cityBtn=await dm.evaluate(()=>document.getElementById('cityBtn').textContent);
 // 3. Market: Aria buys one, then sells it
 await aria.waitForFunction(()=>(WAL.mm||[]).length>0,null,{timeout:8000});const first=await aria.evaluate(()=>WAL.mm[0]);

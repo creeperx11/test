@@ -2466,6 +2466,7 @@ function plRender(){
       if(PL.itemSeen!==key){if(PL.itemSeen!=='')(function(){splash(str(it.tier,30),ts.c,'Awakened');sparks(.6+fr*1.4,ts.c);sfx('awaken',fr)})();if(PL.itemSeen!==''&&tvMode&&!it.shat&&CER.last!==key){CER.last=key;ceremony(it,st)}PL.itemSeen=key}
     }else if(PL.itemSeen==='')PL.itemSeen='-';
     document.documentElement.style.setProperty('--glow',dom?ESS[dom].c:'#e11d48');
+    if(st&&st.city)ah+='<div class="hint" style="margin-top:8px">📍 The forge is in '+esc(str(st.city,40))+'</div>';
     if(st&&Array.isArray(st.sp))ah+='<div class="hint" style="margin-top:8px">'+esc(str(st.sp[0],4))+' The Forge Spirit is '+esc(str(st.sp[1],12))+(st.storm?' · ⛈ an essence storm rages at this step':'')+'</div>';
   }
   if(st)ah+=betHtml(st,!!othersBench||!(Array.isArray(st.bench)&&sameName(str(st.bench[2],32),PL.name)));

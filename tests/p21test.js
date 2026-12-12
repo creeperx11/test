@@ -1,0 +1,13 @@
+const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+ROOT+'GrandForge.html');await p.waitForTimeout(700);const r={};
+r.cities=await p.evaluate(()=>CITIES.length+' cities, '+ROUTES.length+' routes, all routes valid: '+ROUTES.every(x=>cityOf(x[0])&&cityOf(x[1])));
+r.reachable=await p.evaluate(()=>{const seen={sharn:1},q=['sharn'];while(q.length){routesFrom(q.shift()).forEach(n=>{if(!seen[n.to]){seen[n.to]=1;q.push(n.to)}})}return Object.keys(seen).length});
+await p.evaluate(()=>{citySet('sharn')});await p.screenshot({path:OUT+'khorvaire.png'});
+r.market=await p.evaluate(()=>{const C=cityOf('sharn');return REN.mm.o.slice(0,4).map(o=>EXMATS.find(x=>x.id===o[0]).ess.some(e=>C[7].includes(e))).join(',')});
+r.travel=await p.evaluate(()=>{CSEL='wroat';cityTravel('wroat');return cityId()+' | '+document.getElementById('log').innerText.split('\n').find(l=>/travels to/.test(l))});
+r.noRoute=await p.evaluate(()=>{cityTravel('regalport');return cityId()});
+r.forge=await p.evaluate(()=>{S=fresh('weapon');pick(3);confirmMaterial();return JSON.stringify(S.xess)});
+r.cm=await p.evaluate(()=>{cmRandom();return cmList()[cmList().length-1].who});
+r.state=await p.evaluate(()=>tableState().city);
+console.log(JSON.stringify(r,null,1));console.log('errs',errs);await b.close()})();
