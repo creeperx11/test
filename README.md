@@ -504,3 +504,16 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **🖼 Card pictures for players.** Each item on a player's page has a Card picture button that saves a printable picture of it.
 - **Guided tours.** The first time the DM forge or the player page opens, a short tour points out each part. Replay it from Aa Display.
 - **Aa Display.** Larger text (two sizes) and a colour-blind friendly mode, on both pages.
+
+## Twelve minigames per forge, mythic materials, more legends, Star Alloy and a bigger shop
+
+- **48 minigames, 12 per forge.** The 20 new ones each play differently:
+  - Weapon: Sharpen the Edge (drag along the blade), Read the Heat (strike at the right glow colour), Balance the Blade (find the balance point), Alloy Sums (quick sums), Spot the Flaw (find the odd tile).
+  - Ranged: Lead the Target, Arc Shot (set angle and power over a wall), Tune the String, Stalk the Prey (move only while it grazes), Volley Rhythm.
+  - Armor: Align the Plates (rotation puzzle), Hammer Out Dents, Balance the Load (weights puzzle), Shield Wall (sorting by swaps), Match the Buckles (pairs).
+  - Arcane: Unscramble the Word, Mirror the Rune, Ley Lines (pipe puzzle), Mix the Essence (colour matching), Trace the Glyph.
+  Every technique draws 3 of its forge's 12. All are in the Practice Yard, each with a Workshop upgrade.
+- **50 mythic materials**, found only on expeditions (a 19 or 20), with 3 to 5 essences each and powers well beyond the normal 100. There are now 10 regions (new: the Astral Sea and the Abyssal Rift), each with 3 ordinary and 5 mythic materials. Mythic finds show as ✦ at the material step.
+- **16 legendary events.** New: The Kraken Rises, The Red Plague, The Endless Aurora, A War-God's Challenge, The Hour That Repeats, The Song of Creation, The Prison Plane Opens, The Blood Moon.
+- **⚗ Star Alloy** (Star Altar, 5 shards, once per forging, DM only): fuse a second material into the forging. Its essences join the material (+2 each) and its passive becomes an Alloy power on the item. It works on materials only; nothing lets you use two techniques at once.
+- **51 shop supplies** (14 new): Chalk Line, Master's Plans, Icewater Bucket, Deep Quench Salts, Sack of Hard Coal, Gold Flux, Jar of Sparks, Reagent Satchel, Saint's Candle, Waking Chime, Distilled Essence, Mending Wax, Rune of Steady Hands, Smith's Ration. Players can buy and use them from their page.

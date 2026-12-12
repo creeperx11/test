@@ -694,9 +694,29 @@ var MINIGAMES={
  strap:{n:'Tighten the Straps',i:'⇕',c:'#d6d3d1',verb:'keep the straps tight',how:'Three straps keep slipping. Tap a strap to tighten it and keep all three inside the gold band. Too tight is as bad as too loose.'},
  sigil:{n:'Sigil Match',i:'ᛟ',c:'#c084fc',verb:'match the sigils',how:'A sigil glows above six others. Tap its twin before the light fades. Six sigils.'},
  stars:{n:'Constellation',i:'✧',c:'#a5b4fc',verb:'trace the constellation',how:'Numbered stars appear, then the numbers fade. Tap the stars in order. Two constellations.'},
- focus:{n:'Hold Focus',i:'◉',c:'#e879f9',verb:'hold your focus',how:'A spark of magic drifts around the circle. Keep your finger or pointer on it for as long as it lasts.'}
+ focus:{n:'Hold Focus',i:'◉',c:'#e879f9',verb:'hold your focus',how:'A spark of magic drifts around the circle. Keep your finger or pointer on it for as long as it lasts.'},
+ edge:{n:'Sharpen the Edge',i:'⟋',c:'#e5e7eb',verb:'sharpen the edge',how:'Drag along the blade\'s edge, from the gold dot to the end, staying on the line. Four strokes.'},
+ heatcol:{n:'Read the Heat',i:'♨',c:'#ef4444',verb:'strike at the right heat',how:'The steel glows hotter and cooler. Strike when its glow matches the colour asked for. Four strikes.'},
+ fulcrum:{n:'Balance the Blade',i:'⚖',c:'#cbd5e1',verb:'find the balance point',how:'Slide the fulcrum under the blade until it sits level, then press Set. Three blades.'},
+ riddle:{n:'Alloy Sums',i:'∑',c:'#fbbf24',verb:'work out the alloy',how:'Work out how much metal the recipe needs and pick the answer before the coals cool. Four recipes.'},
+ odd:{n:'Spot the Flaw',i:'⌕',c:'#a8a29e',verb:'spot the flaw',how:'One piece of the pattern is flawed. Find it and tap it before time runs out. Five patterns.'},
+ lead:{n:'Lead the Target',i:'➶',c:'#f87171',verb:'lead the target',how:'The target moves and your arrow takes time to fly. Loose ahead of it so they meet. Five shots.'},
+ arc:{n:'Arc Shot',i:'⌒',c:'#a3e635',verb:'arc the shot',how:'Set the angle and the power, then loose over the wall onto the target. You see where each shot lands. Three shots.'},
+ tune:{n:'Tune the String',i:'∿',c:'#38bdf8',verb:'tune the bowstring',how:'Turn the tension until your string vibrates like the gold wave, then Lock it. Three strings.'},
+ stalk:{n:'Stalk the Prey',i:'🦌',c:'#84cc16',verb:'stalk the prey',how:'Step closer only while the deer is grazing. Its ears twitch just before it looks up; if it sees you move, you lose ground.'},
+ rhythm:{n:'Volley Rhythm',i:'♪',c:'#facc15',verb:'keep the volley\'s rhythm',how:'Watch the archers loose in a rhythm, then tap the same rhythm back. Three volleys.'},
+ rotate:{n:'Align the Plates',i:'⟳',c:'#94a3b8',verb:'align the plates',how:'Tap the plates to turn them until every arrow points up. Fewer turns is better. Three sets.'},
+ dents:{n:'Hammer Out Dents',i:'◉',c:'#d6d3d1',verb:'hammer out the dents',how:'Each dent needs as many blows as the dots on it. Hit each one exactly that many times; too many raises a bump.'},
+ load:{n:'Balance the Load',i:'⚖',c:'#fde68a',verb:'balance the load',how:'Put weights on the right pan until it matches the left exactly, then press Done. Each weight can be used once. Three loads.'},
+ wall:{n:'Shield Wall',i:'⛨',c:'#60a5fa',verb:'form the shield wall',how:'Tap two neighbours to swap them. Put the shields in order from 1 up, in as few swaps as you can. Three walls.'},
+ pairs:{n:'Match the Buckles',i:'❖',c:'#fbbf24',verb:'match the buckles',how:'Turn over two buckles at a time and find every matching pair in as few tries as you can.'},
+ anagram:{n:'Unscramble the Word',i:'𝔄',c:'#c084fc',verb:'speak the true word',how:'The letters of a word of power are scrambled. Tap them in the right order. Three words.'},
+ mirror:{n:'Mirror the Rune',i:'⇋',c:'#818cf8',verb:'mirror the rune',how:'Copy the rune on the left onto the right grid as its mirror image, then press Done. Three runes.'},
+ circuit:{n:'Ley Lines',i:'⌗',c:'#22d3ee',verb:'join the ley lines',how:'Tap tiles to turn them until a line of power runs from the left glyph to the right. Two circuits.'},
+ mix:{n:'Mix the Essence',i:'⚗',c:'#f472b6',verb:'mix the essence',how:'Blend red, green and blue essence until your vial matches the gold-rimmed one, then Lock it. Three mixtures.'},
+ trace:{n:'Trace the Glyph',i:'✎',c:'#e879f9',verb:'trace the glyph',how:'Draw the glyph in one stroke, from its gold dot, staying on its line. Three glyphs.'}
 };
-var MG_CTL={stack:'Tap the forge, or press Space.',count:'Tap a number.',combo:'Tap the arrow buttons in order.',wind:'Drag the aim slider, then press Loose.',gallery:'Tap the targets.',nock:'Tap the button, or press Space, on the signal.',weave:'Tap squares, then Done.',block:'Tap Left or Right.',strap:'Tap a strap to tighten it.',sigil:'Tap the matching sigil.',stars:'Tap the stars in order.',focus:'Keep your finger or pointer on the spark.',fletch:'Tap the wheel, or press Space.',plate:'Tap the bench, or press Space.',orbit:'Press and hold the button (or Space), then let go.',mana:'Press and hold the button (or Space) to pour; let go to stop.',grind:'Drag along the bar, or hold Space to push right and let go to slide back.',draw:'Press and hold the button (or Space), then let go.',slag:'Tap the dark bubbles. Space skims the oldest bubble.',balance:'Tap Tilt left or Tilt right. Space tilts toward the middle.',hammer:'Tap the bar or the anvil, or press Space.',bellows:'Press and hold the big button, or hold Space.',quench:'Tap the bar or the blade, or press Space.',aim:'Tap anywhere on the target area, or press Space.',runes:'Tap the runes.',rivets:'Tap the rivets.',essence:'Tap the motes.',polish:'Press and drag back and forth across the metal.'};
+var MG_CTL={edge:'Drag along the blade.',heatcol:'Tap Strike, or press Space.',fulcrum:'Drag the slider, then press Set.',riddle:'Tap an answer.',odd:'Tap the flawed piece.',lead:'Tap Loose, or press Space.',arc:'Set both sliders, then press Loose.',tune:'Drag the slider, then press Lock.',stalk:'Tap Step, or press Space.',rhythm:'Tap the drum, or press Space.',rotate:'Tap a plate to turn it.',dents:'Tap the dents.',load:'Tap weights, then Done.',wall:'Tap two neighbours to swap.',pairs:'Tap two buckles.',anagram:'Tap the letters in order.',mirror:'Tap squares, then Done.',circuit:'Tap a tile to turn it.',mix:'Drag the three sliders, then Lock.',trace:'Drag from the gold dot.',stack:'Tap the forge, or press Space.',count:'Tap a number.',combo:'Tap the arrow buttons in order.',wind:'Drag the aim slider, then press Loose.',gallery:'Tap the targets.',nock:'Tap the button, or press Space, on the signal.',weave:'Tap squares, then Done.',block:'Tap Left or Right.',strap:'Tap a strap to tighten it.',sigil:'Tap the matching sigil.',stars:'Tap the stars in order.',focus:'Keep your finger or pointer on the spark.',fletch:'Tap the wheel, or press Space.',plate:'Tap the bench, or press Space.',orbit:'Press and hold the button (or Space), then let go.',mana:'Press and hold the button (or Space) to pour; let go to stop.',grind:'Drag along the bar, or hold Space to push right and let go to slide back.',draw:'Press and hold the button (or Space), then let go.',slag:'Tap the dark bubbles. Space skims the oldest bubble.',balance:'Tap Tilt left or Tilt right. Space tilts toward the middle.',hammer:'Tap the bar or the anvil, or press Space.',bellows:'Press and hold the big button, or hold Space.',quench:'Tap the bar or the blade, or press Space.',aim:'Tap anywhere on the target area, or press Space.',runes:'Tap the runes.',rivets:'Tap the rivets.',essence:'Tap the motes.',polish:'Press and drag back and forth across the metal.'};
 function mgKnown(){try{return JSON.parse(localStorage.getItem('grandforge.mgknown')||'{}')||{}}catch(e){return{}}}
 // ---- The Market: forging supplies, bought with coin -----------------------
 // 'check' supplies are spent on a called check; 'any' supplies can be used any
@@ -738,7 +758,21 @@ var MARKET=[
  {id:'catalyst',n:'Fusion Catalyst',i:'⚛',p:11,when:'any',d:'The item can hold four Fusions instead of three.'},
  {id:'anchor',n:'Paradox Anchor',i:'⚓',p:9,when:'any',d:'Paradoxes and Discord in this forging add no Instability.'},
  {id:'embers',n:'Bag of Live Embers',i:'♨',p:6,when:'any',d:'+2 points to the forge.'},
- {id:'fork',n:'Echo Tuning Fork',i:'⑂',p:12,when:'any',d:'One of the item\'s Echoes wakes at once when it is forged.'}
+ {id:'fork',n:'Echo Tuning Fork',i:'⑂',p:12,when:'any',d:'One of the item\'s Echoes wakes at once when it is forged.'},
+ {id:'chalkline',n:'Chalk Line',i:'⌁',p:3,when:'any',fx:'mod',amt:1,d:'+1 to the next check.'},
+ {id:'masterplan',n:'Master\'s Plans',i:'📐',p:9,when:'any',fx:'mod',amt:3,d:'+3 to the next check.'},
+ {id:'icewater',n:'Icewater Bucket',i:'🪣',p:4,when:'any',fx:'calm',amt:2,d:'−2 Instability on the forge.'},
+ {id:'deepsalts',n:'Deep Quench Salts',i:'❄',p:10,when:'any',fx:'calm',amt:5,d:'−5 Instability on the forge.'},
+ {id:'hardcoal',n:'Sack of Hard Coal',i:'⬛',p:5,when:'any',fx:'fp',amt:2,d:'+2 Forge Points.'},
+ {id:'goldflux',n:'Gold Flux',i:'✦',p:12,when:'any',fx:'fp',amt:5,d:'+5 Forge Points.'},
+ {id:'sparkjar',n:'Jar of Sparks',i:'✷',p:4,when:'any',fx:'mom',amt:1,d:'+1 Momentum.'},
+ {id:'satchel',n:'Reagent Satchel',i:'👜',p:6,when:'any',fx:'cat',amt:1,d:'+1 reagent for this forging.'},
+ {id:'saintcandle',n:'Saint\'s Candle',i:'🕯',p:5,when:'any',fx:'ward',amt:1,d:'The next natural 1 on a check counts only as a failure.'},
+ {id:'wakechime',n:'Waking Chime',i:'🔔',p:8,when:'any',fx:'aw',amt:2,d:'+2 to this forging\'s Awakening.'},
+ {id:'distilled',n:'Distilled Essence',i:'⚗',p:7,when:'any',fx:'top',amt:1,d:'+1 to the forging\'s strongest essence.'},
+ {id:'mendwax',n:'Mending Wax',i:'🩹',p:6,when:'any',fx:'mend',amt:1,d:'Mends one forge scar.'},
+ {id:'focusrune',n:'Rune of Steady Hands',i:'ᛉ',p:5,when:'any',fx:'easy',amt:1,d:'The next minigame is one step easier.'},
+ {id:'ration',n:'Smith\'s Ration',i:'🍞',p:4,when:'any',fx:'both',amt:1,d:'−1 Instability and +1 Forge Point.'}
 ];
 // ---- The Star Altar: rare uses for Star Shards ----------------------------
 // ---- Player renown: each player's own standing at the forge ---------------
@@ -766,7 +800,7 @@ var STARS=[
 function starU(id){return STARS.find(function(x){return x.id===id})}
 var WHEN_LABEL={check:'On a called check',any:'During a forging',now:'Takes effect on purchase'};
 function mkt(id){return MARKET.find(function(m){return m.id===id})}
-var MG_ORDER=['hammer','quench','polish','grind','stack','count','combo','aim','draw','bellows','fletch','wind','gallery','nock','rivets','balance','slag','plate','weave','block','strap','runes','essence','orbit','mana','sigil','stars','focus'];
+var MG_ORDER=['hammer','quench','polish','grind','stack','count','combo','edge','heatcol','fulcrum','riddle','odd','aim','draw','bellows','fletch','wind','gallery','nock','lead','arc','tune','stalk','rhythm','rivets','balance','slag','plate','weave','block','strap','rotate','dents','load','wall','pairs','runes','essence','orbit','mana','sigil','stars','focus','anagram','mirror','circuit','mix','trace'];
 function mgForStage(name){var n=String(name||'').toLowerCase();
   if(/heat/.test(n))return'bellows';if(/quench|temper/.test(n))return'quench';if(/fletch/.test(n))return'aim';if(/engrav|rune/.test(n))return'runes';
   if(/join|lattice/.test(n))return'rivets';if(/soul|core|infus/.test(n))return'essence';if(/finish|polish/.test(n))return'polish';return'hammer'}
@@ -821,6 +855,236 @@ function mgKey(e){if(MG&&!MG.done&&MG.key&&(e.key===' '||e.key==='Enter')){e.pre
 document.addEventListener('keyup',mgKey);
 function heatCol(p){var S2=[[0,[255,251,230]],[18,[253,224,71]],[38,[249,115,22]],[58,[220,38,38]],[78,[127,29,29]],[100,[28,25,23]]];for(var i=1;i<S2.length;i++)if(p<=S2[i][0]){var a=S2[i-1],b=S2[i],f=(p-a[0])/(b[0]-a[0]);return'rgb('+a[1].map(function(v,k){return Math.round(v+(b[1][k]-v)*f)}).join(',')+')'}return'rgb(28,25,23)'}
 var MG_GAMES={
+ // Sharpen the Edge: drag along a line from its start to its end.
+ edge:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><svg class="eg" viewBox="0 0 320 170" style="width:min(340px,94%);display:block;margin:0 auto;background:#18181b;border-radius:12px;touch-action:none"><path class="bd" fill="#52525b"/><line class="ln2" stroke="#e5e7eb" stroke-width="3" stroke-dasharray="6 5"/><circle class="s0" r="9" fill="#fbbf24"/><polyline class="tr" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/></svg><div class="rbeats"></div>';
+  var S=A.querySelector('.eg'),L=A.querySelector('.ln2'),B=A.querySelector('.rbeats'),D=A.querySelector('.s0'),T=A.querySelector('.tr'),Bd=A.querySelector('.bd'),N=4,hits=[],sc=0,p0,p1,pts=[],on=false,tol=[14,10,7][M.h];
+  function pt(e){var r=S.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*170/r.height]}
+  function seg(p){var dx=p1[0]-p0[0],dy=p1[1]-p0[1],l2=dx*dx+dy*dy,t=Math.max(0,Math.min(1,((p[0]-p0[0])*dx+(p[1]-p0[1])*dy)/l2));return[Math.hypot(p[0]-p0[0]-t*dx,p[1]-p0[1]-t*dy),t]}
+  function round(){p0=[25+Math.random()*30,40+Math.random()*90];p1=[265+Math.random()*30,40+Math.random()*90];L.setAttribute('x1',p0[0]);L.setAttribute('y1',p0[1]);L.setAttribute('x2',p1[0]);L.setAttribute('y2',p1[1]);D.setAttribute('cx',p0[0]);D.setAttribute('cy',p0[1]);T.setAttribute('points','');
+    var nx=-(p1[1]-p0[1]),ny=p1[0]-p0[0],nl=Math.hypot(nx,ny);nx=nx/nl*14;ny=ny/nl*14;Bd.setAttribute('d','M'+p0[0]+' '+p0[1]+' L'+p1[0]+' '+p1[1]+' L'+(p1[0]+nx)+' '+(p1[1]+ny)+' L'+(p0[0]+nx)+' '+(p0[1]+ny)+'Z')}
+  S.onpointerdown=function(e){if(M.done)return;var p=pt(e);if(Math.hypot(p[0]-p0[0],p[1]-p0[1])>26)return;e.preventDefault();on=true;pts=[p];try{S.setPointerCapture(e.pointerId)}catch(x){}};
+  S.onpointermove=function(e){if(!on)return;pts.push(pt(e));T.setAttribute('points',pts.map(function(p){return p[0].toFixed(0)+','+p[1].toFixed(0)}).join(' '))};
+  S.onpointerup=function(){if(!on||M.done)return;on=false;var good=0,far=0;pts.forEach(function(p){var s=seg(p);if(s[0]<=tol)good++;far=Math.max(far,s[1])});var f=pts.length>3?good/pts.length:0,q=far<.85?'miss':f>=.9?'perfect':f>=.65?'good':'miss';
+    hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var c=centerOf(S);mgHit(q,c[0],c[1]-40,'#e5e7eb');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,350);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' clean strokes of '+N])};
+  round();mgBeats(B,hits,N);
+ },
+ // Read the Heat: strike when the glow matches the colour asked for.
+ heatcol:function(M,A){
+  var C=[['Dull red','#7f1d1d'],['Cherry red','#dc2626'],['Orange','#f97316'],['Yellow','#facc15'],['White','#fef3c7']];
+  A.innerHTML='<div class="mgcombo"></div><div style="text-align:center"><div class="hq" style="margin-bottom:8px"></div><div class="bar0" style="width:min(300px,90%);height:46px;margin:0 auto;border-radius:10px;border:2px solid #3f3f46"></div><div style="display:flex;gap:4px;justify-content:center;margin:8px 0">'+C.map(function(c){return'<span title="'+c[0]+'" style="width:30px;height:12px;border-radius:4px;background:'+c[1]+'"></span>'}).join('')+'</div><button class="b gd hs" style="min-width:140px">Strike</button></div><div class="rbeats"></div>';
+  var Q=A.querySelector('.hq'),Bar=A.querySelector('.bar0'),Bt=A.querySelector('.hs'),B=A.querySelector('.rbeats'),N=4,hits=[],sc=0,t=0,dir=1,tg=0,spd=(.00028+M.h*.00012)*(M.hot?1.2:1),live=false;
+  function col(t){var x=t*(C.length-1),i=Math.min(C.length-2,Math.floor(x)),f=x-i;function h(c){return[parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)]}var a=h(C[i][1]),b=h(C[i+1][1]);return'rgb('+a.map(function(v,k){return Math.round(v+(b[k]-v)*f)}).join(',')+')'}
+  function round(){tg=1+Math.floor(Math.random()*(C.length-1));Q.innerHTML='Strike at <b style="color:'+C[tg][1]+'">'+C[tg][0]+'</b>';live=true}
+  function hit(){if(!live||M.done)return;var d=Math.abs(t*(C.length-1)-tg),q=d<=[.18,.13,.09][M.h]?'perfect':d<=[.42,.33,.25][M.h]?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Bar);mgHit(q,p[0],p[1]-30,'#f97316');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgBeats(B,hits,N);live=false;if(hits.length<N)mgLater(round,500);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' perfect heats of '+N])}
+  Bt.onpointerdown=function(e){e.preventDefault();hit()};M.key=function(k){if(k==='keydown')hit()};
+  round();mgBeats(B,hits,N);mgLoop(function(dt){t+=dir*spd*dt;if(t>=1){t=1;dir=-1}if(t<=0){t=0;dir=1}Bar.style.background=col(t);Bar.style.boxShadow='0 0 '+(8+t*30)+'px '+col(t)});
+ },
+ // Balance the Blade: put the fulcrum under the hidden centre of mass.
+ fulcrum:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="fb" style="position:relative;height:130px;width:min(320px,94%);margin:0 auto"><div class="bl2" style="position:absolute;left:5%;width:90%;top:52px;height:12px;background:linear-gradient(90deg,#71717a,#e5e7eb,#a1a1aa);border-radius:6px;transform-origin:50% 50%"></div><div class="fu" style="position:absolute;top:66px;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:26px solid #fbbf24;margin-left:-14px"></div></div><input class="fs2" type="range" min="5" max="95" step="0.25" value="50" style="width:min(320px,94%);display:block;margin:0 auto"><div style="text-align:center;margin:8px 0"><button class="b gd fset">Set</button></div><div class="rbeats"></div>';
+  var Bl=A.querySelector('.bl2'),Fu=A.querySelector('.fu'),Sl=A.querySelector('.fs2'),Bt=A.querySelector('.fset'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,com=50,el=0,lim=0,live=false,ang=0;
+  function round(){com=15+Math.random()*70;Sl.value=50;el=0;lim=[9000,7500,6000][M.h]/(M.hot?1.15:1);live=true}
+  function res(){if(!live||M.done)return;live=false;var d=Math.abs(+Sl.value-com),q=d<=[3,2.2,1.6][M.h]?'perfect':d<=[8,6,4.5][M.h]?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Bl);mgHit(q,p[0],p[1]-30,'#fbbf24');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' level blades of '+N])}
+  Bt.onclick=res;round();mgBeats(B,hits,N);
+  mgLoop(function(dt){var f=+Sl.value;Fu.style.left=(5+f*.9)+'%';var target=Math.max(-14,Math.min(14,(com-f)*.9));ang+=(target-ang)*Math.min(1,dt/120);Bl.style.transform='rotate('+ang.toFixed(2)+'deg)';if(live){el+=dt;if(el>=lim){live=false;hits.push('miss');mgBeats(B,hits,N);sfx('fail');if(hits.length<N)mgLater(round,500);else mgEnd(sc,N*2,['the blade tipped'])}}});
+ },
+ // Alloy Sums: quick arithmetic under a cooling timer.
+ riddle:function(M,A){
+  var MET=[['iron',4],['tin',3],['copper',5],['silver',6],['coal',2]];
+  A.innerHTML='<div class="mgcombo"></div><div class="rq" style="text-align:center;font-size:1.05rem;min-height:54px;margin:0 8px"></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:6px auto 10px"><i style="display:block;height:100%;background:#fbbf24;border-radius:4px;width:100%"></i></div><div class="ro" style="display:grid;grid-template-columns:repeat(2,110px);gap:8px;justify-content:center"></div><div class="rbeats"></div>';
+  var Q=A.querySelector('.rq'),Tm=A.querySelector('.tmr i'),O=A.querySelector('.ro'),B=A.querySelector('.rbeats'),N=4,hits=[],sc=0,ans=0,el=0,lim=0,live=false;
+  function round(){var a=MET[Math.floor(Math.random()*MET.length)],b=MET[Math.floor(Math.random()*MET.length)],x=1+Math.floor(Math.random()*(3+M.h*2)),y=1+Math.floor(Math.random()*(3+M.h*2));ans=x*a[1]+y*b[1];
+    Q.innerHTML='A bar of '+a[0]+' weighs <b>'+a[1]+'</b>, a bar of '+b[0]+' <b>'+b[1]+'</b>.<br>The recipe takes <b>'+x+'</b> '+a[0]+' and <b>'+y+'</b> '+b[0]+'. How much in all?';
+    var opts=[ans];while(opts.length<4){var v=ans+(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*6));if(v>0&&opts.indexOf(v)<0)opts.push(v)}opts.sort(function(){return Math.random()-.5});
+    O.innerHTML=opts.map(function(v){return'<button class="b" data-v="'+v+'" style="font-size:1.2rem">'+v+'</button>'}).join('');O.querySelectorAll('button').forEach(function(b){b.onclick=function(){res(+b.dataset.v===ans?(el<=lim*.5?'perfect':'good'):'miss',b)}});el=0;lim=[12000,10000,8000][M.h]/(M.hot?1.15:1);live=true}
+  function res(q,b){if(!live||M.done)return;live=false;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(b||Q);mgHit(q,p[0],p[1]-20,'#fbbf24');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits.filter(function(q){return q!=='miss'}).length+' right of '+N])}
+  round();mgBeats(B,hits,N);mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res('miss')});
+ },
+ // Spot the Flaw: find the one tile that differs.
+ odd:function(M,A){
+  var SH=['◆','▲','●','■','⬟','✦','⬢','◗'];
+  A.innerHTML='<div class="mgcombo"></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:0 auto 10px"><i style="display:block;height:100%;background:#a8a29e;border-radius:4px;width:100%"></i></div><div class="og" style="display:grid;gap:5px;justify-content:center"></div><div class="rbeats"></div>';
+  var G=A.querySelector('.og'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=5,hits=[],sc=0,bad=0,el=0,lim=0,live=false;
+  function round(){var n=M.h>=1?5:4,k=n*n,s=SH[Math.floor(Math.random()*SH.length)],kind=Math.floor(Math.random()*3);bad=Math.floor(Math.random()*k);G.style.gridTemplateColumns='repeat('+n+',46px)';
+    var html='';for(var i=0;i<k;i++){var st='font-size:1.5rem;color:#d6d3d1';if(i===bad){if(kind===0)st+=';transform:rotate('+([20,14,9][M.h])+'deg)';else if(kind===1)st='font-size:1.5rem;color:'+['#a8a29e','#c4bdb6','#cfc8c1'][M.h];else st+=';transform:scale('+[.8,.86,.9][M.h]+')'}html+='<button class="b" data-i="'+i+'" style="min-height:44px;padding:0"><span style="display:inline-block;'+st+'">'+s+'</span></button>'}
+    G.innerHTML=html;G.querySelectorAll('button').forEach(function(b){b.onpointerdown=function(e){e.preventDefault();res(+b.dataset.i===bad?(el<=lim*.5?'perfect':'good'):'miss',b)}});el=0;lim=[7000,6000,5000][M.h]/(M.hot?1.15:1);live=true}
+  function res(q,b){if(!live||M.done)return;live=false;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(b||G);mgHit(q,p[0],p[1]-20,'#a8a29e');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,450);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' quick finds of '+N])}
+  round();mgBeats(B,hits,N);mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res('miss')});
+ },
+ // Lead the Target: the arrow takes time to arrive.
+ lead:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="lf" style="position:relative;height:200px;width:min(320px,94%);margin:0 auto;background:#1c1917;border-radius:12px;overflow:hidden"><b class="tgt" style="position:absolute;top:18px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:radial-gradient(circle,#fbbf24 0 20%,#7f1d1d 22% 45%,#fbbf24 47% 60%,#7f1d1d 62%)"></b><i class="arw" style="position:absolute;left:50%;bottom:10px;width:4px;height:26px;margin-left:-2px;background:#a3e635;display:none"></i></div><div style="text-align:center;margin:8px 0"><button class="b gd lo2" style="min-width:140px">Loose</button></div><div class="rbeats"></div>';
+  var F=A.querySelector('.lf'),Tg=A.querySelector('.tgt'),Ar=A.querySelector('.arw'),Bt=A.querySelector('.lo2'),B=A.querySelector('.rbeats'),N=5,hits=[],sc=0,x=20,v=.05,fly=null;
+  function shot(){if(fly||M.done)return;fly={t:0,T:[700,800,900][M.h]};Ar.style.display='block';sfx('tick',.6)}
+  Bt.onpointerdown=function(e){e.preventDefault();shot()};M.key=function(k){if(k==='keydown')shot()};
+  v=(Math.random()<.5?-1:1)*(.045+M.h*.02)*(M.hot?1.15:1);mgBeats(B,hits,N);
+  mgLoop(function(dt){x+=v*dt;if(x<6){x=6;v=-v}if(x>94){x=94;v=-v}Tg.style.left=x+'%';
+    if(fly){fly.t+=dt;var f=Math.min(1,fly.t/fly.T);Ar.style.bottom=(10+f*150)+'px';if(f>=1){var d=Math.abs(x-50),q=d<=[4,3,2.2][M.h]?'perfect':d<=[9,7,5.5][M.h]?'good':'miss';fly=null;Ar.style.display='none';Ar.style.bottom='10px';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Tg);mgHit(q,p[0],p[1]+30,'#a3e635');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgBeats(B,hits,N);
+      if(hits.length>=N)mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' bullseyes of '+N]);else v=(Math.random()<.5?-1:1)*Math.abs(v)*(1.05+Math.random()*.15)}}});
+ },
+ // Arc Shot: angle and power, a visible trajectory over a wall.
+ arc:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><svg class="as" viewBox="0 0 320 170" style="width:min(340px,94%);display:block;margin:0 auto;background:linear-gradient(#0c4a6e,#1c1917);border-radius:12px"><rect class="wl" width="14" fill="#57534e"/><rect class="tg2" height="6" y="160" fill="#fbbf24"/><polyline class="pth" fill="none" stroke="#a3e635" stroke-width="2" stroke-dasharray="4 3"/><circle cx="14" cy="156" r="5" fill="#e5e7eb"/></svg><div style="width:min(320px,94%);margin:6px auto 0"><label style="font-size:.8rem">Angle <input class="an" type="range" min="15" max="75" value="45" style="width:100%"></label><label style="font-size:.8rem">Power <input class="pw" type="range" min="20" max="100" value="60" style="width:100%"></label></div><div style="text-align:center;margin:6px 0"><button class="b gd lo3">Loose</button></div><div class="rbeats"></div>';
+  var Wl=A.querySelector('.wl'),Tg=A.querySelector('.tg2'),P=A.querySelector('.pth'),An=A.querySelector('.an'),Pw=A.querySelector('.pw'),Bt=A.querySelector('.lo3'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,tx=0,tw=0,wx=0,wh=0,g=.0009;
+  function round(){wx=90+Math.random()*80;wh=40+Math.random()*60;tw=[30,22,16][M.h];tx=200+Math.random()*(100-tw);Wl.setAttribute('x',wx);Wl.setAttribute('y',160-wh);Wl.setAttribute('height',wh);Tg.setAttribute('x',tx);Tg.setAttribute('width',tw)}
+  function loose(){if(M.done)return;var a=+An.value*Math.PI/180,v=+Pw.value*.0105,vx=v*Math.cos(a),vy=v*Math.sin(a),x=14,y=156,pts=[],hitWall=false,t=0;
+    while(t<4000&&y<=160&&x<320){pts.push(x.toFixed(1)+','+y.toFixed(1));x+=vx*12;y-=vy*12;vy-=g*12*12/12;t+=12;if(x>=wx&&x<=wx+14&&y>=160-wh){hitWall=true;break}}
+    P.setAttribute('points',pts.join(' '));var land=x,q=hitWall?'miss':(land>=tx&&land<=tx+tw)?(Math.abs(land-(tx+tw/2))<=tw*.2?'perfect':'good'):'miss';
+    hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var c=centerOf(Bt);mgHit(q,c[0],c[1]-60,'#a3e635');sfx(q==='miss'?'fail':'clang',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,900);else mgEnd(sc,N*2,[hits.filter(function(q){return q!=='miss'}).length+' on target of '+N])}
+  Bt.onclick=loose;round();mgBeats(B,hits,N);
+ },
+ // Tune the String: match a target frequency.
+ tune:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><svg class="tw" viewBox="0 0 300 100" style="width:min(320px,94%);display:block;margin:0 auto;background:#0c0a09;border-radius:12px"><path class="t1" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/><path class="t2" fill="none" stroke="#38bdf8" stroke-width="2.5"/></svg><input class="ts" type="range" min="10" max="100" value="50" step="0.5" style="width:min(320px,94%);display:block;margin:8px auto 0"><div style="text-align:center;margin:6px 0"><button class="b gd tl">Lock</button></div><div class="rbeats"></div>';
+  var W1=A.querySelector('.t1'),W2=A.querySelector('.t2'),Sl=A.querySelector('.ts'),Bt=A.querySelector('.tl'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,tf=0,ph=0,el=0,lim=0,live=false;
+  function wave(f,amp){var d='';for(var x=0;x<=300;x+=4){var y=50+Math.sin(x*f/400+ph)*amp;d+=(x?'L':'M')+x+' '+y.toFixed(1)}return d}
+  function round(){tf=15+Math.random()*80;Sl.value=tf<55?tf+25+Math.random()*15:tf-25-Math.random()*15;el=0;lim=[11000,9000,7000][M.h]/(M.hot?1.15:1);live=true}
+  function res(){if(!live||M.done)return;live=false;var d=Math.abs(+Sl.value-tf),q=d<=[2,1.4,1][M.h]?'perfect':d<=[5,3.8,2.8][M.h]?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Bt);mgHit(q,p[0],p[1]-60,'#38bdf8');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' perfect strings of '+N])}
+  Bt.onclick=res;round();mgBeats(B,hits,N);
+  mgLoop(function(dt){ph+=dt*.006;W1.setAttribute('d',wave(tf,30));W2.setAttribute('d',wave(+Sl.value,24));if(live){el+=dt;if(el>=lim)res()}});
+ },
+ // Stalk the Prey: move only while it grazes; its ears warn you.
+ stalk:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div style="position:relative;height:120px;width:min(320px,94%);margin:0 auto;background:linear-gradient(#14532d,#1c1917);border-radius:12px;overflow:hidden"><span class="deer" style="position:absolute;right:16px;bottom:18px;font-size:2.6rem">🦌</span><span class="ear" style="position:absolute;right:30px;bottom:74px;font-size:1rem;color:#fde68a"></span><span class="me" style="position:absolute;left:8px;bottom:14px;font-size:1.8rem">🏹</span><b class="st" style="position:absolute;left:10px;top:8px;font-size:.8rem;color:#d9f99d"></b></div><div style="text-align:center;margin:10px 0"><button class="b gd stp" style="min-width:160px;min-height:50px">Step</button></div><div class="mgt" style="text-align:center"></div>';
+  var Me=A.querySelector('.me'),Ear=A.querySelector('.ear'),St=A.querySelector('.st'),Dr=A.querySelector('.deer'),T=A.querySelector('.mgt'),Bt=A.querySelector('.stp'),need=10,pos=0,state='graze',tt=0,el=0,dur=[16000,14000,12000][M.h],spooked=0,best=0;
+  function next(){if(state==='graze'){state='warn';tt=[650,480,330][M.h]/(M.hot?1.15:1);Ear.textContent='❗'}else if(state==='warn'){state='look';tt=700+Math.random()*900;Ear.textContent='';Dr.style.transform='scaleX(-1)'}else{state='graze';tt=900+Math.random()*1600;Dr.style.transform=''}}
+  function step(){if(M.done)return;if(state==='look'){spooked++;pos=Math.max(0,pos-2);sfx('fail');var p=centerOf(Me);mgFloat('SEEN!',p[0],p[1]-20,'#f87171')}else{pos++;sfx('tick',.4);if(pos>=need){mgEnd(need*2-Math.min(need,spooked),need*2,['reached it'+(spooked?' (seen '+spooked+'×)':' unseen')]);return}}Me.style.left=(8+pos/need*68)+'%';St.textContent=pos+' / '+need}
+  Bt.onpointerdown=function(e){e.preventDefault();step()};M.key=function(k){if(k==='keydown')step()};state='graze';tt=1200;St.textContent='0 / '+need;
+  mgLoop(function(dt){el+=dt;tt-=dt;if(tt<=0)next();T.textContent=Math.max(0,Math.ceil((dur-el)/1000))+'s';if(el>=dur)mgEnd(Math.max(0,pos*2-spooked),need*2,[pos+' of '+need+' steps before it bolted'])});
+ },
+ // Volley Rhythm: watch a rhythm, tap it back.
+ rhythm:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div style="text-align:center"><div class="rl" style="display:flex;gap:8px;justify-content:center;margin-bottom:10px;min-height:22px"></div><button class="b drm" style="width:140px;height:140px;border-radius:50%;font-size:2rem">🥁</button><div class="rs2 hint" style="margin-top:6px"></div></div><div class="rbeats"></div>';
+  var Lt=A.querySelector('.rl'),Dm=A.querySelector('.drm'),Rs=A.querySelector('.rs2'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,gaps=[],taps=[],live=false;
+  function round(){live=false;taps=[];var n=4+M.h+hits.length;gaps=[];for(var i=0;i<n-1;i++)gaps.push([250,400,550][Math.floor(Math.random()*3)]);Lt.innerHTML='';Rs.textContent='Watch...';var t=600;
+    for(var i=0;i<n;i++){(function(i,t){mgLater(function(){Lt.innerHTML+='<span style="width:16px;height:16px;border-radius:50%;background:#facc15;display:inline-block"></span>';sfx('clang',.4)},t)})(i,t);t+=gaps[i]||0}
+    mgLater(function(){Lt.innerHTML='';Rs.textContent='Your turn: tap the same rhythm';live=true},t+700)}
+  function tap(){if(!live||M.done)return;taps.push(performance.now());Lt.innerHTML+='<span style="width:16px;height:16px;border-radius:50%;background:#a3e635;display:inline-block"></span>';sfx('clang',.5);
+    if(taps.length===gaps.length+1){live=false;var err=0;for(var i=0;i<gaps.length;i++)err+=Math.abs((taps[i+1]-taps[i])-gaps[i]);err/=gaps.length;var q=err<=[70,55,42][M.h]?'perfect':err<=[150,120,95][M.h]?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Dm);mgHit(q,p[0],p[1]-80,'#facc15');mgBeats(B,hits,N);Rs.textContent='Off by '+Math.round(err)+' ms on average';if(hits.length<N)mgLater(round,900);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' tight volleys of '+N])}}
+  Dm.onpointerdown=function(e){e.preventDefault();tap()};M.key=function(k){if(k==='keydown')tap()};round();mgBeats(B,hits,N);
+ },
+ // Align the Plates: rotate tiles until every arrow points up.
+ rotate:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:0 auto 10px"><i style="display:block;height:100%;background:#94a3b8;border-radius:4px;width:100%"></i></div><div class="rg2" style="display:grid;gap:6px;justify-content:center"></div><div class="rbeats"></div>';
+  var G=A.querySelector('.rg2'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,r=[],taps=0,par=0,el=0,lim=0,live=false;
+  function round(){var n=M.h>=2?3:2+(hits.length>0?1:0);if(M.h===0)n=2+(hits.length>1?1:0);r=[];par=0;for(var i=0;i<n*n;i++){var k=Math.floor(Math.random()*4);if(i===0&&!k)k=1;r.push(k);par+=(4-k)%4}taps=0;G.style.gridTemplateColumns='repeat('+n+',64px)';
+    G.innerHTML=r.map(function(k,i){return'<button class="b" data-i="'+i+'" style="width:64px;height:64px;font-size:1.8rem;padding:0;transition:transform .12s;transform:rotate('+k*90+'deg)">⬆</button>'}).join('');
+    G.querySelectorAll('button').forEach(function(b){b.onpointerdown=function(e){e.preventDefault();if(!live||M.done)return;var i=+b.dataset.i;r[i]=(r[i]+1)%4;taps++;b.style.transform='rotate('+r[i]*90+'deg)';sfx('tick',.4);if(r.every(function(k){return!k}))res(taps<=par?'perfect':'good')}});el=0;lim=[14000,12000,10000][M.h]/(M.hot?1.15:1);live=true}
+  function res(q){if(!live||M.done)return;live=false;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(G);mgHit(q,p[0],p[1],'#94a3b8');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,500);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' sets in the fewest turns of '+N])}
+  round();mgBeats(B,hits,N);mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res('miss')});
+ },
+ // Hammer Out Dents: tap each dent exactly as many times as its dots.
+ dents:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="dp" style="position:relative;height:200px;width:min(320px,94%);margin:0 auto;background:radial-gradient(circle at 40% 30%,#a8a29e,#57534e);border-radius:16px"></div><div style="text-align:center;margin:8px 0"><button class="b gd dd2">Done</button></div><div class="mgt" style="text-align:center"></div>';
+  var P=A.querySelector('.dp'),T=A.querySelector('.mgt'),Bt=A.querySelector('.dd2'),n=5+M.h,need=[],got=[],el=0,dur=[16000,14000,12000][M.h]/(M.hot?1.15:1),hide=M.h>=1,done=false,pts=[];
+  while(pts.length<n){var x=8+Math.random()*78,y=8+Math.random()*72;if(pts.every(function(p){return Math.abs(p[0]-x)>16||Math.abs(p[1]-y)>18}))pts.push([x,y])}
+  pts.forEach(function(p,i){need.push(1+Math.floor(Math.random()*3));got.push(0);var b=document.createElement('button');b.style.cssText='position:absolute;left:'+p[0]+'%;top:'+p[1]+'%;width:46px;height:46px;border-radius:50%;border:2px solid #292524;background:radial-gradient(circle,#44403c,#78716c);color:#fde68a;font-weight:800;padding:0';b.textContent='•'.repeat(need[i]);
+    b.onpointerdown=function(e){e.preventDefault();if(done||M.done)return;got[i]++;sfx('clang',.4);var left=need[i]-got[i];b.style.background=left===0?'radial-gradient(circle,#d6d3d1,#a8a29e)':left<0?'radial-gradient(circle,#f87171,#7f1d1d)':'radial-gradient(circle,#57534e,#78716c)';if(!hide||left<=0)b.textContent=left>0?'•'.repeat(left):left===0?'✓':'⨯'};P.appendChild(b)});
+  if(hide)mgLater(function(){P.querySelectorAll('button').forEach(function(b,i){if(got[i]===0)b.textContent='?'})},[0,1800,1400][M.h]);
+  function fin(){if(done||M.done)return;done=true;var ok=need.filter(function(v,i){return got[i]===v}).length;mgEnd(ok,n,[ok+' of '+n+' dents hammered flat'])}
+  Bt.onclick=fin;mgLoop(function(dt){el+=dt;T.textContent=Math.max(0,Math.ceil((dur-el)/1000))+'s';if(el>=dur)fin()});
+ },
+ // Balance the Load: pick weights that add up exactly.
+ load:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div style="display:flex;justify-content:space-around;align-items:flex-end;width:min(320px,94%);margin:0 auto;height:90px"><div style="text-align:center"><div class="lw" style="font-size:1.6rem;font-weight:800;color:#fde68a"></div>⎯⎯⎯</div><div class="bm" style="font-size:2rem">⚖</div><div style="text-align:center"><div class="rw" style="font-size:1.6rem;font-weight:800;color:#a5f3fc">0</div>⎯⎯⎯</div></div><div class="wts" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0"></div><div style="text-align:center"><button class="nb und">Undo</button> <button class="b gd ldn">Done</button></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:8px auto"><i style="display:block;height:100%;background:#fde68a;border-radius:4px;width:100%"></i></div><div class="rbeats"></div>';
+  var Lw=A.querySelector('.lw'),Rw=A.querySelector('.rw'),Ws=A.querySelector('.wts'),Bm=A.querySelector('.bm'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,target=0,used=[],ws=[],el=0,lim=0,live=false;
+  function draw(){var s=used.reduce(function(a,i){return a+ws[i]},0);Rw.textContent=s;Bm.style.transform='rotate('+Math.max(-20,Math.min(20,(target-s)*-2))+'deg)';Ws.querySelectorAll('button').forEach(function(b){b.disabled=used.indexOf(+b.dataset.i)>=0})}
+  function round(){var n=5+M.h;ws=[];for(var i=0;i<n;i++)ws.push(1+Math.floor(Math.random()*(6+M.h*3)));var pick=ws.map(function(v,i){return i}).sort(function(){return Math.random()-.5}).slice(0,2+Math.floor(Math.random()*(2+M.h)));target=pick.reduce(function(a,i){return a+ws[i]},0);used=[];Lw.textContent=target;
+    Ws.innerHTML=ws.map(function(v,i){return'<button class="b" data-i="'+i+'" style="min-width:46px">'+v+'</button>'}).join('');Ws.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(!live)return;used.push(+b.dataset.i);sfx('tick',.4);draw()}});el=0;lim=[16000,14000,12000][M.h]/(M.hot?1.15:1);live=true;draw()}
+  function res(){if(!live||M.done)return;live=false;var s=used.reduce(function(a,i){return a+ws[i]},0),d=Math.abs(s-target),q=d===0?(el<=lim*.6?'perfect':'good'):'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Bm);mgHit(q,p[0],p[1]-20,'#fde68a');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits.filter(function(q){return q!=='miss'}).length+' balanced of '+N])}
+  A.querySelector('.und').onclick=function(){used.pop();draw()};A.querySelector('.ldn').onclick=res;round();mgBeats(B,hits,N);
+  mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res()});
+ },
+ // Shield Wall: sort the shields by swapping neighbours.
+ wall:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div class="sw" style="display:flex;gap:6px;justify-content:center;margin:10px 0"></div><div class="hint sw2" style="text-align:center"></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:8px auto"><i style="display:block;height:100%;background:#60a5fa;border-radius:4px;width:100%"></i></div><div class="rbeats"></div>';
+  var W=A.querySelector('.sw'),H=A.querySelector('.sw2'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,a=[],sel=-1,sw=0,par=0,el=0,lim=0,live=false;
+  function inv(x){var c=0;for(var i=0;i<x.length;i++)for(var j=i+1;j<x.length;j++)if(x[i]>x[j])c++;return c}
+  function draw(){W.innerHTML=a.map(function(v,i){return'<button class="b" data-i="'+i+'" style="width:48px;height:60px;font-size:1.2rem;font-weight:800;'+(i===sel?'border-color:#fbbf24;color:#fde68a':'')+'">'+v+'</button>'}).join('');H.textContent=sw+' swaps (best possible: '+par+')';
+    W.querySelectorAll('button').forEach(function(b){b.onpointerdown=function(e){e.preventDefault();if(!live||M.done)return;var i=+b.dataset.i;if(sel<0){sel=i}else if(Math.abs(sel-i)===1){var t=a[sel];a[sel]=a[i];a[i]=t;sel=-1;sw++;sfx('clang',.4);if(inv(a)===0){draw();res(sw<=par+1?'perfect':'good');return}}else sel=i;draw()}})}
+  function round(){var n=5+M.h;a=[];for(var i=1;i<=n;i++)a.push(i);do{a.sort(function(){return Math.random()-.5})}while(inv(a)<3);par=inv(a);sw=0;sel=-1;el=0;lim=[20000,18000,16000][M.h]/(M.hot?1.15:1);live=true;draw()}
+  function res(q){if(!live||M.done)return;live=false;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(W);mgHit(q,p[0],p[1]-30,'#60a5fa');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' tight walls of '+N])}
+  round();mgBeats(B,hits,N);mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res('miss')});
+ },
+ // Match the Buckles: a pairs memory game.
+ pairs:function(M,A){
+  var SY='☀☾★♠♣♥♦⚔⚙✿⚓♜'.split('');
+  A.innerHTML='<div class="mgcombo"></div><div class="pg" style="display:grid;gap:6px;justify-content:center"></div><div class="mgt" style="text-align:center;margin-top:8px"></div>';
+  var G=A.querySelector('.pg'),T=A.querySelector('.mgt'),np=[6,7,8][M.h],cols=4,cards=[],open=[],found=0,tries=0,el=0,dur=[50000,45000,40000][M.h]/(M.hot?1.15:1),lock=false;
+  SY.sort(function(){return Math.random()-.5}).slice(0,np).forEach(function(s){cards.push(s,s)});cards.sort(function(){return Math.random()-.5});G.style.gridTemplateColumns='repeat('+cols+',54px)';
+  G.innerHTML=cards.map(function(s,i){return'<button class="b" data-i="'+i+'" style="width:54px;height:54px;font-size:1.5rem;padding:0">?</button>'}).join('');var bs=G.querySelectorAll('button');
+  function fin(){var f=found/np,eff=found?Math.min(1,np*1.5/Math.max(tries,1)):0;mgEnd(Math.round((f*.5+eff*.5)*100),100,[found+' of '+np+' pairs in '+tries+' tries'])}
+  bs.forEach(function(b){b.onpointerdown=function(e){e.preventDefault();var i=+b.dataset.i;if(lock||M.done||open.indexOf(i)>=0||b.dataset.f)return;b.textContent=cards[i];open.push(i);sfx('tick',.4);
+    if(open.length===2){tries++;var x=open[0],y=open[1];if(cards[x]===cards[y]){bs[x].dataset.f=bs[y].dataset.f=1;bs[x].style.borderColor=bs[y].style.borderColor='#fbbf24';open=[];found++;sfx('chime',.5);if(found===np)fin()}else{lock=true;mgLater(function(){bs[x].textContent=bs[y].textContent='?';open=[];lock=false},650)}}}});
+  mgLoop(function(dt){el+=dt;T.textContent=tries+' tries · '+Math.max(0,Math.ceil((dur-el)/1000))+'s';if(el>=dur)fin()});
+ },
+ // Unscramble the Word: spell a word of power from scrambled letters.
+ anagram:function(M,A){
+  var WD=['FLAME','FROST','STORM','AETHER','SPIRIT','SHADOW','CHAOS','ORDER','DREAM','TRUTH','CROWN','CHAIN','VENOM','TIDES','EMBER','RUNES','SIGIL','WARD'];
+  A.innerHTML='<div class="mgcombo"></div><div class="aw2" style="text-align:center;font-size:1.6rem;letter-spacing:6px;min-height:40px;color:#e9d5ff"></div><div class="al" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0"></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:0 auto 8px"><i style="display:block;height:100%;background:#c084fc;border-radius:4px;width:100%"></i></div><div class="rbeats"></div>';
+  var Wd=A.querySelector('.aw2'),L=A.querySelector('.al'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,w='',at=0,miss=0,el=0,lim=0,live=false;
+  function round(){var pool=WD.filter(function(x){return x.length<=5+M.h});w=pool[Math.floor(Math.random()*pool.length)];at=0;miss=0;var ls=w.split('').map(function(c,i){return[c,i]});do{ls.sort(function(){return Math.random()-.5})}while(ls.map(function(x){return x[0]}).join('')===w);
+    Wd.textContent='_'.repeat(w.length);L.innerHTML=ls.map(function(x){return'<button class="b" data-c="'+x[0]+'" style="min-width:44px;font-size:1.2rem">'+x[0]+'</button>'}).join('');
+    L.querySelectorAll('button').forEach(function(b){b.onpointerdown=function(e){e.preventDefault();if(!live||M.done||b.disabled)return;if(b.dataset.c===w[at]){at++;b.disabled=true;Wd.textContent=w.slice(0,at)+'_'.repeat(w.length-at);sfx('tick',.5);if(at>=w.length)res(miss===0&&el<=lim*.6?'perfect':miss<=1?'good':'miss')}else{miss++;sfx('fail',.4);b.style.borderColor='#f87171';setTimeout(function(){b.style.borderColor=''},250)}}});el=0;lim=[15000,13000,11000][M.h]/(M.hot?1.15:1);live=true}
+  function res(q){if(!live||M.done)return;live=false;Wd.textContent=w;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Wd);mgHit(q,p[0],p[1],'#c084fc');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,700);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' words spoken true of '+N])}
+  round();mgBeats(B,hits,N);mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res('miss')});
+ },
+ // Mirror the Rune: copy a pattern as its mirror image.
+ mirror:function(M,A){
+  var n=M.h>=2?5:4;
+  A.innerHTML='<div class="mgcombo"></div><div style="display:flex;gap:16px;justify-content:center;align-items:center"><div class="m1" style="display:grid;grid-template-columns:repeat('+n+',22px);gap:3px"></div><div style="font-size:1.4rem;color:#818cf8">⇋</div><div class="m2" style="display:grid;grid-template-columns:repeat('+n+',34px);gap:4px"></div></div><div style="text-align:center;margin:10px 0"><button class="b gd mdn">Done</button></div><div class="rbeats"></div>';
+  var L=A.querySelector('.m1'),R=A.querySelector('.m2'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,pat=[],sel=[],live=false;
+  function round(){pat=[];var k=4+M.h+hits.length;while(pat.length<k){var r=Math.floor(Math.random()*n*n);if(pat.indexOf(r)<0)pat.push(r)}sel=[];
+    L.innerHTML=Array.from({length:n*n},function(_,i){return'<i style="width:22px;height:22px;border-radius:4px;background:'+(pat.indexOf(i)>=0?'#818cf8':'#27272a')+'"></i>'}).join('');
+    R.innerHTML=Array.from({length:n*n},function(_,i){return'<button class="b" data-i="'+i+'" style="width:34px;height:34px;padding:0"></button>'}).join('');
+    R.querySelectorAll('button').forEach(function(b){b.onpointerdown=function(e){e.preventDefault();if(!live)return;var i=+b.dataset.i,j=sel.indexOf(i);if(j>=0)sel.splice(j,1);else sel.push(i);b.style.background=sel.indexOf(i)>=0?'#818cf8':'';sfx('tick',.3)}});live=true}
+  A.querySelector('.mdn').onclick=function(){if(!live||M.done)return;live=false;var want=pat.map(function(i){var r=Math.floor(i/n),c=i%n;return r*n+(n-1-c)}),wrong=want.filter(function(i){return sel.indexOf(i)<0}).length+sel.filter(function(i){return want.indexOf(i)<0}).length,q=wrong===0?'perfect':wrong<=1?'good':'miss';
+    hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(R);mgHit(q,p[0],p[1],'#818cf8');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' perfect mirrors of '+N])};
+  round();mgBeats(B,hits,N);
+ },
+ // Ley Lines: turn tiles to connect the left glyph to the right.
+ circuit:function(M,A){
+  var n=3+(M.h>=2?1:0);
+  A.innerHTML='<div class="mgcombo"></div><div style="display:flex;align-items:center;justify-content:center;gap:4px"><span style="font-size:1.4rem;color:#22d3ee">✦</span><div class="cg" style="display:grid;grid-template-columns:repeat('+n+',56px);gap:3px"></div><span class="cend" style="font-size:1.4rem;color:#52525b">✦</span></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:10px auto"><i style="display:block;height:100%;background:#22d3ee;border-radius:4px;width:100%"></i></div><div class="rbeats"></div>';
+  var G=A.querySelector('.cg'),E=A.querySelector('.cend'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=2,hits=[],sc=0,tiles=[],mid=Math.floor(n/2),el=0,lim=0,live=false;
+  // A tile is a set of open sides (0 up,1 right,2 down,3 left), rotated by r.
+  function sides(t){return t.s.map(function(s){return(s+t.r)%4})}
+  function round(){tiles=[];for(var i=0;i<n*n;i++)tiles.push({s:Math.random()<.5?[1,3]:[0,1],r:0});var r=mid,c=0,from=3,path=[];
+    while(c<n){var opts=[];if(c<n-1||r===mid)opts.push(1);if(r>0&&from!==0)opts.push(0);if(r<n-1&&from!==2)opts.push(2);if(c===n-1)opts=r===mid?[1]:[r<mid?2:0];var to=opts[Math.floor(Math.random()*opts.length)];if(path.length>n*3)to=c===n-1?(r<mid?2:r>mid?0:1):1;
+      var straight=(from+2)%4===to;tiles[r*n+c].s=straight?[1,3]:[0,1];var want=[from,to];for(var k=0;k<4;k++){var ss=tiles[r*n+c].s.map(function(s){return(s+k)%4});if(ss.indexOf(want[0])>=0&&ss.indexOf(want[1])>=0){tiles[r*n+c].sol=k;break}}
+      path.push(r*n+c);M.dbg=tiles;if(to===1){c++;from=3;if(c>=n)break}else if(to===0){r--;from=2}else{r++;from=0}}
+    tiles.forEach(function(t){t.r=Math.floor(Math.random()*4)});if(ok())tiles[path[0]].r=(tiles[path[0]].r+1)%4;draw();el=0;lim=[30000,26000,22000][M.h]/(M.hot?1.15:1);live=true}
+  function ok(){var seen={},q=[[mid,0,3]];while(q.length){var x=q.shift(),r=x[0],c=x[1],from=x[2];if(r<0||r>=n||c<0)continue;if(c>=n)return r===mid&&from===3;var t=tiles[r*n+c],s=sides(t);if(s.indexOf(from)<0)continue;var k=r+','+c;if(seen[k])continue;seen[k]=1;s.forEach(function(d){if(d===from)return;q.push(d===0?[r-1,c,2]:d===1?[r,c+1,3]:d===2?[r+1,c,0]:[r,c-1,1])})}return false}
+  function draw(){G.innerHTML=tiles.map(function(t,i){var s=sides(t),seg=function(d){var x2=[28,56,28,0][d],y2=[0,28,56,28][d];return'<line x1="28" y1="28" x2="'+x2+'" y2="'+y2+'" stroke="#22d3ee" stroke-width="8" stroke-linecap="round"/>'};return'<button class="b" data-i="'+i+'" style="width:56px;height:56px;padding:0"><svg viewBox="0 0 56 56" width="52" height="52">'+s.map(seg).join('')+'</svg></button>'}).join('');
+    G.querySelectorAll('button').forEach(function(b){b.onpointerdown=function(e){e.preventDefault();if(!live||M.done)return;var t=tiles[+b.dataset.i];t.r=(t.r+1)%4;sfx('tick',.3);draw();if(ok()){E.style.color='#22d3ee';res(el<=lim*.5?'perfect':'good')}}})}
+  function res(q){if(!live||M.done)return;live=false;hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(G);mgHit(q,p[0],p[1],'#22d3ee');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(function(){E.style.color='#52525b';round()},700);else mgEnd(sc,N*2,[hits.filter(function(q){return q!=='miss'}).length+' circuits closed of '+N])}
+  round();mgBeats(B,hits,N);mgLoop(function(dt){if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res('miss')});
+ },
+ // Mix the Essence: match a colour with three sliders.
+ mix:function(M,A){
+  A.innerHTML='<div class="mgcombo"></div><div style="display:flex;gap:18px;justify-content:center"><div style="text-align:center"><div class="mt1" style="width:70px;height:90px;border-radius:0 0 30px 30px;border:3px solid #fbbf24"></div><small>Wanted</small></div><div style="text-align:center"><div class="mt2" style="width:70px;height:90px;border-radius:0 0 30px 30px;border:3px solid #52525b"></div><small>Yours</small></div></div><div style="width:min(300px,92%);margin:8px auto">'+['r','g','b'].map(function(k){return'<input class="mx'+k+'" type="range" min="0" max="255" value="128" style="width:100%;accent-color:'+{r:'#ef4444',g:'#22c55e',b:'#3b82f6'}[k]+'">'}).join('')+'</div><div style="text-align:center"><button class="b gd mxl">Lock</button></div><div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(300px,90%);margin:8px auto"><i style="display:block;height:100%;background:#f472b6;border-radius:4px;width:100%"></i></div><div class="rbeats"></div>';
+  var T1=A.querySelector('.mt1'),T2=A.querySelector('.mt2'),R=A.querySelector('.mxr'),Gs=A.querySelector('.mxg'),Bs=A.querySelector('.mxb'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,tg=[0,0,0],el=0,lim=0,live=false;
+  function round(){tg=[0,0,0].map(function(){return 30+Math.floor(Math.random()*200)});T1.style.background='rgb('+tg.join(',')+')';R.value=Gs.value=Bs.value=128;el=0;lim=[16000,14000,12000][M.h]/(M.hot?1.15:1);live=true}
+  function res(){if(!live||M.done)return;live=false;var d=Math.hypot(R.value-tg[0],Gs.value-tg[1],Bs.value-tg[2]),q=d<=[28,22,16][M.h]?'perfect':d<=[60,48,38][M.h]?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(T2);mgHit(q,p[0],p[1]-40,'#f472b6');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' perfect mixtures of '+N])}
+  A.querySelector('.mxl').onclick=res;round();mgBeats(B,hits,N);
+  mgLoop(function(dt){T2.style.background='rgb('+R.value+','+Gs.value+','+Bs.value+')';if(!live)return;el+=dt;Tm.style.width=Math.max(0,100-el/lim*100)+'%';if(el>=lim)res()});
+ },
+ // Trace the Glyph: draw a shape in one stroke.
+ trace:function(M,A){
+  var GL=[[[40,130],[160,30],[280,130]],[[40,40],[280,40],[40,130],[280,130]],[[160,20],[260,80],[160,140],[60,80],[160,20]],[[50,130],[50,30],[160,90],[270,30],[270,130]],[[40,80],[120,30],[200,130],[280,80]],[[60,40],[260,40],[260,130],[60,130],[60,60]]];
+  A.innerHTML='<div class="mgcombo"></div><svg class="tg3" viewBox="0 0 320 160" style="width:min(340px,94%);display:block;margin:0 auto;background:radial-gradient(circle,#2e1065,#09090b);border-radius:12px;touch-action:none"><polyline class="gl" fill="none" stroke="rgba(232,121,249,.45)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle class="g0" r="10" fill="#fbbf24"/><polyline class="ink" fill="none" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/></svg><div class="rbeats"></div>';
+  var S=A.querySelector('.tg3'),Gl=A.querySelector('.gl'),G0=A.querySelector('.g0'),Ink=A.querySelector('.ink'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,g=null,pts=[],on=false,tol=[16,12,9][M.h],order=GL.slice().sort(function(){return Math.random()-.5});
+  function pt(e){var r=S.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*160/r.height]}
+  function dseg(p,a,b){var dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+  function dist(p){var m=1e9;for(var i=0;i<g.length-1;i++)m=Math.min(m,dseg(p,g[i],g[i+1]));return m}
+  function round(){g=order[hits.length%order.length];Gl.setAttribute('points',g.map(function(p){return p.join(',')}).join(' '));G0.setAttribute('cx',g[0][0]);G0.setAttribute('cy',g[0][1]);Ink.setAttribute('points','')}
+  S.onpointerdown=function(e){if(M.done)return;var p=pt(e);if(Math.hypot(p[0]-g[0][0],p[1]-g[0][1])>26)return;e.preventDefault();on=true;pts=[p];try{S.setPointerCapture(e.pointerId)}catch(x){}};
+  S.onpointermove=function(e){if(!on)return;pts.push(pt(e));Ink.setAttribute('points',pts.map(function(p){return p[0].toFixed(0)+','+p[1].toFixed(0)}).join(' '))};
+  S.onpointerup=function(){if(!on||M.done)return;on=false;var good=pts.filter(function(p){return dist(p)<=tol}).length,f=pts.length>4?good/pts.length:0,cov=g.filter(function(v){return pts.some(function(p){return Math.hypot(p[0]-v[0],p[1]-v[1])<=tol*1.8})}).length/g.length,q=cov<1?'miss':f>=.88?'perfect':f>=.6?'good':'miss';
+    hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var c=centerOf(S);mgHit(q,c[0],c[1]-40,'#e879f9');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,450);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' clean glyphs of '+N])};
+  round();mgBeats(B,hits,N);
+ },
  // Stack the Layers: drop sliding layers onto the stack; overhang is cut away.
  stack:function(M,A){
   A.innerHTML='<div class="mgcombo"></div><div class="stk" style="position:relative;height:180px;width:min(320px,92%);margin:0 auto;border-bottom:3px solid #52525b;cursor:pointer;touch-action:manipulation"></div><div class="rbeats"></div>';
