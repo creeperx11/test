@@ -472,7 +472,7 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
   - Instability now hurts: Volatile is −1 to every check, Critical −2 (and minigames one step harder).
   - Each time the forge climbs into Volatile or Critical, the work takes a **scar**, a debuff that lasts until the item is finished even if Instability comes back down: Hairline Crack, Warped Metal, Shaking Hands, Sputtering Coals, Cold Spot, Choking Fumes, Discordant Hum or Wild Embers.
   - Cooling is weaker: Tempering Salt −2, Frostwater Cask −3, Gorran's Bedrock −3, and Starquench halves Instability (and mends one scar) instead of zeroing it.
-  - Minigames: a Masterful result (+2) needs 92% (was 85%), Steady (+1) needs 62% (was 50%). Techniques with DC 13+ play Hard and DC 17+ Very hard. Bonuses on one minigame are capped at +3.
+  - Minigames: **Perfect (96% or more) adds +3**, Masterful (90%) +2, Steady (70%) +1. Techniques with DC 13+ play Hard and DC 17+ Very hard. Bonuses on one minigame are capped at +4.
 
 ## Twenty techniques per step and legendary events
 
@@ -523,3 +523,6 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **16 legendary events.** New: The Kraken Rises, The Red Plague, The Endless Aurora, A War-God's Challenge, The Hour That Repeats, The Song of Creation, The Prison Plane Opens, The Blood Moon.
 - **⚗ Star Alloy** (Star Altar, 5 shards, once per forging, DM only): fuse a second material into the forging. Its essences join the material (+2 each) and its passive becomes an Alloy power on the item. It works on materials only; nothing lets you use two techniques at once.
 - **51 shop supplies** (14 new): Chalk Line, Master's Plans, Icewater Bucket, Deep Quench Salts, Sack of Hard Coal, Gold Flux, Jar of Sparks, Reagent Satchel, Saint's Candle, Waking Chime, Distilled Essence, Mending Wax, Rune of Steady Hands, Smith's Ration. Players can buy and use them from their page.
+
+- **Timed setting games.** Sharpen the Edge, Balance the Blade, Arc Shot, Tune the String and Read the Wind give five seconds per round (Mix the Essence eight), with a timer bar. Sharpen the Edge is now a curved edge drawn in one quick stroke; it and Trace the Glyph only give Perfect for a stroke that stays close to the line and is quick.
+- **Stalk the Prey** says plainly when the deer is grazing (green: move) or looking (red: freeze).

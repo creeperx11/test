@@ -15,7 +15,7 @@ for(const g of G){
  const t0=Date.now();
  while(Date.now()-t0<70000){if(await p.evaluate(()=>window.R))break;
   await p.evaluate(g=>{const A=document.getElementById('mgA'),M=MG;if(!M||M.done)return;const B=window.BOT;const q=s=>A.querySelector(s),qa=s=>[...A.querySelectorAll(s)];
-   if(g==='edge'){const L=q('.ln2');if(B.k===L.getAttribute('x1')+L.getAttribute('y1'))return;B.k=L.getAttribute('x1')+L.getAttribute('y1');stroke(q('.eg'),[[+L.getAttribute('x1'),+L.getAttribute('y1')],[+L.getAttribute('x2'),+L.getAttribute('y2')]],320,170)}
+   if(g==='edge'){const d=q('.ln2').getAttribute('d');if(!d||B.k===d)return;B.k=d;const P=d.slice(1).split(' L').map(x=>x.trim().split(' ').map(Number));stroke(q('.eg'),P,320,170)}
    if(g==='heatcol'){const C={'Dull red':[127,29,29],'Cherry red':[220,38,38],'Orange':[249,115,22],'Yellow':[250,204,21],'White':[254,243,199]};const n=q('.hq b');if(!n)return;const tg=C[n.textContent],c=rgb(q('.bar0').style.background);if(Math.hypot(c[0]-tg[0],c[1]-tg[1],c[2]-tg[2])<14)tap(q('.hs'))}
    if(g==='fulcrum'){const a=parseFloat((q('.bl2').style.transform.match(/-?[\d.]+/)||[0])[0]),s=q('.fs2');B.n=(B.n||0)+1;if(B.n%6)return;if(Math.abs(a)<.5){q('.fset').click();B.n=0;return}s.value=+s.value+a/0.9*0.6}
    if(g==='riddle'){const v=qa('.rq b').map(x=>+x.textContent);if(v.length<4)return;const ans=v[2]*v[0]+v[3]*v[1];const bt=qa('.ro button').find(b=>+b.dataset.v===ans);if(bt&&B.last!==q('.rq').textContent){B.last=q('.rq').textContent;bt.click()}}
