@@ -4325,9 +4325,12 @@ function tavern(){
   for(var i=0,added=0;i<NPCS.length&&added<(hasUp('room')?4:3);i++){var c=NPCS[(seed+i*3)%NPCS.length];if(out.indexOf(c)<0){out.push(c);added++}}
   return out;
 }
+function handCost(id){var N=NPCS.find(function(x){return x.id===id});return N?2+(N.sk||3):5}
+function gotHire(r){var N=NPCS.find(function(x){return x.id===r.sku});if(!N||!S||S.si>0||S.done){return}if(S.owner&&pkey(S.owner)!==pkey(r.who)){lg(r.who+' tried to hire '+N.n+' for someone else\'s forging','bd');return}var h=S.hired||[];if(h.indexOf(N.id)>=0||h.length>=2)return;
+  var w=walletOf(r.who),c=handCost(N.id);if(!w||w.coin<c){lg(r.who+' cannot afford '+N.n+' ('+c+' coin)','bd');return}w.name=w.name||r.who;w.coin-=c;S.hired=h.concat([N.id]);S.hiredBy=S.hiredBy||{};S.hiredBy[N.id]={who:r.who,c:c};saveRen();walletPush();lg('✋ '+r.who+' hires '+N.g+' '+N.n+' for '+c+' coin','my');toast(r.who+' hires '+N.n);sfx('chime');render()}
 function hireNpc(id){
   if(S.si>0)return;var h=S.hired||[];
-  if(h.indexOf(id)>=0)S.hired=h.filter(function(x){return x!==id});
+  if(h.indexOf(id)>=0){S.hired=h.filter(function(x){return x!==id});var pb=S.hiredBy&&S.hiredBy[id];if(pb){var w=walletOf(pb.who);if(w){w.coin+=pb.c;saveRen();walletPush();lg(pb.who+' gets '+pb.c+' coin back for '+(NPCS.find(function(x){return x.id===id})||{}).n,'au')}delete S.hiredBy[id]}}
   else{if(h.length>=2){toast('Two helpers at most',true);return}S.hired=h.concat([id])}
   sfx('chime');render();
 }
@@ -7242,7 +7245,7 @@ function num(v,a,b){v=Math.round(+v);return isFinite(v)?clamp(v,a,b):a}
 function cleanRoll(r){
   if(!r||typeof r!=='object')return null;
   var die=num(r.die,2,100),res=Array.isArray(r.res)?r.res.slice(0,10).map(function(x){return num(x,1,die)}):[];
-  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use','star','ask','mat','claim','help','chorus','cm','exped','harvest','brew','consume','duel'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)||starU(r.sku)||ASKS[r.sku]||(r.kind==='brew'&&RECIPES.some(function(x){return x.id===r.sku}))||(r.kind==='help'&&/^[a-z]{2,12}$/.test(String(r.sku)))?r.sku:'',item:str(r.item,40),arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,5).filter(function(x){var m=mkt(x);return(m&&m.when==='check')||x==='starfall'}):[],label:str(r.label,r.kind==='item'?90:r.kind==='ask'?70:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
+  return{id:str(r.id,24),kind:['free','check','event','awaken','rhythm','group','item','vote','buy','use','star','ask','mat','claim','help','chorus','cm','exped','harvest','brew','consume','duel','hire'].indexOf(r.kind)>=0?r.kind:'free',sku:mkt(r.sku)||starU(r.sku)||ASKS[r.sku]||(r.kind==='hire'&&NPCS.some(function(x){return x.id===r.sku}))||(r.kind==='brew'&&RECIPES.some(function(x){return x.id===r.sku}))||(r.kind==='help'&&/^[a-z]{2,12}$/.test(String(r.sku)))?r.sku:'',item:str(r.item,40),arg:ESS[r.arg]?r.arg:'',use:Array.isArray(r.use)?r.use.slice(0,5).filter(function(x){var m=mkt(x);return(m&&m.when==='check')||x==='starfall'}):[],label:str(r.label,r.kind==='item'?90:r.kind==='ask'?70:48),tier:str(r.tier,30),die:die,res:res,nat:num(r.nat,0,100),mod:num(r.mod,-50,50),
     total:num(r.total,-200,1200),mode:['adv','dis'].indexOf(r.mode)>=0?r.mode:'',bonus:num(r.bonus,0,3),sku2:'',rb:num(r.rb,0,4),hits:Array.isArray(r.hits)?r.hits.slice(0,3).map(function(x){return str(x,24)}):[],g:str(r.g,10),sc:num(r.sc,0,99),fl:!!r.fl,ap:['careful','standard','reckless'].indexOf(r.ap)>=0?r.ap:'',qs:!!r.qs,ch:ESS[r.ch]?r.ch:'',reqId:str(r.reqId,24),e:str(r.e,24),ts:num(r.ts,0,9e15)};
 }
 async function netInit(){
@@ -7292,7 +7295,7 @@ function liveFx(){try{var an=analyzeEss(),o=[];an.res.forEach(function(r){o.push
 function tableState(){
   var an=analyzeEss(),st=cur(),ss=stateFor(S.inst),mp=S.picks.material;
   return{forge:F().title,stage:S.done?'Awakened':st.name,kind:S.done?'done':st.kind,step:S.si+1,steps:stages().length,fp:S.fp,inst:S.inst,state:ss.n,mom:S.mom,c:an.c,
-    mat:mp!=null?stages()[0].rows[mp].name:'',bench:[BENCH.cur+1,BENCH.list.length,S.owner||''],cm:cmBoard(),du:DUEL?{id:DUEL.id+':'+DUEL.round,r:DUEL.round,g:DUEL.g,h:DUEL.h,a:[DUEL.a,DUEL.wins[0]],b:[DUEL.b,DUEL.wins[1]],need:DUEL.need.slice(),pz:DUEL.npc?duelPrizeText(DUEL.npc.pz):'',pot:DUEL.pot,done:DUEL.done||''}:null,tr:(NET.trades||[]).map(function(t){return[t.id,t.name.split(',')[0].slice(0,40),t.from,t.to]}),sw:[SEASONS[cal().s][1]+' '+SEASONS[cal().s][0],WEATHER[cal().w][1]+' '+WEATHER[cal().w][0]],lgd:S.legend&&LEGENDS[S.legend.id]?[LEGENDS[S.legend.id].i,LEGENDS[S.legend.id].n]:null,fx:liveFx(),q:S.quick?1:0,cho:S.chorus?Object.keys(S.chorus.ans).map(function(n){return[str(n,20),S.chorus.ans[n]]}):S.chorusDone?[['=',S.chorusDone.b,S.chorusDone.h?1:0]]:null,ch:!S.done&&!(NET.req&&NET.req.kind==='mat')&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]==null?st.rows.filter(function(r){return!rowOff(S.forge,st,r)}).slice(0,30).map(function(r){return str(r.name,28)}):[],pk:!S.done&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]!=null&&st.rows[S.picks[st.id]]?str(st.rows[S.picks[st.id]].name,28):'',omen:S.omen,patron:S.patron,tier:S.tier,
+    mat:mp!=null?stages()[0].rows[mp].name:'',bench:[BENCH.cur+1,BENCH.list.length,S.owner||''],cm:cmBoard(),hr:[S.si===0&&!S.done?1:0,S.owner||'',(S.hired||[]).slice(0,2)],du:DUEL?{id:DUEL.id+':'+DUEL.round,r:DUEL.round,g:DUEL.g,h:DUEL.h,a:[DUEL.a,DUEL.wins[0]],b:[DUEL.b,DUEL.wins[1]],need:DUEL.need.slice(),pz:DUEL.npc?duelPrizeText(DUEL.npc.pz):'',pot:DUEL.pot,done:DUEL.done||''}:null,tr:(NET.trades||[]).map(function(t){return[t.id,t.name.split(',')[0].slice(0,40),t.from,t.to]}),sw:[SEASONS[cal().s][1]+' '+SEASONS[cal().s][0],WEATHER[cal().w][1]+' '+WEATHER[cal().w][0]],lgd:S.legend&&LEGENDS[S.legend.id]?[LEGENDS[S.legend.id].i,LEGENDS[S.legend.id].n]:null,fx:liveFx(),q:S.quick?1:0,cho:S.chorus?Object.keys(S.chorus.ans).map(function(n){return[str(n,20),S.chorus.ans[n]]}):S.chorusDone?[['=',S.chorusDone.b,S.chorusDone.h?1:0]]:null,ch:!S.done&&!(NET.req&&NET.req.kind==='mat')&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]==null?st.rows.filter(function(r){return!rowOff(S.forge,st,r)}).slice(0,30).map(function(r){return str(r.name,28)}):[],pk:!S.done&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]!=null&&st.rows[S.picks[st.id]]?str(st.rows[S.picks[st.id]].name,28):'',omen:S.omen,patron:S.patron,tier:S.tier,
     item:S.done?{name:S.done.name,tier:S.done.tier.tier,frac:Math.round(S.done.tFrac*100)/100,shat:!!S.done.shattered,date:S.done.date}:null};
 }
 function netPush(force){
@@ -7376,6 +7379,7 @@ function dmGotRoll(r){
   if(r.kind==='exped'){gotExped(r);return}
   if(r.kind==='harvest'){gotHarvest(r);return}
   if(r.kind==='duel'){gotDuel(r);return}
+  if(r.kind==='hire'){gotHire(r);return}
   if(r.kind==='brew'){gotBrew(r);return}
   if(r.kind==='consume'){gotConsume(r);return}
   if(r.kind==='chorus'){gotChorus(r);return}
