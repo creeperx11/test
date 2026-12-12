@@ -604,6 +604,23 @@ if (report) {
   });
 }
 
+/* ------------------------------------------------------------------ */
+/* 3c2. Every skill uses its own ability (D&D 2024).                      */
+/* Religion, Nature, History, Arcana and Investigation are Intelligence;  */
+/* Medicine, Insight, Perception, Survival and Animal Handling are        */
+/* Wisdom; and so on. Tools keep the ability they were given.             */
+const SKILL_ABIL = [[/^(relig|religion|rel)$/i,'Int','Religion'],[/^(nat|nature)$/i,'Int','Nature'],[/^(hist|history)$/i,'Int','History'],[/^(arc|arcana)$/i,'Int','Arcana'],[/^(inv|invest|investigation)$/i,'Int','Investigation'],
+  [/^(med|medicine)$/i,'Wis','Medicine'],[/^(ins|insight)$/i,'Wis','Insight'],[/^(perc|perception)$/i,'Wis','Perception'],[/^(surv|survival)$/i,'Wis','Survival'],[/^(ani|animal|animal handling)$/i,'Wis','Animal Handling'],
+  [/^(pers|persu|persuasion)$/i,'Cha','Persuasion'],[/^(decep|deception)$/i,'Cha','Deception'],[/^(intim|intimidation)$/i,'Cha','Intimidation'],[/^(perf|performance)$/i,'Cha','Performance'],
+  [/^(athl|athletics)$/i,'Str','Athletics'],[/^(acro|acrobatics)$/i,'Dex','Acrobatics'],[/^(sleight|sleight of hand)$/i,'Dex','Sleight of Hand'],[/^(stealth)$/i,'Dex','Stealth']];
+let skillFixes = 0;
+Object.values(forges).forEach(f => f.stages.forEach(st => (st.rows || []).forEach(r => {
+  const m = typeof r.check === 'string' && r.check.match(/^(\w+)\s*\(([^)]+)\)$/); if (!m) return;
+  const sk = SKILL_ABIL.find(x => x[0].test(m[2].trim())); if (!sk) return;
+  const nc = sk[1] + ' (' + sk[2] + ')'; if (nc !== r.check) { r.check = nc; skillFixes++; }
+})));
+console.log('Skill checks normalised:', skillFixes);
+
 Object.values(forges).forEach(f => f.stages.forEach(st => (st.rows || []).forEach(r => { delete r._exp; })));
 const tpl = fs.readFileSync(path.join(ROOT, 'src', 'app.html'), 'utf8');
 const data = JSON.stringify(forges).replace(/</g, '\\u003c');
