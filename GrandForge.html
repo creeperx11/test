@@ -3953,6 +3953,7 @@ function setForge(k){
 }
 function setTier(v){S.tier=+v;render()}
 // ---- Benches: several forgings at once, one per player ---------------------
+function F2(b){return DATA[b.forge]||F()}
 function benchAll(){return BENCH.list.map(function(b,i){return i===BENCH.cur?S:b&&b.S}).filter(Boolean)}
 function benchSnap(){return{S:S,SH:SH,log:document.getElementById('log').innerHTML,req:NET.req||null}}
 function benchLoad(i){var b=BENCH.list[i];S=b.S;SH=b.SH||[];document.getElementById('log').innerHTML=b.log||'';NET.req=b.req||null;BENCH.cur=i;UI={approach:'standard',qs:false}}
@@ -7297,7 +7298,7 @@ function liveFx(){try{var an=analyzeEss(),o=[];an.res.forEach(function(r){o.push
 function tableState(){
   var an=analyzeEss(),st=cur(),ss=stateFor(S.inst),mp=S.picks.material;
   return{forge:F().title,stage:S.done?'Awakened':st.name,kind:S.done?'done':st.kind,step:S.si+1,steps:stages().length,fp:S.fp,inst:S.inst,state:ss.n,mom:S.mom,c:an.c,
-    mat:mp!=null?stages()[0].rows[mp].name:'',bench:[BENCH.cur+1,BENCH.list.length,S.owner||''],cm:cmBoard(),hr:[S.si===0&&!S.done?1:0,S.owner||'',(S.hired||[]).slice(0,2)],du:DUEL?{id:DUEL.id+':'+DUEL.round,r:DUEL.round,g:DUEL.g,h:DUEL.h,a:[DUEL.a,DUEL.wins[0]],b:[DUEL.b,DUEL.wins[1]],need:DUEL.need.slice(),pz:DUEL.npc?duelPrizeText(DUEL.npc.pz):'',pot:DUEL.pot,done:DUEL.done||''}:null,tr:(NET.trades||[]).map(function(t){return[t.id,t.name.split(',')[0].slice(0,40),t.from,t.to]}),sw:[SEASONS[cal().s][1]+' '+SEASONS[cal().s][0],WEATHER[cal().w][1]+' '+WEATHER[cal().w][0]],lgd:S.legend&&LEGENDS[S.legend.id]?[LEGENDS[S.legend.id].i,LEGENDS[S.legend.id].n]:null,fx:liveFx(),q:S.quick?1:0,cho:S.chorus?Object.keys(S.chorus.ans).map(function(n){return[str(n,20),S.chorus.ans[n]]}):S.chorusDone?[['=',S.chorusDone.b,S.chorusDone.h?1:0]]:null,ch:!S.done&&!(NET.req&&NET.req.kind==='mat')&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]==null?st.rows.filter(function(r){return!rowOff(S.forge,st,r)}).slice(0,30).map(function(r){return str(r.name,28)}):[],pk:!S.done&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]!=null&&st.rows[S.picks[st.id]]?str(st.rows[S.picks[st.id]].name,28):'',omen:S.omen,patron:S.patron,tier:S.tier,
+    mat:mp!=null?stages()[0].rows[mp].name:'',bench:[BENCH.cur+1,BENCH.list.length,S.owner||''],cm:cmBoard(),bs:benchAll().filter(function(b){return b&&b.owner&&b!==S}).slice(0,4).map(function(b){var st2=F2(b);return[str(b.owner,32),st2.title,b.done?'Awakened':(st2.stages[b.si]||{}).name||'',b.si+1,st2.stages.length,b.picks&&b.picks.material!=null&&st2.stages[0].rows[b.picks.material]?st2.stages[0].rows[b.picks.material].name:'']}),lk:S.owner&&!S.group&&!S.unlock?1:0,hr:[S.si===0&&!S.done?1:0,S.owner||'',(S.hired||[]).slice(0,2)],du:DUEL?{id:DUEL.id+':'+DUEL.round,r:DUEL.round,g:DUEL.g,h:DUEL.h,a:[DUEL.a,DUEL.wins[0]],b:[DUEL.b,DUEL.wins[1]],need:DUEL.need.slice(),pz:DUEL.npc?duelPrizeText(DUEL.npc.pz):'',pot:DUEL.pot,done:DUEL.done||''}:null,tr:(NET.trades||[]).map(function(t){return[t.id,t.name.split(',')[0].slice(0,40),t.from,t.to]}),sw:[SEASONS[cal().s][1]+' '+SEASONS[cal().s][0],WEATHER[cal().w][1]+' '+WEATHER[cal().w][0]],lgd:S.legend&&LEGENDS[S.legend.id]?[LEGENDS[S.legend.id].i,LEGENDS[S.legend.id].n]:null,fx:liveFx(),q:S.quick?1:0,cho:S.chorus?Object.keys(S.chorus.ans).map(function(n){return[str(n,20),S.chorus.ans[n]]}):S.chorusDone?[['=',S.chorusDone.b,S.chorusDone.h?1:0]]:null,ch:!S.done&&!(NET.req&&NET.req.kind==='mat')&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]==null?st.rows.filter(function(r){return!rowOff(S.forge,st,r)}).slice(0,30).map(function(r){return str(r.name,28)}):[],pk:!S.done&&(st.kind==='material'||st.kind==='method')&&S.picks[st.id]!=null&&st.rows[S.picks[st.id]]?str(st.rows[S.picks[st.id]].name,28):'',omen:S.omen,patron:S.patron,tier:S.tier,
     item:S.done?{name:S.done.name,tier:S.done.tier.tier,frac:Math.round(S.done.tFrac*100)/100,shat:!!S.done.shattered,date:S.done.date}:null};
 }
 function netPush(force){
@@ -7372,7 +7373,12 @@ function sealChorus(){
   splash(h?'🎶 Harmony!':'🎶 The Chorus: +'+b,'#f0abfc',n+' voice'+(n===1?'':'s'));sparks(h?1.8:1,'#f0abfc');sfx('myth');render();
 }
 function cancelAsk(){NET.req=null;render()}
+// A forging that belongs to a player can only be worked on by that player
+// (unless the bench is unlocked or it is a group forging).
+function notTheirs(r){return S&&S.owner&&!S.group&&!S.unlock&&r.who&&pkey(r.who)!==pkey(S.owner)}
+var FORGE_KINDS=['check','event','awaken','rhythm','mat','use','star','help','vote','hire','claim'];
 function dmGotRoll(r){
+  if(FORGE_KINDS.indexOf(r.kind)>=0&&r.kind!=='claim'&&notTheirs(r)&&!(r.kind==='use'&&(mkt(r.sku)||{}).when==='now')){lg(r.who+' tried to work on '+S.owner+'\'s forging; only '+S.owner+' can','bd');return}
   if(r.kind==='buy'){gotBuy(r);return}
   if(r.kind==='use'){gotUse(r);return}
   if(r.kind==='star'){gotStar(r);return}
