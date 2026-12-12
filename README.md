@@ -546,3 +546,5 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **🏅 Achievements.** Twelve per player (First Legendary, Touched by Fate, Perfect Hands, Fire Walker, Mythic Finder, Monster Hunter, It Grew With Me, Living Legend, Merchant, For Hire, Fellowship, Brewer), each worth +5 renown, on the player's Renown tab.
 - **🖨 The item deck.** Print (or save) every Armory item as playing-card-sized cards.
 - **🌦 Season and weather** (top bar): the season and weather each add +1 to their essences in every forging that starts under them. Players see them on their anvil.
+
+- **🏆 The Trophy Vault** (top bar, with a count): everything collected, grouped as expedition materials, mythic expedition materials, harvested monster parts, patron gifts and trophies, with each one's essences, power and where it came from, plus the gem box. Search by name or essence, give one away, or hand out a trophy as loot. (Harvested parts now also appear at the material step, which they did not before.)

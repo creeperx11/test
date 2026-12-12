@@ -490,6 +490,7 @@ body.cbm .ei{border-left-width:5px!important}
     <button class="nb" onclick="openCms()" title="Requests from people of the world">📜 Commissions</button>
     <button class="nb" onclick="openLegends()" title="Call down a rare legendary event on this forging">🌘 Legends</button>
     <button class="nb" onclick="openAuction()" title="Sell unwanted items to NPC buyers">🏛 Auction</button>
+    <button class="nb" onclick="openVault()" title="Trophies, expedition finds, harvested parts, mythic materials and gems">🏆 Vault <span id="vaultN" style="font-family:ui-monospace,monospace;color:#fde68a"></span></button>
     <button class="nb" onclick="openHarvest()" title="Harvest parts from defeated monsters">🦴 Harvest</button>
     <button class="nb" id="seaBtn" onclick="openSeason()" title="Season and weather">🌱🌤</button>
     <button class="nb" onclick="openExpeditions()" title="Send the party after rare materials">🧭 Expeditions</button>
@@ -539,6 +540,7 @@ body.cbm .ei{border-left-width:5px!important}
 <div class="ov" id="gemO"><div class="mo" style="max-width:720px"><div class="mh"><h3>💎 Gem sockets</h3><button class="mx" onclick="closeO('gemO')">Close</button></div><div class="mb" id="gemB"></div></div></div>
 <div class="ov" id="hvO"><div class="mo" style="max-width:760px"><div class="mh"><h3>🦴 Monster harvest</h3><button class="mx" onclick="closeO('hvO')">Close</button></div><div class="mb" id="hvB"></div></div></div>
 <div class="ov" id="seaO"><div class="mo" style="max-width:760px"><div class="mh"><h3>🌦 Season and weather</h3><button class="mx" onclick="closeO('seaO')">Close</button></div><div class="mb" id="seaB"></div></div></div>
+<div class="ov" id="vaultO"><div class="mo" style="max-width:960px"><div class="mh"><h3>🏆 The Trophy Vault</h3><button class="mx" onclick="closeO('vaultO')">Close</button></div><div class="mb" id="vaultB"></div></div></div>
 <div class="ov" id="cmO"><div class="mo" style="max-width:860px"><div class="mh"><h3>📜 Commission board</h3><button class="mx" onclick="closeO('cmO')">Close</button></div><div class="mb" id="cmB"></div></div></div>
 <div class="ov" id="pyO"><div class="mo" style="max-width:860px"><div class="mh"><h3>◎ The Practice Yard</h3><button class="mx" onclick="closeO('pyO')">Close</button></div><div class="mb" id="pyB"></div></div></div>
 <div class="ov" id="altO"><div class="mo" style="max-width:820px"><div class="mh"><h3>✧ The Star Altar</h3><button class="mx" onclick="closeO('altO')">Close</button></div><div class="mb" id="altB"></div></div></div>
@@ -2532,6 +2534,7 @@ function render(){
   if(typeof legendInject==='function')legendInject();
   if(typeof hbInject==='function')hbInject();
   if(typeof renderSeasonBtn==='function')try{renderSeasonBtn()}catch(e){}
+  if(typeof renderVaultN==='function')try{renderVaultN()}catch(e){}
   if(S&&S.scars&&S.scars.some(function(x){return typeof x==='string'})){S.fscar=(S.fscar||[]).concat(S.scars.filter(function(x){return typeof x==='string'}));S.scars=S.scars.filter(function(x){return x&&typeof x==='object'})}
   clearTimeout(window._fsT);window._fsT=setTimeout(saveForging,400);
   if(typeof syncTrophyRows==='function')syncTrophyRows();
@@ -3385,7 +3388,7 @@ function expDebuff(R){var D=EXP_DEBUFFS[Math.floor(Math.random()*EXP_DEBUFFS.len
 function expDebApply(){var L=REN.expDeb||[];if(!L.length)return;L.forEach(function(k){var D=EXP_DEBUFFS.find(function(x){return x.k===k});if(!D)return;
     if(k==='inst')addInst(3);else if(k==='wound')S.nextMod=(S.nextMod||0)-2;else if(k==='shaky')S.shaky=1;else if(k==='fp')S.fp-=2;else if(k==='cat')S.cat=Math.max(0,S.cat-1);lg('🧭 Expedition debuff: '+D.n+'. '+D.d,'bd')});REN.expDeb=[];saveRen()}
 var EXMATS=[];REGIONS.forEach(function(R){R.m.forEach(function(m){EXMATS.push({id:'x_'+m[0],n:m[1],src:R.n,ess:m[2],p:m[3],exp:1})});(MYTHIC[R.id]||[]).forEach(function(m){EXMATS.push({id:'m_'+m[0],n:m[1],src:R.n,ess:m[2],p:m[3],exp:1,myth:1})})});
-function allTrophies(){return TROPHIES.concat(EXMATS)}
+function allTrophies(){return TROPHIES.concat(EXMATS,(typeof REN!=='undefined'&&REN.harv)||[])}
 var EXL=[];
 function openExpeditions(){var ps=players().map(function(p){return str(p.presence.name,32)}).filter(Boolean);var h=(ps.length?'<div class="row" style="margin:0 0 8px;align-items:center;gap:6px"><span class="fl" style="margin:0">Who rolls</span><select id="expTo" style="width:auto"><option value="">Anyone</option>'+ps.map(function(n){return'<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join('')+'</select></div>':'')+'<p class="hint" style="margin-top:0">Send the party (or a scout) to a region on an adventure; a player rolls the d20 on their page for what they bring back. The rarest materials in the game are found only this way; what they find goes to your trophy vault and appears at the material step like any trophy.</p><div class="mkt">'+REGIONS.map(function(R){return'<div><b>'+R.i+' '+esc(R.n)+'</b><small>'+R.m.map(function(m){return esc(m[1])+' ('+m[2].map(function(e){return ESS[e].g}).join('')+')'}).join(' · ')+'<br><span style="color:#fde68a">Mythic (19-20, one of '+(MYTHIC[R.id]||[]).length+'): '+(MYTHIC[R.id]||[]).map(function(m){return esc(m[1])+' ('+m[2].map(function(e){return ESS[e].g}).join('')+')'}).join(' · ')+'</span></small>'+(players().length?'<button class="b gd sm" onclick="expCall(\''+R.id+'\')">Players roll the d20</button>':'<button class="b sm" onclick="expRoll(\''+R.id+'\')">No players: roll it yourself</button>')+'</div>'}).join('')+'</div>';
   h+=''+((REN.expDeb||[]).length?'<div class="inc" style="margin-top:10px;border-color:#f87171">⚠ Waiting for your next forging: '+(REN.expDeb||[]).map(function(k){var D=EXP_DEBUFFS.find(function(x){return x.k===k});return D?esc(D.n)+' ('+esc(D.d)+')':''}).join('; ')+'</div>':'')+'<p class="hint" style="margin-top:10px">1-3: trouble, and a debuff for the forge (lost coin or a Star Shard, or a setback on your next forging). 4-6: nothing. 7-10: a little coin. 11-18: one of the region\'s five materials (11-12, 13-14, 15-16, 17, 18). <b style="color:#fde68a">19-20: one of its eight mythic materials</b>: three to five essences that each count double, +4 at the Awakening, a Mythic Core power, and a Mythic Bond with every technique that shares an essence. They have no flaws.</p>'+(EXL.length?'<div class="fl">This session</div><ul class="myl">'+EXL.map(function(t){return'<li>'+esc(t)+'</li>'}).join('')+'</ul>':'');
@@ -3536,6 +3539,26 @@ function deckHtml(){var a=armory();return'<!DOCTYPE html><html><head><meta chars
   a.map(function(x){return'<div class="c"><h3>'+esc(x.title?x.name.split(',')[0]+' “'+x.title+'”':x.name)+'</h3><div class="t">'+esc(x.tier+' · '+x.forge+(x.owner?' · '+x.owner:''))+'</div>'+(x.pw||[]).slice(0,8).map(function(p){return'<div><b>'+esc(p.t)+'.</b> '+esc(String(p.e).slice(0,140))+'</div>'}).join('')+((x.ech||[]).length?'<div class="o">Echoes: '+esc(x.ech.map(function(e){return e.n+(e.done?'':' (dormant)')}).join(', '))+'</div>':'')+'</div>'}).join('')+'</div></body></html>'}
 function deckPrint(){if(!armory().length){toast('The Armory is empty',true);return}var w=window.open('','_blank');if(!w){deckSave();return}w.document.write(deckHtml());w.document.close();setTimeout(function(){try{w.print()}catch(e){}},400)}
 function deckSave(){fileDownload(deckHtml(),'item-deck.html','text/html')}
+
+// ---- The Trophy Vault: everything collected, in one place ----------------------
+var VQ='';
+function openVault(){var all=allTrophies(),own=all.filter(function(t){return trophyCount(t.id)>0}),q=VQ.trim().toLowerCase();
+  var group=function(t){return/^h_pat_/.test(t.id)?'gift':/^h_/.test(t.id)?'harv':t.myth?'myth':t.exp?'exp':'loot'};
+  var G={exp:['🧭 Expedition materials','#67e8f9'],myth:['✦ Mythic expedition materials','#fde68a'],harv:['🦴 Harvested monster parts','#a3e635'],gift:['🎁 Patron gifts','#f0abfc'],loot:['🏆 Trophies','#fbbf24']};
+  var n=own.reduce(function(a,t){return a+trophyCount(t.id)},0);
+  var h='<p class="hint" style="margin-top:0">Everything the party has brought back. When you start a forging, each one appears at the bottom of the material table (★ trophy, ✦ mythic); forging with it uses one up.</p>';
+  h+='<div class="row" style="margin:0 0 10px;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:1.1rem">'+n+' item'+(n===1?'':'s')+' in the vault</b><input placeholder="Find by name or essence" value="'+esc(VQ)+'" oninput="VQ=this.value;openVault();var e=document.querySelector(\'#vaultB input\');e.focus();e.setSelectionRange(e.value.length,e.value.length)" style="flex:1;min-width:180px"></div>';
+  var shown=own.filter(function(t){return!q||(t.n+' '+t.ess.map(function(e){return ESS[e]?ESS[e].n:''}).join(' ')+' '+(t.src||'')).toLowerCase().indexOf(q)>=0});
+  if(!own.length)h+='<div class="empty">The vault is empty. Expeditions (🧭), monster harvests (🦴) and the Trophy Hunt supply fill it.</div>';
+  ['exp','myth','harv','gift','loot'].forEach(function(g){var L=shown.filter(function(t){return group(t)===g});if(!L.length)return;
+    h+='<div class="fl" style="margin-top:10px;color:'+G[g][1]+'">'+G[g][0]+' ('+L.reduce(function(a,t){return a+trophyCount(t.id)},0)+')</div><div class="mkt">'+L.map(function(t){
+      return'<div style="border-color:'+G[g][1]+'55"><b>'+(t.myth&&g!=='myth'?'✦ ':'')+esc(t.n)+(trophyCount(t.id)>1?' ×'+trophyCount(t.id):'')+'</b><div style="margin:3px 0">'+t.ess.filter(function(e){return ESS[e]}).map(chip).join(' ')+'</div><small>'+esc(t.p||'')+'<br><span style="color:var(--muted)">From '+esc(t.src||'the road')+'</span></small><button class="nb" onclick="vaultDrop(\''+esc(t.id)+'\')" title="Remove one from the vault">Give one away</button></div>'}).join('')+'</div>'});
+  var G2=gemsOf(),gem=GEMS.filter(function(g){return G2[g.id]>0});
+  h+='<div class="fl" style="margin-top:14px;color:#c4b5fd">💎 Gem box ('+gem.reduce(function(a,g){return a+G2[g.id]},0)+')</div>'+(gem.length?'<div class="mkt">'+gem.map(function(g){return'<div><b>'+g.i+' '+esc(g.n)+' ×'+G2[g.id]+'</b><small>'+esc(g.e)+'</small></div>'}).join('')+'</div><div class="hint">Socket gems from the 💎 button on an Armory item.</div>':'<div class="hint">No gems yet.</div>');
+  h+='<details style="margin-top:14px"><summary class="fl" style="cursor:pointer">Hand out a trophy as loot</summary><div class="mkt" style="margin-top:6px">'+TROPHIES.map(function(t){return'<div><b>'+esc(t.n)+'</b><small>'+t.ess.map(function(e){return ESS[e].g}).join('')+' '+esc(t.p)+'<br><span style="color:var(--muted)">From '+esc(t.src)+'</span></small><button class="b sm" onclick="giveTrophy(\''+t.id+'\',1);openVault()">+1 to the vault</button></div>'}).join('')+'</div></details>';
+  document.getElementById('vaultB').innerHTML=h;document.getElementById('vaultO').classList.add('vi');var vb=document.getElementById('vaultN');if(vb)vb.textContent=n}
+function vaultDrop(id){var t=allTrophies().find(function(x){return x.id===id});if(!t||trophyCount(id)<1)return;askConfirm('Remove one '+t.n+' from the vault?',function(){REN.trophies[id]=trophyCount(id)-1;saveRen();lg(t.n+' leaves the vault','au');syncTrophyRows();render();openVault()})}
+function renderVaultN(){var b=document.getElementById('vaultN');if(b)b.textContent=allTrophies().reduce(function(a,t){return a+trophyCount(t.id)},0)}
 function itemPayload(x){
   var st=x.st!=null?x.st:1,l=levelOf(x.xp||0),g=GROWTH[x.dom]||GROWTH.iron;
   var K=x.owner&&x.dom?kindredMap()[x.dom]:null,kin=K&&K.some(function(y){return y.owner.toLowerCase()===x.owner.trim().toLowerCase()})?[ESS[x.dom].n,K.length,K.filter(function(y){return y.owner.toLowerCase()!==x.owner.trim().toLowerCase()}).map(function(y){return y.owner+' ('+y.item+')'}).join(', '),kinText(x.dom,K.length)]:null;
