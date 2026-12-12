@@ -23,10 +23,10 @@ const it=await dm.evaluate(()=>{S.owner='Aria';S.patron='hollis';let g=0;while(!
 console.log('item/gems/deck/favour:',JSON.stringify(it));
 // player brews a potion
 await dm.evaluate(()=>{const w=walletOf('Aria');w.coin=20;saveRen();walletPush()});await a.waitForTimeout(700);
-await a.evaluate(()=>{ptab&&ptab('shop');window.openMG=(o)=>o.cb(3)});await a.evaluate(()=>plBrew('heal'));
+await a.evaluate(()=>{ptab&&ptab('brew');window.openMG=(o)=>o.cb(3)});await a.evaluate(()=>plBrew('heal'));
 await dm.waitForFunction(()=>(walletOf('Aria').cons||[]).length>0,null,{timeout:8000});
 await a.waitForFunction(()=>(WAL.cons||[]).length>0,null,{timeout:8000});
-const br=await a.evaluate(()=>({pack:WAL.cons,shopCard:/Brew and fletch/.test(document.getElementById('pShop').textContent),achCard:/Achievements/.test(document.getElementById('pRen').textContent),ach:WAL.ach}));
+const br=await a.evaluate(()=>({pack:WAL.cons,shopCard:/Brew and fletch/.test(document.getElementById('pBrew').textContent)&&!/Brew and fletch/.test(document.getElementById('pShop').textContent),achCard:/Achievements/.test(document.getElementById('pRen').textContent),ach:WAL.ach}));
 await a.evaluate(()=>plConsume(0));await dm.waitForTimeout(700);
 console.log('brew:',JSON.stringify(br),'after use:',JSON.stringify(await dm.evaluate(()=>walletOf('Aria').cons)));
 console.log('errs',errs);await b.close()})();

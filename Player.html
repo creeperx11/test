@@ -255,10 +255,10 @@ td.nm{font-weight:800;white-space:nowrap}
 .mg{width:min(680px,96vw)}
 .mga{position:relative;min-height:120px}
 .mgt{height:5px;border-radius:3px;background:#27272a;overflow:hidden;margin:0 0 10px}.mgt i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#fbbf24);width:100%}
-.qbar{background:linear-gradient(90deg,#f0f9ff,#bae6fd 18%,#38bdf8 38%,#0284c7 58%,#075985 78%,#082f49)!important}
-#mgO .mg.mgblue{border-color:#38bdf8!important;background:linear-gradient(180deg,#0b2a3d,#0a1a26 60%,#06121b)!important;box-shadow:0 0 40px rgba(56,189,248,.35),inset 0 0 60px rgba(14,165,233,.12)!important}
-#mgO .mg.mgblue .rt{color:#7dd3fc!important;text-shadow:0 0 18px rgba(56,189,248,.6)}
-.qbar .rz2{background:rgba(224,242,254,.18);border:3px solid #f0f9ff;border-radius:6px;box-shadow:0 0 0 2px #0284c7,0 0 22px #7dd3fc,inset 0 0 10px rgba(255,255,255,.5)}
+.qbar{background:linear-gradient(90deg,#fffbe6,#fde047 18%,#f97316 38%,#dc2626 58%,#7f1d1d 78%,#1c1917)!important;overflow:visible!important;margin-top:26px!important}
+.qbar .rz2{background:rgba(253,224,71,.28);border:4px solid #fde047;border-radius:7px;top:-7px!important;bottom:-7px!important;height:auto!important;box-shadow:0 0 0 2px #1c1917,0 0 22px 6px #fbbf24;animation:qpulse 1s ease-in-out infinite;z-index:1}
+.qbar .rz2::before{content:'▼';position:absolute;left:50%;top:-24px;transform:translateX(-50%);color:#fde047;font-size:16px;text-shadow:0 0 8px #f59e0b}
+@keyframes qpulse{50%{box-shadow:0 0 0 2px #1c1917,0 0 34px 12px #fde047}}
 .aimf{position:relative;height:230px;border-radius:14px;background:radial-gradient(circle at 50% 50%,#1f2937,#0b0b0d 70%);border:1px solid #33333a;overflow:hidden;cursor:crosshair;touch-action:none}
 .aimf .tg{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%)}
 .aimf .xh{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #f4f4f5;border-radius:50%;box-shadow:0 0 12px rgba(255,255,255,.4)}
@@ -368,10 +368,10 @@ body.player #plv{display:block}
 .chl{display:flex;flex-wrap:wrap;gap:5px}.chl span{font-size:.78rem;padding:3px 9px;border:1px solid var(--bdr);border-radius:999px;color:var(--muted);background:rgba(0,0,0,.3)}.chl span.on{color:#fde68a;border-color:rgba(251,191,36,.55)}
 .ptabs{display:none}
 @media (max-width:760px){.ptabs{display:flex;gap:6px;position:sticky;top:64px;z-index:5;background:rgba(9,9,11,.92);padding:6px 0;margin-bottom:10px}.ptabs button{flex:1;background:#18181b;border:1px solid var(--bdr);color:var(--muted);border-radius:10px;padding:9px 4px;font:inherit;font-size:.8rem;font-weight:700}.ptabs button.on{color:#fde68a;border-color:#fbbf24}
- body.pt-items #pRen,body.pt-items #pStar,body.pt-items #pShop,body.pt-ren #pItems,body.pt-ren #pStar,body.pt-ren #pShop,body.pt-star #pItems,body.pt-star #pRen,body.pt-star #pShop,body.pt-shop #pItems,body.pt-shop #pRen,body.pt-shop #pStar{display:none!important}}
+ body.pt-items #pRen,body.pt-items #pStar,body.pt-items #pShop,body.pt-items #pBrew,body.pt-ren #pItems,body.pt-ren #pStar,body.pt-ren #pShop,body.pt-ren #pBrew,body.pt-star #pItems,body.pt-star #pRen,body.pt-star #pShop,body.pt-star #pBrew,body.pt-shop #pItems,body.pt-shop #pRen,body.pt-shop #pStar,body.pt-shop #pBrew,body.pt-brew #pItems,body.pt-brew #pRen,body.pt-brew #pStar,body.pt-brew #pShop{display:none!important}}
 .tvb{display:none}
 body.tv{font-size:1.25rem}
-body.tv #pCall,body.tv #pTabs,body.tv #pItems,body.tv #pRen,body.tv #pStar,body.tv #pShop,body.tv #pInit,body.tv .pdice,body.tv #pRes,body.tv #pName,body.tv label[for=pName]{display:none!important}
+body.tv #pCall,body.tv #pTabs,body.tv #pItems,body.tv #pRen,body.tv #pStar,body.tv #pShop,body.tv #pBrew,body.tv #pInit,body.tv .pdice,body.tv #pRes,body.tv #pName,body.tv label[for=pName]{display:none!important}
 body.tv .pcard:not(#pAnvil):not(.tvfeed){display:none!important}
 body.tv .pwrap{grid-template-columns:1fr!important;display:block!important;max-width:1100px;margin:0 auto}
 body.tv #pFeed{max-height:260px!important}
@@ -495,6 +495,7 @@ body.cbm .ei{border-left-width:5px!important}
       <div class="pcard" id="pRen" style="border-color:rgba(251,191,36,.35)"></div>
       <div class="pcard" id="pStar" style="border-color:rgba(167,139,250,.45)"></div>
       <div class="pcard" id="pShop"></div>
+      <div class="pcard" id="pBrew" style="border-color:rgba(132,204,22,.4)"></div>
       <div class="pcard" id="pAnvil"></div>
       <div class="pcard tvfeed"><h3>Table rolls</h3><div class="feed" id="pFeed" style="max-height:420px"></div></div>
     </div>
@@ -672,7 +673,7 @@ var SGN=0;
 var MINIGAMES={
  hammer:{n:'Hammer Rhythm',i:'⚒',c:'#f97316',verb:'swing the hammer',how:'Strike five times as the spark crosses the gold band. Space, Enter or tap the bar.'},
  bellows:{n:'Bellows',i:'♨',c:'#f97316',verb:'work the bellows',how:'Hold to pump the bellows. Keep the heat inside the gold band, and fight the gusts.'},
- quench:{n:'The Quench',i:'≋',c:'#38bdf8',verb:'time the quench',how:'The blade cools through its colours. Plunge it (Space or tap) as the glow passes the blue target, three times.'},
+ quench:{n:'The Quench',i:'≋',c:'#38bdf8',verb:'time the quench',how:'The blade cools through its colours. Plunge it (Space or tap) as the glow passes the gold mark, three times.'},
  aim:{n:'Steady Aim',i:'⌖',c:'#dc2626',verb:'steady your aim',how:'Your aim sways with your breathing. Loose four arrows (Space or tap) in the calm moments, on the bullseye.'},
  runes:{n:'Rune Memory',i:'ᚱ',c:'#8b5cf6',verb:'trace the runes',how:'Two rounds: watch the runes light up, then tap them in the same order.'},
  rivets:{n:'Rivets',i:'⬢',c:'#fbbf24',verb:'set the rivets',how:'Tap the rivets in order, from 1 to the last, before time runs out. Quick taps chain a combo.'},
@@ -815,7 +816,7 @@ function openMG(o){
   if(MG)mgStop();
   var g=MINIGAMES[o.g]?o.g:'hammer',G=MINIGAMES[g];
   MG={g:g,h:clamp(o.h|0,0,2),hot:!!o.hot,ess:o.ess||{g:'✦',c:'#e879f9',n:'Aether'},cb:o.cb,done:false,raf:0,tm:[],key:null,combo:0,best:0};
-  var box=document.querySelector('#mgO .mg');box.style.setProperty('--mgc',g==='essence'?MG.ess.c:G.c);box.classList.toggle('mgblue',g==='quench');
+  var box=document.querySelector('#mgO .mg');box.style.setProperty('--mgc',g==='essence'?MG.ess.c:G.c);
   $mg('mgT').textContent=G.i+' '+G.n;$mg('mgS').textContent=G.how;$mg('mgR').innerHTML='';
   var A=$mg('mgA'),M=MG,n=3;
   $mg('mgO').classList.add('vi');
@@ -1280,7 +1281,7 @@ var MG_GAMES={
  },
  // Quench: the blade cools through its colours; plunge it at the gold mark.
  quench:function(M,A){
-  A.innerHTML='<div class="mgcombo"></div><svg class="qs" viewBox="0 0 300 120"><defs><linearGradient id="qwater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs><rect x="40" y="70" width="220" height="48" rx="6" fill="url(#qwater)" stroke="#7dd3fc" stroke-width="2"/><rect x="42" y="71" width="216" height="5" rx="2" fill="#e0f2fe" opacity=".75"/><g class="qb"><rect class="qbl" x="60" y="36" width="180" height="14" rx="7"/><rect x="232" y="38" width="34" height="10" rx="3" fill="#57534e"/></g></svg><div class="rbar qbar"><div class="rz2"></div><div class="rm"></div></div><div class="rbeats"></div>';
+  A.innerHTML='<div class="mgcombo"></div><svg class="qs" viewBox="0 0 300 120"><rect x="40" y="70" width="220" height="48" rx="6" fill="#0c4a6e" opacity=".85"/><rect x="40" y="70" width="220" height="6" fill="#38bdf8" opacity=".6"/><g class="qb"><rect class="qbl" x="60" y="36" width="180" height="14" rx="7"/><rect x="232" y="38" width="34" height="10" rx="3" fill="#57534e"/></g></svg><div class="rbar qbar"><div class="rz2"></div><div class="rm"></div></div><div class="rbeats"></div>';
   var bar=A.querySelector('.rbar'),Z2=A.querySelector('.rz2'),K=A.querySelector('.rm'),B=A.querySelector('.rbeats'),qb=A.querySelector('.qb'),qbl=A.querySelector('.qbl');
   var w=[11,8,6][M.h],dur=[1800,1500,1250][M.h]/(M.hot?1.2:1),c=0,t0=0,pos=0,hits=[],sc=0,wait=false;
   function next(){c=30+Math.random()*52;Z2.style.left=(c-w/2)+'%';Z2.style.width=w+'%';t0=performance.now();wait=false;qb.classList.remove('dip')}
@@ -2230,8 +2231,8 @@ function plFx(die,nat){
 }
 var MINC={};try{MINC=JSON.parse(localStorage.getItem('grandforge.min')||'{}')||{}}catch(e){MINC={}}
 var PTAB='items';try{PTAB=localStorage.getItem('grandforge.ptab')||'items'}catch(e){}
-function ptab(t){PTAB=t;try{localStorage.setItem('grandforge.ptab',t)}catch(e){}document.body.className=document.body.className.replace(/\bpt-\w+\b/g,'').trim()+' pt-'+t;var b=document.getElementById('pTabs');if(b)b.innerHTML=[['items','Items'],['ren','Renown'],['star','Altar'],['shop','Shop']].map(function(x){return'<button class="'+(PTAB===x[0]?'on':'')+'" onclick="ptab(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')}
-function minInit(){ptab(PTAB);['pItems','pRen','pStar','pShop'].forEach(function(id){var c=document.getElementById(id);if(!c)return;c.classList.add('mn');if(MINC[id])c.classList.add('min')});
+function ptab(t){PTAB=t;try{localStorage.setItem('grandforge.ptab',t)}catch(e){}document.body.className=document.body.className.replace(/\bpt-\w+\b/g,'').trim()+' pt-'+t;var b=document.getElementById('pTabs');if(b)b.innerHTML=[['items','Items'],['ren','Renown'],['star','Altar'],['shop','Shop'],['brew','Brew']].map(function(x){return'<button class="'+(PTAB===x[0]?'on':'')+'" onclick="ptab(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')}
+function minInit(){ptab(PTAB);['pItems','pRen','pStar','pShop','pBrew'].forEach(function(id){var c=document.getElementById(id);if(!c)return;c.classList.add('mn');if(MINC[id])c.classList.add('min')});
   document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var h=t.closest('.pcard.mn>h3');if(!h||t.closest('button,input,select,a'))return;var c=h.parentNode;c.classList.toggle('min');MINC[c.id]=c.classList.contains('min')?1:0;try{localStorage.setItem('grandforge.min',JSON.stringify(MINC))}catch(e2){}})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',minInit);else setTimeout(minInit,0);
 function plMat(i){
@@ -2403,7 +2404,8 @@ function plRender(){
   var pdu=document.getElementById('pDuel'),dmS=dmPeer(),duh=duelHtml(dmS&&dmS.presence.st);if(pdu){pdu.style.display=duh?'':'none';if(pdu.dataset.h!==duh){pdu.dataset.h=duh;pdu.innerHTML=duh}}
   var prn=document.getElementById('pRen'),rnh=renHtml()+styleHtml()+achHtml()+cmHtml()+bookHtml();if(prn&&prn.dataset.h!==rnh){prn.dataset.h=rnh;prn.innerHTML=rnh}
   var pst=document.getElementById('pStar'),sth=starHtml();if(pst.dataset.h!==sth&&!(pst.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){pst.dataset.h=sth;pst.innerHTML=sth}
-  var dmH=dmPeer(),psh=document.getElementById('pShop'),sh=handsHtml(dmH&&dmH.presence.st)+'<hr style="border:none;border-top:1px solid var(--line);margin:14px 0">'+brewHtml()+'<hr style="border:none;border-top:1px solid var(--line);margin:14px 0">'+shopHtml();if(psh.dataset.h!==sh&&!(psh.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){var op=psh.querySelector('details')&&psh.querySelector('details').open;psh.dataset.h=sh;psh.innerHTML=sh;var d2=psh.querySelector('details');if(d2&&op!=null)d2.open=op}
+  var pbw=document.getElementById('pBrew'),bwh=brewHtml();if(pbw&&pbw.dataset.h!==bwh){pbw.dataset.h=bwh;pbw.innerHTML=bwh}
+  var dmH=dmPeer(),psh=document.getElementById('pShop'),sh=handsHtml(dmH&&dmH.presence.st)+'<hr style="border:none;border-top:1px solid var(--line);margin:14px 0">'+shopHtml();if(psh.dataset.h!==sh&&!(psh.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')){var op=psh.querySelector('details')&&psh.querySelector('details').open;psh.dataset.h=sh;psh.innerHTML=sh;var d2=psh.querySelector('details');if(d2&&op!=null)d2.open=op}
   var pi2=document.getElementById('pItems'),ih=itemsHtml();if(pi2.dataset.h!==ih){pi2.dataset.h=ih;var open=[].map.call(pi2.querySelectorAll('details[open]'),function(d){return d.querySelector('b').textContent});pi2.innerHTML=ih;[].forEach.call(pi2.querySelectorAll('details'),function(d){if(open.indexOf(d.querySelector('b').textContent)>=0)d.open=true})}
   document.getElementById('pFeed').innerHTML=feedRows(25);
 }
