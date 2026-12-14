@@ -630,7 +630,7 @@ const PEERJS = '/*! PeerJS 1.5.4, MIT License, Copyright (c) 2015 Michelle Bu an
 const inlinePeer = (html) => html.replace('/*__PEERJS__*/', () => PEERJS);
 // qrcode-generator (MIT, Kazuhiko Arase) draws the invite QR code on the DM's page.
 const QRCODE = fs.readFileSync(path.join(ROOT, 'vendor', 'qrcode.js'), 'utf8');
-const outHtml = inlinePeer(tpl.replace('/*__FORGE_DATA__*/null', () => data)).replace('/*__QRCODE__*/', () => QRCODE);
+const outHtml = inlinePeer(tpl.replace('/*__FORGE_DATA__*/null', () => data)).replace('/*__QRCODE__*/', () => QRCODE).replace('__KHORIMG__', () => 'data:image/webp;base64,' + fs.readFileSync(path.join(ROOT, 'assets', 'khorvaire.webp')).toString('base64'));
 fs.writeFileSync(path.join(ROOT, 'GrandForge.html'), outHtml);
 // The player page needs no forge tables: it hears the forge live.
 fs.writeFileSync(path.join(ROOT, 'Player.html'), inlinePeer(fs.readFileSync(path.join(ROOT, 'src', 'player.html'), 'utf8')));
