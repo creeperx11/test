@@ -1,0 +1,11 @@
+const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1500,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+ROOT+'GrandForge.html');await p.waitForTimeout(800);const r={};
+r.cap=await p.evaluate(()=>{S=fresh('weapon');pick(3);confirmMaterial();S.awBonus=12;S.wish=5;S.patron='none';const P=awakenPreview();return {core:P.core,extra:P.extra,used:P.used,base:P.base}});
+r.noCap=await p.evaluate(()=>{REN.awCap=99;const P=awakenPreview();REN.awCap=10;return P.base});
+r.bar=await p.evaluate(()=>document.querySelectorAll('.navr > .nb').length+' buttons + '+document.querySelectorAll('.navr .menu').length+' menus');
+await p.click('text=🎒 Items ▾');r.open=await p.evaluate(()=>[...document.querySelectorAll('.menu.open .mdrop .nb')].map(b=>b.textContent.trim().split(' ')[0]+' '+b.textContent.trim().split(' ')[1]).join(', '));
+await p.screenshot({path:OUT+'menus.png',clip:{x:0,y:0,width:1500,height:420}});
+await p.click('.menu.open .mdrop .nb >> nth=0');r.vaultOpened=await p.evaluate(()=>document.getElementById('vaultO').classList.contains('vi')+' menu closed '+!document.querySelector('.menu.open'));
+await p.evaluate(()=>closeO('vaultO'));await p.click('text=🌍 World ▾');await p.mouse.click(700,600);r.outsideCloses=await p.evaluate(()=>!document.querySelector('.menu.open'));
+console.log(JSON.stringify(r,null,1));console.log('errs',errs);await b.close()})();

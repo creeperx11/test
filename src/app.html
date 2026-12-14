@@ -466,6 +466,11 @@ td.nm{font-weight:800;white-space:nowrap}
 body.cbm .chip{border-style:dashed!important;font-weight:800}
 body.cbm td.fl,body.cbm td.n1,body.cbm .fr .bad{text-decoration:underline wavy}
 body.cbm .ei{border-left-width:5px!important}
+.menu{position:relative;display:inline-block}
+.menu .mdrop{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:120;min-width:220px;background:#0f0f12;border:1px solid var(--bdr);border-radius:12px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.6);flex-direction:column;gap:4px}
+.menu.open .mdrop{display:flex}
+.menu .mdrop .nb{width:100%;text-align:left;justify-content:flex-start;margin:0}
+.menu.open .mbtn{border-color:var(--gold);color:var(--gold)}
 </style>
 </head>
 <body>
@@ -482,27 +487,19 @@ body.cbm .ei{border-left-width:5px!important}
       <select id="chkSel" onchange="setChecks(this.value)"><option value="gentle">Gentle (−2)</option><option value="standard">Standard</option><option value="tough">Tough (+2)</option></select>
     </label>
     <span class="dcr" id="dcR" title="The lowest and highest check DC in this forge at the stage and difficulty you picked"></span>
+    
     <button class="nb" id="sndB" onclick="toggleSound()" title="Sound"></button>
-    <button class="nb renb" id="renB" onclick="openRenown()" title="Your smith rank and achievements">Renown<b id="renN"></b></button>
     <button class="nb invb" id="invBtn" onclick="openInvite()" title="Link your players to this forge">Players<b id="invN">0</b></button>
+    <button class="nb renb" id="renB" onclick="openRenown()" title="Your smith rank and achievements">Renown<b id="renN"></b></button>
     <button class="nb" id="starB" onclick="openAltar()" title="Spend Star Shards on rare effects" style="border-color:#a78bfa;color:#ddd6fe">✧ Star Altar <span id="starN" style="font-family:ui-monospace,monospace">0</span></button>
-    <button class="nb" onclick="openDmTools()" title="Edit renown, coin and purses (needs your DM code)">⚿ DM tools</button>
     <button class="nb" onclick="openWorkshop()" title="Spend coin on forge upgrades">Workshop <span class="coin" id="coinN"></span></button>
-    <button class="nb" onclick="openRecap()" title="What happened this session">Recap</button>
-    <button class="nb" onclick="openCodex()">Codex</button>
-    <button class="nb" onclick="openPractice()" title="Try every crafting minigame">◎ Practice Yard</button>
-    <button class="nb" onclick="openCms()" title="Requests from people of the world">📜 Commissions</button>
-    <button class="nb" onclick="openLegends()" title="Call down a rare legendary event on this forging">🌘 Legends</button>
-    <button class="nb" onclick="openAuction()" title="Sell unwanted items to NPC buyers">🏛 Auction</button>
-    <button class="nb" onclick="openDuel()" title="Forge duels between players or against NPC smiths">⚔ Duel</button>
-    <button class="nb" onclick="openVault()" title="Trophies, expedition finds, harvested parts, mythic materials and gems">🏆 Vault <span id="vaultN" style="font-family:ui-monospace,monospace;color:#fde68a"></span></button><button class="nb" onclick="openHandout()" title="Hand out any special material: legendary trophies, expedition and mythic finds, monster parts, patron tokens">🎁 Hand out</button><button class="nb" id="spBtn" onclick="openSpirit()" title="The Forge Spirit's mood">😐 Calm</button><button class="nb" onclick="undo()" title="Take back the last step (Ctrl+Z)">↶ Undo</button><button class="nb" onclick="openBrewDM()" title="Brew potions, oils and arrows">🧪 Brew</button><button class="nb" onclick="openMM()" title="Buy and sell expedition materials">⚖ Market</button><button class="nb" id="cityBtn" onclick="openCity()" title="Where the forge works, and its reputation there">🏙 City</button><button class="nb" onclick="document.getElementById('restO').classList.add('vi')" title="Refresh item charges on players' pages">🌙 Rest</button>
-    <button class="nb" onclick="openHarvest()" title="Harvest parts from defeated monsters">🦴 Harvest</button>
-    <button class="nb" id="seaBtn" onclick="openSeason()" title="Season and weather">🌱🌤</button>
-    <button class="nb" onclick="openExpeditions()" title="Send the party after rare materials">🧭 Expeditions</button>
-    <button class="nb" onclick="openHomebrew()" title="Add your own materials, techniques and supplies">✎ Homebrew</button>
-    <button class="nb" id="dispBtn" onclick="openDisplay()" title="Text size, colour-blind mode, guided tour">Aa Display</button>
-    <button class="nb" id="suBtn" onclick="openSetups()" title="Named setups: which materials and techniques this forge has">⚙ Setups</button>
     <button class="nb" onclick="openArmory()">Armory <span id="armN"></span></button>
+    <button class="nb" onclick="undo()" title="Take back the last step (Ctrl+Z)">↶ Undo</button>
+    <button class="nb" id="spBtn" onclick="openSpirit()" title="The Forge Spirit's mood">😐 Calm</button>
+    <div class="menu"><button class="nb mbtn" onclick="toggleMenu(this,event)">🌍 World ▾</button><div class="mdrop"><button class="nb" id="cityBtn" onclick="openCity()" title="Where the forge works, and its reputation there">🏙 City</button><button class="nb" onclick="openExpeditions()" title="Send the party after rare materials">🧭 Expeditions</button><button class="nb" onclick="openHarvest()" title="Harvest parts from defeated monsters">🦴 Harvest</button><button class="nb" onclick="openMM()" title="Buy and sell expedition materials">⚖ Market</button><button class="nb" id="seaBtn" onclick="openSeason()" title="Season and weather">🌱🌤</button><button class="nb" onclick="openLegends()" title="Call down a rare legendary event on this forging">🌘 Legends</button></div></div>
+    <div class="menu"><button class="nb mbtn" onclick="toggleMenu(this,event)">🎒 Items ▾</button><div class="mdrop"><button class="nb" onclick="openVault()" title="Trophies, expedition finds, harvested parts, mythic materials and gems">🏆 Vault <span id="vaultN" style="font-family:ui-monospace,monospace;color:#fde68a"></span></button><button class="nb" onclick="openHandout()" title="Hand out any special material: legendary trophies, expedition and mythic finds, monster parts, patron tokens">🎁 Hand out</button><button class="nb" onclick="openBrewDM()" title="Brew potions, oils and arrows">🧪 Brew</button><button class="nb" onclick="openAuction()" title="Sell unwanted items to NPC buyers">🏛 Auction</button><button class="nb" onclick="openCms()" title="Requests from people of the world">📜 Commissions</button><button class="nb" onclick="openDuel()" title="Forge duels between players or against NPC smiths">⚔ Duel</button></div></div>
+    <div class="menu"><button class="nb mbtn" onclick="toggleMenu(this,event)">🛠 Forge ▾</button><div class="mdrop"><button class="nb" onclick="openDmTools()" title="Edit renown, coin and purses (needs your DM code)">⚿ DM tools</button><button class="nb" id="suBtn" onclick="openSetups()" title="Named setups: which materials and techniques this forge has">⚙ Setups</button><button class="nb" onclick="openHomebrew()" title="Add your own materials, techniques and supplies">✎ Homebrew</button><button class="nb" onclick="openPractice()" title="Try every crafting minigame">◎ Practice Yard</button><button class="nb" onclick="document.getElementById('restO').classList.add('vi')" title="Refresh item charges on players' pages">🌙 Rest</button></div></div>
+    <div class="menu"><button class="nb mbtn" onclick="toggleMenu(this,event)">📖 Info ▾</button><div class="mdrop"><button class="nb" onclick="openRecap()" title="What happened this session">Recap</button><button class="nb" onclick="openCodex()">Codex</button><button class="nb" id="dispBtn" onclick="openDisplay()" title="Text size, colour-blind mode, guided tour">Aa Display</button></div></div>
   </div>
 </nav>
 <main id="main">
@@ -2224,6 +2221,7 @@ function openDmTools(){
     h+='<div class="fl" style="margin-top:10px">Give coin to a player (connected or not)</div><div class="row"><input type="text" id="dm_newName" list="ownL2" maxlength="32" placeholder="Character name" style="text-align:left;font-size:.9rem"><input type="number" id="dm_newCoin" value="10" style="flex:0 0 80px;font-size:.9rem"><button class="b pr" style="flex:0 0 120px" onclick="dmAddPurse()">Give coin</button></div><datalist id="ownL2">'+players().map(function(p){return'<option value="'+esc(str(p.presence.name,32))+'">'}).join('')+'</datalist>';
   }
   if(DM_OK)h+=rosterHtml();
+  if(DM_OK)h+='<div class="fl" style="margin-top:14px">Awakening bonus cap</div><div class="hint" style="margin:0 0 6px">Bonuses stacked on top of what a forging earns (Serene, patrons, the Forge Spirit, cities, rank, omens, mythic materials) add at most this much at the Awakening. Now: '+(awCap()>=99?'no cap':'+'+awCap())+'.</div><div class="seg">'+[[6,'+6 strict'],[10,'+10'],[14,'+14 generous'],[99,'No cap']].map(function(o){return'<button class="'+(awCap()===o[0]?'on s':'')+'" onclick="REN.awCap='+o[0]+';saveRen();openDmTools();render()">'+o[1]+'</button>'}).join('')+'</div>';
   document.getElementById('dmtB').innerHTML=h;document.getElementById('dmtO').classList.add('vi');
   var c=document.getElementById('dmCode');if(c)c.focus();
 }
@@ -2479,10 +2477,15 @@ function newSession(ok){if(!ok){askConfirm('Start a new session? The current rec
    AWAKENING
    ===================================================================== */
 function seedRand(seed){var h=2166136261;for(var i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}return function(){h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%100000)/100000}}
+function awCap(){var v=+REN.awCap;return isFinite(v)&&v>=0?v:10}
 function awakenPreview(){
   var an=analyzeEss(),bo=analyzeBonds(),fi=Math.max(0,S.inst+an.instAdd+bo.inst-(hasUp('hearth')?2:0)-(rk()>=4?2:0)),st=stateFor(fi);
-  var base=S.fp+an.bonus+bo.pts+S.cat+(st.n==='Serene'?2:0)+(S.patron==='none'?2:0)+(S.awBonus||0)+(S.wish||0)+(rk()>=5?3:0)+(rk()>=9?2:0)+quickBonus()+(omen()&&omen().awBonus||0)-(scar('hum')?2:0)+styleBonus(an)+(selections()[0]&&selections()[0].row&&selections()[0].row.myth?4:0);
-  return{an:an,bo:bo,instFinal:fi,state:st,base:base};
+  // Core: what the forging itself earned. Extras: every bonus stacked on top (Serene, patrons, the Spirit, cities, rank, omens, mythic materials, the Chorus...).
+  var core=S.fp+an.bonus+bo.pts+S.cat;
+  var extra=(st.n==='Serene'?2:0)+(S.patron==='none'?2:0)+(S.awBonus||0)+(S.wish||0)+(rk()>=5?3:0)+(rk()>=9?2:0)+quickBonus()+(omen()&&omen().awBonus||0)+styleBonus(an)+(selections()[0]&&selections()[0].row&&selections()[0].row.myth?4:0);
+  var cap=awCap(),used=Math.min(extra,cap),pen=scar('hum')?2:0;
+  var base=core+used-pen;
+  return{an:an,bo:bo,instFinal:fi,state:st,base:base,core:core,extra:extra,cap:cap,used:used};
 }
 function awaken(nat){
   var f=F(),P=awakenPreview(),an=P.an;
@@ -2772,7 +2775,7 @@ function renderAct(){
     }
   }else if(st.kind==='awaken'){
     var P=awakenPreview();
-    h+='<div class="pv">'+F().points+' <b>'+S.fp+'</b><br>Essence (resonance'+(P.an.pure?', purity':'')+(P.an.fus.length?', fusion':'')+') <b>+'+P.an.bonus+'</b><br>Bonds <b>'+(P.bo.pts>=0?'+':'')+P.bo.pts+'</b><br>Unspent reagents <b>+'+S.cat+'</b><br>Instability <b>'+S.inst+(P.an.instAdd?' +'+P.an.instAdd+' essence':'')+(P.bo.inst?' +'+P.bo.inst+' bonds':'')+' = '+P.instFinal+'</b> → <b style="color:'+P.state.c+'">'+P.state.n+'</b><br><span style="font-size:.7rem">'+P.state.d+'</span><br>Base before d20: <b style="color:var(--gold);font-size:1rem">'+P.base+'</b>'+(S.patron==='none'?'<br><span style="font-size:.7rem">Includes +2 Unbeholden</span>':'')+'</div>';
+    h+='<div class="pv">'+F().points+' <b>'+S.fp+'</b><br>Essence (resonance'+(P.an.pure?', purity':'')+(P.an.fus.length?', fusion':'')+') <b>+'+P.an.bonus+'</b><br>Bonds <b>'+(P.bo.pts>=0?'+':'')+P.bo.pts+'</b><br>Unspent reagents <b>+'+S.cat+'</b><br>Instability <b>'+S.inst+(P.an.instAdd?' +'+P.an.instAdd+' essence':'')+(P.bo.inst?' +'+P.bo.inst+' bonds':'')+' = '+P.instFinal+'</b> → <b style="color:'+P.state.c+'">'+P.state.n+'</b><br><span style="font-size:.7rem">'+P.state.d+'</span><br>Bonuses (Serene, patron, Spirit, city, rank, omen, mythic…) <b>+'+P.used+'</b>'+(P.extra>P.cap?' <span style="color:#fca5a5;font-size:.75rem">('+P.extra+' earned, capped at +'+P.cap+')</span>':' <span style="font-size:.72rem;color:var(--muted)">(cap +'+P.cap+')</span>')+'<br>Base before d20: <b style="color:var(--gold);font-size:1rem">'+P.base+'</b></div>';
     h+=boons('aw');
     h+=chorusHtml();
     h+=askHtml('awaken');
@@ -5803,6 +5806,10 @@ function openLineage(){var a=armory(),kids={},roots=[];a.forEach(function(x){var
 (function(){var u0=undo;undo=function(){if(!SH.length){toast('Nothing to undo',true);return}u0.apply(this,arguments);NET.req=null;NET.inc=null;try{netPush(true)}catch(e){}toast('Undone')}})();
 document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==='z'||e.key==='Z')){var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;e.preventDefault();undo()}});
 setTimeout(function(){try{renderSpirit()}catch(e){}},60);
+
+// ---- Top bar menus ----
+function toggleMenu(btn,ev){if(ev)ev.stopPropagation();var m=btn.parentNode,was=m.classList.contains('open');document.querySelectorAll('.menu.open').forEach(function(x){x.classList.remove('open')});if(!was){m.classList.add('open');var d=m.querySelector('.mdrop');d.style.left='auto';d.style.right='0';var r=d.getBoundingClientRect();if(r.left<8){d.style.right='auto';d.style.left='0'}}}
+document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('.mdrop .nb')&&e.target.closest('.menu'))return;document.querySelectorAll('.menu.open').forEach(function(x){x.classList.remove('open')})});
 S=null;if(loadForging()){render();setTimeout(function(){toast('Your forging was restored'+(BENCH.list.length>1?' ('+BENCH.list.length+' benches)':''))},500)}else{S=fresh('weapon');lg('The Weapon forge is lit.','au');render()}
 if(!RM)requestAnimationFrame(ambLoop);
 netInit();
