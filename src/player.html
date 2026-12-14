@@ -501,7 +501,7 @@ body.cbm .ei{border-left-width:5px!important}
     <div>
       <div class="pcard" id="pInit" style="display:none"></div>
       <div class="ptabs" id="pTabs"></div>
-      <div style="text-align:right;margin:0 0 6px"><button class="nb" onclick="openRules()" style="font-size:.8rem">📖 Rules</button> <button class="nb" onclick="openPY()" style="font-size:.8rem">◎ Practice Yard</button> <button class="nb" onclick="openMkt()" style="font-size:.8rem">🛒 Market</button> <button class="nb" id="dispBtnP" onclick="openDisplay()" style="font-size:.8rem">Aa Display</button></div>
+      <div style="text-align:right;margin:0 0 6px"><button class="nb" onclick="openRules()" style="font-size:.8rem">📖 Rules</button> <button class="nb" onclick="openPMap()" style="font-size:.8rem">🗺 Map</button> <button class="nb" onclick="openPY()" style="font-size:.8rem">◎ Practice Yard</button> <button class="nb" onclick="openMkt()" style="font-size:.8rem">🛒 Market</button> <button class="nb" id="dispBtnP" onclick="openDisplay()" style="font-size:.8rem">Aa Display</button></div>
       <div class="pcard" id="pDuel" style="display:none;border-color:rgba(251,191,36,.5)"></div>
       <div class="pcard" id="pItems"></div>
       <div class="pcard" id="pRen" style="border-color:rgba(251,191,36,.35)"></div>
@@ -1858,7 +1858,7 @@ function bothRoutes(list){
 }
 
 function wireRoom(room){
-  if(room.on){room.on('item',gotItem);room.on('wallet',gotWallet);room.on('insight',gotInsight);room.on('bench',gotBench);room.on('rest',gotRest);room.on('recap',gotRecap)}
+  if(room.on){room.on('item',gotItem);room.on('wallet',gotWallet);room.on('insight',gotInsight);room.on('bench',gotBench);room.on('rest',gotRest);room.on('recap',gotRecap);room.on('map',gotMap)}
   room.onConnection(function(c){NET.conn=c;plRender()},function(){NET.conn=false;plRender()});
   room.onPeers(function(ch){NET.peers=ch.peers;netPeers()},function(){NET.conn=false;plRender()});
   plPresence();plRender();
@@ -2601,6 +2601,24 @@ fxSize();plInit();netInit();
 })();
 
 dispApply();setTimeout(function(){if(!/[?&]tv\b/.test(location.search))tourStart(false)},2200);
+
+// ---- The players' map: where the forge is, the party's trail and the pins the DM shares ----
+var MAPD=/*__MAPDATA__*/null,KHORIMG='__KHORIMG__',PMAP=null,PMZ=1;
+try{PMAP=JSON.parse(localStorage.getItem('grandforge.pmap')||'null')}catch(e){}
+function gotMap(msg){var o=msg&&msg.data;if(!o||typeof o!=='object')return;PMAP={c:str(o.c,40),tr:Array.isArray(o.tr)?o.tr.slice(-15).map(function(x){return str(x,40)}):[],pins:Array.isArray(o.pins)?o.pins.slice(0,12).filter(Array.isArray):[],ct:Array.isArray(o.ct)?o.ct.slice(0,20).filter(Array.isArray):[],mv:o.mv&&typeof o.mv==='object'?o.mv:{}};try{localStorage.setItem('grandforge.pmap',JSON.stringify(PMAP))}catch(e){}if(document.getElementById('pmapO')&&document.getElementById('pmapO').classList.contains('vi'))renderPMap()}
+function pmPos(id){var m=PMAP&&PMAP.mv&&PMAP.mv[id];if(Array.isArray(m)&&isFinite(m[0])&&isFinite(m[1]))return[+m[0],+m[1]];var p=MAPD&&MAPD.p[id];if(p)return[p[0]*100,p[1]*70.5];var t=PMAP&&PMAP.ct.find(function(x){return x[0]===id});return t?[+t[2],+t[3]]:null}
+function pmName(id){var c=MAPD&&MAPD.c.find(function(x){return x[0]===id});if(c)return c[1];var t=PMAP&&PMAP.ct.find(function(x){return x[0]===id});return t?str(t[1],30):id}
+function openPMap(){if(!document.getElementById('pmapO')){var d=document.createElement('div');d.className='ov';d.id='pmapO';d.style.zIndex='106';d.innerHTML='<div class="ob" style="max-width:1100px;width:96vw"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">🗺 Khorvaire</h3><div style="display:flex;gap:6px"><button class="nb" onclick="PMZ=Math.min(4,PMZ*1.5);renderPMap()">＋</button><button class="nb" onclick="PMZ=Math.max(1,PMZ/1.5);renderPMap()">−</button><button class="nb" onclick="closeO(\'pmapO\')">Close</button></div></div><div id="pmapB" style="margin-top:8px"></div></div>';document.body.appendChild(d)}renderPMap();document.getElementById('pmapO').classList.add('vi')}
+function renderPMap(){var B=document.getElementById('pmapB');if(!B||!MAPD)return;var s='<div style="overflow:auto;max-height:72vh;border-radius:10px;border:1px solid #44403c"><svg viewBox="0 0 100 70.5" style="width:'+(PMZ*100)+'%;display:block"><image href="'+KHORIMG+'" x="0" y="0" width="100" height="70.5" preserveAspectRatio="none"/>';
+  MAPD.r.forEach(function(r){var a=pmPos(r[0]),b=pmPos(r[1]);if(a&&b)s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(r[2]==='rail'?'#fbbf24':r[2]==='air'?'#67e8f9':r[2]==='sea'?'#60a5fa':'#a1a1aa')+'" stroke-width=".25" opacity=".6"/>'});
+  var T=(PMAP&&PMAP.tr)||[];for(var i=1;i<T.length;i++){var a=pmPos(T[i-1]),b=pmPos(T[i]);if(a&&b)s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#f472b6" stroke-width=".5" stroke-dasharray=".8 .5"/>'}
+  var all=MAPD.c.map(function(c){return c[0]}).concat(((PMAP&&PMAP.ct)||[]).map(function(t){return t[0]}));
+  all.forEach(function(id){var p=pmPos(id);if(!p)return;var here=PMAP&&PMAP.c===id;s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(here?1:.6)+'" fill="'+(here?'#fbbf24':'#e7e5e4')+'" stroke="#000" stroke-width=".15"/><text x="'+(p[0]+1)+'" y="'+(p[1]+.6)+'" font-size="'+(here?1.9:1.4)+'" fill="'+(here?'#fde68a':'#e7e5e4')+'" style="paint-order:stroke;stroke:#000;stroke-width:.35px">'+esc(pmName(id))+'</text>'});
+  if(PMAP&&PMAP.c){var h=pmPos(PMAP.c);if(h)s+='<text x="'+h[0]+'" y="'+(h[1]-1.4)+'" font-size="2.4" text-anchor="middle" style="paint-order:stroke;stroke:#000;stroke-width:.4px">🛡</text>'}
+  ((PMAP&&PMAP.pins)||[]).forEach(function(p,i){if(!isFinite(p[0])||!isFinite(p[1]))return;s+='<text x="'+p[0]+'" y="'+p[1]+'" font-size="2.4" text-anchor="middle" style="cursor:pointer;paint-order:stroke;stroke:#000;stroke-width:.4px" onclick="pmPin('+i+')">'+esc(str(p[4],4)||'📌')+'</text>'});
+  s+='</svg></div><div id="pmPinB" class="hint" style="margin:8px 0 0"></div>';
+  s+='<p class="hint" style="margin:6px 0 0">'+(PMAP&&PMAP.c?'🛡 The forge is in <b>'+esc(pmName(PMAP.c))+'</b>. ':'The forge is on the road. ')+'<span style="color:#f472b6">Pink</span>: where the party has travelled. Tap a pin to read it.</p>';B.innerHTML=s}
+function pmPin(i){var p=PMAP&&PMAP.pins[i],B=document.getElementById('pmPinB');if(!p||!B)return;B.innerHTML='<b>'+esc(str(p[4],4)||'📌')+' '+esc(str(p[2],40))+'</b>'+(p[3]?': '+esc(str(p[3],140)):'')}
 </script>
 <div class="ov" id="dispO" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center"><div class="pcard" style="max-width:460px;width:92%;margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Aa Display</h3><button class="nb" onclick="closeO('dispO')">Close</button></div><div class="mb" style="margin-top:10px"></div></div></div>
 <style>#dispO.vi{display:flex!important}</style>

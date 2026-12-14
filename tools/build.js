@@ -633,6 +633,9 @@ const QRCODE = fs.readFileSync(path.join(ROOT, 'vendor', 'qrcode.js'), 'utf8');
 const outHtml = inlinePeer(tpl.replace('/*__FORGE_DATA__*/null', () => data)).replace('/*__QRCODE__*/', () => QRCODE).replace('__KHORIMG__', () => 'data:image/webp;base64,' + fs.readFileSync(path.join(ROOT, 'assets', 'khorvaire.webp')).toString('base64'));
 fs.writeFileSync(path.join(ROOT, 'GrandForge.html'), outHtml);
 // The player page needs no forge tables: it hears the forge live.
-fs.writeFileSync(path.join(ROOT, 'Player.html'), inlinePeer(fs.readFileSync(path.join(ROOT, 'src', 'player.html'), 'utf8')));
+const KHORIMG = 'data:image/webp;base64,' + fs.readFileSync(path.join(ROOT, 'assets', 'khorvaire.webp')).toString('base64');
+const grabJSON = (re) => { const m = tpl.match(re); return m ? JSON.parse(m[1]) : null; };
+const MAPDATA = JSON.stringify({ c: (grabJSON(/var CITIES=(\[[\s\S]*?\]\]);\n/) || []).map(c => [c[0], c[1], c[2], c[4]]), p: grabJSON(/var KHOR_POS=(\{[^;]*\});/) || {}, r: (grabJSON(/var ROUTES=(\[[\s\S]*?\]\]);/) || []).map(r => [r[0], r[1], r[2]]) }).replace(/</g, '\\u003c');
+fs.writeFileSync(path.join(ROOT, 'Player.html'), inlinePeer(fs.readFileSync(path.join(ROOT, 'src', 'player.html'), 'utf8')).replace('/*__MAPDATA__*/null', () => MAPDATA).replace('__KHORIMG__', () => KHORIMG));
 console.log('Wrote Player.html (' + Math.round(fs.statSync(path.join(ROOT, 'Player.html')).size / 1024) + ' KB)');
 console.log('Wrote GrandForge.html (' + Math.round(outHtml.length / 1024) + ' KB)');
