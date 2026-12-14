@@ -594,3 +594,13 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **🐉 The dragonmarked houses as patrons:** pledge a forging to one of the 13 houses (Cannith, Lyrandar, Orien, Sivis, Kundarak, Ghallanda, Jorasco, Deneith, Medani, Phiarlan, Thuranni, Tharashk, Vadalis). Each adds +1 to its mark's essences on every success, some with an extra rule (Sivis +1 per Fusion, Kundarak a wider Serene, Ghallanda keeps momentum, Deneith easier Great Successes, Phiarlan one more Echo), and each has a once-per-forging boon in its own style. They earn favour and patron tokens like the other patrons.
 - **Awakening bonus cap:** bonuses stacked on top of what a forging earns (Serene, patrons, the Forge Spirit, cities, rank, omens, mythic materials, the Chorus) add at most +10 at the Awakening by default. The Awakening panel shows the bonus and whether the cap cut it. Change it in DM tools: +6, +10, +14 or no cap.
 - **Tidier top bar:** the everyday buttons stay in the bar (Sound, Players, Renown, Star Altar, Workshop, Armory, Undo, the Forge Spirit); everything else sits in four menus: 🌍 World, 🎒 Items, 🛠 Forge and 📖 Info.
+- **☁ Cloud save** (🛠 Forge menu, on the Claude page): save the whole forge privately to your Claude account and restore it on any device. Optional automatic saving after every forging and every 15 minutes.
+- **🧮 Character link:** players enter Strength, Dexterity and proficiency once on their page; every weapon shows their real to-hit and damage, and armour their real AC.
+- **📝 Item requests:** players ask for an item from their page (forge, essence, a short note). Requests land in 🎒 Items → Requests, where "Start a bench" opens a forging for them.
+- **⬆ Feed** (Armory): feed lesser items into a favourite to raise its tier over time.
+- **✶ Party Resonance:** when every party member's gear shares an essence, everyone gains that essence's first power. Shown in the Armory and on players' pages.
+- **🌳 Smith skills:** players earn skill points from items forged for them and learn perks on their Renown tab (Steady Hands, Thrifty, Cool Head, Maker's Mark, Lucky Strike, Echo-Sense, Master's Eye).
+- **🗓 Patron challenges** (📖 Info menu): each patron sets one challenge a week; meeting it in a forging pledged to them gives +2 favour and 2 Star Shards.
+- **▶ Replay, ⚖ Compare, ⇩ Foundry** (Armory): replay a forging step by step, compare two items side by side, or download an item for Foundry VTT (dnd5e).
+- **🧭 First-time setup:** a short setup on first visit (campaign stage, checks, bonus cap, players, sound); also in the 🛠 Forge menu.
+- **🔊 Sound** (📖 Info menu): volume, forge ambience (anvil, wind, mail, chimes) and a fanfare at every Awakening.
