@@ -1627,7 +1627,7 @@ function sfx(k,x){
   else if(k==='awaken'){var base=196*(1+x*.5);[1,1.25,1.5,2,2.5].forEach(function(m,i){tone(base*m,t+i*.12,2.4,'triangle',.06)});noise(t,.6,.15,1500)}
   }catch(e){}
 }
-function closeO(id){document.getElementById(id).classList.remove('vi')}
+function closeO(id){var o=document.getElementById(id);if(o)o.classList.remove('vi')}
 function toast(m,bad){var t=document.getElementById('toast');t.textContent=m;t.style.background=bad?'#ef4444':'#10b981';t.style.color=bad?'#fff':'#000';t.classList.add('vi');clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('vi')},1800)}
 
 var VIEW='player';
@@ -2035,7 +2035,7 @@ var TOUR_STEPS=[
  ['#pRen','Renown','Your rank and perks, your smithing style, commissions you can take, and your recipe book.'],
  ['#dispBtnP','Display','Text size, colour-blind mode, and this tour again.']];
 function openDisplay(){var o=document.getElementById('dispO');o.querySelector('.mb').innerHTML=dispHtml();o.classList.add('vi')}
-function closeO(id){var o=document.getElementById(id);if(o)o.classList.remove('vi')}
+
 // A picture of the item, as a card to print or keep with a character sheet.
 function plCard(id){var it=MYI[id];if(!it)return;var W=600,c=document.createElement('canvas'),x=c.getContext('2d'),lines=[];
   function wrap(t,font,max){x.font=font;var w=String(t).split(' '),L=[],cur='';w.forEach(function(s){var tt=cur?cur+' '+s:s;if(x.measureText(tt).width>max&&cur){L.push(cur);cur=s}else cur=tt});if(cur)L.push(cur);return L}
