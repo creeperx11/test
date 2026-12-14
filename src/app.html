@@ -3940,9 +3940,9 @@ function backupData(){var d={};for(var i=0;i<localStorage.length;i++){var k=loca
 function markBackup(){try{localStorage.setItem('grandforge.lastbackup',String(Date.now()));localStorage.setItem('grandforge.bkitems',String(armory().length))}catch(e){}renderBackupNag()}
 function hasProgress(){return armory().length>0||(REN.xp||0)>0||Object.keys(REN.wallet||{}).length>0}
 function snaps(){try{return JSON.parse(localStorage.getItem('grandforge.snaps')||'[]')||[]}catch(e){return[]}}
-function snapshot(why){try{if(!hasProgress())return;var d=backupData(),t=JSON.stringify(d);if(t.length>1500000)return;var L=snaps();L.unshift({t:Date.now(),why:why,d:d});L=L.slice(0,3);localStorage.setItem('grandforge.snaps',JSON.stringify(L))}catch(e){try{var L2=snaps().slice(0,1);localStorage.setItem('grandforge.snaps',JSON.stringify(L2))}catch(e2){}}}
+function snapshot(why){try{if(!hasProgress())return;var d=backupData();delete d.data['grandforge.mapimg'];var t=JSON.stringify(d);if(t.length>1500000)return;var L=snaps();L.unshift({t:Date.now(),why:why,d:d});L=L.slice(0,3);localStorage.setItem('grandforge.snaps',JSON.stringify(L))}catch(e){try{var L2=snaps().slice(0,1);localStorage.setItem('grandforge.snaps',JSON.stringify(L2))}catch(e2){}}}
 function restoreSnap(i,ok){var L=snaps(),o=L[i];if(!o)return;if(!ok){askConfirm('Go back to the snapshot from '+new Date(o.t).toLocaleString()+' ('+esc(o.why)+')? Everything since then in this browser is replaced, and the page reloads.',function(){restoreSnap(i,true)});return}
-  try{Object.keys(localStorage).filter(function(k){return k.indexOf('grandforge.')===0&&k!=='grandforge.snaps'}).forEach(function(k){localStorage.removeItem(k)});Object.keys(o.d.data).forEach(function(k){localStorage.setItem(k,o.d.data[k])})}catch(e){toast('Could not write to this browser\'s storage',true);return}location.reload()}
+  try{Object.keys(localStorage).filter(function(k){return k.indexOf('grandforge.')===0&&k!=='grandforge.snaps'&&!(k==='grandforge.mapimg'&&!(o.d.data&&o.d.data[k]))}).forEach(function(k){localStorage.removeItem(k)});Object.keys(o.d.data).forEach(function(k){localStorage.setItem(k,o.d.data[k])})}catch(e){toast('Could not write to this browser\'s storage',true);return}location.reload()}
 function backupAge(){var t=+localStorage.getItem('grandforge.lastbackup')||0;return t?Math.floor((Date.now()-t)/86400000):-1}
 function renderBackupNag(){var el=document.getElementById('bkN');if(!el)return;var age=backupAge(),since=armory().length-(+localStorage.getItem('grandforge.bkitems')||0);
   var need=hasProgress()&&!NET.bkLater&&(age<0||age>=7||since>=5);
@@ -3961,7 +3961,7 @@ function importProgress(file){
     if(!o||o.app!=='grand-forge'||!o.data||typeof o.data!=='object'){toast('That file is not a Grand Forge backup',true);return}
     var keys=Object.keys(o.data).filter(function(k){return k.indexOf('grandforge.')===0&&typeof o.data[k]==='string'});
     askConfirm('Restore the backup from '+(o.saved?new Date(o.saved).toLocaleString():'an unknown date')+'? It replaces the renown, coin, Workshop, Armory, trophies and trust in this browser ('+keys.length+' saved parts). The page reloads.',function(){
-      snapshot('before restoring a backup');try{Object.keys(localStorage).filter(function(k){return k.indexOf('grandforge.')===0&&k!=='grandforge.snaps'}).forEach(function(k){localStorage.removeItem(k)});keys.forEach(function(k){localStorage.setItem(k,o.data[k])})}catch(e){toast('Could not write to this browser\'s storage',true);return}
+      snapshot('before restoring a backup');try{Object.keys(localStorage).filter(function(k){return k.indexOf('grandforge.')===0&&k!=='grandforge.snaps'&&!(k==='grandforge.mapimg'&&!o.data[k])}).forEach(function(k){localStorage.removeItem(k)});keys.forEach(function(k){localStorage.setItem(k,o.data[k])})}catch(e){toast('Could not write to this browser\'s storage',true);return}
       location.reload();
     });
   };
