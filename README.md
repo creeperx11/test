@@ -612,3 +612,4 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **☁ Cloud save for players** (Items tab, on the Claude page): players save their items, attunements, charges and stats to their own Claude account. They need Contributor access to the forge.
 - **Tablets:** the top bar wraps instead of scrolling, and a ⇅ Panel button jumps between the table and the forge panel.
 - **Quick tests:** `node tests/quick.js` checks the core forge and the newest features in a few minutes; `node tests/run.js` runs everything (about an hour).
+- **🏙 City setups:** one forge setup for each of the 23 cities of Khorvaire (⚙ Setups → "Make the city setups", or from the City window). Each city stocks materials and techniques that fit its essences and its neighbours', and lacks those of the opposite essences. Tick "Switch the forge's stock…" in the City window and the stock changes whenever the forge moves.
