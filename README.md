@@ -604,3 +604,11 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **▶ Replay, ⚖ Compare, ⇩ Foundry** (Armory): replay a forging step by step, compare two items side by side, or download an item for Foundry VTT (dnd5e).
 - **🧭 First-time setup:** a short setup on first visit (campaign stage, checks, bonus cap, players, sound); also in the 🛠 Forge menu.
 - **🔊 Sound** (📖 Info menu): volume, forge ambience (anvil, wind, mail, chimes) and a fanfare at every Awakening.
+- **📖 Rules for players:** a searchable rules guide on the player page (📖 Rules): how forging works, checks, minigames, Instability, essences, the Awakening, items, coin, skills, finds, duels and saving.
+- **❓ Guide** (📖 Info menu): a searchable guide to every system for the DM, followed by the players' rules.
+- **🎬 Session** (🛠 Forge menu): Start rolls the weather, opens a market day, posts two commissions and clears the recap; End sends the recap to every player, saves a snapshot and saves to the cloud.
+- **📜 Story** (Armory): a one-page history of an item, from its forging, lineage, bearer, deeds, Echoes and curse.
+- **👥 Party stash:** players deposit and take coin, materials and brews from their Bag; stash materials can be used in anyone's forging. The DM sees and edits it in the Vault.
+- **☁ Cloud save for players** (Items tab, on the Claude page): players save their items, attunements, charges and stats to their own Claude account. They need Contributor access to the forge.
+- **Tablets:** the top bar wraps instead of scrolling, and a ⇅ Panel button jumps between the table and the forge panel.
+- **Quick tests:** `node tests/quick.js` checks the core forge and the newest features in a few minutes; `node tests/run.js` runs everything (about an hour).
