@@ -475,6 +475,7 @@ body.cbm .ei{border-left-width:5px!important}
 </style>
 </head>
 <body class="player">
+<script>if(/[?&]dmpc\b/.test(location.search)){(function(){var P=Storage.prototype,g=P.getItem,st=P.setItem,r=P.removeItem,k=function(x){x=String(x);return x.indexOf("grandforge.")===0?"grandforge.dmpc."+x.slice(11):x};P.getItem=function(x){return g.call(this,k(x))};P.setItem=function(x,v){return st.call(this,k(x),v)};P.removeItem=function(x){return r.call(this,k(x))}})()}</script>
 <script>if(/[?&]tv\b/.test(location.search)){document.body.classList.add("tv");addEventListener("DOMContentLoaded",function(){var t=document.querySelector(".ptag");if(t)t.textContent="Table display"})}</script>
 <div id="plv">
   <header class="pnav"><div class="brand">THE GRAND <span>FORGE</span></div><span class="ptag">Player</span><span class="pconn"><i class="dot" id="pDot"></i><span id="pConn">Not connected</span></span>
@@ -2603,6 +2604,13 @@ document.addEventListener('keydown',function(e){
   if(MG&&!MG.done&&(e.key===' '||e.key==='Enter')){mgKey(e);return}
   if(e.key==='Escape'&&MG)mgStop();
 });
+// DM PC: this page is running inside the DM's forge as a stand-in test player. It talks to the forge through the window, not the network.
+var DMPC=/[?&]dmpc\b/.test(location.search);
+function dmpcInit(){var H={},pc=null;
+  var room={presence:function(p){try{parent.postMessage({gfpc:'pres',p:JSON.parse(JSON.stringify(p))},'*')}catch(e){}return Promise.resolve()},emit:function(){return Promise.resolve()},on:function(ev,fn){H[ev]=fn},onConnection:function(fn){setTimeout(function(){fn(true)},0)},onPeers:function(fn){pc=fn},leave:function(){}};
+  addEventListener('message',function(e){if(e.source!==parent)return;var m=e.data;if(!m||!m.gfdm)return;if(m.gfdm==='pres'&&pc)pc({peers:[{peer:'dm',host:true,presence:m.p,updatedAt:Date.now()}]});else if(m.gfdm==='emit'&&H[m.ev])H[m.ev]({data:m.d})});
+  NET.room=room;NET.on=true;wireRoom(room);try{parent.postMessage({gfpc:'hello'},'*')}catch(e){}}
+if(DMPC){netInit=dmpcInit;if(!PL.name){PL.name='DM PC';try{localStorage.setItem('grandforge.pname',PL.name)}catch(e){}}document.documentElement.classList.add('dmpc')}
 fxSize();plInit();netInit();
 
 // ---- Keep what people type: panels redraw often; text typed into a field is

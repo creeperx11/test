@@ -683,3 +683,8 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 ### Shared vault in the material choice
 
 When the forge asks a player to choose a material, their own finds are listed first under **🏆 Your finds**. Finds in the party's shared Trophy Vault (titan dives, rival shops, house rewards, city materials, quest rewards, anything you rolled yourself) appear in a separate **🏛 Shared vault** side panel, so players know they are extra items. Choosing one uses it up for everyone. On a phone the panel sits under the list.
+
+
+### 🧪 DM PC (test player)
+
+The **🧪 DM PC** button on the forge's top bar opens a stand-in player in a side panel: the real player page, linked to your forge on the same screen. Call rolls to it, give it finds, let it choose materials, hand it finished items, all without a second device. Its things are saved apart from real players', and **⟲ Reset** clears them. **↔** makes the panel wider; **✕ Close** removes it from the table. It needs Player.html next to the forge page (it is on the website and the Claude page).
