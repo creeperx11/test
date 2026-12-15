@@ -648,3 +648,15 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **🎲 Quick roll:** call any check or save from any player, outside a forging, with an optional DC.
 - **📝 Recap as a document:** save or copy the session recap as Markdown.
 - **House rivalries and agents:** gaining favour with a house costs a little with its rival; house agents may offer to buy an item or try to steal coin while travelling.
+
+## Table extras
+
+- **Soundscape:** with ambience on, a low drone rises with Instability from 10 up, and steam hisses on quenches.
+- **TV anvil and Awakening cutscene:** the TV display (`Player.html?tv`) shows the item glowing in its main essence's colour, brighter with Instability, with sparks on each strike. At the Awakening, both the DM page and the TV play a short reveal of the name, tier and first power (turn it off with `REN.cutscene=false`).
+- **📔 Smith's journals:** each player's forgings, natural 20s and 1s, best item, first legendary and favourite materials. Players see their own on the Renown tab.
+- **📚 Collection:** every special material found, grouped by source. Completing a group pays coin.
+- **🎯 Bounties:** post a bounty at a landmark; it shows on both maps. Paying it out gives coin and 3 renown.
+- **Dragonmarked heirs:** a marked player rises from Member to Heir (house favour 5) and Baron (9), unlocking the house material and a once-per-session favour.
+- **Titan parts:** a 10-coin salvage run in the Last War archive can turn up six warforged titan materials.
+- **📋 Session prep:** one checklist of unspent coin, waiting requests, undelivered items, open bounties and the last backup.
+- **🏪 Rival shops:** rival smiths sell three materials in the city they're in, changing each session. Each 3 purchases make that rival 1 skill stronger (up to +3).
