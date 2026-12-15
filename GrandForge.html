@@ -5583,7 +5583,7 @@ var SU={f:null,q:''};
 function openSetups(){
   var s=setups(),c=curSetup(),fk=SU.f||S.forge;
   var h='<div class="inc" style="margin:0 0 10px">🏙 <b>Khorvaire city setups</b>: one setup for each of the 23 cities, stocked to fit the city. <button class="nb" onclick="makeCitySetups()">'+(s.list.some(function(y){return/^city_/.test(y.id)})?'Remake':'Make')+' the city setups</button></div><p class="hint" style="margin-top:0">A setup is a named list of what this forge has in stock. Turn materials and techniques off to make different forges (a dwarven hold, an elven workshop, a pirate smithy...). Turned-off rows disappear from the tables, the dice and the players\' choices. You can also turn rows on and off without a named setup: that is the <b>Default stock</b>.</p>';
-  h+='<div class="row" style="flex-wrap:wrap;gap:6px;margin:0 0 10px;align-items:center"><span class="fl" style="margin:0">Using</span><select onchange="suUse(this.value)" style="width:auto"><option value="">Default stock (no named setup)</option>'+s.list.map(function(x){return'<option value="'+esc(x.id)+'"'+(x.id===s.cur?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select>'+
+  h+='<div class="row" style="flex-wrap:wrap;gap:6px;margin:0 0 10px;align-items:center"><span class="fl" style="margin:0">Using</span><select onchange="suUse(this.value)" style="width:auto"><option value="">Default stock (no named setup)</option>'+s.list.map(function(x){return'<option value="'+esc(x.id)+'"'+(x.id===s.cur?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select>'+(function(){var cx=s.list.find(function(y){return y.id===s.cur});return cx&&cx.note?'<div class="hint" style="margin:4px 0">🏙 '+esc(cx.note)+'</div>':''})()+
     '<input id="su_new" placeholder="New setup name, e.g. Dwarven Hold" maxlength="40" style="flex:1;min-width:180px"><button class="b gd sm" onclick="suNew()">+ New setup</button>'+(c.id?'<button class="nb" onclick="suRename()">Rename</button><button class="nb" onclick="suDel()">Delete</button>':'')+'<button class="nb" onclick="suCopy()" title="Make a named setup from this one">Copy as new setup</button></div>';
   h+='<div class="row" style="flex-wrap:wrap;gap:6px;margin:0 0 8px;align-items:center"><span class="fl" style="margin:0">Forge</span><div class="seg" style="flex:1">'+Object.keys(DATA).map(function(k){return'<button class="'+(k===fk?'on s':'')+'" onclick="SU.f=\''+k+'\';openSetups()">'+esc(DATA[k].title)+'</button>'}).join('')+'</div><input placeholder="Filter by name" value="'+esc(SU.q)+'" oninput="SU.q=this.value;suFilter()" style="width:160px"></div>';
   DATA[fk].stages.filter(function(st){return st.kind==='material'||st.kind==='method'}).forEach(function(st){
@@ -8332,16 +8332,33 @@ function stashHtml(){var T=stashSummary();return'<div class="fl" style="margin-t
 function lpJump(){var lp=document.querySelector('.lp');if(!lp)return;var r=lp.getBoundingClientRect();if(r.top>innerHeight*.5)lp.scrollIntoView({behavior:'smooth'});else window.scrollTo({top:0,behavior:'smooth'})}
 
 // ---- Khorvaire city setups: each city's own stock of materials and techniques ----
-function cityAff(id){var C=cityOf(id);if(!C)return[];var A=C[7].slice();routesFrom(id).forEach(function(n){var t=cityOf(n.to);if(t)A.push(t[7][0])});return A.filter(function(e,i,a){return ESS[e]&&a.indexOf(e)===i})}
-function cityStock(id){var C=cityOf(id);if(!C)return null;var E=C[7].filter(function(e){return ESS[e]}),A=cityAff(id),opp=E.map(function(e){return ESS[e].opp}).filter(Boolean),off={};
+var NATION_ESS={'Breland':['crown','luck','iron'],'Aundair':['aether','mind','song'],'Thrane':['radiant','order','truth'],'Karrnath':['iron','doom','order'],'Mror Holds':['stone','iron','crown'],'Zilargo':['mind','truth','luck'],'Darguun':['iron','beast','chain'],'Valenar':['storm','beast','spirit'],'Talenta Plains':['beast','life','sand'],"Q'barra":['life','venom','beast'],'Droaam':['beast','chaos','flesh'],'Shadow Marches':['rot','dream','venom'],'Eldeen Reaches':['life','beast','balm'],'Mournland':['void','doom','time'],'Lhazaar':['tide','storm','chaos']};
+var CITY_BIG=['sharn','wroat','fairhaven','flamekeep','korth','thronehold','newcyre','korranberg','regalport','rhukaandraal','taervalaestas','gatherhold','newthrone','greatcrag','zarashak','greenheart','korundagate','trolanport','passage','stormhome','arcanix'];
+function citySize(id){var C=cityOf(id);if(!C)return 1;if(CITY_BIG.indexOf(id)>=0)return 3;return C[2]==='🏘'?1:2}
+function cityFocus(id){var C=cityOf(id);if(!C)return{own:[],near:[],nat:[],house:[],zone:[]};var own=C[7].filter(function(e){return ESS[e]}),near=[];routesFrom(id).forEach(function(n){var t=cityOf(n.to);if(t&&ESS[t[7][0]]&&near.indexOf(t[7][0])<0)near.push(t[7][0])});
+  var nat=(NATION_ESS[C[4]]||[]).filter(function(e){return ESS[e]}),house=[],zone=[];
+  try{DHOUSES.forEach(function(H){var cs=H.cities||H[3]||[],es=H.ess||String(H[5]||'').split(',');if(cs.indexOf(id)>=0)es.forEach(function(e){if(ESS[e]&&house.indexOf(e)<0)house.push(e)})})}catch(e){}
+  try{MZONES.forEach(function(z){var zc=z.city||z[0],ze=z.ess||[z[3],z[4]];if(zc===id)ze.forEach(function(e){if(ESS[e]&&zone.indexOf(e)<0)zone.push(e)})})}catch(e){}
+  return{own:own,near:near,nat:nat,house:house,zone:zone}}
+function cityAff(id){var F=cityFocus(id),A=[];[F.own,F.zone,F.house,F.nat,F.near].forEach(function(L){L.forEach(function(e){if(A.indexOf(e)<0)A.push(e)})});return A}
+// Each city keeps materials and techniques that fit its story: its own essences count most, then its manifest zone,
+// its dragonmarked house enclaves, its nation, then what its trade routes bring. Big cities stock more; villages less.
+function cityStock(id){var C=cityOf(id);if(!C)return null;var F=cityFocus(id),sz=citySize(id),opp=F.own.map(function(e){return ESS[e].opp}).filter(Boolean),off={};
+  var W=function(r){var w=0;r.ess.forEach(function(e){if(F.own.indexOf(e)>=0)w+=5;else if(F.zone.indexOf(e)>=0)w+=4;else if(F.house.indexOf(e)>=0)w+=3;else if(F.nat.indexOf(e)>=0)w+=2;else if(F.near.indexOf(e)>=0)w+=1});return w};
+  var clash=function(r){return r.ess.length&&r.ess.every(function(e){return opp.indexOf(e)>=0})&&W(r)===0};
+  var MAT=[18,30,45][sz-1],MET=[10,14,20][sz-1];
   Object.keys(DATA).forEach(function(fk){var o=off[fk]={mat:[],m:{}};
     DATA[fk].stages.forEach(function(st){if(!st.rows)return;var rows=st.rows.filter(function(r){return!r.trophy&&!r.legend&&!r.lost&&!r.hb});
-      if(st.kind==='material'){var keep=rows.filter(function(r){return(+r.roll||99)<=8||r.ess.some(function(e){return A.indexOf(e)>=0})});var clash=function(r){return r.ess.length&&r.ess.every(function(e){return opp.indexOf(e)>=0})};keep=keep.filter(function(r){return!clash(r)});
-        if(keep.length<25)rows.forEach(function(r){if(keep.length<25&&keep.indexOf(r)<0&&!clash(r))keep.push(r)});o.mat=rows.filter(function(r){return keep.indexOf(r)<0}).map(function(r){return r.name})}
-      else if(st.kind==='method'){var keepM=rows.filter(function(r){var hit=r.ess.some(function(e){return A.indexOf(e)>=0}),bad=r.ess.length&&r.ess.every(function(e){return opp.indexOf(e)>=0});if(bad)return false;return hit||hashStr(id+'|'+r.name)%3!==0});
-        if(keepM.length<15)rows.forEach(function(r){if(keepM.length<15&&keepM.indexOf(r)<0)keepM.push(r)});o.m[st.id]=rows.filter(function(r){return keepM.indexOf(r)<0}).map(function(r){return r.name})}})});
-  return{id:'city_'+id,name:C[2]+' '+C[1]+' stock',city:id,off:off}}
+      var rank=function(L,cap,basic){var keep=L.filter(function(r){return basic(r)&&!clash(r)});
+        L.filter(function(r){return!clash(r)&&keep.indexOf(r)<0}).map(function(r){return[r,W(r)*100+(hashStr(id+'|'+r.name)%97)]}).sort(function(a,b){return b[1]-a[1]}).forEach(function(x){if(keep.length<cap&&(W(x[0])>0||keep.length<Math.ceil(cap*.7)))keep.push(x[0])});
+        if(keep.length<Math.min(cap,8))L.forEach(function(r){if(keep.length<Math.min(cap,8)&&keep.indexOf(r)<0)keep.push(r)});return keep};
+      if(st.kind==='material'){var keep=rank(rows,MAT,function(r){return(+r.roll||99)<=5});o.mat=rows.filter(function(r){return keep.indexOf(r)<0}).map(function(r){return r.name})}
+      else if(st.kind==='method'){var keepM=rank(rows,MET,function(r){return false});o.m[st.id]=rows.filter(function(r){return keepM.indexOf(r)<0}).map(function(r){return r.name})}})});
+  var nm=function(L){return L.slice(0,3).map(function(e){return ESS[e].n}).join(', ')};
+  var note=['village','town','city'][sz-1]+' · '+(F.own.length?nm(F.own):'')+(F.zone.length?' · zone: '+nm(F.zone):'')+(F.house.length?' · houses: '+nm(F.house):'')+(F.nat.length?' · '+C[4]+': '+nm(F.nat):'');
+  return{id:'city_'+id,name:C[2]+' '+C[1]+' stock',city:id,note:note,size:sz,off:off}}
 function makeCitySetups(){var s=setups(),n=0;CITIES.forEach(function(C){var x=cityStock(C[0]);if(!x)return;var i=s.list.findIndex(function(y){return y.id===x.id});if(i>=0)s.list[i]=x;else s.list.push(x);n++});suSave();toast('Made '+n+' city setups');lg('⚙ Made a forge setup for each of the '+n+' cities of Khorvaire','au');if(document.getElementById('suO')&&document.getElementById('suO').classList.contains('vi'))openSetups();if(document.getElementById('cityO').classList.contains('vi'))openCity()}
+setTimeout(function(){try{if(REN.cityStockV!==2){REN.cityStockV=2;saveRen();var su=setups();if(su.list.some(function(y){return/^city_/.test(y.id)})){var cur=su.cur;makeCitySetups();if(cur)su.cur=cur;suSave()}}}catch(e){}},500);
 function useCityStock(id){var s=setups();if(!s.list.some(function(y){return y.id==='city_'+id}))makeCitySetups();s.cur='city_'+id;suSave();var c=curSetup();toast('Using: '+c.name);lg('⚙ Forge setup: '+c.name,'au');render();netPush(true);if(document.getElementById('cityO').classList.contains('vi'))openCity()}
 function cityStockAuto(){var id=cityId();if(REN.cityStock&&id)useCityStock(id)}
 

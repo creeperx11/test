@@ -674,3 +674,5 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **🏠 Home smithy:** set or move it from a town's pop-up on the map (moving costs 20 coin and 7 days). Forging at home: +1 at the Awakening and +1 to the town's first essence.
 - **💾 Weekly backup reminder:** once a week has passed since your last backup, a small banner offers **Download now** or **Later**. Turn it off in DM tools.
 - **⟲ New forging** (top bar): drops the forging in progress on the current bench (after asking) and starts a new item at the same forge, for the same player. Your Armory, renown, coin and finished items are not touched.
+
+- **City setups (rebuilt):** each of the 91 towns stocks materials and techniques that fit its story. Its own essences count most, then its manifest zone, its dragonmarked house enclaves, its nation's character, then what its trade routes bring. Cities stock about 45 materials and 14–20 techniques per step, towns about 30 and 10–14, villages about 18 and 8–10. The Setups window shows each stock's focus. Existing city setups were rebuilt once with these rules.
