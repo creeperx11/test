@@ -672,5 +672,5 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **📜 Legends:** players tell a moment from their item's story; once you approve it (🎒 Items → Legends) it becomes one of the item's deeds.
 - **🜏 Villain forge** (🎒 Items): an enemy smith forges items for your villains; mark them found, stolen or destroyed (found or stolen: +3 renown).
 - **🏠 Home smithy:** set or move it from a town's pop-up on the map (moving costs 20 coin and 7 days). Forging at home: +1 at the Awakening and +1 to the town's first essence.
-- **💾 Weekly backup:** on the GitHub site, a backup downloads on your first click once a week has passed; on the Claude page you get a reminder instead. Turn it off in DM tools.
+- **💾 Weekly backup reminder:** once a week has passed since your last backup, a small banner offers **Download now** or **Later**. Turn it off in DM tools.
 - **⟲ New forging** (top bar): drops the forging in progress on the current bench (after asking) and starts a new item at the same forge, for the same player. Your Armory, renown, coin and finished items are not touched.
