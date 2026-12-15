@@ -7423,7 +7423,7 @@ function tableState(){
 function netPush(force){
   try{benchStatePush()}catch(e){}
   if(!NET.room||!isDM())return;
-  var pres={role:'dm',st:tableState(),req:NET.req,reqs:BENCH.list.map(function(b,i){if(i===BENCH.cur||!b||!b.req||b.inc||!b.req.to)return null;var q=b.req,o={};['id','kind','label','die','dc','to','g','h','mats','wt','stage','ess','adv','hot','cat','chs'].forEach(function(k){if(q[k]!=null)o[k]=q[k]});return o}).filter(Boolean).slice(0,3),grp:ENC.grp,init:{order:ENC.init.slice(0,24).map(function(x){return{n:x.n,t:x.t,npc:!!x.npc}}),turn:ENC.turn,round:ENC.round}};
+  var pres={role:'dm',st:tableState(),req:NET.req,reqs:BENCH.list.map(function(b,i){if(i===BENCH.cur||!b||!b.req||b.inc||!b.req.to)return null;var q=b.req,o={};['id','kind','label','die','dc','to','g','h','mats','mk','wt','stage','ess','adv','hot','cat','chs'].forEach(function(k){if(q[k]!=null)o[k]=q[k]});return o}).filter(Boolean).slice(0,3),grp:ENC.grp,init:{order:ENC.init.slice(0,24).map(function(x){return{n:x.n,t:x.t,npc:!!x.npc}}),turn:ENC.turn,round:ENC.round}};
   var j=JSON.stringify(pres);if(!force&&j===NET.last)return;NET.last=j;
   NET.room.presence(pres).catch(function(){});
 }
@@ -7462,7 +7462,7 @@ function askRoll(kind){
   NET.req={id:rid(),dc:kind==='check'||kind==='rhythm'?dcOf(st.rows[S.picks[st.id]]):0,kind:kind,g:mgFor(st),ess:(kind==='check'||kind==='rhythm')?essOf(st.rows[S.picks[st.id]]).e:'',label:str(label,48),die:die,h:h,hot:S.inst>9,adv:(kind==='awaken'&&S.adv)||(kind==='check'&&!!(S.help&&S.help.sid===st.id)),help:kind==='check'&&S.help&&S.help.sid===st.id?npc(S.help.id).n:'',to:str(to,32),stage:st.id,ts:Date.now()};
   if(kind==='check'&&S.duo)NET.req.duo=str(S.duo,32);
   if(kind==='check'){var rw=st.rows[S.picks[st.id]];NET.req.hands=handsFor(st);NET.req.hplus=S.help&&S.help.sid===st.id?S.help.plus:0;NET.req.cat=S.cat;NET.req.chs=rw.ess.length>1?rw.ess.slice(0,3):[];NET.req.apx={careful:[apMod('careful'),apInst('careful')],reckless:[apMod('reckless'),apInst('reckless')]}}
-  if(kind==='mat'){NET.req.dc=0;NET.reqMi=onRows(st).filter(function(i){var rw=st.rows[i];if(!rw||!rw.trophy)return true;var t=rw.tsrc||[''];return t.indexOf('')>=0||(to&&t.indexOf(pkey(to))>=0)});NET.req.mats=NET.reqMi.map(function(i){return str(st.rows[i].name,24).replace(/\|/g,'/')}).join('|');NET.req.label=st.kind==='material'?'Choose the material':str('Choose a technique: '+st.name,48)}
+  if(kind==='mat'){NET.req.dc=0;NET.reqMi=onRows(st).filter(function(i){var rw=st.rows[i];if(!rw||!rw.trophy)return true;var t=rw.tsrc||[''];return t.indexOf('')>=0||(to&&t.indexOf(pkey(to))>=0)});NET.req.mats=NET.reqMi.map(function(i){return str(st.rows[i].name,44).replace(/\|/g,'/')}).join('|');NET.req.mk=NET.reqMi.map(function(i){var rw=st.rows[i];if(!rw||!rw.trophy)return'.';var t=rw.tsrc||[''];return to&&t.indexOf(pkey(to))>=0?'o':t.indexOf('')>=0?'s':'o'}).join('');NET.req.label=st.kind==='material'?'Choose the material':str('Choose a technique: '+st.name,48)}
   lg('Called '+(to||'the table')+' to roll: '+NET.req.label,'au');sfx('chime');render();
 }
 // ---- The Awakening Chorus: the whole table lends its strength at the Awakening ----

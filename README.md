@@ -678,3 +678,8 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **City setups (rebuilt):** each of the 91 towns stocks materials and techniques that fit its story. Its own essences count most, then its manifest zone, its dragonmarked house enclaves, its nation's character, then what its trade routes bring. Cities stock about 45 materials and 14–20 techniques per step, towns about 30 and 10–14, villages about 18 and 8–10. The Setups window shows each stock's focus. Existing city setups were rebuilt once with these rules.
 - **🎁 Give finds to a player:** every item in the Vault has a player picker and **Give**, which moves one from the vault into that player's finds. The Collection has a **Give a found material to a player** list that gives a new copy, for rewards or testing.
 - **Saved-data check:** when the forge opens, it checks that every saved field has the shape it expects. A broken one (from an older version or a bug) is set aside under `_bad` and reset, with a note in the log, instead of crashing a step.
+
+
+### Shared vault in the material choice
+
+When the forge asks a player to choose a material, their own finds are listed first under **🏆 Your finds**. Finds in the party's shared Trophy Vault (titan dives, rival shops, house rewards, city materials, quest rewards, anything you rolled yourself) appear in a separate **🏛 Shared vault** side panel, so players know they are extra items. Choosing one uses it up for everyone. On a phone the panel sits under the list.
