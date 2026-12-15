@@ -2377,7 +2377,7 @@ function plDie(n){PL.die=n;if(n!==20)PL.mode='';plRender()}
 function plMode(m){PL.mode=PL.mode===m?'':m;plRender()}
 function plSend(r){
   r.id=rid();r.ts=Date.now();
-  PL.rolls.push(r);PL.rolls=PL.rolls.slice(-6);if(['buy','use','ask','mat','claim','help','chorus'].indexOf(r.kind)<0){PL.last=r;PL.hist.push(r)}
+  PL.rolls.push(r);PL.rolls=PL.rolls.slice(-6);if(['buy','use','ask','mat','claim','help','chorus','react','guess','legend'].indexOf(r.kind)<0){PL.last=r;PL.hist.push(r)}
   plPresence();
   if(!NET.room){var x=cleanRoll(r);x.who=PL.name||'You';x.mine=true;x.got=Date.now();NET.feed.unshift(x);NET.feed=NET.feed.slice(0,40)}
   plRender();
@@ -2665,6 +2665,37 @@ function tvCut(it){var T=it.shat?['#ef4444','#7f1d1d']:it.frac>=.85?['#fde68a','
 // ---- Bounties on the player's map page ----
 (function(){var gm=gotMap;gotMap=function(msg){gm.apply(this,arguments);try{var o=msg&&msg.data;if(PMAP&&o)PMAP.bo=Array.isArray(o.bo)?o.bo.slice(0,8).map(function(b){return[str(b&&b[0],40),str(b&&b[1],80),num(b&&b[2],0,999)]}):[]}catch(e){}}})();
 (function(){var rp=renderPMap;renderPMap=function(){rp.apply(this,arguments);try{var B=document.getElementById('pmapB');if(B&&PMAP&&PMAP.bo&&PMAP.bo.length)B.insertAdjacentHTML('beforeend','<div class="fl" style="margin-top:10px">🎯 Bounties</div>'+PMAP.bo.map(function(b){return'<div style="font-size:.88rem;margin:3px 0"><b>'+esc(b[0])+'</b>: '+esc(b[1])+' · <b>'+b[2]+' coin</b></div>'}).join(''))}catch(e){}}})();
+
+// ===== Batch 5 (player): reactions, predictions, legends, item image cards =====
+(function(){var st=document.createElement('style');st.textContent='.flt{position:fixed;bottom:40px;font-size:2.6rem;pointer-events:none;z-index:99998;animation:fltU 3s ease-out forwards}@keyframes fltU{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-30px) scale(1.2)}100%{transform:translateY(-60vh) scale(1);opacity:0}}#pReact .nb{font-size:1.3rem;padding:4px 8px}';document.head.appendChild(st)})();
+function floatEmoji(em){var d=document.createElement('div');d.className='flt';d.textContent=em;d.style.left=(10+Math.random()*80)+'vw';document.body.appendChild(d);setTimeout(function(){d.remove()},3100)}
+var RXT=0,GUESSED={};
+function plReact(e){if(Date.now()-RXT<1500)return;RXT=Date.now();plSend({kind:'react',e:e,who:PL.name||''});floatEmoji(e)}
+function plGuess(g){var d=dmPeer();var k=d&&d.presence.st?(d.presence.st.forge+'|'+d.presence.st.bench):'x';GUESSED[k]=g;plSend({kind:'guess',g:g,who:PL.name||''});toast('🔮 You predicted: '+g);plRender()}
+var RX_SEEN={};
+(function(){var r0=plRender;plRender=function(){r0.apply(this,arguments);try{var d=dmPeer(),st=d&&d.presence&&d.presence.st;
+  if(st&&Array.isArray(st.rx)){st.rx.forEach(function(x){if(!Array.isArray(x))return;var id=String(x[1]);if(RX_SEEN[id])return;var first=!Object.keys(RX_SEEN).length&&!window.__rxInit;RX_SEEN[id]=1;if(document.body.classList.contains('tv')&&window.__rxInit)floatEmoji(['🔥','😱','👏','😂','💀','✨'].indexOf(x[0])>=0?x[0]:'✨')});window.__rxInit=1}
+  if(document.body.classList.contains('tv'))return;var A=document.getElementById('pAnvil');if(!A||!st||st.kind==='done'){var o=document.getElementById('pReact');if(o)o.remove();return}
+  var k=st.forge+'|'+st.bench,h='<div class="fl" style="margin-top:8px">React</div><div class="row" style="gap:4px;flex-wrap:wrap">'+['🔥','😱','👏','😂','💀','✨'].map(function(e){return'<button class="nb" onclick="plReact(\''+e+'\')">'+e+'</button>'}).join('')+'</div>';
+  if(st.gz){var g=GUESSED[k];h+='<div class="fl" style="margin-top:8px">🔮 Predict the Awakening</div>'+(g?'<div class="hint">You predicted <b>'+esc(g)+'</b>. Right guesses earn 2 renown.</div>':'<div class="row" style="gap:4px;flex-wrap:wrap">'+['Shattered','Plain','Fine','Wondrous','Legendary'].map(function(t){return'<button class="nb" onclick="plGuess(\''+t+'\')">'+t+'</button>'}).join('')+'</div><div class="hint">Free. A right guess earns 2 renown.</div>')}
+  var box=document.getElementById('pReact');if(!box){box=document.createElement('div');box.id='pReact'}if(box.parentNode!==A)A.appendChild(box);box.innerHTML=h}catch(e){}}})();
+// Legends: tell a moment from the item's story; the DM approves it.
+function plLegend(id){var it=MYI[id];if(!it)return;var t=prompt('Tell a moment from '+it.name.split(',')[0]+'\'s story (a natural 20, a boss it felled...). Your DM approves it.','');if(!t||!t.trim())return;plSend({kind:'legend',item:String(id),t:t.trim().slice(0,80),who:PL.name||''});toast('📜 Sent to your DM')}
+// Image card of an item, to save or share.
+function cardWrap(ctx,t,x,y,w,lh,max){var words=String(t).split(' '),line='',n=0;for(var i=0;i<words.length;i++){var tst=line+words[i]+' ';if(ctx.measureText(tst).width>w&&line){ctx.fillText(line,x,y);y+=lh;line=words[i]+' ';if(++n>=max)return y}else line=tst}ctx.fillText(line,x,y);return y+lh}
+function plImage(id){var it=MYI[id];if(!it)return;var W=900,H=1260,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+  var col=/Legend/i.test(it.tier)?['#fde68a','#f59e0b']:/Wondr|Very|Rare/i.test(it.tier)?['#e9d5ff','#a855f7']:/Shatter/i.test(it.tier)?['#fca5a5','#ef4444']:['#bfdbfe','#3b82f6'];
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1c1917');g.addColorStop(1,'#0c0a09');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle=col[1];x.lineWidth=10;x.strokeRect(24,24,W-48,H-48);x.strokeStyle=col[0]+'88';x.lineWidth=2;x.strokeRect(44,44,W-88,H-88);
+  var rg=x.createRadialGradient(W/2,250,10,W/2,250,200);rg.addColorStop(0,col[0]);rg.addColorStop(1,'transparent');x.fillStyle=rg;x.fillRect(0,40,W,420);
+  x.textAlign='center';x.fillStyle='#fff';x.font='bold 120px serif';x.fillText('⚒',W/2,300);
+  x.fillStyle=col[0];x.font='bold 52px serif';var y=cardWrap(x,it.name,W/2,520,W-160,60,3);
+  x.fillStyle='#d6d3d1';x.font='italic 30px serif';x.fillText((it.tier||'')+(it.forge?' · '+it.forge:''),W/2,y+6);y+=40;
+  if(it.c){var es=Object.keys(it.c).filter(function(e){return it.c[e]>0&&ESS[e]}).sort(function(a,b){return it.c[b]-it.c[a]}).slice(0,5),bw=150,sx=W/2-es.length*bw/2;x.font='bold 24px sans-serif';es.forEach(function(e,i){x.fillStyle=ESS[e].c;x.fillText(ESS[e].n+' '+it.c[e],sx+i*bw+bw/2,y+20)});y+=60}
+  x.textAlign='left';x.font='26px sans-serif';(it.pw||[]).slice(0,5).forEach(function(p){if(y>H-140)return;x.fillStyle=col[0];x.font='bold 27px sans-serif';x.fillText('◆ '+p[0],90,y);y+=36;x.fillStyle='#e7e5e4';x.font='24px sans-serif';y=cardWrap(x,p[1],110,y,W-200,32,3)+8});
+  x.textAlign='center';x.fillStyle='#78716c';x.font='22px serif';x.fillText('Forged at the Grand Forge'+(PL.name?' · borne by '+PL.name:''),W/2,H-70);
+  c.toBlob(function(b){if(!b)return;var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(it.name.split(',')[0].replace(/[^\w ]+/g,'').trim()||'item')+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);toast('🖼 Image saved')},'image/png')}
+(function(){var b0=itemBody;itemBody=function(it){var h=b0.apply(this,arguments);try{if(it&&it.id!=null&&MYI[it.id])h+='<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="nb" onclick="plImage(\''+String(it.id).replace(/'/g,'')+'\')">🖼 Save as image</button><button class="nb" onclick="plLegend(\''+String(it.id).replace(/'/g,'')+'\')">📜 Tell its legend</button></div>'}catch(e){}return h}})();
 
 </script>
 <div class="ov" id="dispO" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center"><div class="pcard" style="max-width:460px;width:92%;margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Aa Display</h3><button class="nb" onclick="closeO('dispO')">Close</button></div><div class="mb" style="margin-top:10px"></div></div></div>

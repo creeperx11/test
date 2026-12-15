@@ -660,3 +660,16 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **Titan parts:** a 10-coin salvage run in the Last War archive can turn up six warforged titan materials.
 - **📋 Session prep:** one checklist of unspent coin, waiting requests, undelivered items, open bounties and the last backup.
 - **🏪 Rival shops:** rival smiths sell three materials in the city they're in, changing each session. Each 3 purchases make that rival 1 skill stronger (up to +3).
+
+## Running it more easily
+
+- **◐ Simple / ◑ Full** (top bar, or DM tools): Simple mode hides the Eberron menu and the advanced World tools (Landmarks, Bounties, Rival shops, Quick roll, Legends) and the Villain forge.
+- **⭐ Favourites** (🛠 Forge menu): pin up to 6 menu buttons to the top bar.
+- **⌨ Shortcuts:** M map, R quick roll, N next step (once the current one is done), V vault, A armory, P session prep, F favourites, ? the list, Esc closes a window. Ignored while typing.
+- **Reactions:** players tap 🔥 😱 👏 😂 💀 ✨ on the anvil card; they float across the DM page and the TV display.
+- **🔮 Predictions:** at the Awakening step, players guess the tier (Shattered, Plain, Fine, Wondrous, Legendary). Right guesses earn 2 renown.
+- **🖼 Save as image:** players download any item as a card picture to share.
+- **📜 Legends:** players tell a moment from their item's story; once you approve it (🎒 Items → Legends) it becomes one of the item's deeds.
+- **🜏 Villain forge** (🎒 Items): an enemy smith forges items for your villains; mark them found, stolen or destroyed (found or stolen: +3 renown).
+- **🏠 Home smithy:** set or move it from a town's pop-up on the map (moving costs 20 coin and 7 days). Forging at home: +1 at the Awakening and +1 to the town's first essence.
+- **💾 Weekly backup:** on the GitHub site, a backup downloads on your first click once a week has passed; on the Claude page you get a reminder instead. Turn it off in DM tools.

@@ -7,9 +7,9 @@ const dm=await ctx.newPage();dm.on('pageerror',e=>errs.push('dm '+e.message));aw
 const a=await ctx.newPage();a.on('pageerror',e=>errs.push('aria '+e.message));await a.addInitScript(()=>{window.FORCE_D20=20});await a.goto('http://forge.test/?guest#player');await a.waitForURL('**/Player.html');await a.evaluate(()=>{SND.on=false;window.d=n=>n===20?20:Math.ceil(Math.random()*n);const sd=window.showDice;window.showDice=(n,cb)=>cb(n===20?20:Math.ceil(Math.random()*n))});await a.fill('#pName','Aria');await dm.waitForTimeout(900);
 console.log('counts:',await dm.evaluate(()=>JSON.stringify({mythic:EXMATS.filter(x=>x.myth).length,perRegion:REGIONS.map(R=>(MYTHIC[R.id]||[]).length).join(',')})));
 // the DM calls Aria to roll for the Sky Ruins
-await dm.evaluate(()=>{SND.on=false;RM=true;localStorage.removeItem('grandforge.armory.v1');REN.trophies={};openExpeditions();document.getElementById('expTo').value='Aria';expCall('skyruins')});
+await dm.evaluate(()=>{window.__R=Math.random;Math.random=()=>0.97;SND.on=false;RM=true;localStorage.removeItem('grandforge.armory.v1');REN.trophies={};openExpeditions();document.getElementById('expTo').value='Aria';expCall('skyruins')});
 await a.waitForFunction(()=>/Roll the d20/.test(document.getElementById('pCall').textContent),null,{timeout:8000});await a.click('#pCall button:has-text("Roll the d20")');
-await dm.waitForFunction(()=>Object.keys((walletOf('Aria')||{}).tro||{}).some(k=>k.startsWith('m_')),null,{timeout:8000});
+await dm.waitForFunction(()=>Object.keys((walletOf('Aria')||{}).tro||{}).some(k=>k.startsWith('m_')),null,{timeout:8000});await dm.evaluate(()=>{Math.random=window.__R});
 const found=await dm.evaluate(()=>{const k=Object.keys(walletOf('Aria').tro).find(k=>k.startsWith('m_'));return{k,log:EXL[0]}});console.log('player roll:',JSON.stringify(found));
 // forge with it: strength, bonds, no flaws, alloy refused
 const r=await dm.evaluate(()=>{S.owner='Aria';syncTrophyRows();const st=F().stages[0],i=st.rows.findIndex(x=>x.myth);const row=st.rows[i];const base=essenceCounts([]);pick(i);confirmMaterial();const c=essenceCounts();
