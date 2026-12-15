@@ -8,7 +8,7 @@ const r=await p.evaluate(()=>{const o={};
  document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));o.escClosed=!document.getElementById('ebO').classList.contains('vi');
  dmGotRoll({kind:'react',e:'🔥',who:'Aria',id:'rx1'});o.rx=JSON.stringify(tableState().rx);o.floated=document.querySelectorAll('.flt').length;
  // predictions + home + legends
- const c=CITIES.find(x=>x[0]==='sharn');REN.city='sharn';moveHome('sharn');o.home=homeId();
+ const c=CITIES.find(x=>x[0]==='sharn');REN.city='sharn';moveHome('sharn');o.home=homeId();o.homebrewKept=typeof REN.home==='object';
  window.showDice=function(n,cb){cb(15)};S=fresh('weapon');S.owner='Aria';pick(3);confirmMaterial();o.homeBonus=S.awBonus;let g=0;
  while(!S.done&&g++<90){const s=cur();if(s.kind==='method'){if(S.picks[s.id]==null)S.picks[s.id]=1;if(!S.res[s.id])strike(15);else next()}else if(s.kind==='event'){if(!S.res[s.id])applyEvent(5);else next()}else if(s.kind==='awaken'){o.gz=tableState().gz;['Shattered','Plain','Fine','Wondrous','Legendary'].forEach((t,i)=>dmGotRoll({kind:'guess',g:t,who:'P'+i,id:'g'+i}));awaken(18)}else next()}
  o.tier=cutStyle(S.done.tFrac||0,!!S.done.shattered).w;o.guessLog=[...document.querySelectorAll('#log *')].map(x=>x.textContent).filter(t=>/called it/.test(t)).slice(0,1).join('');
