@@ -652,7 +652,7 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 ## Table extras
 
 - **Soundscape:** with ambience on, a low drone rises with Instability from 10 up, and steam hisses on quenches.
-- **TV anvil and Awakening cutscene:** the TV display (`Player.html?tv`) shows the item glowing in its main essence's colour, brighter with Instability, with sparks on each strike. At the Awakening, both the DM page and the TV play a short reveal of the name, tier and first power (turn it off with `REN.cutscene=false`).
+- **TV anvil and Awakening cutscene:** the TV display (`Player.html?tv`) shows the item glowing in its main essence's colour, brighter with Instability, with sparks on each strike. At the Awakening, both the DM page and the TV play a short reveal of the name, tier and first power (switch it off in DM tools: 🎬 Play the Awakening cutscene).
 - **📔 Smith's journals:** each player's forgings, natural 20s and 1s, best item, first legendary and favourite materials. Players see their own on the Renown tab.
 - **📚 Collection:** every special material found, grouped by source. Completing a group pays coin.
 - **🎯 Bounties:** post a bounty at a landmark; it shows on both maps. Paying it out gives coin and 3 renown.
