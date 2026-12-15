@@ -636,3 +636,15 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **Deep expeditions:** dive into Khyber or reach for the Ring of Siberys (10 coin, d20) for dragonshards and ancient materials, at a cost in Instability.
 - **⚙ Warforged sheets:** every warforged component in the Armory, grouped by its bearer.
 - **Eberron names:** finished items are named for where they were made ("Brelish …", "Thranish …") or for their ancient material.
+
+### Map, table and rivalries
+- **⛰ Landmarks** (map layer and World menu): 18 places printed on the map, such as Whisper Rock, the Glowing Chasm, the Towering Wood and the Blade Desert. Each has a story and essences; **Explore it** rolls a d20 once a day (1 trouble, 10–15 coin, 16–19 a material of its essences, 20 a mythic one).
+- **🌫 Fog of war:** players' map shows only the area around towns the party has visited; unvisited towns and roads stay hidden. Toggle it in the City window.
+- **Dangers on routes:** the route planner flags risky legs (dangerous nations, bandits, storms, worse in winter). Risky trips can cost days and coin.
+- **⚔ Item rivalries:** items of opposed main essences carried by different players react: +1d4 each when they strike the same target, disadvantage when used against each other. Players see it on the item.
+- **🗺 Where forged:** items remember the city they were forged in; a map shows where.
+- **💔 Fragments:** a shattered item leaves a fragment material; an item forged from it gets +1 at the Awakening.
+- **⚔ Combat view** (player page): attack and damage, charges and fight powers only.
+- **🎲 Quick roll:** call any check or save from any player, outside a forging, with an optional DC.
+- **📝 Recap as a document:** save or copy the session recap as Markdown.
+- **House rivalries and agents:** gaining favour with a house costs a little with its rival; house agents may offer to buy an item or try to steal coin while travelling.
