@@ -257,7 +257,7 @@
             if (md.restr && f.querySelector('[name="restriction"]')) set.restriction = String(md.restr).slice(0, 120);
             if (md.dice) { var dm = /(\d+)d(\d+)/.exec(md.dice); set['dice-count'] = dm[1]; var dv = optionFor(f.querySelector('[name="dice-value"]'), 'd' + dm[2]); set['dice-value'] = dv ? dv.value : dm[2]; set['fixed-value'] = ''; }
             else if (md.fixed != null) { set['fixed-value'] = String(md.fixed); set['dice-count'] = ''; }
-            return post(f, p.url, set);
+            return post(f, p.url, set).then(function () { hbStep('modifier: ' + tname + ' · ' + (SS[0]) + ' ' + (md.dice ? md.dice : md.fixed != null ? (md.fixed >= 0 ? '+' : '') + md.fixed : '') + (md.restr ? ' (' + md.restr + ')' : '')); });
           }).catch(function (e) { warn.push(String(e.message || e)); });
         });
       });
