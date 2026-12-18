@@ -43,7 +43,7 @@ if(pf){pf.page().on('pageerror',()=>{});
  o.ws=await pf.evaluate(()=>PL.rolls.filter(r=>r.kind==='check'&&r.reqId==='c3').map(r=>({nat:r.nat,mod:r.mod,total:r.total})));
  await p.evaluate(()=>wsRoll('Greataxe','damage',[9],5,'',12));await p.waitForTimeout(800);
  o.wsDmg=await pf.evaluate(()=>PL.rolls.filter(r=>r.kind==='free').slice(-1).map(r=>[r.die,r.nat,r.mod,r.total,r.label])[0]);
- await p.click('#gfDbg');await p.waitForTimeout(900);
+ if(await p.isVisible('#gfDbg'))console.log('FAIL report button shown before the switch');await pf.click('text=Report a problem');await p.waitForTimeout(600);if(!await p.isVisible('#gfDbg'))console.log('FAIL report button still hidden');await p.waitForTimeout(900);
  o.report=await p.evaluate(()=>{const t=document.querySelector('textarea');return t?t.value.split('\n').slice(0,14).join(' | '):''});
 
  // D&D Beyond's roll notice (total only); the bonus comes from the sheet

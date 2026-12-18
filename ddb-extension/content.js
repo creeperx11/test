@@ -60,14 +60,14 @@
       cb(Array.prototype.slice.call(t.options).filter(function (o) { return o.value; }).map(function (o) { var L = out[o.value] || []; return o.value + ' ' + o.textContent.trim() + ' (' + L.length + ') => ' + (L.length > 140 ? L.slice(0, 140).join(', ') + ', …' : L.join(', ')); }).join('\n'));
     }
     rb.onclick = function () { rb.textContent = '🐞 Working…'; scanModifiers(function (mods) { rb.textContent = '🐞 Forge report'; fullLog(function (L) { showBox(['Grand Forge D&D Beyond report', 'Page: ' + location.pathname, 'Extension ' + chrome.runtime.getManifest().version, '', 'This page\'s forms:', pageForms() || 'none', '', mods ? 'Modifier types and their choices:\n' + mods + '\n' : '', 'Recorded (oldest first):', L || 'nothing yet'].join('\n')); }); }); };
-    (document.body ? document.body.appendChild(rb) : addEventListener('DOMContentLoaded', function () { document.body.appendChild(rb); }));
+    try { chrome.storage.local.get('gfDebug', function (o) { if (!o || !o.gfDebug) return; (document.body ? document.body.appendChild(rb) : addEventListener('DOMContentLoaded', function () { document.body.appendChild(rb); })); }); } catch (e) {}
     return;
   }
 
   var tab = document.createElement('button'); tab.id = 'gfTab'; tab.title = 'Grand Forge';
   tab.innerHTML = '<i></i>🔨 Forge';
   var panel = document.createElement('div'); panel.id = 'gfPanel';
-  panel.innerHTML = '<div class="gfh"><span>🔨 Grand Forge</span><button id="gfDbg" title="Not seeing your rolls? Copy a report to send">🐞</button><button id="gfWide" title="Wider or narrower">↔</button><button id="gfClose">✕ Hide</button></div>';
+  panel.innerHTML = '<div class="gfh"><span>🔨 Grand Forge</span><button id="gfDbg" title="Copy a report to send" style="display:none">🐞</button><button id="gfWide" title="Wider or narrower">↔</button><button id="gfClose">✕ Hide</button></div>';
   var frame = document.createElement('iframe'); frame.title = 'Grand Forge';
   frame.src = chrome.runtime.getURL('panel.html'); frame.allow = 'autoplay';
   panel.appendChild(frame);
@@ -79,6 +79,12 @@
   panel.querySelector('#gfWide').onclick = function () { wide = !wide; panel.style.width = wide ? 'min(760px,70vw)' : ''; };
 
   function send(m) { try { frame.contentWindow.postMessage(m, '*'); } catch (e) {} }
+  // Report buttons are for fixing problems: hidden until "Report a problem" in the panel turns them on.
+  var dbgOn = false;
+  function setDbg(on) { dbgOn = !!on; panel.querySelector('#gfDbg').style.display = dbgOn ? '' : 'none'; try { chrome.storage.local.set({ gfDebug: dbgOn }); } catch (e) {} send({ gfddb: 'debugstate', on: dbgOn }); }
+  try { chrome.storage.local.get('gfDebug', function (o) { dbgOn = !!(o && o.gfDebug); panel.querySelector('#gfDbg').style.display = dbgOn ? '' : 'none'; }); } catch (e) {}
+  // What the extension is doing with a forged item, shown in the panel while it works.
+  window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'net' && e.data.rec && /^Grand Forge magic item: /.test(e.data.rec.to || '')) send({ gfddb: 'step', t: String(e.data.rec.to).replace(/^Grand Forge magic item: /, '').slice(0, 200) }); });
   var recentRolls = [];
   function emitRoll(r) {
     var now = Date.now(); recentRolls = recentRolls.filter(function (x) { return now - x.at < 2500; });
@@ -100,7 +106,9 @@
   window.addEventListener('message', function (e) {
     if (e.source !== frame.contentWindow) return;
     var m = e.data || {};
-    if (m.gfddb === 'ready') { pushName(true); }
+    if (m.gfddb === 'ready') { pushName(true); send({ gfddb: 'debugstate', on: dbgOn }); }
+    if (m.gfddb === 'report') { setDbg(true); askDebug(); }
+    if (m.gfddb === 'debug' ) setDbg(!!m.on);
     if (m.gfddb === 'log' && typeof m.t === 'string') logAdd({ at: Date.now(), page: location.pathname, kind: 'net', to: 'Forge panel: ' + m.t.slice(0, 220), fields: [] });
     if (m.gfddb === 'linked') { tab.classList.toggle('on', !!m.on); }
     if (m.gfddb === 'homebrew' && m.q && typeof m.q.name === 'string') { window.postMessage({ __gfddb: 'homebrew', q: m.q }, '*'); }

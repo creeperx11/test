@@ -33,6 +33,11 @@ can roll it. It works for all four forges:
   On a weapon, every power that adds damage on a hit (for example Storm Edge
   or Loyal) is added to the weapon's own damage, so one damage roll on the
   sheet rolls all of it. Area blasts and saves keep their own roll.
+  Prefer to roll limited damage yourself? Tick "Limited-use damage as its own
+  action" in the panel: damage that works once per turn or a few times per
+  rest then becomes its own action, and your items update by themselves.
+  A flying or swimming speed D&D Beyond will not take on an item is set on
+  the character's Speeds while the item is equipped, and cleared when not.
   Powers you use (with uses, an action, or their own dice) are added to the
   character's Actions tab as custom actions you can roll, with their uses in
   the name, for example "Shadow II (1/short rest)". They follow the item:
@@ -41,12 +46,16 @@ can roll it. It works for all four forges:
   stack. This works on any computer or phone browser with the extension: the
   powers are stored, hidden, in the item's own description on D&D Beyond.
   The sheet reloads itself after each change, so you never have to refresh.
+  While an item is being made or updated, the panel shows what it is doing.
+  Each action is marked with its item's forge number, so two items with
+  similar names never take each other's actions.
   All of them get their rarity, attunement, charges (and when they come back:
   short rest or long rest) and the full description.
 Everything stays connected:
 - A damage roll with a forged weapon on the sheet (not the attack roll)
-  gives it 1 xp on the DM's
-  forge, once per fight (10 minutes), like "+1 xp: used in a fight".
+  gives it 1 xp on the DM's forge. The DM chooses in DM tools: off, once per
+  fight (10 minutes, the default) or every damage roll. The DM's Armory marks
+  each item that is on a D&D Beyond sheet, with the xp it got from it.
 - When the item changes at the forge (reforged, levelled up, an Echo awakens),
   its D&D Beyond copy is remade by itself: the new copy takes the old one's
   place, keeps it equipped and attuned, swaps its actions, and the old copy is
@@ -67,9 +76,10 @@ Install in Opera (works the same in Chrome, Edge and Brave):
   5. Open one of your characters on dndbeyond.com. The red "Forge" tab is on
      the right edge. Click it, type your DM's table code and join.
 
-Rolls not reaching the forge? Click the 🐞 button at the top of the panel, roll
-something on your sheet first, then click it: it copies a short report you
-can paste to Claude so the extension can be fixed for D&D Beyond.
+Something not working? Click "🐞 Report a problem" in the panel: it copies a
+short report you can send so the extension can be fixed. That also shows the
+🐞 report buttons (at the top of the panel and on homebrew pages) until you
+click "hide report buttons".
 
 The panel uses the forge on creeperx11.github.io. To use another copy of the
 forge, click "Forge address" at the bottom of the panel.

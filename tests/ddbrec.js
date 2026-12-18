@@ -7,6 +7,12 @@ const errs=[];
 const FORM=`<!DOCTYPE html><html><body><h1>Create Magic Item</h1><form method="post" action="/homebrew/creations/create-magic-item"><input type="hidden" name="__RequestVerificationToken" value="SECRETVALUE"><input name="Name" value="Forge Test Blade"><select name="RarityId"><option value="1">Common</option><option value="3" selected>Rare</option></select><input type="checkbox" name="RequiresAttunement" value="true" checked><textarea name="Description">A blade.</textarea><button>Save</button></form><script>fetch('/homebrew/creations/api/modifier',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'damage',subType:'fire',dice:{diceCount:1,diceValue:6},authToken:'XYZ'})}).catch(()=>{})</script></body></html>`;
 await ctx.route('https://www.dndbeyond.com/**',r=>r.fulfill({status:200,contentType:'text/html',body:r.request().method()==='POST'&&/create-magic-item/.test(r.request().url())?'<html><body><h1>Edit</h1></body></html>':FORM}));
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
+// Report buttons stay hidden until the player turns them on ("Report a problem" in the panel).
+await p.goto('https://www.dndbeyond.com/homebrew/creations/create-magic-item');await p.waitForTimeout(2500);
+const hiddenFirst=await p.$('button:has-text("Forge report")');if(hiddenFirst)console.log('FAIL report button shown without the switch');
+await p.goto('https://www.dndbeyond.com/characters/1');await p.waitForSelector('#gfPanel iframe',{state:'attached',timeout:15000});
+const extId=/chrome-extension:\/\/([a-z]+)\//.exec(await p.$eval('#gfPanel iframe',f=>f.src))[1];
+const ep=await ctx.newPage();await ep.goto('chrome-extension://'+extId+'/panel.html');await ep.evaluate(()=>new Promise(r=>chrome.storage.local.set({gfDebug:true},r)));await ep.close();
 await p.goto('https://www.dndbeyond.com/homebrew/creations/create-magic-item');
 await p.waitForSelector('button:has-text("Forge report")',{timeout:15000});await p.waitForTimeout(800);
 await p.click('form button');await p.waitForLoadState();await p.waitForTimeout(800);

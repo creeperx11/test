@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Grand Forge link for D&D Beyond",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "description": "Unofficial Grand Forge companion: join your forge table from a D&D Beyond sheet, send rolls, add forged items.",
   "content_scripts": [
     {
