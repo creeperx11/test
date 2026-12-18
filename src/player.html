@@ -2600,7 +2600,7 @@ document.addEventListener('keydown',function(e){
 var DDB=/[?&]ddb\b/.test(location.search);
 PL.extNat=null;PL.ddb={last:null,used:{},name:'',auto:false};try{PL.ddb.auto=localStorage.getItem('grandforge.ddbauto')==='1'}catch(e){}
 (function(){var o=showDice;showDice=function(sides,cb){if(PL.extNat){var n=num(PL.extNat.nat,1,sides);PL.extNat=null;cb(n);return}return o.apply(this,arguments)}})();
-function ddbWant(){var dm=dmPeer(),q=myReq(dm);if(!q)return null;var k=str(q.kind,10);if(['check','awaken','harvest','exped','event'].indexOf(k)<0)return null;return{q:q,k:k,die:k==='event'?10:20,id:str(q.id,24)}}
+function ddbWant(){var dm=dmPeer(),q=myReq(dm);if(!q||PL.answered[str(q.id,24)])return null;var k=str(q.kind,10);if(['check','awaken','harvest','exped','event'].indexOf(k)<0)return null;return{q:q,k:k,die:k==='event'?10:20,id:str(q.id,24)}}
 function ddbFresh(){var r=PL.ddb.last;if(!r||PL.ddb.used[r.id]||Date.now()-r.at>180000)return null;var w=ddbWant();if(!w||w.die!==r.die)return null;return{r:r,w:w}}
 function ddbUse(){var f=ddbFresh();if(!f)return;PL.ddb.used[f.r.id]=1;PL.extNat={nat:f.r.nat,mod:f.r.mod};plAnswer();PL.extNat=null;toast('🎲 Your D&D Beyond roll answers the forge: '+f.r.total)}
 function ddbAuto(on){PL.ddb.auto=!!on;try{localStorage.setItem('grandforge.ddbauto',on?'1':'0')}catch(e){}plRender()}

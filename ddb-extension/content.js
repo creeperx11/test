@@ -20,6 +20,12 @@
   panel.querySelector('#gfWide').onclick = function () { wide = !wide; panel.style.width = wide ? 'min(760px,70vw)' : ''; };
 
   function send(m) { try { frame.contentWindow.postMessage(m, '*'); } catch (e) {} }
+  var recentRolls = [];
+  function emitRoll(r) {
+    var now = Date.now(); recentRolls = recentRolls.filter(function (x) { return now - x.at < 2500; });
+    if (recentRolls.some(function (x) { return x.total === r.total && x.die === r.die && x.mod === r.mod; })) return false;
+    recentRolls.push({ total: r.total, die: r.die, mod: r.mod, at: now }); send(r); return true;
+  }
 
   // ---- The character's name ----
   function charName() {
@@ -56,7 +62,7 @@
       else nat = total - c;
       var label = [data.action, r.rollType].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() || ('d' + die);
       if (kind) label += ' (' + (/dis/.test(kind) ? 'dis' : /adv/.test(kind) ? 'adv' : kind) + ')';
-      send({ gfddb: 'roll', die: die, total: total, mod: total - nat, nat: nat, label: label.slice(0, 40) }); ok = true;
+      emitRoll({ gfddb: 'roll', die: die, total: total, mod: total - nat, nat: nat, label: label.slice(0, 40) }); ok = true;
     });
     if (ok) { done[key] = /fulfilled/i.test(t) ? 'f' : 'p'; popupOff = Date.now(); }
   }
@@ -65,6 +71,108 @@
     if (e.data.__gfddb === 'roll') { lastMsg.push(e.data.t + ' via ' + e.data.from); if (lastMsg.length > 10) lastMsg.shift(); fromLog(e.data.data, e.data.t); }
     if (e.data.__gfddb === 'debug') { debugOut(e.data); }
   });
+
+  // ---- Any roll result that pops up on top of the page, whatever D&D Beyond calls it ----
+  // A roll result is something new, floating over the sheet, that holds dice like "1d20+5" and a total that fits them.
+  var NOTE = /^\(?\s*(\d*)\s*d\s*(4|6|8|10|12|20|100)(\s*k[hl]\s*\d+)?((\s*[+-]\s*\d*\s*d?\s*\d+)*)\s*\)?$/i;
+  function floating(el) {
+    for (var n = el, i = 0; n && n !== document.body && i < 12; n = n.parentElement, i++) {
+      var cs = getComputedStyle(n); if (cs.position === 'fixed' || cs.position === 'sticky') return true;
+      var c = (typeof n.className === 'string' ? n.className : '') + ' ' + (n.id || '');
+      if (/toast|notif|dice|roll|result|popover|tooltip/i.test(c)) return true;
+    }
+    return false;
+  }
+  function leaves(root) {
+    var out = [], all = root.querySelectorAll ? root.querySelectorAll('*') : [];
+    if (!root.children || !root.children.length) out.push(root);
+    for (var i = 0; i < all.length && out.length < 80; i++) { var e = all[i]; if (!e.children.length || (e.childNodes.length && Array.prototype.every.call(e.childNodes, function (c) { return c.nodeType === 3 || /^(B|I|SPAN|STRONG|EM)$/.test(c.tagName); }) && e.textContent.length < 30)) out.push(e); }
+    return out.map(function (e) { return { el: e, t: (e.textContent || '').replace(/\s+/g, ' ').trim() }; }).filter(function (x) { return x.t; });
+  }
+  function genericRoll(root) {
+    if (!root || root.nodeType !== 1 || !root.isConnected || root.closest('#gfPanel,#gfTab')) return null;
+    var whole = (root.textContent || '').replace(/\s+/g, ' ').trim(); if (!whole || whole.length > 220) return null;
+    if (!floating(root)) return null;
+    var L = leaves(root), note = null, ni = -1;
+    L.forEach(function (x, i) { var t = x.t.replace(/\s/g, ''); if (!note && NOTE.test(t)) { note = t; ni = i; } });
+    if (!note) { var m = /(\d*d(4|6|8|10|12|20|100)(k[hl]\d+)?([+-]\d+)*)/i.exec(whole.replace(/\s/g, '')); if (!m) return null; note = m[1]; }
+    var mm = NOTE.exec(note); if (!mm) return null;
+    var count = +(mm[1] || 1), die = +mm[2], keep = !!mm[3], c = 0;
+    (mm[4] || '').replace(/([+-])\s*(\d+)(?!\s*d)/gi, function (_, sg, n) { c += (sg === '-' ? -1 : 1) * +n; });
+    var lo = keep ? 1 : count, hi = keep ? die : count * die;
+    var nums = L.filter(function (x, i) { return i !== ni && /^\d{1,3}$/.test(x.t); }).map(function (x) { return { v: +x.t, fs: parseFloat(getComputedStyle(x.el).fontSize) || 0 }; });
+    var fits = nums.filter(function (x) { var nat = x.v - c; return nat >= lo && nat <= hi; });
+    if (!fits.length) return null;
+    fits.sort(function (a, b) { return b.fs - a.fs; }); var total = fits[0].v;
+    var words = L.filter(function (x, i) { return i !== ni && /[a-z]/i.test(x.t) && !NOTE.test(x.t.replace(/\s/g, '')) && x.t.length < 40; }).map(function (x) { return x.t.replace(/:$/, ''); });
+    var label = words.slice(0, 2).join(' ').replace(/\s+/g, ' ').trim() || ('d' + die);
+    return { gfddb: 'roll', die: die, total: total, mod: c, nat: total - c, label: label.slice(0, 40) };
+  }
+  var gTimers = new WeakMap(), gSent = new WeakMap();
+  function gCheck(root) {
+    if (!root || root.nodeType !== 1) return; clearTimeout(gTimers.get(root));
+    gTimers.set(root, setTimeout(function () {
+      var r = genericRoll(root); if (!r) return; var sig = r.label + '|' + r.total + '|' + r.die;
+      if (gSent.get(root) === sig) return; gSent.set(root, sig); if (Date.now() - popupOff < 4000) return; emitRoll(r);
+    }, 900));
+  }
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) {
+      if (m.type === 'characterData') { var p = m.target.parentElement; for (var i = 0; p && i < 4 && p !== document.body; i++, p = p.parentElement) gCheck(p); return; }
+      m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && n.id !== 'gfPanel' && n.id !== 'gfTab') gCheck(n); });
+    });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+
+  // ---- D&D Beyond's roll notice: "<character> Rolled Acrobatics check 29" ----
+  // It gives only the total, so the bonus is read from the sheet to work out the natural die.
+  var ABIL = { strength: 'str', dexterity: 'dex', constitution: 'con', intelligence: 'int', wisdom: 'wis', charisma: 'cha' };
+  function textOf(el) { var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), p = [], n; while ((n = w.nextNode())) { var t = n.nodeValue.trim(); if (t) p.push(t); } return p.join(' ').replace(/\s+/g, ' ').trim(); }
+  function signedIn(el) {
+    if (!el) return null; var all = [el].concat(Array.prototype.slice.call(el.querySelectorAll('*')));
+    for (var j = 0; j < all.length; j++) { var t = (all[j].textContent || '').replace(/\s/g, ''); if (/^[+-−]\d{1,2}$/.test(t)) { var k = all[j].querySelectorAll('*'), inner = false; for (var q = 0; q < k.length; q++) if (/^[+-−]\d{1,2}$/.test((k[q].textContent || '').replace(/\s/g, ''))) { inner = true; break; } if (!inner) return parseInt(t.replace('−', '-'), 10); } }
+    return null;
+  }
+  function rowFor(name) {
+    var want = name.toLowerCase(), all = document.querySelectorAll('.ct-character-sheet-desktop *, .ct-character-sheet-mobile *, .ct-character-sheet-tablet *, body *'), hit = null;
+    for (var i = 0; i < all.length; i++) { var e = all[i]; if (e.closest('#gfPanel,#gfTab') || e.children.length > 2) continue; if ((e.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase() === want) { hit = e; break; } }
+    return hit;
+  }
+  function bonusFor(action, type) {
+    var a = action.toLowerCase().trim(), ab = ABIL[a], el, v;
+    if (ab && /save/i.test(type)) { el = document.querySelector('[class*="saving-throws-summary__ability--' + ab + '"]'); v = signedIn(el); if (v != null) return v; }
+    if (ab && !/save/i.test(type)) { var qa = document.querySelectorAll('[class*="quick-info__ability"], [class*="ability-summary"]'); for (var i = 0; i < qa.length; i++) if (textOf(qa[i]).toLowerCase().indexOf(a) === 0 || textOf(qa[i]).toLowerCase().indexOf(' ' + ab + ' ') >= 0) { v = signedIn(qa[i]); if (v != null) return v; } }
+    if (/initiative/i.test(a)) { el = document.querySelector('[class*="initiative"]'); v = signedIn(el); if (v != null) return v; }
+    var cell = rowFor(action); if (!cell) return null;
+    for (var n = cell.parentElement, k = 0; n && k < 5; n = n.parentElement, k++) { v = signedIn(n); if (v != null) return v; }
+    return null;
+  }
+  function damageDie(action) { var cell = rowFor(action); for (var n = cell && cell.parentElement, k = 0; n && k < 5; n = n.parentElement, k++) { var m = /(\d*)d(4|6|8|10|12|20|100)\s*([+-]\s*\d+)?/i.exec(textOf(n)); if (m) return { die: +m[2], c: m[3] ? parseInt(m[3].replace(/\s/g, ''), 10) : 0 }; } return null; }
+  function noticeRoll(root) {
+    if (!root || root.nodeType !== 1 || !root.isConnected || root.closest('#gfPanel,#gfTab')) return null;
+    var t = textOf(root); if (t.length > 200) return null;
+    var m = /^(.*?)\s*\bRolled\s+(.+?)\s+(-?\d{1,3})\b(?!.*\d)/i.exec(t); if (!m) return null;
+    var who = m[1].trim(), body = m[2].replace(/:/g, ' ').replace(/\s+/g, ' ').trim(), total = +m[3];
+    var me = (charName() || '').toLowerCase(); if (who && me && who.toLowerCase().indexOf(me) < 0 && me.indexOf(who.toLowerCase().replace(/'s character$/, '')) < 0) return null;
+    var tm = /\s(saving throw|save|check|to hit|attack|damage|healing|heal|roll)$/i.exec(' ' + body), type = tm ? tm[1].toLowerCase() : '', action = tm ? body.slice(0, body.length - tm[1].length).trim() : body;
+    var label = (action + (type ? ' ' + type : '')).slice(0, 40);
+    if (/damage|heal/.test(type)) { var dd = damageDie(action); if (!dd) return null; return { gfddb: 'roll', die: dd.die, total: total, mod: dd.c, nat: Math.max(1, total - dd.c), label: label }; }
+    var b = bonusFor(action, type), nat;
+    if (b == null) { nat = Math.max(2, Math.min(19, total)); b = total - nat; label += ' (bonus not found)'; }
+    else nat = total - b;
+    if (nat < 1 || nat > 20) { nat = Math.max(1, Math.min(20, nat)); b = total - nat; }
+    return { gfddb: 'roll', die: 20, total: total, mod: b, nat: nat, label: label };
+  }
+  var nSent = new WeakMap();
+  function nCheck(root) {
+    if (!root || root.nodeType !== 1) return;
+    setTimeout(function () { var r = noticeRoll(root); if (!r) return; var sig = r.label + '|' + r.total; if (nSent.get(root) === sig) return; nSent.set(root, sig); emitRoll(r); }, 250);
+  }
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) {
+      if (m.type === 'characterData') { var p = m.target.parentElement; for (var i = 0; p && i < 5 && p !== document.body; i++, p = p.parentElement) if (/\bRolled\b/i.test(p.textContent || '')) { nCheck(p); break; } return; }
+      m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && /\bRolled\b/i.test(n.textContent || '')) nCheck(n); });
+    });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
 
   // ---- Recent page changes, for the report (catches a roll popup even after it has gone) ----
   var recent = [];
@@ -125,7 +233,7 @@
     if (!root) return; clearTimeout(timers.get(root));
     timers.set(root, setTimeout(function () {
       var r = parse(root); if (!r) return; var sig = r.label + '|' + r.total + '|' + r.die + '|' + r.mod;
-      if (sent.get(root) === sig) return; sent.set(root, sig); if (Date.now() - popupOff < 4000) return; send(r);
+      if (sent.get(root) === sig) return; sent.set(root, sig); if (Date.now() - popupOff < 4000) return; emitRoll(r);
     }, 1500));
   }
   function scan(node) {
