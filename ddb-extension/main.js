@@ -114,8 +114,10 @@
     if (!/multipart/i.test(form.getAttribute('enctype') || '') && !form.querySelector('input[type=file]')) { body = new URLSearchParams(); fd.forEach(function (v, k) { if (typeof v === 'string') body.append(k, v); }); }
     return (F || fetch).call(window, url, { method: 'POST', body: body, credentials: 'include' }).then(function (r) { if (!r.ok) throw new Error('D&D Beyond refused the save (' + r.status + ')'); return r; });
   }
+  function hbStep(t) { var R0 = { to: 'Grand Forge magic item: ' + String(t).slice(0, 200), fields: [] }; netBuf.push(R0); if (netBuf.length > 40) netBuf.shift(); window.postMessage({ __gfddb: 'net', rec: R0 }, '*'); }
   function makeHomebrew(q) {
-    var done = function (ok, err, extra) { window.postMessage(Object.assign({ __gfddb: 'homebrew-done', id: q.id, ok: ok, err: err || '' }, extra || {}), '*'); };
+    hbStep('started "' + q.name + '" (' + q.kind + (q.base ? ', ' + q.base : '') + ', ' + (q.mods || []).length + ' modifiers)');
+    var done = function (ok, err, extra) { hbStep((ok ? 'done' : 'FAILED: ' + (err || '')) + (extra && extra.edit ? ' · item page ' + extra.edit : '') + (extra && extra.warn && extra.warn.length ? ' · notes: ' + extra.warn.join('; ') : '')); window.postMessage(Object.assign({ __gfddb: 'homebrew-done', id: q.id, ok: ok, err: err || '' }, extra || {}), '*'); };
     var cm = /\/characters\/(\d+)/.exec(location.pathname); if (!cm) return done(false, 'Open a character sheet first');
     var cid = +cm[1], O = location.origin, itemId = 0, editUrl = '', warn = [];
     getDoc(O + '/homebrew/creations/create-magic-item').then(function (p) {
@@ -126,11 +128,11 @@
       return post(f, p.url, set);
     }).then(function (r) {
       var m = /magic-items\/(\d+)[^/?#]*\/edit/.exec(r.url);
-      if (m) { itemId = +m[1]; editUrl = r.url; return getDoc(editUrl); }
+      if (m) { itemId = +m[1]; editUrl = r.url; hbStep('created item ' + itemId); return getDoc(editUrl); }
       return r.text().then(function (t) {
         var l = /\/homebrew\/creations\/magic-items\/(\d+)[^"'\s<>?#]*\/edit/.exec(t);
         if (!l) throw new Error('D&D Beyond did not open the new item (it stayed on ' + r.url.replace(O, '') + ')');
-        itemId = +l[1]; editUrl = O + l[0]; return getDoc(editUrl);
+        itemId = +l[1]; editUrl = O + l[0]; hbStep('created item ' + itemId); return getDoc(editUrl);
       });
     }).then(function (p) {
       var f = pickForm(p.doc, /\/edit/); if (!f) throw new Error('the item edit page has changed');
