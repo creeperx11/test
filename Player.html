@@ -1604,7 +1604,7 @@ function splash(t,col,sub){
   T.textContent=t;T.style.color=col;T.style.textShadow='0 0 40px '+col+', 0 4px 20px #000';U.textContent=sub||'';U.style.color=col;
   s.classList.remove('go');void s.offsetWidth;s.classList.add('go');
 }
-function shake(n){if(RM)return;var m=document.getElementById('main');m.classList.remove('shake','shake2');void m.offsetWidth;m.classList.add(n>1?'shake2':'shake')}
+function shake(n){if(RM)return;var m=document.getElementById('main')||document.querySelector('.wrap')||document.body;if(!m)return;m.classList.remove('shake','shake2');void m.offsetWidth;m.classList.add(n>1?'shake2':'shake')}
 function showDice(sides,cb){
   if(rolling)return;var final=d(sides);
   if(RM){cb(final);return}
@@ -2606,23 +2606,24 @@ document.addEventListener('keydown',function(e){
 });
 // D&D Beyond link: this page runs inside the Grand Forge browser extension on a D&D Beyond character sheet. Rolls made on the sheet arrive here and can answer the forge's calls.
 var DDB=/[?&]ddb\b/.test(location.search);
-PL.extNat=null;PL.ddb={last:null,used:{},name:'',auto:false};try{PL.ddb.auto=localStorage.getItem('grandforge.ddbauto')==='1'}catch(e){}
+PL.extNat=null;PL.ddb={last:null,used:{},name:'',auto:false};PL.ddb.auto=true;try{PL.ddb.auto=localStorage.getItem('grandforge.ddbauto')!=='0'}catch(e){}
 (function(){var o=showDice;showDice=function(sides,cb){if(PL.extNat){var n=num(PL.extNat.nat,1,sides);PL.extNat=null;cb(n);return}return o.apply(this,arguments)}})();
 function ddbWant(){var dm=dmPeer(),q=myReq(dm);if(!q||PL.answered[str(q.id,24)])return null;var k=str(q.kind,10);if(['check','awaken','harvest','exped','event'].indexOf(k)<0)return null;return{q:q,k:k,die:k==='event'?10:20,id:str(q.id,24)}}
 function ddbFresh(){var r=PL.ddb.last;if(!r||PL.ddb.used[r.id]||Date.now()-r.at>180000)return null;var w=ddbWant();if(!w||w.die!==r.die)return null;return{r:r,w:w}}
 function ddbUse(){var f=ddbFresh();if(!f)return;PL.ddb.used[f.r.id]=1;PL.extNat={nat:f.r.nat,mod:f.r.mod};plAnswer();PL.extNat=null;toast('🎲 Your D&D Beyond roll answers the forge: '+f.r.total)}
+function ddbSetNat(v){var r=PL.ddb.last;if(!r)return;var n=num(v,1,r.die);if(!n)return;r.nat=n;r.mod=r.total-n}
 function ddbAuto(on){PL.ddb.auto=!!on;try{localStorage.setItem('grandforge.ddbauto',on?'1':'0')}catch(e){}plRender()}
 function gotDdb(m){
   if(m.gfddb==='char'){var nm=str(m.name,32);PL.ddb.name=nm;if(nm&&!PL.name){PL.name=nm;try{localStorage.setItem('grandforge.pname',nm)}catch(e){}var n=document.getElementById('pName');if(n)n.value=nm;plPresence()}plRender();return}
   if(m.gfddb!=='roll')return;var die=num(m.die,2,100),nat=num(m.nat,0,100),mod=num(m.mod,-50,50),tot=num(m.total,-50,200);if(!die||!nat)return;
-  var r={id:rid(),die:die,nat:nat,mod:mod,total:tot,label:str(m.label,40)||('d'+die),at:Date.now()};PL.ddb.last=r;
+  var r={id:rid(),die:die,nat:nat,mod:mod,total:tot,label:str(m.label,48)||('d'+die),at:Date.now(),unsure:!!m.unsure};PL.ddb.last=r;
   var w=ddbWant(),hm=w&&w.k==='check'&&!PL.hammer[w.id]&&w.q.g;
-  if(PL.ddb.auto&&ddbFresh()&&!hm){ddbUse();return}
+  if(PL.ddb.auto&&ddbFresh()&&!hm&&!r.unsure){ddbUse();return}
   plSend({kind:'free',label:str(r.label+' · D&D Beyond',48),die:die,res:[nat],nat:nat,mod:mod,total:tot,mode:''});if(die===20)plFx(20,nat);
 }
 if(DDB){addEventListener('message',function(e){if(e.source!==parent)return;var m=e.data;if(m&&m.gfddb)try{gotDdb(m)}catch(x){}});document.documentElement.classList.add('ddb');setTimeout(function(){try{parent.postMessage({gfddb:'ready'},'*')}catch(e){}},300)}
-(function(){var o=plRender;plRender=function(){var x=o.apply(this,arguments);if(!DDB)return x;try{var c=document.getElementById('pCall');if(!c)return x;var old=document.getElementById('ddbBar');if(old)old.remove();var f=ddbFresh(),b=document.createElement('div');b.id='ddbBar';b.style.cssText='border:1px solid #b91c1c;background:rgba(185,28,28,.12);border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:.85rem';
-  b.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:#fca5a5">🐉 D&amp;D Beyond</b><span style="color:#cbd5e1">'+(PL.ddb.name?esc(PL.ddb.name)+' · ':'')+'roll on your sheet to answer the forge</span><label style="margin-left:auto;display:flex;gap:4px;align-items:center;color:#cbd5e1"><input type="checkbox" '+(PL.ddb.auto?'checked ':'')+'onchange="ddbAuto(this.checked)"> Use my rolls automatically</label></div>'+(f?'<div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>🎲 <b>'+esc(f.r.label)+'</b>: '+f.r.total+' <span style="color:#94a3b8">(d'+f.r.die+' '+f.r.nat+(f.r.mod?(f.r.mod>0?' +':' ')+f.r.mod:'')+')</span></span><button class="b gd sm" onclick="ddbUse()">Use this roll for the forge</button></div>':'');
+(function(){var o=plRender;plRender=function(){var x=o.apply(this,arguments);if(!DDB)return x;try{var c=document.getElementById('pCall');if(!c)return x;if(document.activeElement&&document.activeElement.id==='ddbNat')return x;var old=document.getElementById('ddbBar');if(old)old.remove();var f=ddbFresh(),b=document.createElement('div');b.id='ddbBar';b.style.cssText='border:1px solid #b91c1c;background:rgba(185,28,28,.12);border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:.85rem';
+  b.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:#fca5a5">🐉 D&amp;D Beyond</b><span style="color:#cbd5e1">'+(PL.ddb.name?esc(PL.ddb.name)+' · ':'')+'roll on your sheet to answer the forge</span><label style="margin-left:auto;display:flex;gap:4px;align-items:center;color:#cbd5e1"><input type="checkbox" '+(PL.ddb.auto?'checked ':'')+'onchange="ddbAuto(this.checked)"> Use my rolls automatically</label></div>'+(f?'<div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>🎲 <b>'+esc(f.r.label)+'</b>: '+f.r.total+'</span><label style="display:flex;gap:4px;align-items:center;color:#cbd5e1">natural d'+f.r.die+' <input id="ddbNat" type="number" min="1" max="'+f.r.die+'" value="'+f.r.nat+'" oninput="ddbSetNat(this.value)" style="width:54px;'+(f.r.unsure?'border:2px solid #f59e0b':'')+'"></label><span style="color:#94a3b8">'+(f.r.mod>=0?'+':'')+f.r.mod+'</span><button class="b gd sm" onclick="ddbUse()">Use this roll for the forge</button></div>'+(f.r.unsure?'<div style="color:#fbbf24;font-size:.78rem;margin-top:4px">Check the natural die: the bonus on your sheet did not add up for this roll.</div>':''):'');
   c.insertBefore(b,c.firstChild);var lk=!!dmPeer();if(lk!==PL.ddb.lk){PL.ddb.lk=lk;parent.postMessage({gfddb:'linked',on:lk},'*')}}catch(e){}return x}})();
 // DM PC: this page is running inside the DM's forge as a stand-in test player. It talks to the forge through the window, not the network.
 var DMPC=/[?&]dmpc\b/.test(location.search);
