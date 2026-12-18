@@ -30,6 +30,9 @@ can roll it. It works for all four forges:
     a Wondrous Item, with its spell attack and spell save DC bonus and damage dice.
   Always-on powers become the item's modifiers: speed, AC, darkvision, flying
   or swimming speed, advantage (with its condition), resistances, damage dice.
+  On a weapon, every power that adds damage on a hit (for example Storm Edge
+  or Loyal) is added to the weapon's own damage, so one damage roll on the
+  sheet rolls all of it. Area blasts and saves keep their own roll.
   Powers you use (with uses, an action, or their own dice) are added to the
   character's Actions tab as custom actions you can roll, with their uses in
   the name, for example "Shadow II (1/short rest)". They follow the item:

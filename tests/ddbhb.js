@@ -39,13 +39,15 @@ const p=await ctx.newPage();p.on('pageerror',e=>errs.push('page: '+e.message));
 await p.goto('https://www.dndbeyond.com/characters/12345');await p.waitForSelector('#gfTab',{timeout:15000});await p.click('#gfTab');await p.waitForTimeout(2500);
 const pf=p.frames().find(f=>/Player\.html/.test(f.url()));const o={};
 await pf.evaluate(()=>{const base={tier:'Rare',lv:1,gr:[],ech:[],curse:null,att:true,rar:'rare'};
- MYI.w={...base,id:'w',name:'Ember Brand',forge:'Weapon',work:'Longsword',pw:[['Burning edge','+1d6 fire damage. 3/long rest: flare',0]],sb:['Longsword (martial melee weapon)','Attack: +2 + your Str modifier + proficiency','Damage: 1d8 + 1 slashing + your Str modifier','Extra damage from its powers: 1d6 fire','Properties: Versatile · Mastery: Sap']};
+ MYI.w={...base,id:'w',name:'Ember Brand',forge:'Weapon',work:'Longsword',pw:[['Burning edge','+1d6 fire damage. 3/long rest: flare',0],['Storm Edge','On a hit, the blade deals an extra 2d6 lightning damage. 1/short rest.',0],['Loyal','When thrown, it returns to your hand and strikes for +1d4 force damage.',0],['Thunderclap','As an action, each creature within 10 feet makes a Con saving throw or takes 3d8 thunder damage. 1/long rest.',0]],sb:['Longsword (martial melee weapon)','Attack: +2 + your Str modifier + proficiency','Damage: 1d8 + 1 slashing + your Str modifier','Extra damage from its powers: 1d6 fire','Properties: Versatile · Mastery: Sap']};
  MYI.r={...base,id:'r',name:'Gale String',forge:'Ranged',work:'Longbow',rar:'very-rare',att:false,pw:[],sb:['Longbow (martial ranged weapon)','Attack: +1 + your Dex modifier + proficiency','Damage: 1d8 + 1 piercing + your Dex modifier','Extra damage from its powers: 1d4 lightning','Properties: Heavy']};
  MYI.a={...base,id:'a',name:'Frost Mail',forge:'Armor',work:'Half Plate Armor',rar:'legendary',pw:[],sb:['Half Plate Armor (Medium Armor)','AC 17 (base 15, +1 magic, +1 from its powers)','Disadvantage on Stealth. Don/doff 5 min.']};
  MYI.f={...base,id:'f',name:'Wand of Cinders',forge:'Arcane',work:'Wand',rar:'uncommon',pw:[['Spark','2/short rest: 1d10 fire',0],['Wings','Fly 40 feet.',0]],sb:['Arcane focus: +2 to spell attack rolls and spell save DC','Extra damage from its powers: 1d10 fire']};
  saveMyI();plRender()});
 o.btn=await pf.evaluate(()=>/as a magic item/.test(itemBody(MYI.w)));
 o.specs=await pf.evaluate(()=>['w','r','a','f'].map(k=>{const q=ddbSpec(MYI[k]);return {kind:q.kind,base:q.base,rar:q.rarity,att:q.att,ch:q.charges,mods:q.mods}}));
+o.wacts=await pf.evaluate(()=>ddbSpec(MYI.w).acts.map(a=>[a.name,a.dice,a.dt]));
+const wm=o.specs[0].mods,okDmg=wm.some(m=>m.type==='Damage'&&m.dice==='2d6'&&/Lightning/.test(m.sub))&&wm.some(m=>m.type==='Damage'&&m.dice==='1d4'&&/Force/.test(m.sub))&&!wm.some(m=>m.dice==='3d8')&&o.wacts.some(a=>a[0]==='Storm Edge'&&a[1]==='')&&o.wacts.some(a=>a[0]==='Thunderclap'&&a[1]==='3d8')&&wm.filter(m=>m.type==='Damage'&&/fire/i.test(m.sub)).length===1;o.okDmg=okDmg;
 const res={};for(const k of ['w','r','a','f']){const before=posts.length;await pf.evaluate(k=>plDdbHomebrew(k),k);
  for(let i=0;i<40&&!(await pf.evaluate(k=>!PL.ddb.adding[k],k));i++)await p.waitForTimeout(250);
  res[k]={posts:posts.slice(before).map(x=>({path:x.path.replace(/\d{3}/,'N'),fd:Object.fromEntries(Object.entries(x.fd).filter(([n])=>!/token|^f1|description|notes|version/.test(n)))})),hb:await pf.evaluate(k=>MYI[k].ddbHb,k)}}
@@ -65,7 +67,7 @@ o.log=await p.evaluate(()=>new Promise(res=>{const a=[];const h=e=>{if(e.data&&e
 o.toast=await pf.evaluate(()=>(document.querySelector('.toast')||{}).textContent||'');
 console.log(JSON.stringify(o,null,1));
 const P=k=>res[k].posts,ed=k=>P(k).find(x=>/edit/.test(x.path)).fd;
-const ok=o.btn&&/create-magic-item\/create/.test(P('w')[0].path)&&P('w')[0].fd['base-weapon']==='4'&&P('w')[0].fd.rarity==='3'&&ed('w')['base-weapon']==='4'&&ed('w')['item-base-type']==='1782728300'&&ed('w').rarity==='3'&&ed('w')['requires-attunement']==='y'&&ed('w')['has-charges']==='y'&&ed('w')['number-of-charges']==='3'&&ed('w')['charge-reset-condition']==='2'
+const ok=o.okDmg&&o.btn&&/create-magic-item\/create/.test(P('w')[0].path)&&P('w')[0].fd['base-weapon']==='4'&&P('w')[0].fd.rarity==='3'&&ed('w')['base-weapon']==='4'&&ed('w')['item-base-type']==='1782728300'&&ed('w').rarity==='3'&&ed('w')['requires-attunement']==='y'&&ed('w')['has-charges']==='y'&&ed('w')['number-of-charges']==='3'&&ed('w')['charge-reset-condition']==='2'
  &&ed('r')['base-weapon']==='37'&&ed('r').rarity==='4'&&!ed('r')['requires-attunement']
  &&P('a')[0].fd['base-armor']==='14'&&ed('a')['base-armor']==='14'&&ed('a')['item-base-type']==='701257905'&&ed('a').rarity==='5'&&P('a').some(x=>x.fd['spell-modifier-sub-type']==='2'&&x.fd['fixed-value']==='2')
  &&P('f')[0].fd.type==='8'&&ed('f').type==='8'&&ed('f')['charge-reset-condition']==='1'&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='3')&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='51'&&x.fd['dice-count']==='1'&&x.fd['dice-value']==='10')

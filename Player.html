@@ -2653,11 +2653,17 @@ function ddbEffects(it,kind,wdt,base){var lines=[],mods=[],acts=[],have=base||[]
     }
     var dice=/([+]?\d*d\d+)(?:\s+([a-z]+))?/i.exec(tx);
     var dup=dice&&!uses&&!act&&have.concat(mods).some(function(x){return x.type==='Damage'&&x.dice===dice[1].replace('+','')});
-    if(uses||act||(dice&&!dup)){var dt='';if(dice&&dice[2]){var w=dice[2].toLowerCase();dt=DDB_DT.indexOf(w)>=0?w:DDB_DTS[w.slice(0,4)]||DDB_DTS[w.slice(0,3)]||''}
-      if(dice&&!dt&&kind==='weapon')dt=wdt||'';
-      acts.push({name:nm,desc:tx.slice(0,900),dice:dice?dice[1].replace('+','').replace(/^d/,'1d'):'',dt:dt,uses:uses?+uses[1]:0,reset:uses?(/short|sr/i.test(uses[2])?'short':/turn|round|^t$/i.test(uses[2])?'turn':'long'):'',bad:L[2]})}
+    var dt='';if(dice&&dice[2]){var w=dice[2].toLowerCase();dt=DDB_DT.indexOf(w)>=0?w:DDB_DTS[w.slice(0,4)]||DDB_DTS[w.slice(0,3)]||''}
+    if(dice&&!dt&&kind==='weapon')dt=wdt||'';
+    var dd=dice?dice[1].replace('+','').replace(/^d/,'1d'):'';
+    // A weapon power that adds damage on a hit rolls with the weapon's own damage on D&D Beyond (as a Damage modifier),
+    // even if it has uses: the action then only tracks the uses. Area blasts, saves and healing stay as their own rolls.
+    var onHit=kind==='weapon'&&dice&&dt&&!L[2]&&!/\b(each creature|creatures within|saving throw|\bsave\b|cone|line of|radius|burst|explod|heal|regain|temporary hit points|ally|allies)\b/i.test(tx)&&/\b(hit|hits|strike|strikes|attack|attacks|damage)\b/i.test(tx);
+    if(onHit){var sub=dt[0].toUpperCase()+dt.slice(1);if(!have.concat(mods).some(function(x){return x.type==='Damage'&&x.dice===dd&&[].concat(x.sub).join().toLowerCase().indexOf(dt)>=0}))mods.push({type:'Damage',sub:[sub],dice:dd,from:nm})}
+    if(uses||act||(dice&&!dup&&!onHit)){
+      acts.push({name:nm,desc:tx.slice(0,900)+(onHit?' (Its '+dd+' '+dt+' is already added to the weapon\'s damage roll.)':''),dice:onHit?'':dd,dt:onHit?'':dt,uses:uses?+uses[1]:0,reset:uses?(/short|sr/i.test(uses[2])?'short':/turn|round|^t$/i.test(uses[2])?'turn':'long'):'',bad:L[2]})}
   });
-  return{mods:mods.slice(0,16),acts:acts.slice(0,12)}}
+  return{mods:mods.slice(0,20),acts:acts.slice(0,12)}}
 function ddbSpec(it){var sb=it.sb||[],L0=String(sb[0]||''),F=String(it.forge||'').toLowerCase(),mods=[],kind='item',base='',dt='';
   var RAR={common:'Common',uncommon:'Uncommon',rare:'Rare','very-rare':'Very Rare',legendary:'Legendary',artifact:'Artifact'};
   var n=function(re,t){var m=re.exec(t||'');return m?+m[1]:0};
