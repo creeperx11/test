@@ -82,5 +82,100 @@
       .catch(function (e) { done(false, String(e && e.message || e)); });
   }
   window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'additem' && typeof e.data.name === 'string') addItem(e.data); });
+
+  // ---- A real homebrew magic item, made the way D&D Beyond's Homebrew pages make one ----
+  // 1. Create Magic Item page  2. the item's edit page (name, rarity, base weapon or armor, attunement, description, charges)
+  // 3. one Modifier page per bonus (Damage 1d6 Fire, Bonus Magic +1, ...)  4. add it to the character's inventory.
+  // Each page is opened in the background as the signed-in player, and its own security tokens are used.
+  var MAGIC_ITEM_TYPE = 112130694, CHAR_CONTAINER_TYPE = 1581111423;
+  function norm(t) { var w = String(t || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean); var ws = w.filter(function (x) { return x !== 'armor'; }); return (ws.length ? ws : w).sort().join(' '); }
+  function getDoc(url) { return (F || fetch).call(window, url, { credentials: 'include' }).then(function (r) { if (!r.ok) throw new Error('could not open ' + url.replace(location.origin, '') + ' (' + r.status + ')'); return r.text().then(function (h) { return { doc: new DOMParser().parseFromString(h, 'text/html'), url: r.url }; }); }); }
+  function pickForm(doc, re) { var fs = Array.prototype.slice.call(doc.forms); return fs.find(function (f) { return re.test(f.getAttribute('action') || ''); }) || null; }
+  function optionFor(sel, text) {
+    if (!sel) return null; var want = norm(text), os = Array.prototype.slice.call(sel.options);
+    return os.find(function (o) { return norm(o.text) === want; }) || os.find(function (o) { return norm(o.text).indexOf(want) === 0 && want; }) || null;
+  }
+  function formData(form, set) {
+    var fd = new FormData(), done = {};
+    Array.prototype.forEach.call(form.elements, function (el) {
+      var n = el.name; if (!n) return; var t = (el.type || el.tagName || '').toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(set, n)) { if (done[n]) return; done[n] = 1; var v = set[n]; if (v === null || v === false) return; (Array.isArray(v) ? v : [v]).forEach(function (x) { fd.append(n, x); }); return; }
+      if (t === 'file') { fd.append(n, new Blob([]), ''); return; }
+      if ((t === 'checkbox' || t === 'radio') && !el.checked) return;
+      if (t === 'select-multiple') { Array.prototype.forEach.call(el.options, function (o) { if (o.selected) fd.append(n, o.value); }); return; }
+      if (t === 'submit' || t === 'button') return;
+      fd.append(n, el.value);
+    });
+    Object.keys(set).forEach(function (n) { if (!done[n] && set[n] !== null && set[n] !== false) (Array.isArray(set[n]) ? set[n] : [set[n]]).forEach(function (x) { fd.append(n, x); }); });
+    return fd;
+  }
+  function post(form, baseUrl, set) {
+    var url = new URL(form.getAttribute('action') || baseUrl, baseUrl).href, fd = formData(form, set), body = fd;
+    if (!/multipart/i.test(form.getAttribute('enctype') || '') && !form.querySelector('input[type=file]')) { body = new URLSearchParams(); fd.forEach(function (v, k) { if (typeof v === 'string') body.append(k, v); }); }
+    return (F || fetch).call(window, url, { method: 'POST', body: body, credentials: 'include' }).then(function (r) { if (!r.ok) throw new Error('D&D Beyond refused the save (' + r.status + ')'); return r; });
+  }
+  function makeHomebrew(q) {
+    var done = function (ok, err, extra) { window.postMessage(Object.assign({ __gfddb: 'homebrew-done', id: q.id, ok: ok, err: err || '' }, extra || {}), '*'); };
+    var cm = /\/characters\/(\d+)/.exec(location.pathname); if (!cm) return done(false, 'Open a character sheet first');
+    var cid = +cm[1], O = location.origin, itemId = 0, editUrl = '', warn = [];
+    getDoc(O + '/homebrew/creations/create-magic-item').then(function (p) {
+      var f = pickForm(p.doc, /create-magic-item/); if (!f) throw new Error('the Create Magic Item page has changed, or you are not signed in');
+      var typeSel = f.querySelector('[name="magic-item-type"]'), want = q.kind === 'weapon' ? 'Weapon' : q.kind === 'armor' ? 'Armor' : (q.base || 'Wondrous Item');
+      var o = optionFor(typeSel, want) || optionFor(typeSel, 'Wondrous Item') || (typeSel && typeSel.options[1]);
+      var set = { 'magic-item': '' }; if (o) set['magic-item-type'] = o.value;
+      return post(f, p.url, set);
+    }).then(function (r) {
+      var m = /magic-items\/(\d+)[^/?#]*\/edit/.exec(r.url);
+      if (m) { itemId = +m[1]; editUrl = r.url; return getDoc(editUrl); }
+      return r.text().then(function (t) {
+        var l = /\/homebrew\/creations\/magic-items\/(\d+)[^"'\s<>?#]*\/edit/.exec(t);
+        if (!l) throw new Error('D&D Beyond did not open the new item (it stayed on ' + r.url.replace(O, '') + ')');
+        itemId = +l[1]; editUrl = O + l[0]; return getDoc(editUrl);
+      });
+    }).then(function (p) {
+      var f = pickForm(p.doc, /\/edit/); if (!f) throw new Error('the item edit page has changed');
+      var set = { name: q.name, notes: q.notes || '' };
+      var ro = optionFor(f.querySelector('[name="rarity"]'), q.rarity || 'Unknown Rarity'); if (ro) set.rarity = ro.value;
+      var bt = f.querySelector('[name="item-base-type"]');
+      set[q.kind === 'weapon' ? 'base-armor' : 'base-weapon'] = null; if (q.kind !== 'weapon' && q.kind !== 'armor') set['base-armor'] = null;
+      if (q.kind === 'weapon' || q.kind === 'armor') {
+        var bo = optionFor(bt, q.kind === 'weapon' ? 'Weapon' : 'Armor'); if (bo) set['item-base-type'] = bo.value;
+        var sel = f.querySelector('[name="' + (q.kind === 'weapon' ? 'base-weapon' : 'base-armor') + '"]'), base = optionFor(sel, q.base);
+        if (base) set[q.kind === 'weapon' ? 'base-weapon' : 'base-armor'] = base.value; else if (q.base) warn.push('no D&D Beyond ' + q.kind + ' called ' + q.base);
+      } else { var io = optionFor(bt, 'Item'); if (io) set['item-base-type'] = io.value; var ts = f.querySelector('[name="type"]'), wo = optionFor(ts, q.base || 'Wondrous Item') || optionFor(ts, 'Wondrous Item'); if (wo) set.type = wo.value; if (q.base && !optionFor(ts, q.base)) warn.push('made it a Wondrous Item (no type ' + q.base + ')'); }
+      set['requires-attunement'] = q.att ? 'y' : null;
+      set['item-description'] = q.html; set['item-description-wysiwyg'] = q.html;
+      if (q.charges && q.charges.n > 0) {
+        set['has-charges'] = 'y'; set['number-of-charges'] = String(q.charges.n);
+        var co = optionFor(f.querySelector('[name="charge-reset-condition"]'), q.charges.reset === 'short' ? 'Short Rest' : q.charges.reset === 'dawn' ? 'Dawn' : 'Long Rest'); if (co) set['charge-reset-condition'] = co.value;
+      } else set['has-charges'] = null;
+      return post(f, p.url, set);
+    }).then(function () {
+      // Modifiers, one page each.
+      var chain = Promise.resolve();
+      (q.mods || []).slice(0, 8).forEach(function (md) {
+        chain = chain.then(function () {
+          return getDoc(O + '/modifier/create/' + itemId + '-' + MAGIC_ITEM_TYPE + '/0').then(function (p) {
+            var f = pickForm(p.doc, /modifier\/create/) || p.doc.forms[p.doc.forms.length - 1]; if (!f) { warn.push('modifier page not found'); return; }
+            var to = optionFor(f.querySelector('[name="spell-modifier-type"]'), md.type), so = optionFor(f.querySelector('[name="spell-modifier-sub-type"]'), md.sub);
+            if (!to || !so) { warn.push('could not add "' + md.type + ': ' + md.sub + '"'); return; }
+            var set = { 'spell-modifier-type': to.value, 'spell-modifier-sub-type': so.value };
+            if (md.dice) { var dm = /(\d+)d(\d+)/.exec(md.dice); set['dice-count'] = dm[1]; var dv = optionFor(f.querySelector('[name="dice-value"]'), 'd' + dm[2]); set['dice-value'] = dv ? dv.value : dm[2]; set['fixed-value'] = ''; }
+            else { set['fixed-value'] = String(md.fixed); set['dice-count'] = ''; }
+            return post(f, p.url, set);
+          }).catch(function (e) { warn.push(String(e.message || e)); });
+        });
+      });
+      return chain;
+    }).then(function () {
+      return (F || fetch).call(window, 'https://auth-service.dndbeyond.com/v1/cobalt-token', { method: 'POST', credentials: 'include' }).then(function (r) { return r.json(); }).then(function (t) {
+        if (!t || !t.token) throw new Error('made the item, but could not sign in to add it to the character');
+        return (F || fetch).call(window, 'https://character-service.dndbeyond.com/character/v5/inventory/item', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t.token },
+          body: JSON.stringify({ characterId: cid, equipment: [{ containerEntityId: cid, containerEntityTypeId: CHAR_CONTAINER_TYPE, entityId: itemId, entityTypeId: MAGIC_ITEM_TYPE, quantity: 1 }] }) });
+      }).then(function (r) { if (!r.ok) throw new Error('made the item, but D&D Beyond would not add it to the character (' + r.status + ')'); });
+    }).then(function () { done(true, '', { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); })
+      .catch(function (e) { done(false, String(e && e.message || e), { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); });
+  }
+  window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'homebrew' && e.data.q && typeof e.data.q.name === 'string') makeHomebrew(e.data.q); });
   window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'debug?') window.postMessage({ __gfddb: 'debug', types: types.slice(), ws: !!WS, socks: socks.map(function (r) { return r.u + ' in:' + r.n + ' (' + r.last + ') out:' + (r.out || 0) + ' (' + (r.lastOut || '') + ')'; }), posts: posts.slice(), workers: workers.slice() }, '*'); });
 })();

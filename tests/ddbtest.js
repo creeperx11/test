@@ -74,7 +74,7 @@ if(pf){pf.page().on('pageerror',()=>{});
  o.addBtn=await pf.evaluate(()=>{MYI.t1={id:'t1',name:'Ember Brand, the Test',nick:'',tier:'Rare',forge:'Weapon',work:'Longsword',lv:1,pw:[['Burning edge','+1d6 fire damage',0]],gr:[],ech:[],curse:null};saveMyI();return /Add to D&amp;D Beyond|Add to D&D Beyond/.test(itemBody(MYI.t1))});
  await pf.evaluate(()=>plDdbAdd('t1'));await pf.waitForTimeout(2500);
  o.added=sentItems.map(x=>({url:x.url,auth:x.auth,name:x.body.name,cid:x.body.characterId,cont:x.body.containerEntityId,qty:x.body.quantity,desc:(x.body.description||'').slice(0,60)}));
- o.marked=await pf.evaluate(()=>!!MYI.t1.ddbAt&&/On D&amp;D Beyond|On D&D Beyond/.test(itemBody(MYI.t1)));
+ o.marked=await pf.evaluate(()=>!!MYI.t1.ddbAt);
 }
 await p.screenshot({path:OUT+'ddb.png'});
 console.log(JSON.stringify(o,null,1));

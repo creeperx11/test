@@ -20,8 +20,20 @@ and finds your bonus for that roll on the sheet, so the forge knows your
 natural die (for natural 20s and 1s). It also works alongside AboveVTT.
 
 Finished items: in the panel, open one of your items and click
-"Add to D&D Beyond". It is added to that character's inventory as a custom
-item, with its full description, the same as "Add Custom Item" on the sheet.
+"Add to D&D Beyond as a magic item". It becomes one of your D&D Beyond
+homebrew magic items and goes into that character's inventory, so the sheet
+can roll it. It works for all four forges:
+  - Weapons and ranged weapons: their base weapon (Longsword, Longbow...),
+    the magic bonus, and extra damage dice (+1d6 fire etc.) as modifiers.
+  - Armor and shields: their base armor and the extra AC.
+  - Arcane items: a Wand, Rod, Staff or Ring if the name says so, otherwise
+    a Wondrous Item, with its spell attack and spell save DC bonus and damage dice.
+  All of them get their rarity, attunement, charges (and when they come back:
+  short rest or long rest) and the full description.
+It takes about 10 seconds. You must be signed in to D&D Beyond. If D&D Beyond
+cannot take a part (for example a modifier it has no name for), the item is
+still made and the message says what was left out; you can add that part on
+the item's homebrew page. "As plain text" adds a simple custom item instead.
 
 Install in Opera (works the same in Chrome, Edge and Brave):
   1. Unzip this folder somewhere you will keep it.
