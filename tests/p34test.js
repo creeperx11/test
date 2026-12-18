@@ -11,4 +11,4 @@ const r2=await p.evaluate(()=>({smithy:homeId(),homeType:typeof REN.home,rows:do
 // 3. give from the vault and the collection
 const r3=await p.evaluate(()=>{walletOf('Aria');saveRen();giveTrophy('tt_plate',2);openVault();const sel=document.querySelector('select[id^="gv_vault_tt_plate"]');const has=!!sel;if(sel){sel.value=[...sel.options].map(o=>o.value).find(v=>pkey(v)===pkey('Aria'));giveFind('tt_plate','vault',sel.id)}const v=trophyCount('tt_plate'),pl=(walletOf('Aria').tro||{}).tt_plate||0;
   openCollection();const cs=document.querySelector('select[id^="gv_coll_tt_plate"]');if(cs){cs.value=[...cs.options].map(o=>o.value).find(v=>pkey(v)===pkey('Aria'));giveFind('tt_plate','coll',cs.id)}return{has,vaultLeft:v,player:pl,afterCopy:(walletOf('Aria').tro||{}).tt_plate,vaultAfterCopy:trophyCount('tt_plate'),coll:!!cs}});
-console.log(JSON.stringify({r1,r2,r3}),errs);await b.close()})();
+console.log(JSON.stringify({r1,r2,r3}));console.log('errs',errs);await b.close()})();
