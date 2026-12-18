@@ -122,7 +122,7 @@
   function subsOf(doc) {
     var out = {}, re = /\{"id":(\d+),"name":"((?:[^"\\]|\\.)*)","type":(\d+)\}/g, m;
     Array.prototype.forEach.call(doc.scripts || [], function (sc) { var t = sc.textContent || ''; if (t.indexOf('"type":') < 0) return; re.lastIndex = 0;
-      while ((m = re.exec(t))) { var name; try { name = JSON.parse('"' + m[2] + '"'); } catch (e) { name = m[2]; } (out[m[3]] = out[m[3]] || []).push({ id: +m[1], name: name }); } });
+      while ((m = re.exec(t))) { var name; try { name = JSON.parse('"' + m[2] + '"'); } catch (e) { name = m[2]; } var L = (out[m[3]] = out[m[3]] || []); if (!L.some(function (x) { return x.id === +m[1]; })) L.push({ id: +m[1], name: name }); } });
     return out;
   }
   // Powers as the character's custom actions (Actions tab): POST makes one with a name, PUT fills it in, the same as the sheet does.

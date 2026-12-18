@@ -6,7 +6,13 @@
   // ---- Recorder: what D&D Beyond's pages send (names and short settings, never sign-in details) ----
   // It keeps the last 80 entries across pages, so a homebrew item made over several pages can be reported in one go.
   var LOGK = 'gfLog';
-  function logAdd(e) { try { chrome.storage.local.get(LOGK, function (o) { var a = (o && o[LOGK]) || []; a.push(e); if (a.length > 80) a = a.slice(-80); var x = {}; x[LOGK] = a; chrome.storage.local.set(x); }); } catch (err) {} }
+  // Entries are written one batch at a time, so two arriving together are both kept.
+  var logQ = [], logBusy = false;
+  function logFlush() {
+    if (logBusy || !logQ.length) return; logBusy = true; var batch = logQ.splice(0);
+    try { chrome.storage.local.get(LOGK, function (o) { var a = ((o && o[LOGK]) || []).concat(batch); if (a.length > 80) a = a.slice(-80); var x = {}; x[LOGK] = a; chrome.storage.local.set(x, function () { logBusy = false; logFlush(); }); }); } catch (err) { logBusy = false; }
+  }
+  function logAdd(e) { logQ.push(e); logFlush(); }
   function pathOf(u) { try { var x = new URL(String(u), location.href); return x.host + x.pathname; } catch (e) { return String(u).split('?')[0]; } }
   var SECRET = /token|csrf|password|captcha|secret|auth|cookie|session/i;
   function fieldsOf(form, withOptions) {
