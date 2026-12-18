@@ -1,0 +1,10 @@
+#gfTab{position:fixed;right:0;top:42%;z-index:2147483000;background:#b91c1c;color:#fff;border:0;border-radius:10px 0 0 10px;padding:12px 8px;font:600 13px/1.2 system-ui,sans-serif;writing-mode:vertical-rl;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#gfTab:hover{background:#dc2626}
+#gfTab i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#64748b;margin-bottom:6px}
+#gfTab.on i{background:#4ade80}
+#gfPanel{position:fixed;top:0;right:0;bottom:0;width:430px;max-width:100vw;z-index:2147483001;background:#0b0b10;border-left:2px solid #b91c1c;box-shadow:-8px 0 24px rgba(0,0,0,.5);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .2s}
+#gfPanel.open{transform:none}
+#gfPanel .gfh{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#111827;color:#fca5a5;font:600 13px system-ui,sans-serif}
+#gfPanel .gfh span{margin-right:auto}
+#gfPanel .gfh button{background:#1f2937;color:#e5e7eb;border:1px solid #374151;border-radius:6px;padding:4px 10px;cursor:pointer;font:12px system-ui,sans-serif}
+#gfPanel iframe{flex:1;border:0;width:100%}

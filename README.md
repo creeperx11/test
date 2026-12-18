@@ -688,3 +688,14 @@ When the forge asks a player to choose a material, their own finds are listed fi
 ### 🧪 DM PC (test player)
 
 The **🧪 DM PC** button on the forge's top bar opens a stand-in player in a side panel: the real player page, linked to your forge on the same screen. Call rolls to it, give it finds, let it choose materials, hand it finished items, all without a second device. Its things are saved apart from real players', and **⟲ Reset** clears them. **↔** makes the panel wider; **✕ Close** removes it from the table. It needs Player.html next to the forge page (it is on the website and the Claude page).
+
+
+### 🐉 D&D Beyond link (browser extension)
+
+The `ddb-extension` folder is a browser extension for Opera, Chrome, Edge and Brave. It adds a red **🔨 Forge** tab to D&D Beyond character sheets. The tab opens the player page in a side panel, so players join your table right beside their sheet, and the character's name fills in by itself. Every roll made on the sheet is passed to the forge:
+
+- When the forge calls on the player, the panel shows their latest sheet roll with **Use this roll for the forge** (the sheet's modifier is kept).
+- **Use my rolls automatically** makes the next sheet roll answer the call on its own (after the call's minigame, if it has one).
+- Other rolls (attacks, damage, saves) go to the table's roll feed.
+
+Download: https://creeperx11.github.io/dnd-forge/GrandForge-DDB.zip. Unzip it, open `opera://extensions`, turn on Developer mode, click **Load unpacked** and pick the folder. It reads rolls from D&D Beyond's own dice popups, so if D&D Beyond changes how those look, it may need an update.
