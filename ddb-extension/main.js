@@ -192,7 +192,7 @@
     if (!/\/characters\/\d+/.test(location.pathname)) return;
     hbStep(why + ' · updating the sheet');
     try { var n = document.createElement('div'); n.textContent = '⚒ ' + why + ' · updating the sheet…'; n.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483647;background:#1b1b1b;color:#f3d27a;border:1px solid #f3d27a;border-radius:8px;padding:8px 14px;font:14px sans-serif;box-shadow:0 4px 14px #0008'; document.body.appendChild(n); } catch (e) {}
-    if (window.__gfNoReload) { window.__gfReloads = (window.__gfReloads || 0) + 1; return; } clearTimeout(sheetRefresh.t); sheetRefresh.t = setTimeout(function () { eqChain.then(function () { location.reload(); }); }, 1200);
+    if (window.__gfNoReload) { window.__gfReloads = (window.__gfReloads || 0) + 1; return; } clearTimeout(sheetRefresh.t); sheetRefresh.t = setTimeout(function () { eqChain.then(function () { (function go() { if (making) { setTimeout(go, 1000); return; } location.reload(); })(); }); }, 1200);
   }
   var eqChain = Promise.resolve();
   function onEquip(kind, cid, inv, value) {
@@ -236,11 +236,13 @@
       return chain;
     });
   }
+  var making = 0;
   function makeHomebrew(q) {
+    making++;
     hbStep('started "' + q.name + '" (' + q.kind + (q.base ? ', ' + q.base : '') + ', ' + (q.mods || []).length + ' modifiers, ' + (q.acts || []).length + ' actions)');
     var dm = (q.mods || []).filter(function (m) { return m.type === 'Damage'; }).map(function (m) { return m.dice + ' ' + [].concat(m.sub)[0] + (m.from ? ' (' + m.from + ')' : ''); });
     hbStep('weapon damage extras: ' + (dm.join(', ') || 'none') + ' · actions: ' + (q.acts || []).map(function (a) { return a.name + (a.dice ? ' ' + a.dice + ' ' + (a.dt || '') : '') + (a.uses ? ' ' + a.uses + '/' + a.reset : ''); }).join(', '));
-    var done = function (ok, err, extra) { if (extra && extra.warn) extra.warn = extra.warn.filter(function (w, i, A) { return A.indexOf(w) === i; }); hbStep((ok ? 'done' : 'FAILED: ' + (err || '')) + (extra && extra.edit ? ' · item page ' + extra.edit : '') + (extra && extra.warn && extra.warn.length ? ' · notes: ' + extra.warn.join('; ') : '')); window.postMessage(Object.assign({ __gfddb: 'homebrew-done', id: q.id, ok: ok, err: err || '' }, extra || {}), '*'); };
+    var done = function (ok, err, extra) { making = Math.max(0, making - 1); if (extra && extra.warn) extra.warn = extra.warn.filter(function (w, i, A) { return A.indexOf(w) === i; }); hbStep((ok ? 'done' : 'FAILED: ' + (err || '')) + (extra && extra.edit ? ' · item page ' + extra.edit : '') + (extra && extra.warn && extra.warn.length ? ' · notes: ' + extra.warn.join('; ') : '')); window.postMessage(Object.assign({ __gfddb: 'homebrew-done', id: q.id, ok: ok, err: err || '' }, extra || {}), '*'); };
     var cm = /\/characters\/(\d+)/.exec(location.pathname); if (!cm) return done(false, 'Open a character sheet first');
     var cid = +cm[1], O = location.origin, itemId = 0, editUrl = '', refreshAfter = false; warn = []; moves = [];
     var fill = function (f) {
