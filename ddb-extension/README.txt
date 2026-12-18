@@ -35,7 +35,9 @@ can roll it. It works for all four forges:
   the name, for example "Shadow II (1/short rest)". They follow the item:
   they appear when you equip it (and attune it, if it needs attunement) and
   are taken off when you unequip it, un-attune it or remove it, so they never
-  stack. Refresh the sheet to see the change.
+  stack. This works on any computer or phone browser with the extension: the
+  powers are stored, hidden, in the item's own description on D&D Beyond.
+  The sheet reloads itself after each change, so you never have to refresh.
   All of them get their rarity, attunement, charges (and when they come back:
   short rest or long rest) and the full description.
 It takes about 10 seconds. You must be signed in to D&D Beyond. If D&D Beyond

@@ -181,20 +181,47 @@
       return chain.then(function () { hbStep('"' + h.short + '" is not in use: took off ' + gone + ' of ' + ids.length + ' of its actions'); });
     }).catch(function (e) { hbStep('could not take off the actions: ' + (e.message || e)); });
   }
+  // The item's usable powers ride along inside its own D&D Beyond description (a hidden note), so any computer can add them back.
+  function shortOf(n) { return String(n || '').split(',')[0].slice(0, 30); }
+  function gfTag(q) { try { var acts = (q.acts || []).slice(0, 12); if (!acts.length) return ''; return '<!--gfacts:' + btoa(unescape(encodeURIComponent(JSON.stringify({ s: shortOf(q.name), att: !!q.att, a: acts })))) + '-->'; } catch (e) { return ''; } }
+  function gfRead(html) { var m = /<!--\s*gfacts:([A-Za-z0-9+\/=]+)\s*-->/.exec(String(html || '')) || /gfacts:([A-Za-z0-9+\/=]{20,})/.exec(String(html || '')); if (!m) return null; try { return JSON.parse(decodeURIComponent(escape(atob(m[1])))); } catch (e) { return null; } }
+  function findArr(o, test, d) { if (!o || typeof o !== 'object' || d > 5) return null; if (Array.isArray(o) && o.length && o.every(function (x) { return x && typeof x === 'object'; }) && o.some(test)) return o; var ks = Object.keys(o); for (var i = 0; i < ks.length; i++) { var r = findArr(o[ks[i]], test, d + 1); if (r) return r; } return null; }
+  var invCache = {};
+  function charJson(cid, tok) { return (F || fetch).call(window, 'https://character-service.dndbeyond.com/character/v5/character/' + cid + '?v=' + Date.now(), { credentials: 'include', headers: { 'Authorization': 'Bearer ' + tok } }).then(function (r) { return r.json(); }).then(function (j) { return (j && j.data) || j || {}; }); }
+  function sheetRefresh(why) {
+    if (!/\/characters\/\d+/.test(location.pathname)) return;
+    hbStep(why + ' · updating the sheet');
+    try { var n = document.createElement('div'); n.textContent = '⚒ ' + why + ' · updating the sheet…'; n.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483647;background:#1b1b1b;color:#f3d27a;border:1px solid #f3d27a;border-radius:8px;padding:8px 14px;font:14px sans-serif;box-shadow:0 4px 14px #0008'; document.body.appendChild(n); } catch (e) {}
+    if (window.__gfNoReload) { window.__gfReloads = (window.__gfReloads || 0) + 1; return; } clearTimeout(sheetRefresh.t); sheetRefresh.t = setTimeout(function () { eqChain.then(function () { location.reload(); }); }, 1200);
+  }
   var eqChain = Promise.resolve();
   function onEquip(kind, cid, inv, value) {
     eqChain = eqChain.then(function () {
-      var L = hbAll(); if (!L.some(function (h) { return h.cid === cid; })) return;
-      return invIds(cid, L).then(function () {
-        var h = L.find(function (x) { return x.cid === cid && x.inv === inv; }); if (!h) return;
-        if (kind === 'equipped') h.eq = value; else if (kind === 'attuned') h.at = value;
-        var on = kind !== 'removed' && h.eq && (!h.att || h.at), has = (h.ids || []).length > 0, step;
-        if (on && !has) { warn = []; step = addActions(h.acts || [], cid, h.name).then(function (ids) { h.ids = ids || []; hbStep('"' + h.short + '" is in use: its powers are on the Actions tab (refresh the sheet)'); }); }
-        else if (!on && has) step = dropActions(h);
-        return Promise.resolve(step).then(function () { var M = hbAll().filter(function (x) { return !(x.cid === h.cid && x.entity === h.entity); }); if (kind !== 'removed' || (h.ids || []).length) M.push(h); hbSave(M); });
+      var L = hbAll(), local = L.find(function (x) { return x.cid === cid && x.inv === inv; }) || null;
+      return cobalt().then(function (tok) {
+        return charJson(cid, tok).then(function (C) {
+          var items = findArr(C, function (x) { return x.definition && 'equipped' in x; }, 0) || [], it = items.find(function (x) { return +x.id === inv; });
+          if (it) invCache[inv] = { entity: +it.definition.id, desc: it.definition.description || '', att: !!it.definition.canAttune, eq: !!it.equipped, at: !!it.isAttuned };
+          var c = invCache[inv];
+          if (!local && c) local = L.find(function (x) { return x.cid === cid && x.entity === c.entity; }) || null;
+          var pay = c && gfRead(c.desc);
+          if (c && !pay && /Grand Forge/i.test(c.desc) && !local) hbStep('this item came from the forge but its description has no stored powers (made before 1.10, or D&D Beyond removed the note)');
+          if (!pay && local) pay = { s: local.short ? shortOf(local.short) : shortOf(local.name), att: local.att, a: local.acts || [] };
+          if (!pay) return;
+          var eq = c ? c.eq : !!(local && local.eq), at = c ? c.at : !!(local && local.at), att = c ? (pay.att || c.att) : pay.att;
+          if (kind === 'equipped') eq = value; else if (kind === 'attuned') at = value;
+          if (c) { c.eq = eq; c.at = at; }
+          var on = kind !== 'removed' && eq && (!att || at);
+          var tag = 'From ' + pay.s + ' (Grand Forge)';
+          var acts = findArr(C, function (x) { return 'fixedSaveDc' in x || 'activationType' in x && 'snippet' in x; }, 0) || [];
+          var mine = acts.filter(function (x) { return String(x.description || '').indexOf(tag) >= 0; }).map(function (x) { return x.id; });
+          if (on && !mine.length) { warn = []; return addActions(pay.a, cid, pay.s).then(function (ids) { if (local) { local.ids = ids; hbSave(L); } sheetRefresh('"' + pay.s + '" is in use: added ' + ids.length + ' actions'); }); }
+          if (!on && mine.length) return dropActions({ cid: cid, short: pay.s, ids: mine }).then(function () { if (local) { local.ids = []; if (kind === 'removed') L = L.filter(function (x) { return x !== local; }); hbSave(L); } sheetRefresh('"' + pay.s + '" is not in use: took off its actions'); });
+        });
       });
     }).catch(function (e) { hbStep('equip follow-up failed: ' + (e.message || e)); });
   }
+
   var warn = [], moves = [];
   // A speed D&D Beyond will not take as an item modifier is set on the character instead (Speeds: 4 fly, 5 swim), as the sheet's own Custom Speed does.
   function addMoves(cid, itemName) {
@@ -213,7 +240,7 @@
     hbStep('started "' + q.name + '" (' + q.kind + (q.base ? ', ' + q.base : '') + ', ' + (q.mods || []).length + ' modifiers, ' + (q.acts || []).length + ' actions)');
     var done = function (ok, err, extra) { if (extra && extra.warn) extra.warn = extra.warn.filter(function (w, i, A) { return A.indexOf(w) === i; }); hbStep((ok ? 'done' : 'FAILED: ' + (err || '')) + (extra && extra.edit ? ' · item page ' + extra.edit : '') + (extra && extra.warn && extra.warn.length ? ' · notes: ' + extra.warn.join('; ') : '')); window.postMessage(Object.assign({ __gfddb: 'homebrew-done', id: q.id, ok: ok, err: err || '' }, extra || {}), '*'); };
     var cm = /\/characters\/(\d+)/.exec(location.pathname); if (!cm) return done(false, 'Open a character sheet first');
-    var cid = +cm[1], O = location.origin, itemId = 0, editUrl = ''; warn = []; moves = [];
+    var cid = +cm[1], O = location.origin, itemId = 0, editUrl = '', refreshAfter = false; warn = []; moves = [];
     var fill = function (f) {
       var set = { name: q.name, notes: q.notes || '' };
       var ro = optionFor(f.querySelector('[name="rarity"]'), q.rarity || 'Unknown Rarity'); if (ro) set.rarity = ro.value;
@@ -225,7 +252,7 @@
         if (base) set[q.kind === 'weapon' ? 'base-weapon' : 'base-armor'] = base.value; else if (q.base) warn.push('no D&D Beyond ' + q.kind + ' called ' + q.base);
       } else { var io = optionFor(bt, 'Item'); if (io) set['item-base-type'] = io.value; var ts = f.querySelector('[name="type"]'), wo = optionFor(ts, q.base || 'Wondrous Item') || optionFor(ts, 'Wondrous Item'); if (wo) set.type = wo.value; if (q.base && !optionFor(ts, q.base)) warn.push('made it a Wondrous Item (no type ' + q.base + ')'); }
       set['requires-attunement'] = q.att ? 'y' : null;
-      set['item-description'] = q.html; set['item-description-wysiwyg'] = q.html;
+      set['item-description'] = set['item-description-wysiwyg'] = q.html + gfTag(q);
       if (q.charges && q.charges.n > 0) {
         set['has-charges'] = 'y'; set['number-of-charges'] = String(q.charges.n);
         var co = optionFor(f.querySelector('[name="charge-reset-condition"]'), q.charges.reset === 'short' ? 'Short Rest' : q.charges.reset === 'dawn' ? 'Dawn' : 'Long Rest'); if (co) set['charge-reset-condition'] = co.value;
@@ -259,7 +286,7 @@
       return getDoc(O + '/homebrew/creations/create-magic-item/create').then(function (p) {
         var f = pickForm(p.doc, /create-magic-item\/create/); if (!f) return { err: 'no new-item form' };
         var all = fill(f), set = {}; Object.keys(all).forEach(function (k) { if (f.querySelector('[name="' + k + '"]')) set[k] = all[k]; });
-        if (!set['item-description']) set['item-description'] = set['item-description-wysiwyg'] = '<p>' + q.name + '</p>';
+        if (!set['item-description']) set['item-description'] = set['item-description-wysiwyg'] = '<p>' + q.name + '</p>' + gfTag(q);
         return post(f, p.url, set).then(editFrom);
       }).catch(function (e) { return { err: String(e.message || e) }; });
     };
@@ -318,8 +345,9 @@
         var L = hbAll().filter(function (h) { return !(h.cid === cid && h.entity === itemId); });
         L.push({ cid: cid, entity: itemId, inv: inv, name: q.name, short: String(q.name || '').split(',')[0].slice(0, 40), acts: (q.acts || []).slice(0, 12), att: !!q.att, eq: false, at: false, ids: [] }); hbSave(L);
         if ((q.acts || []).length) hbStep('its ' + Math.min(12, q.acts.length) + ' powers go on the Actions tab when it is equipped' + (q.att ? ' and attuned' : '') + ', and come off when it is not');
+        refreshAfter = true;
       });
-    }).then(function () { return addMoves(cid, q.name); }).then(function () { done(true, '', { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); })
+    }).then(function () { return addMoves(cid, q.name); }).then(function () { done(true, '', { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); if (refreshAfter) setTimeout(function () { sheetRefresh('added the item'); }, 2500); })
       .catch(function (e) { done(false, String(e && e.message || e), { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); });
   }
   window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'homebrew' && e.data.q && typeof e.data.q.name === 'string') makeHomebrew(e.data.q); });

@@ -11,10 +11,13 @@ const MOCK=`<!DOCTYPE html><html><head><title>Thalia Brightforge's Character She
 await ctx.route('https://www.dndbeyond.com/**',r=>r.fulfill({status:200,contentType:'text/html',body:MOCK}));
 await ctx.route('https://creeperx11.github.io/dnd-forge/Player.html*',r=>r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:fs.readFileSync(ROOT+'Player.html')}));
 const CORS={'access-control-allow-origin':'https://www.dndbeyond.com','access-control-allow-credentials':'true','access-control-allow-headers':'content-type, authorization','access-control-allow-methods':'GET, POST, PUT, DELETE, OPTIONS'};
-const sentItems=[];
+const sentItems=[],EQ={},ACTS={};
 await ctx.route('https://auth-service.dndbeyond.com/**',r=>r.request().method()==='OPTIONS'?r.fulfill({status:204,headers:CORS}):r.fulfill({status:200,headers:{...CORS,'content-type':'application/json'},body:JSON.stringify({token:'TESTTOKEN',ttl:300})}));
-await ctx.route('https://character-service.dndbeyond.com/**',r=>{const q=r.request();if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:CORS});if(/\/character\/v5\/character\/12345$/.test(q.url())&&q.method()==='GET'){const inv=sentItems.filter(x=>x.body.equipment).map(x=>({id:5000+x.body.equipment[0].entityId,equipped:false,isAttuned:false,definition:{id:x.body.equipment[0].entityId}}));return r.fulfill({status:200,headers:{...CORS,'content-type':'application/json'},body:JSON.stringify({success:true,data:{id:12345,inventory:inv}})})}
-sentItems.push({url:q.url(),method:q.method(),auth:q.headers()['authorization'],body:JSON.parse(q.postData()||'{}')});const isAct=/custom\/action/.test(q.url())&&q.method()==='POST';return r.fulfill({status:200,headers:{...CORS,'content-type':'application/json'},body:JSON.stringify({success:true,data:isAct?{id:7000+sentItems.length}:{}})})});
+await ctx.route('https://character-service.dndbeyond.com/**',r=>{const q=r.request();if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:CORS});const u2=q.url(),me=q.method(),bd=JSON.parse(q.postData()||'{}'),J=x=>r.fulfill({status:200,headers:{...CORS,'content-type':'application/json'},body:JSON.stringify(x)});
+if(/\/character\/v5\/character\/12345(\?|$)/.test(u2)&&me==='GET'){const inv=sentItems.filter(x=>x.body.equipment).map(x=>{const e=x.body.equipment[0].entityId,ed=posts.filter(p=>new RegExp('magic-items/'+e+'-').test(p.path)).pop(),st=EQ[5000+e]||{};return {id:5000+e,equipped:!!st.equipped,isAttuned:!!st.attuned,definition:{id:e,canAttune:true,description:ed?String(ed.fd['item-description']||''):''}}});return J({success:true,data:{id:12345,inventory:inv,customActions:Object.values(ACTS)}})}
+const ie=/inventory\/item\/(equipped|attuned)$/.exec(u2);if(ie&&me==='PUT'){EQ[bd.id]=EQ[bd.id]||{};EQ[bd.id][ie[1]]=bd.value}
+if(/custom\/action/.test(u2)){if(me==='PUT'&&ACTS[bd.id])ACTS[bd.id]={id:bd.id,name:bd.name,description:bd.description,snippet:bd.snippet,fixedSaveDc:null,activationType:bd.activationType};if(me==='DELETE')delete ACTS[bd.id]}
+sentItems.push({url:q.url(),method:q.method(),auth:q.headers()['authorization'],body:JSON.parse(q.postData()||'{}')});const isAct=/custom\/action/.test(q.url())&&q.method()==='POST';if(isAct){const nid2=7000+sentItems.length;ACTS[nid2]={id:nid2,name:bd.name,description:'',fixedSaveDc:null,activationType:1};return J({success:true,data:{id:nid2}})}return r.fulfill({status:200,headers:{...CORS,'content-type':'application/json'},body:JSON.stringify({success:true,data:isAct?{id:7000+sentItems.length}:{}})})});
 const posts=[];let nid=900;
 const opts=(name,list)=>'<select name="'+name+'">'+list.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select>';
 const TOK='<input type="hidden" name="security-token" value="S"><input type="hidden" name="authenticity-token" value="A">';
@@ -48,14 +51,15 @@ const res={};for(const k of ['w','r','a','f']){const before=posts.length;await p
  res[k]={posts:posts.slice(before).map(x=>({path:x.path.replace(/\d{3}/,'N'),fd:Object.fromEntries(Object.entries(x.fd).filter(([n])=>!/token|^f1|description|notes|version/.test(n)))})),hb:await pf.evaluate(k=>MYI[k].ddbHb,k)}}
 o.res=res;o.inv=sentItems.filter(x=>x.body.equipment).map(x=>x.body.equipment[0].entityId);
 o.acts=sentItems.filter(x=>/custom\/action/.test(x.url)).map(x=>[x.body.id||'new',x.body.name,x.body.diceCount,x.body.diceType,x.body.damageTypeId,x.body.activationType]);
-o.actsAtCreate=o.acts.length;
+o.actsAtCreate=o.acts.length;o.descTag=posts.some(x=>/<!--gfacts:/.test(x.fd['item-description']||''));
+await p.evaluate(()=>{window.__gfNoReload=true;localStorage.removeItem('gfddb.hb')});
 const fEnt=o.inv[3],fInv=5000+fEnt,putEq=(kind,v)=>p.evaluate(([k,id,v])=>fetch('https://character-service.dndbeyond.com/character/v5/inventory/item/'+k,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({characterId:12345,id:id,value:v})}),[kind,fInv,v]);
 const actPosts=()=>sentItems.filter(x=>/custom\/action/.test(x.url)&&x.method==='POST').length,actDels=()=>sentItems.filter(x=>/custom\/action/.test(x.url)&&x.method==='DELETE');
 await putEq('equipped',true);await p.waitForTimeout(1200);o.afterEquip=actPosts();
 await putEq('attuned',true);await p.waitForTimeout(1500);o.afterAttune=actPosts();
 await putEq('equipped',false);await p.waitForTimeout(1500);o.dels=actDels().map(x=>x.body.id);
 await putEq('equipped',true);await p.waitForTimeout(1500);o.afterReEquip=actPosts();
-await putEq('equipped',true);await p.waitForTimeout(1200);o.afterDouble=actPosts();
+await putEq('equipped',true);await p.waitForTimeout(1200);o.afterDouble=actPosts();o.live=Object.values(ACTS).map(a=>a.name);o.reloads=await p.evaluate(()=>window.__gfReloads||0);
 o.acts=sentItems.filter(x=>/custom\/action/.test(x.url)&&x.method!=='DELETE').map(x=>[x.body.id||'new',x.body.name,x.body.diceCount,x.body.diceType,x.body.damageTypeId,x.body.activationType]);
 o.log=await p.evaluate(()=>new Promise(res=>{const a=[];const h=e=>{if(e.data&&e.data.__gfddb==='net'&&/Grand Forge/.test(e.data.rec.to))a.push(e.data.rec.to)};window.addEventListener('message',h);window.postMessage({__gfddb:'net?'},'*');setTimeout(()=>res(a.slice(-8)),300)}));
 o.toast=await pf.evaluate(()=>(document.querySelector('.toast')||{}).textContent||'');
@@ -66,5 +70,5 @@ const ok=o.btn&&/create-magic-item\/create/.test(P('w')[0].path)&&P('w')[0].fd['
  &&P('a')[0].fd['base-armor']==='14'&&ed('a')['base-armor']==='14'&&ed('a')['item-base-type']==='701257905'&&ed('a').rarity==='5'&&P('a').some(x=>x.fd['spell-modifier-sub-type']==='2'&&x.fd['fixed-value']==='2')
  &&P('f')[0].fd.type==='8'&&ed('f').type==='8'&&ed('f')['charge-reset-condition']==='1'&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='3')&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='51'&&x.fd['dice-count']==='1'&&x.fd['dice-value']==='10')
  &&P('w').some(x=>x.fd['spell-modifier-sub-type']==='1'&&x.fd['fixed-value']==='1')&&P('w').some(x=>x.fd['spell-modifier-sub-type']==='51'&&x.fd['dice-value']==='6')&&P('w').some(x=>x.fd['spell-modifier-sub-type']==='5'&&x.fd['fixed-value']==='1')
- &&o.inv.length===4&&sentItems.some(x=>/custom\/movement/.test(x.url)&&x.body.movementId===4&&x.body.distance===40)&&o.acts.some(a=>a[0]!=='new'&&/Spark \(2\/short rest\)/.test(a[1])&&a[2]===1&&a[3]===10&&a[4]===7)&&['w','r','a','f'].every(k=>res[k].hb)&&o.actsAtCreate===0&&o.afterEquip===0&&o.afterAttune===1&&o.dels.length===1&&o.afterReEquip===2&&o.afterDouble===2;
+ &&o.inv.length===4&&sentItems.some(x=>/custom\/movement/.test(x.url)&&x.body.movementId===4&&x.body.distance===40)&&o.acts.some(a=>a[0]!=='new'&&/Spark \(2\/short rest\)/.test(a[1])&&a[2]===1&&a[3]===10&&a[4]===7)&&['w','r','a','f'].every(k=>res[k].hb)&&o.actsAtCreate===0&&o.afterEquip===0&&o.afterAttune===1&&o.dels.length===1&&o.afterReEquip===2&&o.afterDouble===2&&o.descTag&&o.live.length===1&&o.reloads>=3;
 if(!ok)console.log('FAIL');console.log('errs',errs);await ctx.close()})();
