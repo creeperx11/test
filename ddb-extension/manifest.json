@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Grand Forge link for D&D Beyond",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Joins your Grand Forge table from a D&D Beyond character sheet and sends the sheet's dice rolls to the forge.",
   "content_scripts": [
     {

@@ -48,23 +48,10 @@
     rb.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:2147483000;background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:8px 12px;font:600 12px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)';
     // On a modifier page: try every modifier type and list what each one offers, so the forge can use D&D Beyond's exact names.
     function scanModifiers(cb) {
-      var t = document.querySelector('[name="spell-modifier-type"]'), st = document.querySelector('[name="spell-modifier-sub-type"]');
-      if (!t || !st) return cb('');
-      var opts = Array.prototype.slice.call(t.options).filter(function (o) { return o.value; }), out = [], i = 0, keep = t.value;
-      var fire = function (el) { el.dispatchEvent(new Event('change', { bubbles: true })); el.dispatchEvent(new Event('input', { bubbles: true })); try { if (window.jQuery) window.jQuery(el).trigger('change'); } catch (e) {} };
-      (function next() {
-        if (i >= opts.length) { t.value = keep; fire(t);
-          var sc = Array.prototype.slice.call(document.scripts).map(function (x) { return x.textContent || ''; }).filter(function (x) { return /Lightning/.test(x); }).map(function (x) { var k = x.indexOf('Lightning'); return x.slice(Math.max(0, k - 600), k + 600).replace(/\s+/g, ' '); });
-          var subsNow = Array.prototype.slice.call(st.options).length;
-          return cb(out.join('\n') + '\n(sub-type choices in the page as loaded: ' + subsNow + ')' + (sc.length ? '\nPage script near "Lightning": ' + sc[0] : '')); }
-        var o = opts[i++]; t.value = o.value; fire(t);
-        setTimeout(function () {
-          var subs = Array.prototype.slice.call(document.querySelectorAll('[name="spell-modifier-sub-type"] option')).filter(function (x) { return x.value; }).map(function (x) { return x.value + ':' + x.textContent.trim(); });
-          var stat = document.querySelector('[name="rpg-stat"]');
-          out.push(o.value + ' ' + o.textContent.trim() + ' => ' + subs.join(', ') + (stat && stat.offsetParent ? ' [stat]' : ''));
-          next();
-        }, 900);
-      })();
+      var t = document.querySelector('[name="spell-modifier-type"]'); if (!t) return cb('');
+      var out = {}, re = /\{"id":(\d+),"name":"((?:[^"\\]|\\.)*)","type":(\d+)\}/g, m;
+      Array.prototype.forEach.call(document.scripts, function (sc) { var x = sc.textContent || ''; re.lastIndex = 0; while ((m = re.exec(x))) (out[m[3]] = out[m[3]] || []).push(m[1] + ':' + m[2]); });
+      cb(Array.prototype.slice.call(t.options).filter(function (o) { return o.value; }).map(function (o) { var L = out[o.value] || []; return o.value + ' ' + o.textContent.trim() + ' (' + L.length + ') => ' + (L.length > 140 ? L.slice(0, 140).join(', ') + ', …' : L.join(', ')); }).join('\n'));
     }
     rb.onclick = function () { rb.textContent = '🐞 Working…'; scanModifiers(function (mods) { rb.textContent = '🐞 Forge report'; fullLog(function (L) { showBox(['Grand Forge D&D Beyond report', 'Page: ' + location.pathname, 'Extension ' + chrome.runtime.getManifest().version, '', 'This page\'s forms:', pageForms() || 'none', '', mods ? 'Modifier types and their choices:\n' + mods + '\n' : '', 'Recorded (oldest first):', L || 'nothing yet'].join('\n')); }); }); };
     (document.body ? document.body.appendChild(rb) : addEventListener('DOMContentLoaded', function () { document.body.appendChild(rb); }));

@@ -118,6 +118,13 @@
   // D&D Beyond's own ids for modifier types and sub-types, for when its page fills those lists in only after a click.
   // t: type name -> id; s: 'type|sub' (normalised) -> id. Filled in from a report of the modifier page.
   var MOD_IDS = { t: {}, s: {} };
+  // The modifier page carries every sub-type as data: {"id":820,"name":"Lightning","type":25}; "type" is the modifier type's value.
+  function subsOf(doc) {
+    var out = {}, re = /\{"id":(\d+),"name":"((?:[^"\\]|\\.)*)","type":(\d+)\}/g, m;
+    Array.prototype.forEach.call(doc.scripts || [], function (sc) { var t = sc.textContent || ''; if (t.indexOf('"type":') < 0) return; re.lastIndex = 0;
+      while ((m = re.exec(t))) { var name; try { name = JSON.parse('"' + m[2] + '"'); } catch (e) { name = m[2]; } (out[m[3]] = out[m[3]] || []).push({ id: +m[1], name: name }); } });
+    return out;
+  }
   function makeHomebrew(q) {
     hbStep('started "' + q.name + '" (' + q.kind + (q.base ? ', ' + q.base : '') + ', ' + (q.mods || []).length + ' modifiers)');
     var done = function (ok, err, extra) { if (extra && extra.warn) extra.warn = extra.warn.filter(function (w, i, A) { return A.indexOf(w) === i; }); hbStep((ok ? 'done' : 'FAILED: ' + (err || '')) + (extra && extra.edit ? ' · item page ' + extra.edit : '') + (extra && extra.warn && extra.warn.length ? ' · notes: ' + extra.warn.join('; ') : '')); window.postMessage(Object.assign({ __gfddb: 'homebrew-done', id: q.id, ok: ok, err: err || '' }, extra || {}), '*'); };
@@ -193,9 +200,17 @@
         chain = chain.then(function () {
           return getDoc(O + '/modifier/create/' + itemId + '-' + MAGIC_ITEM_TYPE + '/0').then(function (p) {
             var f = pickForm(p.doc, /modifier\/create/) || p.doc.forms[p.doc.forms.length - 1]; if (!f) { warn.push('modifier page not found'); return; }
-            var TS = [].concat(md.type), SS = [].concat(md.sub), tv = '', sv = '';
-            TS.some(function (tn) { var o = optionFor(f.querySelector('[name="spell-modifier-type"]'), tn); if (o) { tv = o.value; return true; } return MOD_IDS.t[norm(tn)] && (tv = MOD_IDS.t[norm(tn)]); });
-            SS.some(function (sn) { var o = optionFor(f.querySelector('[name="spell-modifier-sub-type"]'), sn); if (o) { sv = o.value; return true; } var k = norm(TS[0]) + '|' + norm(sn); return MOD_IDS.s[k] && (sv = MOD_IDS.s[k]); });
+            var TS = [].concat(md.type), SS = [].concat(md.sub), tv = '', sv = '', J = subsOf(p.doc), tname = '';
+            var tsel = f.querySelector('[name="spell-modifier-type"]');
+            TS.some(function (tn) {
+              var o = optionFor(tsel, tn); if (!o) return false;
+              var list = J[o.value] || [];
+              var hit = null; SS.some(function (sn) { var w = norm(sn); hit = list.find(function (x) { return norm(x.name) === w; }) || list.find(function (x) { return w && norm(x.name).indexOf(w) === 0; }) || null; return !!hit; });
+              if (!hit && !list.length) { var so = null; SS.some(function (sn) { so = optionFor(f.querySelector('[name="spell-modifier-sub-type"]'), sn); return !!so; }); if (so) hit = { id: so.value }; }
+              tname = o.textContent.trim(); if (hit) { tv = o.value; sv = String(hit.id); return true; }
+              if (list.length) hbStep('no "' + SS[0] + '" under ' + tname + '; it has: ' + list.slice(0, 80).map(function (x) { return x.name; }).join(', '));
+              return false;
+            });
             if (!tv || !sv) { warn.push('could not add "' + TS[0] + ': ' + SS[0] + '"'); return; }
             var set = { 'spell-modifier-type': tv, 'spell-modifier-sub-type': sv };
             if (md.restr && f.querySelector('[name="restriction"]')) set.restriction = String(md.restr).slice(0, 120);
