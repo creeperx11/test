@@ -36,6 +36,9 @@
   var netBuf = [];
   window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'net?') netBuf.forEach(function (r) { window.postMessage({ __gfddb: 'net', rec: r }, '*'); }); });
   function rec(method, url, body) {
+    try { var u0 = new URL(String(url), location.href), m0 = /\/character\/v5\/inventory\/item(?:\/(equipped|attuned))?$/.exec(u0.pathname);
+      if (m0 && u0.hostname === 'character-service.dndbeyond.com' && typeof body === 'string' && (method === 'PUT' && m0[1] || method === 'DELETE' && !m0[1])) { var b0 = JSON.parse(body); if (b0 && b0.id) onEquip(m0[1] || 'removed', +b0.characterId, +b0.id, b0.value === true || b0.value === 'true'); }
+    } catch (e) {}
     try { var u = new URL(String(url), location.href); if (!/dndbeyond\.com$/.test(u.hostname) || /sail-track|clarity|analytics/.test(u.hostname)) return;
       var R0 = { to: method + ' ' + u.host + u.pathname, fields: typeof body === 'string' ? flat(body) : body instanceof FormData ? (function () { var a = []; body.forEach(function (v, k) { a.push(SECRET.test(k) ? k + '=[hidden]' : k + (typeof v === 'string' && v.length > 40 ? ' [text, ' + v.length + ' chars]' : '=' + v)); }); return a; })() : ['(no text body)'] }; netBuf.push(R0); if (netBuf.length > 30) netBuf.shift(); window.postMessage({ __gfddb: 'net', rec: R0 }, '*');
     } catch (e) {}
@@ -128,8 +131,8 @@
   // Powers as the character's custom actions (Actions tab): POST makes one with a name, PUT fills it in, the same as the sheet does.
   var DMG_ID = { bludgeoning: 1, piercing: 2, slashing: 3, necrotic: 4, acid: 5, cold: 6, fire: 7, lightning: 8, thunder: 9, poison: 10, psychic: 11, radiant: 12, force: 13 };
   function addActions(acts, cid, itemName) {
-    if (!acts.length) return Promise.resolve();
-    var tok = null, made = 0, short = String(itemName || '').split(',')[0].slice(0, 30);
+    if (!acts.length) return Promise.resolve([]);
+    var tok = null, made = 0, ids = [], short = String(itemName || '').split(',')[0].slice(0, 30);
     var call = function (method, body) { return (F || fetch).call(window, 'https://character-service.dndbeyond.com/character/v5/custom/action', { method: method, credentials: 'include', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }, body: JSON.stringify(body) }).then(function (r) { if (!r.ok) throw new Error('custom action refused (' + r.status + ')'); return r.json().catch(function () { return {}; }); }); };
     var findId = function (j, name) { var d = j && (j.data !== undefined ? j.data : j); if (d && d.id) return d.id; var arr = Array.isArray(d) ? d : d && (d.customActions || d.actions || d.items); if (Array.isArray(arr)) { var hit = arr.filter(function (x) { return x && x.name === name; }).pop(); if (hit) return hit.id; } return 0; };
     return (F || fetch).call(window, 'https://auth-service.dndbeyond.com/v1/cobalt-token', { method: 'POST', credentials: 'include' }).then(function (r) { return r.json(); }).then(function (t) {
@@ -141,7 +144,7 @@
           var name = String(a.name + uses).slice(0, 60), dm = /(\d+)d(\d+)/.exec(a.dice || '');
           var at = /bonus action/i.test(a.desc) ? 3 : /reaction/i.test(a.desc) ? 4 : (dm && !uses && !/\baction\b/i.test(a.desc)) ? 8 : 1;
           return call('POST', { characterId: cid, name: name, actionType: 3 }).then(function (j) {
-            var id = findId(j, name); if (!id) throw new Error('no id for the new action');
+            var id = findId(j, name); if (!id) throw new Error('no id for the new action'); ids.push(id);
             return call('PUT', { characterId: cid, id: id, actionType: 3, activationTime: 1, activationType: at, aoeSize: null, aoeType: null, attackSubtype: null, damageBonus: null,
               damageTypeId: dm && DMG_ID[a.dt] || null, description: String(a.desc || '') + '\n\nFrom ' + short + ' (Grand Forge).', diceCount: dm ? +dm[1] : null, diceType: dm ? +dm[2] : null, fixedValue: null,
               displayAsAttack: false, fixedSaveDc: null, isMartialArts: false, isOffhand: false, isProficient: false, isSilvered: false, longRange: null, name: name, onMissDescription: null, range: null, rangeId: null,
@@ -149,8 +152,48 @@
           }).then(function () { made++; }).catch(function (e) { warn.push('action "' + a.name + '": ' + (e.message || e)); });
         });
       });
-      return chain.then(function () { hbStep('added ' + made + ' of ' + acts.length + ' powers as actions'); });
-    }).catch(function (e) { warn.push(String(e.message || e)); });
+      return chain.then(function () { hbStep('added ' + made + ' of ' + acts.length + ' powers as actions'); return ids; });
+    }).catch(function (e) { warn.push(String(e.message || e)); return ids; });
+  }
+  // The powers follow the item: they are added when it is equipped (and attuned, if it needs that) and taken off when it is not,
+  // so equipping it again never stacks a second copy. Each forged item is remembered in this site's storage.
+  var HBK = 'gfddb.hb';
+  function hbAll() { try { return JSON.parse(localStorage.getItem(HBK) || '[]') || []; } catch (e) { return []; } }
+  function hbSave(L) { try { localStorage.setItem(HBK, JSON.stringify(L.slice(-60))); } catch (e) {} }
+  function cobalt() { return (F || fetch).call(window, 'https://auth-service.dndbeyond.com/v1/cobalt-token', { method: 'POST', credentials: 'include' }).then(function (r) { return r.json(); }).then(function (t) { if (!t || !t.token) throw new Error('could not sign in'); return t.token; }); }
+  // Finds the character's inventory entry for each remembered item that does not know its own yet.
+  function invIds(cid, L) {
+    if (!L.some(function (h) { return h.cid === cid && !h.inv; })) return Promise.resolve();
+    return cobalt().then(function (tok) { return (F || fetch).call(window, 'https://character-service.dndbeyond.com/character/v5/character/' + cid, { credentials: 'include', headers: { 'Authorization': 'Bearer ' + tok } }); })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        var inv = (j && (j.data || j).inventory) || [];
+        L.forEach(function (h) { if (h.cid !== cid || h.inv) return; var it = inv.find(function (x) { return x && x.definition && +x.definition.id === h.entity; }); if (it) { h.inv = +it.id; h.eq = !!it.equipped; h.at = !!it.isAttuned; } });
+      }).catch(function () {});
+  }
+  function dropActions(h) {
+    var ids = (h.ids || []).slice(); if (!ids.length) return Promise.resolve();
+    return cobalt().then(function (tok) {
+      var chain = Promise.resolve(), gone = 0;
+      ids.forEach(function (id) { chain = chain.then(function () {
+        return (F || fetch).call(window, 'https://character-service.dndbeyond.com/character/v5/custom/action', { method: 'DELETE', credentials: 'include', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }, body: JSON.stringify({ characterId: h.cid, id: id }) })
+          .then(function (r) { if (r.ok) { gone++; h.ids = h.ids.filter(function (x) { return x !== id; }); } else hbStep('could not take off action ' + id + ' (' + r.status + ')'); });
+      }); });
+      return chain.then(function () { hbStep('"' + h.short + '" is not in use: took off ' + gone + ' of ' + ids.length + ' of its actions'); });
+    }).catch(function (e) { hbStep('could not take off the actions: ' + (e.message || e)); });
+  }
+  var eqChain = Promise.resolve();
+  function onEquip(kind, cid, inv, value) {
+    eqChain = eqChain.then(function () {
+      var L = hbAll(); if (!L.some(function (h) { return h.cid === cid; })) return;
+      return invIds(cid, L).then(function () {
+        var h = L.find(function (x) { return x.cid === cid && x.inv === inv; }); if (!h) return;
+        if (kind === 'equipped') h.eq = value; else if (kind === 'attuned') h.at = value;
+        var on = kind !== 'removed' && h.eq && (!h.att || h.at), has = (h.ids || []).length > 0, step;
+        if (on && !has) { warn = []; step = addActions(h.acts || [], cid, h.name).then(function (ids) { h.ids = ids || []; hbStep('"' + h.short + '" is in use: its powers are on the Actions tab (refresh the sheet)'); }); }
+        else if (!on && has) step = dropActions(h);
+        return Promise.resolve(step).then(function () { var M = hbAll().filter(function (x) { return !(x.cid === h.cid && x.entity === h.entity); }); if (kind !== 'removed' || (h.ids || []).length) M.push(h); hbSave(M); });
+      });
+    }).catch(function (e) { hbStep('equip follow-up failed: ' + (e.message || e)); });
   }
   var warn = [], moves = [];
   // A speed D&D Beyond will not take as an item modifier is set on the character instead (Speeds: 4 fly, 5 swim), as the sheet's own Custom Speed does.
@@ -267,8 +310,16 @@
         if (!t || !t.token) throw new Error('made the item, but could not sign in to add it to the character');
         return (F || fetch).call(window, 'https://character-service.dndbeyond.com/character/v5/inventory/item', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t.token },
           body: JSON.stringify({ characterId: cid, equipment: [{ containerEntityId: cid, containerEntityTypeId: CHAR_CONTAINER_TYPE, entityId: itemId, entityTypeId: MAGIC_ITEM_TYPE, quantity: 1 }] }) });
-      }).then(function (r) { if (!r.ok) throw new Error('made the item, but D&D Beyond would not add it to the character (' + r.status + ')'); hbStep('added to the character'); });
-    }).then(function () { return addActions(q.acts || [], cid, q.name); }).then(function () { return addMoves(cid, q.name); }).then(function () { done(true, '', { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); })
+      }).then(function (r) { if (!r.ok) throw new Error('made the item, but D&D Beyond would not add it to the character (' + r.status + ')'); hbStep('added to the character');
+        return r.json().catch(function () { return null; });
+      }).then(function (j) {
+        var inv = 0, seen = 0;
+        (function walk(o, d) { if (!o || typeof o !== 'object' || d > 6 || inv || seen++ > 4000) return; if (o.definition && +o.definition.id === itemId && o.id) { inv = +o.id; return; } Object.keys(o).forEach(function (k) { walk(o[k], d + 1); }); })(j, 0);
+        var L = hbAll().filter(function (h) { return !(h.cid === cid && h.entity === itemId); });
+        L.push({ cid: cid, entity: itemId, inv: inv, name: q.name, short: String(q.name || '').split(',')[0].slice(0, 40), acts: (q.acts || []).slice(0, 12), att: !!q.att, eq: false, at: false, ids: [] }); hbSave(L);
+        if ((q.acts || []).length) hbStep('its ' + Math.min(12, q.acts.length) + ' powers go on the Actions tab when it is equipped' + (q.att ? ' and attuned' : '') + ', and come off when it is not');
+      });
+    }).then(function () { return addMoves(cid, q.name); }).then(function () { done(true, '', { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); })
       .catch(function (e) { done(false, String(e && e.message || e), { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); });
   }
   window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'homebrew' && e.data.q && typeof e.data.q.name === 'string') makeHomebrew(e.data.q); });

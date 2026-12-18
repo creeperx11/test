@@ -32,8 +32,10 @@ can roll it. It works for all four forges:
   or swimming speed, advantage (with its condition), resistances, damage dice.
   Powers you use (with uses, an action, or their own dice) are added to the
   character's Actions tab as custom actions you can roll, with their uses in
-  the name, for example "Shadow II (1/short rest)". Making the item again adds
-  them again, so remove the old ones first.
+  the name, for example "Shadow II (1/short rest)". They follow the item:
+  they appear when you equip it (and attune it, if it needs attunement) and
+  are taken off when you unequip it, un-attune it or remove it, so they never
+  stack. Refresh the sheet to see the change.
   All of them get their rarity, attunement, charges (and when they come back:
   short rest or long rest) and the full description.
 It takes about 10 seconds. You must be signed in to D&D Beyond. If D&D Beyond
