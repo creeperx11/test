@@ -38,7 +38,7 @@ await pf.evaluate(()=>{const base={tier:'Rare',lv:1,gr:[],ech:[],curse:null,att:
  MYI.w={...base,id:'w',name:'Ember Brand',forge:'Weapon',work:'Longsword',pw:[['Burning edge','+1d6 fire damage. 3/long rest: flare',0]],sb:['Longsword (martial melee weapon)','Attack: +2 + your Str modifier + proficiency','Damage: 1d8 + 1 slashing + your Str modifier','Extra damage from its powers: 1d6 fire','Properties: Versatile · Mastery: Sap']};
  MYI.r={...base,id:'r',name:'Gale String',forge:'Ranged',work:'Longbow',rar:'very-rare',att:false,pw:[],sb:['Longbow (martial ranged weapon)','Attack: +1 + your Dex modifier + proficiency','Damage: 1d8 + 1 piercing + your Dex modifier','Extra damage from its powers: 1d4 lightning','Properties: Heavy']};
  MYI.a={...base,id:'a',name:'Frost Mail',forge:'Armor',work:'Half Plate Armor',rar:'legendary',pw:[],sb:['Half Plate Armor (Medium Armor)','AC 17 (base 15, +1 magic, +1 from its powers)','Disadvantage on Stealth. Don/doff 5 min.']};
- MYI.f={...base,id:'f',name:'Wand of Cinders',forge:'Arcane',work:'Wand',rar:'uncommon',pw:[['Spark','2/short rest: 1d10 fire',0]],sb:['Arcane focus: +2 to spell attack rolls and spell save DC','Extra damage from its powers: 1d10 fire']};
+ MYI.f={...base,id:'f',name:'Wand of Cinders',forge:'Arcane',work:'Wand',rar:'uncommon',pw:[['Spark','2/short rest: 1d10 fire',0],['Wings','Fly 40 feet.',0]],sb:['Arcane focus: +2 to spell attack rolls and spell save DC','Extra damage from its powers: 1d10 fire']};
  saveMyI();plRender()});
 o.btn=await pf.evaluate(()=>/as a magic item/.test(itemBody(MYI.w)));
 o.specs=await pf.evaluate(()=>['w','r','a','f'].map(k=>{const q=ddbSpec(MYI[k]);return {kind:q.kind,base:q.base,rar:q.rarity,att:q.att,ch:q.charges,mods:q.mods}}));
@@ -56,5 +56,5 @@ const ok=o.btn&&/create-magic-item\/create/.test(P('w')[0].path)&&P('w')[0].fd['
  &&P('a')[0].fd['base-armor']==='14'&&ed('a')['base-armor']==='14'&&ed('a')['item-base-type']==='701257905'&&ed('a').rarity==='5'&&P('a').some(x=>x.fd['spell-modifier-sub-type']==='2'&&x.fd['fixed-value']==='2')
  &&P('f')[0].fd.type==='8'&&ed('f').type==='8'&&ed('f')['charge-reset-condition']==='1'&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='3')&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='51'&&x.fd['dice-count']==='1'&&x.fd['dice-value']==='10')
  &&P('w').some(x=>x.fd['spell-modifier-sub-type']==='1'&&x.fd['fixed-value']==='1')&&P('w').some(x=>x.fd['spell-modifier-sub-type']==='51'&&x.fd['dice-value']==='6')&&P('w').some(x=>x.fd['spell-modifier-sub-type']==='5'&&x.fd['fixed-value']==='1')
- &&o.inv.length===4&&o.acts.some(a=>a[0]!=='new'&&/Spark \(2\/short rest\)/.test(a[1])&&a[2]===1&&a[3]===10&&a[4]===7)&&o.acts.some(a=>a[0]!=='new'&&/Burning edge/.test(a[1]))&&['w','r','a','f'].every(k=>res[k].hb);
+ &&o.inv.length===4&&sentItems.some(x=>/custom\/movement/.test(x.url)&&x.body.movementId===4&&x.body.distance===40)&&o.acts.some(a=>a[0]!=='new'&&/Spark \(2\/short rest\)/.test(a[1])&&a[2]===1&&a[3]===10&&a[4]===7)&&o.acts.some(a=>a[0]!=='new'&&/Burning edge/.test(a[1]))&&['w','r','a','f'].every(k=>res[k].hb);
 if(!ok)console.log('FAIL');console.log('errs',errs);await ctx.close()})();

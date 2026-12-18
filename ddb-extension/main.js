@@ -152,12 +152,25 @@
       return chain.then(function () { hbStep('added ' + made + ' of ' + acts.length + ' powers as actions'); });
     }).catch(function (e) { warn.push(String(e.message || e)); });
   }
-  var warn = [];
+  var warn = [], moves = [];
+  // A speed D&D Beyond will not take as an item modifier is set on the character instead (Speeds: 4 fly, 5 swim), as the sheet's own Custom Speed does.
+  function addMoves(cid, itemName) {
+    if (!moves.length) return Promise.resolve();
+    return (F || fetch).call(window, 'https://auth-service.dndbeyond.com/v1/cobalt-token', { method: 'POST', credentials: 'include' }).then(function (r) { return r.json(); }).then(function (t) {
+      var chain = Promise.resolve();
+      moves.forEach(function (md) { chain = chain.then(function () {
+        return (F || fetch).call(window, 'https://character-service.dndbeyond.com/character/v5/custom/movement', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t.token }, body: JSON.stringify({ characterId: cid, movementId: md.move, distance: md.fixed, source: null }) })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); hbStep('set the character\'s ' + (md.move === 4 ? 'flying' : 'swimming') + ' speed to ' + md.fixed + ' ft (D&D Beyond has no item modifier for it)'); warn.push((md.move === 4 ? 'flying' : 'swimming') + ' speed ' + md.fixed + ' ft was set on the character, not the item: remove it under Speeds if they lose the item'); })
+          .catch(function (e) { warn.push('could not set ' + (md.move === 4 ? 'flying' : 'swimming') + ' speed (' + (e.message || e) + ')'); });
+      }); });
+      return chain;
+    });
+  }
   function makeHomebrew(q) {
     hbStep('started "' + q.name + '" (' + q.kind + (q.base ? ', ' + q.base : '') + ', ' + (q.mods || []).length + ' modifiers, ' + (q.acts || []).length + ' actions)');
     var done = function (ok, err, extra) { if (extra && extra.warn) extra.warn = extra.warn.filter(function (w, i, A) { return A.indexOf(w) === i; }); hbStep((ok ? 'done' : 'FAILED: ' + (err || '')) + (extra && extra.edit ? ' · item page ' + extra.edit : '') + (extra && extra.warn && extra.warn.length ? ' · notes: ' + extra.warn.join('; ') : '')); window.postMessage(Object.assign({ __gfddb: 'homebrew-done', id: q.id, ok: ok, err: err || '' }, extra || {}), '*'); };
     var cm = /\/characters\/(\d+)/.exec(location.pathname); if (!cm) return done(false, 'Open a character sheet first');
-    var cid = +cm[1], O = location.origin, itemId = 0, editUrl = ''; warn = [];
+    var cid = +cm[1], O = location.origin, itemId = 0, editUrl = ''; warn = []; moves = [];
     var fill = function (f) {
       var set = { name: q.name, notes: q.notes || '' };
       var ro = optionFor(f.querySelector('[name="rarity"]'), q.rarity || 'Unknown Rarity'); if (ro) set.rarity = ro.value;
@@ -239,7 +252,7 @@
               if (list.length) hbStep('no "' + SS[0] + '" under ' + tname + '; it has: ' + list.slice(0, 80).map(function (x) { return x.name; }).join(', '));
               return false;
             });
-            if (!tv || !sv) { warn.push('could not add "' + TS[0] + ': ' + SS[0] + '"'); return; }
+            if (!tv || !sv) { if (md.move) { moves.push(md); return; } warn.push('could not add "' + TS[0] + ': ' + SS[0] + '"'); return; }
             var set = { 'spell-modifier-type': tv, 'spell-modifier-sub-type': sv };
             if (md.restr && f.querySelector('[name="restriction"]')) set.restriction = String(md.restr).slice(0, 120);
             if (md.dice) { var dm = /(\d+)d(\d+)/.exec(md.dice); set['dice-count'] = dm[1]; var dv = optionFor(f.querySelector('[name="dice-value"]'), 'd' + dm[2]); set['dice-value'] = dv ? dv.value : dm[2]; set['fixed-value'] = ''; }
@@ -255,7 +268,7 @@
         return (F || fetch).call(window, 'https://character-service.dndbeyond.com/character/v5/inventory/item', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t.token },
           body: JSON.stringify({ characterId: cid, equipment: [{ containerEntityId: cid, containerEntityTypeId: CHAR_CONTAINER_TYPE, entityId: itemId, entityTypeId: MAGIC_ITEM_TYPE, quantity: 1 }] }) });
       }).then(function (r) { if (!r.ok) throw new Error('made the item, but D&D Beyond would not add it to the character (' + r.status + ')'); hbStep('added to the character'); });
-    }).then(function () { return addActions(q.acts || [], cid, q.name); }).then(function () { done(true, '', { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); })
+    }).then(function () { return addActions(q.acts || [], cid, q.name); }).then(function () { return addMoves(cid, q.name); }).then(function () { done(true, '', { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); })
       .catch(function (e) { done(false, String(e && e.message || e), { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); });
   }
   window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'homebrew' && e.data.q && typeof e.data.q.name === 'string') makeHomebrew(e.data.q); });
