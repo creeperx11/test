@@ -658,6 +658,21 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **💬 Copy for Discord** (in the Recap window): the session's forged items, item xp, natural 20s and 1s and happenings, formatted for Discord and under its 2,000-character limit. The recap now also lists item xp and finds.
 - **Faster pages:** the Khorvaire map is now its own file (`assets/khorvaire.webp`), loaded only when a map is opened. The player page downloads less than half as much as before, and the DM page about a quarter less. Keep the `assets` folder next to the pages if you copy them; if it is missing, the map is fetched from the GitHub site.
 
+## Moods, apprentices, quests, shards, the DM screen, themes, the weekly challenge and the Hall of Legends
+
+- **😊 Item moods:** sentient items have a mood (Elated to Furious) that rises with fights, deeds and use, and sinks when left idle for weeks. A happy item adds a small bonus; an angry one a small drawback. Both show on the item card.
+- **🏙 City commissions:** each city's named patrons post commissions with a reason and a due date (📜 Commissions). Deliver on time for coin and +3 reputation in that city; late ones lapse.
+- **🎓 Apprentices:** each player can take one apprentice. It grows with every item that player forges (levels 1 to 4), adds +1 or +2 to a minigame once per forging, and can be sent on errands for coin, a rare material or a shard.
+- **🗺 Item quests:** at level 3 an item asks for a quest (ten kinds). Mark it done in the Armory for a new power.
+- **💔 Shattered pieces:** a shattered forging leaves shards in the Armory. Forge with three shards and the new item keeps the old essence and may gain a strange power.
+- **🖥 DM screen:** everything at a glance: the table, the current forging, active events, commissions, apprentices, the week's challenge and the last rolls.
+- **QR codes on item cards:** each printed card has a QR code that opens the player page at that item.
+- **🏆 Table feats and themes** (DM tools): eight table achievements; each one unlocks a forge colour theme (six in all).
+- **📅 Weekly challenge** (🌱 Seasons): a new challenge every week (for example Frostbound Week, Lean Week or Week of Voices), each with a twist and a goal; switch "Play it" on to play it and earn the reward.
+- **🏛 Hall of Legends:** retire an item into the Hall. It keeps its story, and once the table can call on it during a forging: +3 at the Awakening and +2 of its main essence.
+- **🖼 Item pictures:** the forge draws every item itself (no outside AI, works offline): its shape from the weapon, armour or focus type, its metal from the material, its glow and gems from its essences, and more runes, gems and aura the rarer it is. Shattered items show cracks. The picture is in the Armory (👁 View), on the player's item card and in the TV reveal.
+- **Live forging on the TV:** the TV display draws the item being built beside the anvil, filling in from the hilt up with a glowing heat line as each step is done, with a hammer swing on every step.
+
 ## Table extras
 
 - **Soundscape:** with ambience on, a low drone rises with Instability from 10 up, and steam hisses on quenches.

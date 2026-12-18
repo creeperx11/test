@@ -627,7 +627,8 @@ const data = JSON.stringify(forges).replace(/</g, '\\u003c');
 // PeerJS (MIT, see vendor/peerjs.LICENSE) powers the no-login table; it is inlined so neither page needs a download.
 const PEERJS = '/*! PeerJS 1.5.4, MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com */\n' +
   fs.readFileSync(path.join(ROOT, 'vendor', 'peerjs.min.js'), 'utf8').replace(/\/\/# sourceMappingURL=\S+\s*$/, '');
-const inlinePeer = (html) => html.replace('/*__PEERJS__*/', () => PEERJS);
+const ITEMART = fs.readFileSync(path.join(ROOT, 'tools', 'itemart.js'), 'utf8');
+const inlinePeer = (html) => html.replace('/*__PEERJS__*/', () => PEERJS).replace('/*__ITEMART__*/', () => ITEMART);
 // qrcode-generator (MIT, Kazuhiko Arase) draws the invite QR code on the DM's page.
 const QRCODE = fs.readFileSync(path.join(ROOT, 'vendor', 'qrcode.js'), 'utf8');
 // The Khorvaire map is its own file next to the pages (assets/), loaded only when a map is opened.
