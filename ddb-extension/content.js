@@ -123,7 +123,7 @@
       else nat = total - c;
       var label = [data.action, r.rollType].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() || ('d' + die);
       if (kind) label += ' (' + (/dis/.test(kind) ? 'dis' : /adv/.test(kind) ? 'adv' : kind) + ')';
-      emitRoll({ gfddb: 'roll', die: die, total: total, mod: total - nat, nat: nat, label: label.slice(0, 40) }); ok = true;
+      emitRoll({ gfddb: 'roll', die: die, total: total, mod: total - nat, nat: nat, label: label.slice(0, 40), action: String(data.action || '').slice(0, 90), rtype: String(r.rollType || '').toLowerCase() }); ok = true;
     });
     if (ok) { done[key] = /fulfilled/i.test(t) ? 'f' : 'p'; popupOff = Date.now(); }
   }
@@ -239,7 +239,7 @@
     var unsure = /bonus not found/.test(label);
     // A total that the bonus can't explain means the bonus was read wrong: never turn that into a natural 1 or 20.
     if (nat < 1 || nat > 20) { nat = Math.max(2, Math.min(19, nat)); b = total - nat; unsure = true; label += ' (check the die)'; }
-    return { gfddb: 'roll', die: 20, total: total, mod: b, nat: nat, label: label, unsure: unsure ? 1 : 0, bonus: b };
+    return { gfddb: 'roll', die: 20, total: total, mod: b, nat: nat, label: label, unsure: unsure ? 1 : 0, bonus: b, action: action.slice(0, 90), rtype: type };
   }
   var nSent = new WeakMap();
   function nCheck(root) {

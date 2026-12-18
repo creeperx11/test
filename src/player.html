@@ -1956,7 +1956,7 @@ function gotItem(msg){
   var mine=sameName(o.to,PL.name)||(Array.isArray(o.pty)&&o.pty.some(function(n){return sameName(n,PL.name)}));
   if(o.removed||!mine){if(had){delete MYI[id];saveMyI();plRender()}return}
   var it=parseItem(o,id);
-  var prev=MYI[id];if(prev&&prev.v>=it.v)return;delete OFFERS[id];if(prev){it.nick=prev.nick;it.note=prev.note}
+  var prev=MYI[id];if(prev&&prev.v>=it.v)return;delete OFFERS[id];if(prev){it.nick=prev.nick;it.note=prev.note;['ddbHb','ddbAt','ddbSig','ddbWant','ddbUpd'].forEach(function(k){if(prev[k]!=null)it[k]=prev[k]});if(it.ddbHb&&ddbSig(it)!==it.ddbSig){it.ddbWant=1;it.ddbUpd=1;setTimeout(ddbAutoAdd,1500)}}
   var lvUp=prev&&it.lv>prev.lv,echUp=prev&&it.ech.filter(function(e){return e[3]}).length>prev.ech.filter(function(e){return e[3]}).length;
   MYI[id]=it;saveMyI();if(prev&&PL.asked)Object.keys(PL.asked).forEach(function(k){if(k.indexOf(id+':')===0)delete PL.asked[k]});
   if(!prev){it.ddbWant=1;saveMyI();setTimeout(ddbAutoAdd,1500);splash(it.name.split(',')[0],'#fde68a','Is now yours');sparks(1,'#fbbf24');sfx('awaken',.6)}
@@ -2379,7 +2379,7 @@ function plDie(n){PL.die=n;if(n!==20)PL.mode='';plRender()}
 function plMode(m){PL.mode=PL.mode===m?'':m;plRender()}
 function plSend(r){
   r.id=rid();r.ts=Date.now();
-  PL.rolls.push(r);PL.rolls=PL.rolls.slice(-6);if(['buy','use','ask','mat','claim','help','chorus','react','guess','legend'].indexOf(r.kind)<0){PL.last=r;PL.hist.push(r)}
+  PL.rolls.push(r);PL.rolls=PL.rolls.slice(-6);if(['buy','use','ask','mat','claim','help','chorus','react','guess','legend','ixp'].indexOf(r.kind)<0){PL.last=r;PL.hist.push(r)}
   plPresence();
   if(!NET.room){var x=cleanRoll(r);x.who=PL.name||'You';x.mine=true;x.got=Date.now();NET.feed.unshift(x);NET.feed=NET.feed.slice(0,40)}
   plRender();
@@ -2609,17 +2609,27 @@ function gotDdb(m){
   if(m.gfddb==='char'){var nm=str(m.name,32);PL.ddb.name=nm;if(nm&&!PL.name){PL.name=nm;try{localStorage.setItem('grandforge.pname',nm)}catch(e){}var n=document.getElementById('pName');if(n)n.value=nm;plPresence()}plRender();return}
   if(m.gfddb!=='roll')return;var die=num(m.die,2,100),nat=num(m.nat,0,100),mod=num(m.mod,-50,50),tot=num(m.total,-50,200);if(!die||!nat)return;
   var r={id:rid(),die:die,nat:nat,mod:mod,total:tot,label:str(m.label,48)||('d'+die),at:Date.now(),unsure:!!m.unsure};PL.ddb.last=r;
+  try{ddbItemXp(m)}catch(x){}
   var w=ddbWant(),hm=w&&w.k==='check'&&!PL.hammer[w.id]&&w.q.g;
   if(PL.ddb.auto&&ddbFresh()&&!hm&&!r.unsure){ddbUse();return}
   plSend({kind:'free',label:str(r.label+' · D&D Beyond',48),die:die,res:[nat],nat:nat,mod:mod,total:tot,mode:''});if(die===20)plFx(20,nat);
 }
+// An attack roll with a forged weapon on the sheet gives it experience: once per fight (10 minutes), like the DM's "+1 xp: used in a fight".
+function ddbKey(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function ddbItemXp(m){if(num(m.die,2,100)!==20||!/to hit|attack/i.test(String(m.rtype||'')+' '+String(m.label||'')))return;
+  var a=ddbKey(m.action||m.label).replace(/ (to hit|attack)$/,'');if(a.length<4)return;
+  var id=Object.keys(MYI).find(function(k){var n=ddbKey(MYI[k].name),s=ddbKey(String(MYI[k].name).split(',')[0]);return n===a||n.indexOf(a)===0&&a.length>=12||a.indexOf(s)===0&&s.length>=4});if(!id)return;
+  PL.ddb.xpAt=PL.ddb.xpAt||{};try{PL.ddb.xpAt=JSON.parse(localStorage.getItem('grandforge.ddbxp')||'{}')||{}}catch(e){}
+  if(Date.now()-(PL.ddb.xpAt[id]||0)<600000)return;PL.ddb.xpAt[id]=Date.now();try{localStorage.setItem('grandforge.ddbxp',JSON.stringify(PL.ddb.xpAt))}catch(e){}
+  plSend({kind:'ixp',it:id,label:str(MYI[id].name.split(',')[0],40)});toast('⚔ '+MYI[id].name.split(',')[0]+' gains experience from this fight')}
 // Add a finished item to the D&D Beyond character as a custom item (done by the extension, on the sheet, as the player).
 PL.ddb.adding={};PL.ddb.tried={};PL.ddb.nextAt=Date.now()+4000;PL.ddb.addAuto=true;try{PL.ddb.addAuto=localStorage.getItem('grandforge.ddbautoadd')!=='0'}catch(e){}
 // New items from the forge go onto the open D&D Beyond sheet by themselves, one at a time (the sheet reloads after each).
 function ddbAutoAdd(){if(!DDB||!PL.ddb.addAuto||!PL.ddb.name||Date.now()<PL.ddb.nextAt||Object.keys(PL.ddb.adding).length)return;
   if(PL.name&&!sameName(PL.name,PL.ddb.name))return;
-  var id=Object.keys(MYI).find(function(k){var it=MYI[k];return it&&it.ddbWant&&!it.ddbHb&&!PL.ddb.tried[k]});if(!id)return;
-  PL.ddb.tried[id]=1;PL.ddb.nextAt=Date.now()+8000;toast('New item from the forge: adding it to your sheet');plDdbHomebrew(id)}
+  var id=Object.keys(MYI).find(function(k){var it=MYI[k];return it&&it.ddbWant&&(!it.ddbHb||it.ddbUpd)&&!PL.ddb.tried[k]});if(!id)return;
+  PL.ddb.tried[id]=1;PL.ddb.nextAt=Date.now()+8000;toast(MYI[id].ddbUpd?MYI[id].name.split(',')[0]+' changed at the forge: updating it on your sheet':'New item from the forge: adding it to your sheet');plDdbHomebrew(id)}
+function ddbSig(it){try{var q=ddbSpec(it);return JSON.stringify([q.name,q.rarity,q.att,q.kind,q.base,q.charges,q.mods,q.acts])}catch(e){return ''}}
 function ddbAutoAddSet(on){PL.ddb.addAuto=!!on;try{localStorage.setItem('grandforge.ddbautoadd',on?'1':'0')}catch(e){}if(on)setTimeout(ddbAutoAdd,300);plRender()}
 if(typeof DDB!=='undefined'&&DDB)setInterval(ddbAutoAdd,3000);
 function plDdbAdd(id){var it=MYI[id];if(!it||PL.ddb.adding[id])return;PL.ddb.adding[id]=1;
@@ -2676,12 +2686,12 @@ function ddbSpec(it){var sb=it.sb||[],L0=String(sb[0]||''),F=String(it.forge||''
   var C=typeof chargesOf==='function'?chargesOf(it):[],ch=null;if(C.length){ch={n:Math.min(20,C.reduce(function(a,c){return Math.max(a,c.max)},0)),reset:C[0].rest==='short'?'short':'long'}}
   var html=itemText(it).split('\n').filter(function(l){return l.trim()}).map(function(l){return'<p>'+esc(l)+'</p>'}).join('');
   return{name:str(it.nick||it.name,60),rarity:RAR[it.rar]||'Unknown Rarity',att:!!it.att,kind:kind,base:base,charges:ch,mods:mods.slice(0,20),acts:E.acts,html:html.slice(0,8000),notes:'Grand Forge · '+str(it.tier,20)+' '+str(it.forge,20)}}
-function plDdbHomebrew(id){var it=MYI[id];if(!it||PL.ddb.adding[id])return;PL.ddb.adding[id]=1;var q=ddbSpec(it);q.id=String(id);
+function plDdbHomebrew(id){var it=MYI[id];if(!it||PL.ddb.adding[id])return;PL.ddb.adding[id]=1;var q=ddbSpec(it);q.id=String(id);var oe=/magic-items\/(\d+)/.exec(it.ddbHb||'');if(oe)q.replace=oe[1];
   try{parent.postMessage({gfddb:'homebrew',q:q},'*')}catch(e){delete PL.ddb.adding[id];toast('Could not reach the extension',true);return}
   toast('Making '+q.name.split(',')[0]+' on D&D Beyond… (about 10 seconds)');plRender();setTimeout(function(){if(PL.ddb.adding[id]){delete PL.ddb.adding[id];toast('D&D Beyond did not answer. Reload the sheet and try again.',true);plRender()}},60000)}
 function gotDdbAdded(m){var id=str(m.id,40);if(!PL.ddb.adding[id])return;delete PL.ddb.adding[id];var it=MYI[id];
   var W=Array.isArray(m.warn)?m.warn.slice(0,4).map(function(w){return str(w,80)}):[];
-  if(m.ok){PL.ddb.nextAt=Date.now()+8000;if(it){it.ddbAt=Date.now();delete it.ddbWant;if(m.hb){it.ddbHb=str(m.edit,160)}saveMyI()}toast((m.hb?'✨ Made it a D&D Beyond magic item and added it to your inventory. Equip it (and attune it if it needs it) and its powers appear on the Actions tab by themselves.':'➕ Added to your D&D Beyond inventory.')+' Reload the sheet if it does not show yet.'+(W.length?' Note: '+W.join('; '):''));sfx('chime')}else toast('D&D Beyond refused it: '+str(m.err,120)+(W.length?' ('+W.join('; ')+')':''),true);plRender()}
+  if(m.ok){PL.ddb.nextAt=Date.now()+8000;if(it){it.ddbAt=Date.now();delete it.ddbWant;delete it.ddbUpd;if(m.hb){it.ddbHb=str(m.edit,160);it.ddbSig=ddbSig(it)}saveMyI()}toast((m.hb?'✨ Made it a D&D Beyond magic item and added it to your inventory. Equip it (and attune it if it needs it) and its powers appear on the Actions tab by themselves.':'➕ Added to your D&D Beyond inventory.')+' Reload the sheet if it does not show yet.'+(W.length?' Note: '+W.join('; '):''));sfx('chime')}else toast('D&D Beyond refused it: '+str(m.err,120)+(W.length?' ('+W.join('; ')+')':''),true);plRender()}
 if(DDB){addEventListener('message',function(e){if(e.source!==parent)return;var m=e.data;if(m&&m.gfddb==='added')try{gotDdbAdded(m)}catch(x){}else if(m&&m.gfddb)try{gotDdb(m)}catch(x){}});document.documentElement.classList.add('ddb');setTimeout(function(){try{parent.postMessage({gfddb:'ready'},'*')}catch(e){}},300)}
 (function(){var o=plRender;plRender=function(){var x=o.apply(this,arguments);if(!DDB)return x;try{var c=document.getElementById('pCall');if(!c)return x;if(document.activeElement&&document.activeElement.id==='ddbNat')return x;var old=document.getElementById('ddbBar');if(old)old.remove();var f=ddbFresh(),b=document.createElement('div');b.id='ddbBar';b.style.cssText='border:1px solid #b91c1c;background:rgba(185,28,28,.12);border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:.85rem';
   b.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:#fca5a5">🐉 D&amp;D Beyond</b><span style="color:#cbd5e1">'+(PL.ddb.name?esc(PL.ddb.name)+' · ':'')+'roll on your sheet to answer the forge</span><label style="margin-left:auto;display:flex;gap:4px;align-items:center;color:#cbd5e1"><input type="checkbox" '+(PL.ddb.auto?'checked ':'')+'onchange="ddbAuto(this.checked)"> Use my rolls automatically</label><label style="display:flex;gap:4px;align-items:center;color:#cbd5e1"><input type="checkbox" '+(PL.ddb.addAuto?'checked ':'')+'onchange="ddbAutoAddSet(this.checked)"> Add forged items to this sheet</label></div>'+(f?'<div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>🎲 <b>'+esc(f.r.label)+'</b>: '+f.r.total+'</span><label style="display:flex;gap:4px;align-items:center;color:#cbd5e1">natural d'+f.r.die+' <input id="ddbNat" type="number" min="1" max="'+f.r.die+'" value="'+f.r.nat+'" oninput="ddbSetNat(this.value)" style="width:54px;'+(f.r.unsure?'border:2px solid #f59e0b':'')+'"></label><span style="color:#94a3b8">'+(f.r.mod>=0?'+':'')+f.r.mod+'</span><button class="b gd sm" onclick="ddbUse()">Use this roll for the forge</button></div>'+(f.r.unsure?'<div style="color:#fbbf24;font-size:.78rem;margin-top:4px">Check the natural die: the bonus on your sheet did not add up for this roll.</div>':''):'');

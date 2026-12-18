@@ -43,6 +43,13 @@ can roll it. It works for all four forges:
   The sheet reloads itself after each change, so you never have to refresh.
   All of them get their rarity, attunement, charges (and when they come back:
   short rest or long rest) and the full description.
+Everything stays connected:
+- An attack roll with a forged weapon on the sheet gives it 1 xp on the DM's
+  forge, once per fight (10 minutes), like "+1 xp: used in a fight".
+- When the item changes at the forge (reforged, levelled up, an Echo awakens),
+  its D&D Beyond copy is remade by itself: the new copy takes the old one's
+  place, keeps it equipped and attuned, swaps its actions, and the old copy is
+  removed from your homebrew if D&D Beyond lets the extension do that.
 New items the DM gives you are added to the open sheet by themselves (turn
 this off with "Add forged items to this sheet" in the panel). If the sheet
 was not open, they are added the next time you open the Forge panel on it.

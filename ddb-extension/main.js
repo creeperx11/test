@@ -237,6 +237,35 @@
     });
   }
   var making = 0;
+  // A reforged, levelled-up or Echo-awakened item is made again: the new copy takes the old one's place on the sheet
+  // (same equipped and attuned state, its actions swapped), and the old copy is deleted from the homebrew list.
+  function replaceOld(cid, oldEntity, newEntity, q) {
+    var tok;
+    var call = function (method, path, body) { return (F || fetch).call(window, 'https://character-service.dndbeyond.com/character/v5/' + path, { method: method, credentials: 'include', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }, body: JSON.stringify(body) }); };
+    return cobalt().then(function (t) { tok = t; return charJson(cid, tok); }).then(function (C) {
+      var items = findArr(C, function (x) { return x.definition && 'equipped' in x; }, 0) || [];
+      var old = items.find(function (x) { return +x.definition.id === oldEntity; }), nu = items.find(function (x) { return +x.definition.id === newEntity; });
+      var acts = findArr(C, function (x) { return 'fixedSaveDc' in x || 'activationType' in x && 'snippet' in x; }, 0) || [];
+      var pay = old && gfRead(old.definition.description), tag = 'From ' + (pay ? pay.s : shortOf(old ? old.definition.name : q.name)) + ' (Grand Forge)';
+      var mine = acts.filter(function (x) { return String(x.description || '').indexOf(tag) >= 0; }).map(function (x) { return x.id; });
+      var eq = !!(old && old.equipped), at = !!(old && old.isAttuned), chain = Promise.resolve();
+      if (old) chain = chain.then(function () { return call('DELETE', 'inventory/item', { characterId: cid, id: +old.id, removeContainerContents: false }); }).then(function () { hbStep('took the old copy off the character'); });
+      if (mine.length) chain = chain.then(function () { return dropActions({ cid: cid, short: pay ? pay.s : shortOf(q.name), ids: mine }); });
+      if (nu && eq) chain = chain.then(function () { return call('PUT', 'inventory/item/equipped', { characterId: cid, id: +nu.id, value: true }); });
+      if (nu && at) chain = chain.then(function () { return call('PUT', 'inventory/item/attuned', { characterId: cid, id: +nu.id, value: true }); });
+      if (nu && eq && (!q.att || at)) chain = chain.then(function () { return addActions(q.acts || [], cid, q.name); });
+      return chain.then(function () { hbStep('updated in place' + (eq ? ' (still equipped' + (at ? ' and attuned' : '') + ')' : '')); hbSave(hbAll().filter(function (h) { return !(h.cid === cid && h.entity === oldEntity); })); return deleteHomebrew(oldEntity); });
+    }).catch(function (e) { warn.push('could not swap out the old copy: ' + (e.message || e)); });
+  }
+  // Deletes an old homebrew copy the same way My Creations does, if its page offers a delete form.
+  function deleteHomebrew(entity) {
+    return (F || fetch).call(window, location.origin + '/homebrew/creations/magic-items/' + entity + '-x/edit', { credentials: 'include' }).then(function (r) { return r.text().then(function (t) { return { t: t, url: r.url }; }); }).then(function (p) {
+      var doc = new DOMParser().parseFromString(p.t, 'text/html');
+      var f = Array.prototype.find.call(doc.forms, function (x) { return /delete/i.test(x.getAttribute('action') || ''); });
+      if (!f) { hbStep('remove the old copy (item ' + entity + ') under My Creations: its page has no delete button I can use'); return; }
+      return post(f, p.url, {}).then(function () { hbStep('deleted the old copy (item ' + entity + ') from your homebrew'); });
+    }).catch(function (e) { hbStep('remove the old copy (item ' + entity + ') under My Creations (' + (e.message || e) + ')'); });
+  }
   function makeHomebrew(q) {
     making++;
     hbStep('started "' + q.name + '" (' + q.kind + (q.base ? ', ' + q.base : '') + ', ' + (q.mods || []).length + ' modifiers, ' + (q.acts || []).length + ' actions)');
@@ -351,7 +380,7 @@
         if ((q.acts || []).length) hbStep('its ' + Math.min(12, q.acts.length) + ' powers go on the Actions tab when it is equipped' + (q.att ? ' and attuned' : '') + ', and come off when it is not');
         refreshAfter = true;
       });
-    }).then(function () { return addMoves(cid, q.name); }).then(function () { done(true, '', { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); if (refreshAfter) setTimeout(function () { sheetRefresh('added the item'); }, 2500); })
+    }).then(function () { if (q.replace) return replaceOld(cid, +q.replace, itemId, q); }).then(function () { return addMoves(cid, q.name); }).then(function () { done(true, '', { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); if (refreshAfter) setTimeout(function () { sheetRefresh('added the item'); }, 2500); })
       .catch(function (e) { done(false, String(e && e.message || e), { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); });
   }
   window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'homebrew' && e.data.q && typeof e.data.q.name === 'string') makeHomebrew(e.data.q); });

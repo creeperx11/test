@@ -69,10 +69,16 @@ o.log=await p.evaluate(()=>new Promise(res=>{const a=[];const h=e=>{if(e.data&&e
  for(let i=0;i<60&&!(await pf.evaluate(()=>!!MYI.n1.ddbHb));i++)await p.waitForTimeout(250);
  o.autoAdded=await pf.evaluate(()=>[!!MYI.n1.ddbHb,!MYI.n1.ddbWant]);o.autoPosts=posts.filter(x=>/create-magic-item\/create/.test(x.path)).length-b4;
  o.autoAgain=await pf.evaluate(()=>{PL.ddb.nextAt=0;ddbAutoAdd();return Object.keys(PL.ddb.adding).length});}
+{o.ixp=await pf.evaluate(()=>{localStorage.removeItem('grandforge.ddbxp');gotDdb({gfddb:'roll',die:20,nat:12,mod:5,total:17,label:'Ember Brand to hit',action:'Ember Brand',rtype:'to hit'});const a=PL.rolls.filter(r=>r.kind==='ixp').length;gotDdb({gfddb:'roll',die:20,nat:9,mod:5,total:14,label:'Ember Brand to hit',action:'Ember Brand',rtype:'to hit'});const b=PL.rolls.filter(r=>r.kind==='ixp').length;const last=PL.rolls.filter(r=>r.kind==='ixp').pop();return [a,b,last&&last.it]});
+ const wEnt=+/magic-items\/(\d+)/.exec(await pf.evaluate(()=>MYI.w.ddbHb))[1];const nb=sentItems.length,pb=posts.length;
+ await p.evaluate(()=>{window.__gfNoReload=true});
+ await pf.evaluate(()=>{PL.ddb.adding={};PL.ddb.tried={};MYI.w.pw.push(['Echo Spark','+1d4 radiant.',0]);MYI.w.ddbWant=1;MYI.w.ddbUpd=1;MYI.n1.ddbWant=0;saveMyI();PL.ddb.nextAt=0;ddbAutoAdd()});
+ for(let i=0;i<80&&(await pf.evaluate(()=>!!MYI.w.ddbUpd));i++)await p.waitForTimeout(250);
+ o.upd={done:await pf.evaluate(()=>!MYI.w.ddbUpd&&!!MYI.w.ddbSig),newEnt:+/magic-items\/(\d+)/.exec(await pf.evaluate(()=>MYI.w.ddbHb))[1],oldEnt:wEnt,delOld:sentItems.slice(nb).some(x=>x.method==='DELETE'&&/inventory\/item$/.test(x.url)&&x.body.id===5000+wEnt),created:posts.slice(pb).filter(x=>/create-magic-item\/create/.test(x.path)).length,radiant:posts.slice(pb).some(x=>x.fd['dice-value']==='4'&&x.fd['dice-count']==='1')};}
 o.toast=await pf.evaluate(()=>(document.querySelector('.toast')||{}).textContent||'');
 console.log(JSON.stringify(o,null,1));
 const P=k=>res[k].posts,ed=k=>P(k).find(x=>/edit/.test(x.path)).fd;
-const ok=o.autoAdded[0]&&o.autoAdded[1]&&o.autoPosts===1&&o.autoAgain===0&&o.okDmg&&o.btn&&/create-magic-item\/create/.test(P('w')[0].path)&&P('w')[0].fd['base-weapon']==='4'&&P('w')[0].fd.rarity==='3'&&ed('w')['base-weapon']==='4'&&ed('w')['item-base-type']==='1782728300'&&ed('w').rarity==='3'&&ed('w')['requires-attunement']==='y'&&ed('w')['has-charges']==='y'&&ed('w')['number-of-charges']==='3'&&ed('w')['charge-reset-condition']==='2'
+const ok=o.ixp[0]===1&&o.ixp[1]===1&&o.ixp[2]==='w'&&o.upd.done&&o.upd.newEnt!==o.upd.oldEnt&&o.upd.delOld&&o.upd.created===1&&o.autoAdded[0]&&o.autoAdded[1]&&o.autoPosts===1&&o.autoAgain===0&&o.okDmg&&o.btn&&/create-magic-item\/create/.test(P('w')[0].path)&&P('w')[0].fd['base-weapon']==='4'&&P('w')[0].fd.rarity==='3'&&ed('w')['base-weapon']==='4'&&ed('w')['item-base-type']==='1782728300'&&ed('w').rarity==='3'&&ed('w')['requires-attunement']==='y'&&ed('w')['has-charges']==='y'&&ed('w')['number-of-charges']==='3'&&ed('w')['charge-reset-condition']==='2'
  &&ed('r')['base-weapon']==='37'&&ed('r').rarity==='4'&&!ed('r')['requires-attunement']
  &&P('a')[0].fd['base-armor']==='14'&&ed('a')['base-armor']==='14'&&ed('a')['item-base-type']==='701257905'&&ed('a').rarity==='5'&&P('a').some(x=>x.fd['spell-modifier-sub-type']==='2'&&x.fd['fixed-value']==='2')
  &&P('f')[0].fd.type==='8'&&ed('f').type==='8'&&ed('f')['charge-reset-condition']==='1'&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='3')&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='51'&&x.fd['dice-count']==='1'&&x.fd['dice-value']==='10')
