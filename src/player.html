@@ -1956,7 +1956,7 @@ function gotItem(msg){
   var mine=sameName(o.to,PL.name)||(Array.isArray(o.pty)&&o.pty.some(function(n){return sameName(n,PL.name)}));
   if(o.removed||!mine){if(had){delete MYI[id];saveMyI();plRender()}return}
   var it=parseItem(o,id);
-  var prev=MYI[id];if(prev&&prev.v>=it.v)return;delete OFFERS[id];if(prev){it.nick=prev.nick;it.note=prev.note;['ddbHb','ddbAt','ddbSig','ddbWant','ddbUpd'].forEach(function(k){if(prev[k]!=null)it[k]=prev[k]});if(it.ddbHb&&ddbSig(it)!==it.ddbSig){it.ddbWant=1;it.ddbUpd=1;setTimeout(ddbAutoAdd,1500)}}
+  var prev=MYI[id];if(prev&&prev.v>=it.v)return;delete OFFERS[id];if(prev){it.nick=prev.nick;it.note=prev.note;['ddbHb','ddbAt','ddbSig','ddbWant','ddbUpd'].forEach(function(k){if(prev[k]!=null)it[k]=prev[k]});if(it.ddbHb&&ddbSig(it)!==it.ddbSig){it.ddbWant=1;it.ddbUpd=1;ddbLog(it.name.split(',')[0]+' changed at the forge: updating it on the sheet');setTimeout(ddbAutoAdd,1500)}}
   var lvUp=prev&&it.lv>prev.lv,echUp=prev&&it.ech.filter(function(e){return e[3]}).length>prev.ech.filter(function(e){return e[3]}).length;
   MYI[id]=it;saveMyI();if(prev&&PL.asked)Object.keys(PL.asked).forEach(function(k){if(k.indexOf(id+':')===0)delete PL.asked[k]});
   if(!prev){it.ddbWant=1;saveMyI();setTimeout(ddbAutoAdd,1500);splash(it.name.split(',')[0],'#fde68a','Is now yours');sparks(1,'#fbbf24');sfx('awaken',.6)}
@@ -2615,13 +2615,14 @@ function gotDdb(m){
   plSend({kind:'free',label:str(r.label+' · D&D Beyond',48),die:die,res:[nat],nat:nat,mod:mod,total:tot,mode:''});if(die===20)plFx(20,nat);
 }
 // An attack roll with a forged weapon on the sheet gives it experience: once per fight (10 minutes), like the DM's "+1 xp: used in a fight".
+function ddbLog(t){if(DDB)try{parent.postMessage({gfddb:'log',t:String(t).slice(0,220)},'*')}catch(e){}}
 function ddbKey(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
 function ddbItemXp(m){if(num(m.die,2,100)!==20||!/to hit|attack/i.test(String(m.rtype||'')+' '+String(m.label||'')))return;
   var a=ddbKey(m.action||m.label).replace(/ (to hit|attack)$/,'');if(a.length<4)return;
-  var id=Object.keys(MYI).find(function(k){var n=ddbKey(MYI[k].name),s=ddbKey(String(MYI[k].name).split(',')[0]);return n===a||n.indexOf(a)===0&&a.length>=12||a.indexOf(s)===0&&s.length>=4});if(!id)return;
+  var id=Object.keys(MYI).find(function(k){var n=ddbKey(MYI[k].name),s=ddbKey(String(MYI[k].name).split(',')[0]);return n===a||n.indexOf(a)===0&&a.length>=12||a.indexOf(s)===0&&s.length>=4});if(!id){ddbLog('attack roll "'+a.slice(0,60)+'" matches none of your '+Object.keys(MYI).length+' forge items');return}
   PL.ddb.xpAt=PL.ddb.xpAt||{};try{PL.ddb.xpAt=JSON.parse(localStorage.getItem('grandforge.ddbxp')||'{}')||{}}catch(e){}
-  if(Date.now()-(PL.ddb.xpAt[id]||0)<600000)return;PL.ddb.xpAt[id]=Date.now();try{localStorage.setItem('grandforge.ddbxp',JSON.stringify(PL.ddb.xpAt))}catch(e){}
-  plSend({kind:'ixp',it:id,label:str(MYI[id].name.split(',')[0],40)});toast('⚔ '+MYI[id].name.split(',')[0]+' gains experience from this fight')}
+  if(Date.now()-(PL.ddb.xpAt[id]||0)<600000){ddbLog(MYI[id].name.split(',')[0]+' already got its xp for this fight');return}PL.ddb.xpAt[id]=Date.now();try{localStorage.setItem('grandforge.ddbxp',JSON.stringify(PL.ddb.xpAt))}catch(e){}
+  plSend({kind:'ixp',it:id,label:str(MYI[id].name.split(',')[0],40)});ddbLog('sent 1 xp for '+MYI[id].name.split(',')[0]+(NET.room?'':' (not at a table: join the forge table so the DM gets it)'));toast('⚔ '+MYI[id].name.split(',')[0]+' gains experience from this fight')}
 // Add a finished item to the D&D Beyond character as a custom item (done by the extension, on the sheet, as the player).
 PL.ddb.adding={};PL.ddb.tried={};PL.ddb.nextAt=Date.now()+4000;PL.ddb.addAuto=true;try{PL.ddb.addAuto=localStorage.getItem('grandforge.ddbautoadd')!=='0'}catch(e){}
 // New items from the forge go onto the open D&D Beyond sheet by themselves, one at a time (the sheet reloads after each).

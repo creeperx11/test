@@ -40,7 +40,7 @@
       if (m0 && u0.hostname === 'character-service.dndbeyond.com' && typeof body === 'string' && (method === 'PUT' && m0[1] || method === 'DELETE' && !m0[1])) { var b0 = JSON.parse(body); if (b0 && b0.id) onEquip(m0[1] || 'removed', +b0.characterId, +b0.id, b0.value === true || b0.value === 'true'); }
     } catch (e) {}
     try { var u = new URL(String(url), location.href); if (!/dndbeyond\.com$/.test(u.hostname) || /sail-track|clarity|analytics/.test(u.hostname)) return;
-      var R0 = { to: method + ' ' + u.host + u.pathname, fields: typeof body === 'string' ? flat(body) : body instanceof FormData ? (function () { var a = []; body.forEach(function (v, k) { a.push(SECRET.test(k) ? k + '=[hidden]' : k + (typeof v === 'string' && v.length > 40 ? ' [text, ' + v.length + ' chars]' : '=' + v)); }); return a; })() : ['(no text body)'] }; netBuf.push(R0); if (netBuf.length > 30) netBuf.shift(); window.postMessage({ __gfddb: 'net', rec: R0 }, '*');
+      var R0 = { to: method + ' ' + u.host + u.pathname + (/\/delete/.test(u.pathname) ? u.search.slice(0, 120) : ''), fields: typeof body === 'string' ? flat(body) : body instanceof FormData ? (function () { var a = []; body.forEach(function (v, k) { a.push(SECRET.test(k) ? k + '=[hidden]' : k + (typeof v === 'string' && v.length > 40 ? ' [text, ' + v.length + ' chars]' : '=' + v)); }); return a; })() : ['(no text body)'] }; netBuf.push(R0); if (netBuf.length > 30) netBuf.shift(); window.postMessage({ __gfddb: 'net', rec: R0 }, '*');
     } catch (e) {}
   }
   var WS = window.WebSocket;
@@ -259,9 +259,10 @@
   }
   // Deletes an old homebrew copy the same way My Creations does, if its page offers a delete form.
   function deleteHomebrew(entity) {
-    return (F || fetch).call(window, location.origin + '/homebrew/creations/magic-items/' + entity + '-x/edit', { credentials: 'include' }).then(function (r) { return r.text().then(function (t) { return { t: t, url: r.url }; }); }).then(function (p) {
-      var doc = new DOMParser().parseFromString(p.t, 'text/html');
-      var f = Array.prototype.find.call(doc.forms, function (x) { return /delete/i.test(x.getAttribute('action') || ''); });
+    var get = function (u) { return (F || fetch).call(window, u, { credentials: 'include' }).then(function (r) { return r.text().then(function (t) { return { t: t, url: r.url }; }); }); };
+    var findDel = function (p) { var doc = new DOMParser().parseFromString(p.t, 'text/html'); return Array.prototype.find.call(doc.forms, function (x) { return /delete/i.test(x.getAttribute('action') || ''); }); };
+    return get(location.origin + '/homebrew/creations/magic-items/' + entity + '-x/edit').then(function (p) { var f0 = findDel(p); if (f0) return { p: p, f: f0 }; return get(location.origin + '/magic-items/' + entity + '-x').then(function (p2) { return { p: p2, f: findDel(p2) }; }); }).then(function (pf) {
+      var p = pf.p, f = pf.f;
       if (!f) { hbStep('remove the old copy (item ' + entity + ') under My Creations: its page has no delete button I can use'); return; }
       return post(f, p.url, {}).then(function () { hbStep('deleted the old copy (item ' + entity + ') from your homebrew'); });
     }).catch(function (e) { hbStep('remove the old copy (item ' + entity + ') under My Creations (' + (e.message || e) + ')'); });

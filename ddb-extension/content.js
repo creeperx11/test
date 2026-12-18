@@ -101,6 +101,7 @@
     if (e.source !== frame.contentWindow) return;
     var m = e.data || {};
     if (m.gfddb === 'ready') { pushName(true); }
+    if (m.gfddb === 'log' && typeof m.t === 'string') logAdd({ at: Date.now(), page: location.pathname, kind: 'net', to: 'Forge panel: ' + m.t.slice(0, 220), fields: [] });
     if (m.gfddb === 'linked') { tab.classList.toggle('on', !!m.on); }
     if (m.gfddb === 'homebrew' && m.q && typeof m.q.name === 'string') { window.postMessage({ __gfddb: 'homebrew', q: m.q }, '*'); }
     if (m.gfddb === 'additem' && typeof m.name === 'string') { window.postMessage({ __gfddb: 'additem', id: String(m.id || ''), name: m.name.slice(0, 60), description: String(m.description || '').slice(0, 6000), notes: String(m.notes || '').slice(0, 200) }, '*'); }
