@@ -42,5 +42,25 @@
   XMLHttpRequest.prototype.send = function (b) { try { if (this.__gfm !== 'GET') { posts.push('xhr ' + this.__gfm + ' ' + clean(this.__gfu) + (typeof b === 'string' ? ' (' + keys(b) + ')' : '')); if (posts.length > 15) posts.shift(); } if (typeof b === 'string') look(b, 'xhr'); } catch (e) {} return XS.apply(this, arguments); };
   ['Worker', 'SharedWorker'].forEach(function (k) { var W = window[k]; if (!W) return; var N = function (u, o) { workers.push(k + ' ' + clean(u)); return o === undefined ? new W(u) : new W(u, o); }; N.prototype = W.prototype; window[k] = N; });
   var BC = window.BroadcastChannel; if (BC) { var NB = function (n) { var c = new BC(n); workers.push('BroadcastChannel ' + n); try { c.addEventListener('message', function (e) { look(e.data, 'bc'); }); } catch (x) {} return c; }; NB.prototype = BC.prototype; window.BroadcastChannel = NB; }
+  // Add a custom item to this character, the same way the sheet's own "Add Custom Item" does:
+  // get a short-lived sign-in pass from D&D Beyond, then send the item to its character service.
+  function addItem(q) {
+    var done = function (ok, err) { window.postMessage({ __gfddb: 'additem-done', id: q.id, ok: ok, err: err || '' }, '*'); };
+    var cm = /\/characters\/(\d+)/.exec(location.pathname); if (!cm) return done(false, 'Open a character sheet first');
+    var cid = +cm[1], fx = F || window.fetch;
+    fx.call(window, 'https://auth-service.dndbeyond.com/v1/cobalt-token', { method: 'POST', credentials: 'include' })
+      .then(function (r) { if (!r.ok) throw new Error('sign-in pass ' + r.status); return r.json(); })
+      .then(function (t) {
+        if (!t || !t.token) throw new Error('not signed in to D&D Beyond');
+        return fx.call(window, 'https://character-service.dndbeyond.com/character/v5.1/custom/item', {
+          method: 'POST', credentials: 'include',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t.token },
+          body: JSON.stringify({ characterId: cid, quantity: 1, description: q.description, cost: null, name: q.name, notes: q.notes || null, weight: null, containerEntityId: cid })
+        });
+      })
+      .then(function (r) { return r.text().then(function (txt) { var j = null; try { j = JSON.parse(txt); } catch (e) {} if (!r.ok || (j && j.success === false)) throw new Error((j && (j.message || j.errorMessage)) || ('error ' + r.status)); done(true); }); })
+      .catch(function (e) { done(false, String(e && e.message || e)); });
+  }
+  window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'additem' && typeof e.data.name === 'string') addItem(e.data); });
   window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'debug?') window.postMessage({ __gfddb: 'debug', types: types.slice(), ws: !!WS, socks: socks.map(function (r) { return r.u + ' in:' + r.n + ' (' + r.last + ') out:' + (r.out || 0) + ' (' + (r.lastOut || '') + ')'; }), posts: posts.slice(), workers: workers.slice() }, '*'); });
 })();

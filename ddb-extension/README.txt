@@ -19,6 +19,10 @@ It reads the roll notice D&D Beyond shows ("... Rolled Acrobatics check 29")
 and finds your bonus for that roll on the sheet, so the forge knows your
 natural die (for natural 20s and 1s). It also works alongside AboveVTT.
 
+Finished items: in the panel, open one of your items and click
+"Add to D&D Beyond". It is added to that character's inventory as a custom
+item, with its full description, the same as "Add Custom Item" on the sheet.
+
 Install in Opera (works the same in Chrome, Edge and Brave):
   1. Unzip this folder somewhere you will keep it.
   2. Open opera://extensions (chrome://extensions in Chrome).
