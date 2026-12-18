@@ -20,6 +20,26 @@
   var socks = [], posts = [], workers = [];
   function clean(u) { try { var x = new URL(String(u), location.href); return x.host + x.pathname; } catch (e) { return String(u).split('?')[0].slice(0, 80); } }
   function keys(raw) { try { var m = JSON.parse(raw); if (m && typeof m === 'object' && !Array.isArray(m)) return Object.keys(m).slice(0, 8).join(',') + (m.eventType ? ' [' + m.eventType + ']' : m.type ? ' [' + m.type + ']' : ''); } catch (e) {} return typeof raw === 'string' ? 'text ' + raw.length : 'binary'; }
+  var SECRET = /token|csrf|password|captcha|secret|auth|cookie|session/i;
+  function flat(raw) {
+    var out = [];
+    function walk(v, p, d) {
+      if (out.length > 60 || d > 4) return;
+      if (v && typeof v === 'object') { if (Array.isArray(v)) { out.push(p + ' [list of ' + v.length + ']'); if (v.length) walk(v[0], p + '[0]', d + 1); } else Object.keys(v).forEach(function (k) { walk(v[k], p ? p + '.' + k : k, d + 1); }); return; }
+      if (SECRET.test(p)) { out.push(p + '=[hidden]'); return; }
+      var s = String(v); out.push(p + (typeof v === 'string' && s.length > 40 ? ' [text, ' + s.length + ' chars]' : '=' + s));
+    }
+    try { walk(JSON.parse(raw), '', 0); return out; } catch (e) {}
+    try { var q = new URLSearchParams(raw); q.forEach(function (v, k) { if (out.length < 60) out.push(SECRET.test(k) ? k + '=[hidden]' : k + (v.length > 40 ? ' [text, ' + v.length + ' chars]' : '=' + v)); }); return out; } catch (e) {}
+    return ['(body not readable)'];
+  }
+  var netBuf = [];
+  window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'net?') netBuf.forEach(function (r) { window.postMessage({ __gfddb: 'net', rec: r }, '*'); }); });
+  function rec(method, url, body) {
+    try { var u = new URL(String(url), location.href); if (!/dndbeyond\.com$/.test(u.hostname) || /sail-track|clarity|analytics/.test(u.hostname)) return;
+      var R0 = { to: method + ' ' + u.host + u.pathname, fields: typeof body === 'string' ? flat(body) : body instanceof FormData ? (function () { var a = []; body.forEach(function (v, k) { a.push(SECRET.test(k) ? k + '=[hidden]' : k + (typeof v === 'string' && v.length > 40 ? ' [text, ' + v.length + ' chars]' : '=' + v)); }); return a; })() : ['(no text body)'] }; netBuf.push(R0); if (netBuf.length > 30) netBuf.shift(); window.postMessage({ __gfddb: 'net', rec: R0 }, '*');
+    } catch (e) {}
+  }
   var WS = window.WebSocket;
   if (WS) {
     var P = function (url, prot) {
@@ -34,12 +54,12 @@
   }
   var F = window.fetch;
   if (F) window.fetch = function (input, init) {
-    try { var u = String(input && input.url || input), me = String(init && init.method || input && input.method || 'GET').toUpperCase(); if (me !== 'GET') { posts.push(me + ' ' + clean(u) + (init && typeof init.body === 'string' ? ' (' + keys(init.body) + ')' : '')); if (posts.length > 15) posts.shift(); } if (init && typeof init.body === 'string') look(init.body, 'fetch'); } catch (e) {}
+    try { var u = String(input && input.url || input), me = String(init && init.method || input && input.method || 'GET').toUpperCase(); if (me !== 'GET') { rec(me, u, init && init.body); posts.push(me + ' ' + clean(u) + (init && typeof init.body === 'string' ? ' (' + keys(init.body) + ')' : '')); if (posts.length > 15) posts.shift(); } if (init && typeof init.body === 'string') look(init.body, 'fetch'); } catch (e) {}
     return F.apply(this, arguments);
   };
   var XS = XMLHttpRequest.prototype.send, XO = XMLHttpRequest.prototype.open;
   XMLHttpRequest.prototype.open = function (m, u) { this.__gfu = String(u || ''); this.__gfm = String(m || 'GET').toUpperCase(); return XO.apply(this, arguments); };
-  XMLHttpRequest.prototype.send = function (b) { try { if (this.__gfm !== 'GET') { posts.push('xhr ' + this.__gfm + ' ' + clean(this.__gfu) + (typeof b === 'string' ? ' (' + keys(b) + ')' : '')); if (posts.length > 15) posts.shift(); } if (typeof b === 'string') look(b, 'xhr'); } catch (e) {} return XS.apply(this, arguments); };
+  XMLHttpRequest.prototype.send = function (b) { try { if (this.__gfm !== 'GET') { rec(this.__gfm, this.__gfu, b); posts.push('xhr ' + this.__gfm + ' ' + clean(this.__gfu) + (typeof b === 'string' ? ' (' + keys(b) + ')' : '')); if (posts.length > 15) posts.shift(); } if (typeof b === 'string') look(b, 'xhr'); } catch (e) {} return XS.apply(this, arguments); };
   ['Worker', 'SharedWorker'].forEach(function (k) { var W = window[k]; if (!W) return; var N = function (u, o) { workers.push(k + ' ' + clean(u)); return o === undefined ? new W(u) : new W(u, o); }; N.prototype = W.prototype; window[k] = N; });
   var BC = window.BroadcastChannel; if (BC) { var NB = function (n) { var c = new BC(n); workers.push('BroadcastChannel ' + n); try { c.addEventListener('message', function (e) { look(e.data, 'bc'); }); } catch (x) {} return c; }; NB.prototype = BC.prototype; window.BroadcastChannel = NB; }
   // Add a custom item to this character, the same way the sheet's own "Add Custom Item" does:

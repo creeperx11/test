@@ -3,7 +3,53 @@
 // and every dice roll made on the sheet is passed to it, so it can answer the forge's roll calls.
 (function () {
   if (window.__gfLoaded) return; window.__gfLoaded = true;
-  if (!/\/characters\/\d+/.test(location.pathname)) return;
+  // ---- Recorder: what D&D Beyond's pages send (names and short settings, never sign-in details) ----
+  // It keeps the last 80 entries across pages, so a homebrew item made over several pages can be reported in one go.
+  var LOGK = 'gfLog';
+  function logAdd(e) { try { chrome.storage.local.get(LOGK, function (o) { var a = (o && o[LOGK]) || []; a.push(e); if (a.length > 80) a = a.slice(-80); var x = {}; x[LOGK] = a; chrome.storage.local.set(x); }); } catch (err) {} }
+  function pathOf(u) { try { var x = new URL(String(u), location.href); return x.host + x.pathname; } catch (e) { return String(u).split('?')[0]; } }
+  var SECRET = /token|csrf|password|captcha|secret|auth|cookie|session/i;
+  function fieldsOf(form, withOptions) {
+    var out = [];
+    Array.prototype.forEach.call(form.elements || [], function (el) {
+      if (!el.name) return; var n = el.name, t = (el.type || el.tagName || '').toLowerCase();
+      if (SECRET.test(n)) { out.push(n + '=[hidden]'); return; }
+      if (t.indexOf('select') === 0) {
+        var o = el.options[el.selectedIndex], line = n + '=' + String(el.value).slice(0, 40) + (o ? ' (' + o.text.trim().slice(0, 40) + ')' : '');
+        if (withOptions) line += ' options: ' + Array.prototype.slice.call(el.options, 0, 60).map(function (op) { return op.value + ':' + op.text.trim().slice(0, 24); }).join(', ');
+        out.push(line);
+      } else if (t === 'checkbox' || t === 'radio') { if (el.checked || withOptions) out.push(n + (el.checked ? '=' : ' (off) ') + String(el.value).slice(0, 40)); }
+      else if (t === 'hidden' || t === 'number') out.push(n + '=' + String(el.value).slice(0, 40) + ' [' + t + ']');
+      else out.push(n + ' [' + t + ', ' + String(el.value).length + ' chars' + (String(el.value).length && String(el.value).length < 30 ? ': ' + el.value : '') + ']');
+    });
+    return out;
+  }
+  document.addEventListener('submit', function (ev) { var f = ev.target; if (!f || f.tagName !== 'FORM') return; logAdd({ at: Date.now(), page: location.pathname, kind: 'form', to: (f.method || 'get').toUpperCase() + ' ' + pathOf(f.action || location.href), fields: fieldsOf(f, false) }); }, true);
+  window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'net' && e.data.rec) logAdd({ at: Date.now(), page: location.pathname, kind: 'net', to: e.data.rec.to, fields: e.data.rec.fields || [] }); });
+  window.postMessage({ __gfddb: 'net?' }, '*');
+  function pageForms() {
+    return Array.prototype.slice.call(document.forms, 0, 6).map(function (f, i) { return 'Form ' + (i + 1) + ': ' + (f.method || 'get').toUpperCase() + ' ' + pathOf(f.action || location.href) + '\n  ' + fieldsOf(f, true).join('\n  '); }).join('\n');
+  }
+  function fullLog(cb) { try { chrome.storage.local.get(LOGK, function (o) { var a = (o && o[LOGK]) || []; cb(a.map(function (x) { return Math.round((Date.now() - x.at) / 1000) + 's ago on ' + x.page + ': ' + x.kind + ' ' + x.to + '\n  ' + x.fields.join('\n  '); }).join('\n')); }); } catch (e) { cb('(no log)'); } }
+  window.__gfFullLog = fullLog; window.__gfPageForms = pageForms;
+  function showBox(text) {
+    var box = document.createElement('textarea'); box.value = text; box.style.cssText = 'position:fixed;left:10px;bottom:10px;width:560px;height:300px;z-index:2147483002;font:11px monospace';
+    document.body.appendChild(box); box.select(); try { document.execCommand('copy'); } catch (e) {}
+    var x = document.createElement('div'); x.style.cssText = 'position:fixed;left:10px;bottom:316px;z-index:2147483002;display:flex;gap:6px';
+    x.innerHTML = '<button style="padding:6px 10px;background:#b91c1c;color:#fff;border:0;border-radius:6px;cursor:pointer">Copied. Paste it to Claude, then click to close</button><button style="padding:6px 10px;background:#374151;color:#fff;border:0;border-radius:6px;cursor:pointer">Clear the recorder</button>';
+    x.children[0].onclick = function () { box.remove(); x.remove(); };
+    x.children[1].onclick = function () { try { chrome.storage.local.remove(LOGK); } catch (e) {} box.remove(); x.remove(); };
+    document.body.appendChild(x);
+  }
+  window.__gfShowBox = showBox;
+  if (!/\/characters\/\d+/.test(location.pathname)) {
+    // Other D&D Beyond pages (like Homebrew): only a small report button.
+    var rb = document.createElement('button'); rb.textContent = '🐞 Forge report'; rb.title = 'Copy what the Grand Forge extension recorded';
+    rb.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:2147483000;background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:8px 12px;font:600 12px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)';
+    rb.onclick = function () { fullLog(function (L) { showBox(['Grand Forge D&D Beyond report', 'Page: ' + location.pathname, 'Extension ' + chrome.runtime.getManifest().version, '', 'This page\'s forms:', pageForms() || 'none', '', 'Recorded (oldest first):', L || 'nothing yet'].join('\n')); }); };
+    (document.body ? document.body.appendChild(rb) : addEventListener('DOMContentLoaded', function () { document.body.appendChild(rb); }));
+    return;
+  }
 
   var tab = document.createElement('button'); tab.id = 'gfTab'; tab.title = 'Grand Forge';
   tab.innerHTML = '<i></i>🔨 Forge';
@@ -217,6 +263,7 @@
       'Sent: ' + (main && main.posts && main.posts.length ? main.posts.join(' | ') : 'none'),
       'Workers: ' + (main && main.workers && main.workers.length ? main.workers.join(', ') : 'none'),
       'Now: ' + Math.round(performance.now() / 1000) + 's', 'Recent page changes:', recent.join('\n') || 'none'].join('\n');
+    fullLog(function (L) { rep += '\n\nRecorded (oldest first):\n' + (L || 'nothing yet'); showBox(rep); }); return;
     var box = document.createElement('textarea'); box.value = rep; box.style.cssText = 'position:fixed;left:10px;bottom:10px;width:520px;height:260px;z-index:2147483002;font:11px monospace';
     document.body.appendChild(box); box.select(); try { document.execCommand('copy'); } catch (e) {}
     var x = document.createElement('button'); x.textContent = 'Copied. Paste it to Claude, then click to close'; x.style.cssText = 'position:fixed;left:10px;bottom:274px;z-index:2147483002;padding:6px 10px;background:#b91c1c;color:#fff;border:0;border-radius:6px;cursor:pointer';
