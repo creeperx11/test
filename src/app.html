@@ -4130,7 +4130,7 @@ function splash(t,col,sub){
   T.textContent=t;T.style.color=col;T.style.textShadow='0 0 40px '+col+', 0 4px 20px #000';U.textContent=sub||'';U.style.color=col;
   s.classList.remove('go');void s.offsetWidth;s.classList.add('go');
 }
-function shake(n){if(RM)return;var m=document.getElementById('main');m.classList.remove('shake','shake2');void m.offsetWidth;m.classList.add(n>1?'shake2':'shake')}
+function shake(n){if(RM)return;var m=document.getElementById('main')||document.querySelector('.wrap')||document.body;if(!m)return;m.classList.remove('shake','shake2');void m.offsetWidth;m.classList.add(n>1?'shake2':'shake')}
 function fxOutcome(oc,zone,bond){
   if(oc==='nat20'){splash('Mythic','#fbbf24','Natural 20');sparks(2,'#fbbf24');shake(1);sfx('myth')}
   else if(oc==='legendary'){splash('Legendary','#c4b5fd',zone?'In the Zone':'');sparks(1.3,'#a78bfa');sfx('clang',1)}

@@ -142,6 +142,20 @@
     if (ab && /save/i.test(type)) { el = document.querySelector('[class*="saving-throws-summary__ability--' + ab + '"]'); v = signedIn(el); if (v != null) return v; }
     if (ab && !/save/i.test(type)) { var qa = document.querySelectorAll('[class*="quick-info__ability"], [class*="ability-summary"]'); for (var i = 0; i < qa.length; i++) if (textOf(qa[i]).toLowerCase().indexOf(a) === 0 || textOf(qa[i]).toLowerCase().indexOf(' ' + ab + ' ') >= 0) { v = signedIn(qa[i]); if (v != null) return v; } }
     if (/initiative/i.test(a)) { el = document.querySelector('[class*="initiative"]'); v = signedIn(el); if (v != null) return v; }
+    // Skills: the skills list row with exactly this name.
+    var rows = document.querySelectorAll('[class*="skills__item"]');
+    for (var r = 0; r < rows.length; r++) {
+      var nm = rows[r].querySelector('[class*="skills__col--skill"]'); if (!nm || textOf(nm).toLowerCase() !== a) continue;
+      v = signedIn(rows[r].querySelector('[class*="skills__col--modifier"]')); if (v == null) v = signedIn(rows[r]); if (v != null) return v;
+    }
+    // Attacks: the attack row with this name, its "to hit".
+    if (/hit|attack/i.test(type)) {
+      var at = document.querySelectorAll('[class*="combat-attack"], [class*="attack-table"] [class*="row"]');
+      for (var q = 0; q < at.length; q++) {
+        var an = at[q].querySelector('[class*="__name"], [class*="name"]'); if (!an || textOf(an).toLowerCase().indexOf(a) !== 0) continue;
+        v = signedIn(at[q].querySelector('[class*="tohit"], [class*="to-hit"]')); if (v != null) return v;
+      }
+    }
     var cell = rowFor(action); if (!cell) return null;
     for (var n = cell.parentElement, k = 0; n && k < 5; n = n.parentElement, k++) { v = signedIn(n); if (v != null) return v; }
     return null;
@@ -159,8 +173,10 @@
     var b = bonusFor(action, type), nat;
     if (b == null) { nat = Math.max(2, Math.min(19, total)); b = total - nat; label += ' (bonus not found)'; }
     else nat = total - b;
-    if (nat < 1 || nat > 20) { nat = Math.max(1, Math.min(20, nat)); b = total - nat; }
-    return { gfddb: 'roll', die: 20, total: total, mod: b, nat: nat, label: label };
+    var unsure = /bonus not found/.test(label);
+    // A total that the bonus can't explain means the bonus was read wrong: never turn that into a natural 1 or 20.
+    if (nat < 1 || nat > 20) { nat = Math.max(2, Math.min(19, nat)); b = total - nat; unsure = true; label += ' (check the die)'; }
+    return { gfddb: 'roll', die: 20, total: total, mod: b, nat: nat, label: label, unsure: unsure ? 1 : 0, bonus: b };
   }
   var nSent = new WeakMap();
   function nCheck(root) {
