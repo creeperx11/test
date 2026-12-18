@@ -24,8 +24,10 @@ await ctx.route(/https:\/\/www\.dndbeyond\.com\/(homebrew|modifier)\/.*/,async r
  if(q.method()==='POST'){const fd={};const ct=q.headers()['content-type']||'';const body=q.postDataBuffer()?q.postDataBuffer().toString('latin1'):'';
   if(/multipart/.test(ct)){const re=/name="([^"]+)"(?:; filename="[^"]*")?\r\n(?:Content-Type:[^\r]*\r\n)?\r\n([\s\S]*?)\r\n--/g;let m;while(m=re.exec(body))fd[m[1]]=fd[m[1]]?[].concat(fd[m[1]],m[2]):m[2]}else new URLSearchParams(body).forEach((v,k)=>fd[k]=fd[k]?[].concat(fd[k],v):v);
   posts.push({path:u.pathname,fd});
+  if(/create-magic-item\/create/.test(u.pathname)){if(!fd.rarity||!fd.name)return r.fulfill({status:200,contentType:'text/html',body:'<div class="error">Rarity is required</div>'});const id=++nid;return r.fulfill({status:200,contentType:'text/html',body:'<a href="/homebrew/creations/magic-items/'+id+'-new/edit">e</a>'})}
   if(/create-magic-item/.test(u.pathname)){if(!fd['magic-item'])return r.fulfill({status:200,contentType:'text/html',body:CREATE.replace('<form','<div class="field-validation-error">Please choose an item.</div><form')});const id=++nid;return r.fulfill({status:200,contentType:'text/html',body:'<html><a href="/homebrew/creations/magic-items/'+id+'-new-item/edit">Edit</a></html>'})}
   return r.fulfill({status:200,contentType:'text/html',body:'<html>saved</html>'})}
+ if(/create-magic-item\/create/.test(u.pathname))return r.fulfill({status:200,contentType:'text/html',body:EDIT('0').replace('magic-items/0-x/edit','create-magic-item/create')});
  if(/create-magic-item/.test(u.pathname))return r.fulfill({status:200,contentType:'text/html',body:CREATE});
  const m=/magic-items\/(\d+)/.exec(u.pathname);if(m)return r.fulfill({status:200,contentType:'text/html',body:EDIT(m[1])});
  return r.fulfill({status:200,contentType:'text/html',body:MOD})});
@@ -48,10 +50,10 @@ o.log=await p.evaluate(()=>new Promise(res=>{const a=[];const h=e=>{if(e.data&&e
 o.toast=await pf.evaluate(()=>(document.querySelector('.toast')||{}).textContent||'');
 console.log(JSON.stringify(o,null,1));
 const P=k=>res[k].posts,ed=k=>P(k).find(x=>/edit/.test(x.path)).fd;
-const ok=o.btn&&P('w')[0].fd['magic-item-type']==='9'&&P('w')[0].fd['magic-item']===''&&P('w')[1].fd['magic-item']==='71'&&P('f')[1].fd['magic-item']==='77'&&ed('w')['base-weapon']==='4'&&ed('w')['item-base-type']==='1782728300'&&ed('w').rarity==='3'&&ed('w')['requires-attunement']==='y'&&ed('w')['has-charges']==='y'&&ed('w')['number-of-charges']==='3'&&ed('w')['charge-reset-condition']==='2'
+const ok=o.btn&&/create-magic-item\/create/.test(P('w')[0].path)&&P('w')[0].fd['base-weapon']==='4'&&P('w')[0].fd.rarity==='3'&&ed('w')['base-weapon']==='4'&&ed('w')['item-base-type']==='1782728300'&&ed('w').rarity==='3'&&ed('w')['requires-attunement']==='y'&&ed('w')['has-charges']==='y'&&ed('w')['number-of-charges']==='3'&&ed('w')['charge-reset-condition']==='2'
  &&ed('r')['base-weapon']==='37'&&ed('r').rarity==='4'&&!ed('r')['requires-attunement']
- &&P('a')[0].fd['magic-item-type']==='2'&&ed('a')['base-armor']==='14'&&ed('a')['item-base-type']==='701257905'&&ed('a').rarity==='5'&&P('a').some(x=>x.fd['spell-modifier-sub-type']==='2'&&x.fd['fixed-value']==='2')
- &&P('f')[0].fd['magic-item-type']==='8'&&ed('f').type==='8'&&ed('f')['charge-reset-condition']==='1'&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='3')&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='51'&&x.fd['dice-count']==='1'&&x.fd['dice-value']==='10')
+ &&P('a')[0].fd['base-armor']==='14'&&ed('a')['base-armor']==='14'&&ed('a')['item-base-type']==='701257905'&&ed('a').rarity==='5'&&P('a').some(x=>x.fd['spell-modifier-sub-type']==='2'&&x.fd['fixed-value']==='2')
+ &&P('f')[0].fd.type==='8'&&ed('f').type==='8'&&ed('f')['charge-reset-condition']==='1'&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='3')&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='51'&&x.fd['dice-count']==='1'&&x.fd['dice-value']==='10')
  &&P('w').some(x=>x.fd['spell-modifier-sub-type']==='1'&&x.fd['fixed-value']==='1')&&P('w').some(x=>x.fd['spell-modifier-sub-type']==='51'&&x.fd['dice-value']==='6')&&P('w').some(x=>x.fd['spell-modifier-sub-type']==='5'&&x.fd['fixed-value']==='1')
  &&o.inv.length===4&&['w','r','a','f'].every(k=>res[k].hb);
 if(!ok)console.log('FAIL');console.log('errs',errs);await ctx.close()})();
