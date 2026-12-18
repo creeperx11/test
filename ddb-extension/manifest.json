@@ -1,17 +1,42 @@
 {
   "manifest_version": 3,
   "name": "Grand Forge link for D&D Beyond",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Joins your Grand Forge table from a D&D Beyond character sheet and sends the sheet's dice rolls to the forge.",
   "content_scripts": [
     {
-      "matches": ["https://www.dndbeyond.com/*"],
-      "js": ["content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "https://www.dndbeyond.com/*"
+      ],
+      "js": [
+        "main.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://www.dndbeyond.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
-    { "resources": ["panel.html", "panel.js"], "matches": ["https://www.dndbeyond.com/*"] }
+    {
+      "resources": [
+        "panel.html",
+        "panel.js"
+      ],
+      "matches": [
+        "https://www.dndbeyond.com/*"
+      ]
+    }
   ]
 }

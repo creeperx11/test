@@ -8,7 +8,7 @@
   var tab = document.createElement('button'); tab.id = 'gfTab'; tab.title = 'Grand Forge';
   tab.innerHTML = '<i></i>🔨 Forge';
   var panel = document.createElement('div'); panel.id = 'gfPanel';
-  panel.innerHTML = '<div class="gfh"><span>🔨 Grand Forge</span><button id="gfWide" title="Wider or narrower">↔</button><button id="gfClose">✕ Hide</button></div>';
+  panel.innerHTML = '<div class="gfh"><span>🔨 Grand Forge</span><button id="gfDbg" title="Not seeing your rolls? Copy a report to send">🐞</button><button id="gfWide" title="Wider or narrower">↔</button><button id="gfClose">✕ Hide</button></div>';
   var frame = document.createElement('iframe'); frame.title = 'Grand Forge';
   frame.src = chrome.runtime.getURL('panel.html'); frame.allow = 'autoplay';
   panel.appendChild(frame);
@@ -16,6 +16,7 @@
   var wide = false;
   tab.onclick = function () { panel.classList.toggle('open'); };
   panel.querySelector('#gfClose').onclick = function () { panel.classList.remove('open'); };
+  panel.querySelector('#gfDbg').onclick = function () { askDebug(); };
   panel.querySelector('#gfWide').onclick = function () { wide = !wide; panel.style.width = wide ? 'min(760px,70vw)' : ''; };
 
   function send(m) { try { frame.contentWindow.postMessage(m, '*'); } catch (e) {} }
@@ -38,7 +39,52 @@
     if (m.gfddb === 'linked') { tab.classList.toggle('on', !!m.on); }
   });
 
-  // ---- Dice rolls from the sheet ----
+  // ---- Dice rolls from D&D Beyond's game log messages (main.js picks them up) ----
+  var done = {}, popupOff = 0, lastMsg = [];
+  function fromLog(data, t) {
+    if (!data || !Array.isArray(data.rolls)) return;
+    var key = data.rollId || data.id || JSON.stringify(data.rolls).slice(0, 200);
+    if (done[key] === 'f') return; if (/pending/i.test(t) && done[key]) return;
+    var ok = false;
+    data.rolls.forEach(function (r, i) {
+      var res = r && r.result; if (!res) return;
+      var total = +res.total, vals = Array.isArray(res.values) ? res.values.map(Number) : [], c = +(res.constant || (r.diceNotation && r.diceNotation.constant) || 0);
+      if (isNaN(total) || !vals.length) return;
+      var set = r.diceNotation && r.diceNotation.set && r.diceNotation.set[0] || {}, die = parseInt(String(set.dieType || (set.dice && set.dice[0] && set.dice[0].dieType) || '').replace(/\D/g, ''), 10) || 20;
+      var kind = String(r.rollKind || '').toLowerCase(), nat;
+      if (die === 20 && vals.length > 1 && /advantage/.test(kind)) nat = /dis/.test(kind) ? Math.min.apply(null, vals) : Math.max.apply(null, vals);
+      else nat = total - c;
+      var label = [data.action, r.rollType].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() || ('d' + die);
+      if (kind) label += ' (' + (/dis/.test(kind) ? 'dis' : /adv/.test(kind) ? 'adv' : kind) + ')';
+      send({ gfddb: 'roll', die: die, total: total, mod: total - nat, nat: nat, label: label.slice(0, 40) }); ok = true;
+    });
+    if (ok) { done[key] = /fulfilled/i.test(t) ? 'f' : 'p'; popupOff = Date.now(); }
+  }
+  window.addEventListener('message', function (e) {
+    if (e.source !== window || !e.data) return;
+    if (e.data.__gfddb === 'roll') { lastMsg.push(e.data.t + ' via ' + e.data.from); if (lastMsg.length > 10) lastMsg.shift(); fromLog(e.data.data, e.data.t); }
+    if (e.data.__gfddb === 'debug') { debugOut(e.data); }
+  });
+
+  // ---- "Not seeing your rolls?" report ----
+  function debugOut(main) {
+    var seen = [];
+    document.querySelectorAll('body *').forEach(function (el) {
+      if (seen.length > 25 || el.children.length > 3) return; var t = (el.textContent || '').trim();
+      if (/\b\d*d(4|6|8|10|12|20|100)\b/i.test(t) && t.length < 60) seen.push((el.className && el.className.baseVal === undefined ? String(el.className) : '') + ' => ' + t);
+    });
+    var rep = ['Grand Forge D&D Beyond report', 'Page: ' + location.pathname, 'Extension ' + chrome.runtime.getManifest().version,
+      'Page hook running: ' + (main ? 'yes' : 'NO'), 'Messages seen: ' + (main && main.types.length ? main.types.join(', ') : 'none'),
+      'Roll messages: ' + (lastMsg.join(', ') || 'none'), 'Dice text on page:', seen.join('\n') || 'none'].join('\n');
+    var box = document.createElement('textarea'); box.value = rep; box.style.cssText = 'position:fixed;left:10px;bottom:10px;width:520px;height:260px;z-index:2147483002;font:11px monospace';
+    document.body.appendChild(box); box.select(); try { document.execCommand('copy'); } catch (e) {}
+    var x = document.createElement('button'); x.textContent = 'Copied. Paste it to Claude, then click to close'; x.style.cssText = 'position:fixed;left:10px;bottom:274px;z-index:2147483002;padding:6px 10px;background:#b91c1c;color:#fff;border:0;border-radius:6px;cursor:pointer';
+    x.onclick = function () { box.remove(); x.remove(); }; document.body.appendChild(x);
+  }
+  var dbgT = 0;
+  function askDebug() { var got = false; var h = function (e) { if (e.source === window && e.data && e.data.__gfddb === 'debug') got = true; }; window.addEventListener('message', h); window.postMessage({ __gfddb: 'debug?' }, '*'); setTimeout(function () { window.removeEventListener('message', h); if (!got) debugOut(null); }, 500); }
+
+  // ---- Dice rolls from the result popup (used when no game log message arrived) ----
   // D&D Beyond shows each roll's result in a popup with a title ("Arcana: check"), the dice ("1d20+5") and a total.
   function txt(root, part) { var el = root.querySelector('[class*="dice_result__' + part + '"]'); return el ? el.textContent.trim() : ''; }
   function parse(root) {
@@ -64,8 +110,8 @@
     if (!root) return; clearTimeout(timers.get(root));
     timers.set(root, setTimeout(function () {
       var r = parse(root); if (!r) return; var sig = r.label + '|' + r.total + '|' + r.die + '|' + r.mod;
-      if (sent.get(root) === sig) return; sent.set(root, sig); send(r);
-    }, 600));
+      if (sent.get(root) === sig) return; sent.set(root, sig); if (Date.now() - popupOff < 4000) return; send(r);
+    }, 1500));
   }
   function scan(node) {
     if (!node) return; check(rootOf(node));

@@ -698,4 +698,4 @@ The `ddb-extension` folder is a browser extension for Opera, Chrome, Edge and Br
 - **Use my rolls automatically** makes the next sheet roll answer the call on its own (after the call's minigame, if it has one).
 - Other rolls (attacks, damage, saves) go to the table's roll feed.
 
-Download: https://creeperx11.github.io/dnd-forge/GrandForge-DDB.zip. Unzip it, open `opera://extensions`, turn on Developer mode, click **Load unpacked** and pick the folder. It reads rolls from D&D Beyond's own dice popups, so if D&D Beyond changes how those look, it may need an update.
+Download: https://creeperx11.github.io/dnd-forge/GrandForge-DDB.zip. Unzip it, open `opera://extensions`, turn on Developer mode, click **Load unpacked** and pick the folder. It picks up rolls from the messages D&D Beyond's dice roller sends to its game log (the same route AboveVTT uses), and from the result popup as a backup. If rolls stop arriving, the 🐞 button in the panel copies a report to send.
