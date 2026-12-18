@@ -39,9 +39,9 @@ if(pf){pf.page().on('pageerror',()=>{});
  await p.evaluate(()=>wsRoll('Greataxe','damage',[9],5,'',12));await p.waitForTimeout(800);
  o.wsDmg=await pf.evaluate(()=>PL.rolls.filter(r=>r.kind==='free').slice(-1).map(r=>[r.die,r.nat,r.mod,r.total,r.label])[0]);
  await p.click('#gfDbg');await p.waitForTimeout(900);
- o.report=await p.evaluate(()=>{const t=document.querySelector('textarea');return t?t.value.split('\n').slice(0,6).join(' | '):''});
+ o.report=await p.evaluate(()=>{const t=document.querySelector('textarea');return t?t.value.split('\n').slice(0,14).join(' | '):''});
 }
 await p.screenshot({path:OUT+'ddb.png'});
 console.log(JSON.stringify(o,null,1));
-const ok=o.frame&&o.name==='Thalia Brightforge'&&/Use this roll/.test(o.bar)&&o.freeSent.length===1&&o.freeSent[0][0]===14&&o.answer.length===1&&o.answer[0].nat===14&&o.answer[0].mod===5&&o.answer[0].total===19&&o.auto.length===1&&o.auto[0].nat===7&&o.auto[0].total===12&&o.dmg&&o.dmg[0]===6&&o.dmg[1]===8&&o.ws.length===1&&o.ws[0].nat===17&&o.ws[0].total===21&&o.wsDmg&&o.wsDmg[0]===12&&o.wsDmg[1]===9&&/Page hook running: yes/.test(o.report)&&/dice\/roll\/fulfilled/.test(o.report);
+const ok=o.frame&&o.name==='Thalia Brightforge'&&/Use this roll/.test(o.bar)&&o.freeSent.length===1&&o.freeSent[0][0]===14&&o.answer.length===1&&o.answer[0].nat===14&&o.answer[0].mod===5&&o.answer[0].total===19&&o.auto.length===1&&o.auto[0].nat===7&&o.auto[0].total===12&&o.dmg&&o.dmg[0]===6&&o.dmg[1]===8&&o.ws.length===1&&o.ws[0].nat===17&&o.ws[0].total===21&&o.wsDmg&&o.wsDmg[0]===12&&o.wsDmg[1]===9&&/Page hook running: yes/.test(o.report)&&/game-log-api-live/.test(o.report)&&/dice\/roll\/fulfilled/.test(o.report);
 if(!ok)console.log('FAIL');console.log('errs',errs);await ctx.close()})();

@@ -66,6 +66,17 @@
     if (e.data.__gfddb === 'debug') { debugOut(e.data); }
   });
 
+  // ---- Recent page changes, for the report (catches a roll popup even after it has gone) ----
+  var recent = [];
+  function path(el) { var p = [], n = el; for (var i = 0; n && n.nodeType === 1 && i < 4; i++, n = n.parentElement) { var c = (typeof n.className === 'string' ? n.className : (n.getAttribute && n.getAttribute('class')) || '').trim().split(/\s+/).slice(0, 2).join('.'); p.push(n.tagName.toLowerCase() + (c ? '.' + c : '')); } return p.join(' < '); }
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) { m.addedNodes.forEach(function (n) {
+      if (!n || n.nodeType !== 1 || n.id === 'gfPanel' || n.id === 'gfTab' || (n.closest && n.closest('#gfPanel'))) return;
+      var t = (n.textContent || '').replace(/\s+/g, ' ').trim(); if (!t || t.length > 140 || !/\d/.test(t)) return;
+      recent.push(Math.round(performance.now() / 1000) + 's ' + path(n) + ' => ' + t.slice(0, 100)); if (recent.length > 30) recent.shift();
+    }); });
+  }).observe(document.body, { childList: true, subtree: true });
+
   // ---- "Not seeing your rolls?" report ----
   function debugOut(main) {
     var seen = [];
@@ -75,7 +86,11 @@
     });
     var rep = ['Grand Forge D&D Beyond report', 'Page: ' + location.pathname, 'Extension ' + chrome.runtime.getManifest().version,
       'Page hook running: ' + (main ? 'yes' : 'NO'), 'Messages seen: ' + (main && main.types.length ? main.types.join(', ') : 'none'),
-      'Roll messages: ' + (lastMsg.join(', ') || 'none'), 'Dice text on page:', seen.join('\n') || 'none'].join('\n');
+      'Roll messages: ' + (lastMsg.join(', ') || 'none'),
+      'Connections: ' + (main && main.socks && main.socks.length ? main.socks.join(' | ') : 'none'),
+      'Sent: ' + (main && main.posts && main.posts.length ? main.posts.join(' | ') : 'none'),
+      'Workers: ' + (main && main.workers && main.workers.length ? main.workers.join(', ') : 'none'),
+      'Now: ' + Math.round(performance.now() / 1000) + 's', 'Recent page changes:', recent.join('\n') || 'none'].join('\n');
     var box = document.createElement('textarea'); box.value = rep; box.style.cssText = 'position:fixed;left:10px;bottom:10px;width:520px;height:260px;z-index:2147483002;font:11px monospace';
     document.body.appendChild(box); box.select(); try { document.execCommand('copy'); } catch (e) {}
     var x = document.createElement('button'); x.textContent = 'Copied. Paste it to Claude, then click to close'; x.style.cssText = 'position:fixed;left:10px;bottom:274px;z-index:2147483002;padding:6px 10px;background:#b91c1c;color:#fff;border:0;border-radius:6px;cursor:pointer';
