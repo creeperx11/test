@@ -2665,7 +2665,7 @@ function ddbEffects(it,kind,wdt,base){var lines=[],mods=[],acts=[],have=base||[]
     var dd=dice?dice[1].replace('+','').replace(/^d/,'1d'):'';
     // A weapon power that adds damage on a hit rolls with the weapon's own damage on D&D Beyond (as a Damage modifier),
     // even if it has uses: the action then only tracks the uses. Area blasts, saves and healing stay as their own rolls.
-    var onHit=kind==='weapon'&&dice&&dt&&!L[2]&&!/\b(each creature|creatures within|saving throw|\bsave\b|cone|line of|radius|burst|explod|heal|regain|temporary hit points|ally|allies)\b/i.test(tx)&&/\b(hit|hits|strike|strikes|attack|attacks|damage)\b/i.test(tx);
+    var onHit=kind==='weapon'&&dice&&dt&&!L[2]&&!/\b(each creature|creatures within|saving throw|\bsave\b|cone|line of|radius|burst|explod|heal|regain|temporary hit points|ally|allies)\b/i.test(tx)&&(/\b(hit|hits|strike|strikes|attack|attacks|damage)\b/i.test(tx)||/^\+/.test(dice[1]));
     if(onHit){var sub=dt[0].toUpperCase()+dt.slice(1);if(!have.concat(mods).some(function(x){return x.type==='Damage'&&x.dice===dd&&[].concat(x.sub).join().toLowerCase().indexOf(dt)>=0}))mods.push({type:'Damage',sub:[sub],dice:dd,from:nm})}
     if(uses||act||(dice&&!dup&&!onHit)){
       acts.push({name:nm,desc:tx.slice(0,900)+(onHit?' (Its '+dd+' '+dt+' is already added to the weapon\'s damage roll.)':''),dice:onHit?'':dd,dt:onHit?'':dt,uses:uses?+uses[1]:0,reset:uses?(/short|sr/i.test(uses[2])?'short':/turn|round|^t$/i.test(uses[2])?'turn':'long'):'',bad:L[2]})}
