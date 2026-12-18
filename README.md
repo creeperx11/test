@@ -649,6 +649,15 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **📝 Recap as a document:** save or copy the session recap as Markdown.
 - **House rivalries and agents:** gaining favour with a house costs a little with its rival; house agents may offer to buy an item or try to steal coin while travelling.
 
+## Armory search, bonds, forge events, passing items on, and the Discord summary
+
+- **🔎 Armory search and sort:** search names, powers and deeds, filter by player, forge and rarity, and sort by newest, oldest, level, score or name.
+- **⛓ Bonds and rivalries:** two items of the same player that both gain fight xp in 3 different fights (3 hours apart) become bonded: +1 to attack rolls with either while carried together, and once per long rest +1d6 damage when one hits. Two items with opposed dominant essences clash: the first attack roll each fight has disadvantage. Both show on the player's item card and go to D&D Beyond with the item.
+- **🎪 Forge events** (in the 🌱 Seasons window): ten happenings like the Forge Festival, an Ore Shortage, a Guild Strike, a Comet or a Dragon Sighting. Each changes Forge Points, reagents, Instability, DCs, the Awakening or essences for 1 to 8 forgings, then ends by itself. Roll a random one or pick it.
+- **🕯 Pass on:** give an item to another character when its wielder retires, falls in battle or gives it away. It keeps its level, deeds and Echoes, lists its previous wielders, and gains a legacy power (Mentor's Lesson, Avenger's Memory or Freely Given).
+- **💬 Copy for Discord** (in the Recap window): the session's forged items, item xp, natural 20s and 1s and happenings, formatted for Discord and under its 2,000-character limit. The recap now also lists item xp and finds.
+- **Faster pages:** the Khorvaire map is now its own file (`assets/khorvaire.webp`), loaded only when a map is opened. The player page downloads less than half as much as before, and the DM page about a quarter less. Keep the `assets` folder next to the pages if you copy them; if it is missing, the map is fetched from the GitHub site.
+
 ## Table extras
 
 - **Soundscape:** with ambience on, a low drone rises with Instability from 10 up, and steam hisses on quenches.

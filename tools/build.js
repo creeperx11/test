@@ -630,10 +630,12 @@ const PEERJS = '/*! PeerJS 1.5.4, MIT License, Copyright (c) 2015 Michelle Bu an
 const inlinePeer = (html) => html.replace('/*__PEERJS__*/', () => PEERJS);
 // qrcode-generator (MIT, Kazuhiko Arase) draws the invite QR code on the DM's page.
 const QRCODE = fs.readFileSync(path.join(ROOT, 'vendor', 'qrcode.js'), 'utf8');
-const outHtml = inlinePeer(tpl.replace('/*__FORGE_DATA__*/null', () => data)).replace('/*__QRCODE__*/', () => QRCODE).replace('__KHORIMG__', () => 'data:image/webp;base64,' + fs.readFileSync(path.join(ROOT, 'assets', 'khorvaire.webp')).toString('base64'));
+// The Khorvaire map is its own file next to the pages (assets/), loaded only when a map is opened.
+const KHORIMG = 'assets/khorvaire.webp';
+const outHtml = inlinePeer(tpl.replace('/*__FORGE_DATA__*/null', () => data)).replace('/*__QRCODE__*/', () => QRCODE).replace('__KHORIMG__', () => KHORIMG);
 fs.writeFileSync(path.join(ROOT, 'GrandForge.html'), outHtml);
 // The player page needs no forge tables: it hears the forge live.
-const KHORIMG = 'data:image/webp;base64,' + fs.readFileSync(path.join(ROOT, 'assets', 'khorvaire.webp')).toString('base64');
+
 const grabJSON = (re) => { const m = tpl.match(re); return m ? JSON.parse(m[1]) : null; };
 const MAPDATA = JSON.stringify({ c: (grabJSON(/var CITIES=(\[[\s\S]*?\]\]);\n/) || []).map(c => [c[0], c[1], c[2], c[4]]), p: grabJSON(/var KHOR_POS=(\{[^;]*\});/) || {}, r: (grabJSON(/var ROUTES=(\[[\s\S]*?\]\]);/) || []).map(r => [r[0], r[1], r[2]]) }).replace(/</g, '\\u003c');
 fs.writeFileSync(path.join(ROOT, 'Player.html'), inlinePeer(fs.readFileSync(path.join(ROOT, 'src', 'player.html'), 'utf8')).replace('/*__MAPDATA__*/null', () => MAPDATA).replace('__KHORIMG__', () => KHORIMG));
