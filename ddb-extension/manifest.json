@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Grand Forge link for D&D Beyond",
-  "version": "1.13.1",
+  "version": "1.13.2",
   "description": "Unofficial companion for the Grand Forge D&D item forge: joins your forge table from a D&D Beyond sheet, sends your rolls and adds forged items.",
   "content_scripts": [
     {

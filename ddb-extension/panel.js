@@ -2,7 +2,7 @@
 var DEF = 'https://creeperx11.github.io/dnd-forge/Player.html';
 var url = localStorage.getItem('gfUrl') || DEF;
 var f = document.getElementById('f'), inp = document.getElementById('url');
-function load() { f.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'ddb=1&v=' + Math.floor(Date.now() / 300000); inp.value = url; }
+function load() { f.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'ddb=1&v=' + Date.now(); inp.value = url; }
 load();
 document.getElementById('gear').onclick = function () { document.getElementById('bar').classList.toggle('open'); };
 document.getElementById('save').onclick = function () {
