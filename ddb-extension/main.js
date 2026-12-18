@@ -120,20 +120,35 @@
     var done = function (ok, err, extra) { hbStep((ok ? 'done' : 'FAILED: ' + (err || '')) + (extra && extra.edit ? ' · item page ' + extra.edit : '') + (extra && extra.warn && extra.warn.length ? ' · notes: ' + extra.warn.join('; ') : '')); window.postMessage(Object.assign({ __gfddb: 'homebrew-done', id: q.id, ok: ok, err: err || '' }, extra || {}), '*'); };
     var cm = /\/characters\/(\d+)/.exec(location.pathname); if (!cm) return done(false, 'Open a character sheet first');
     var cid = +cm[1], O = location.origin, itemId = 0, editUrl = '', warn = [];
-    getDoc(O + '/homebrew/creations/create-magic-item').then(function (p) {
-      var f = pickForm(p.doc, /create-magic-item/); if (!f) throw new Error('the Create Magic Item page has changed, or you are not signed in');
-      var typeSel = f.querySelector('[name="magic-item-type"]'), want = q.kind === 'weapon' ? 'Weapon' : q.kind === 'armor' ? 'Armor' : (q.base || 'Wondrous Item');
-      var o = optionFor(typeSel, want) || optionFor(typeSel, 'Wondrous Item') || (typeSel && typeSel.options[1]);
-      var set = { 'magic-item': '' }; if (o) set['magic-item-type'] = o.value;
-      return post(f, p.url, set);
-    }).then(function (r) {
-      var m = /magic-items\/(\d+)[^/?#]*\/edit/.exec(r.url);
-      if (m) { itemId = +m[1]; editUrl = r.url; hbStep('created item ' + itemId); return getDoc(editUrl); }
-      return r.text().then(function (t) {
-        var l = /\/homebrew\/creations\/magic-items\/(\d+)[^"'\s<>?#]*\/edit/.exec(t);
-        if (!l) throw new Error('D&D Beyond did not open the new item (it stayed on ' + r.url.replace(O, '') + ')');
-        itemId = +l[1]; editUrl = O + l[0]; hbStep('created item ' + itemId); return getDoc(editUrl);
+    var errText = function (h) { try { var d = new DOMParser().parseFromString(h, 'text/html'), out = [];
+        Array.prototype.forEach.call(d.querySelectorAll('.field-validation-error,.validation-summary-errors,.error,.errors,.alert,.notification,[class*="error"],[role="alert"]'), function (el) { var t = (el.textContent || '').replace(/\s+/g, ' ').trim(); if (t && t.length < 200 && out.indexOf(t) < 0) out.push(t); });
+        return out.slice(0, 4).join(' / '); } catch (e) { return ''; } };
+    var editFrom = function (r) {
+      var m = /magic-items\/(\d+)[^/?#]*\/edit/.exec(r.url); if (m) return Promise.resolve({ id: +m[1], url: r.url });
+      return r.text().then(function (t) { var l = /\/homebrew\/creations\/magic-items\/(\d+)[^"'\s<>?#]*\/edit/.exec(t); return l ? { id: +l[1], url: O + l[0] } : { err: errText(t) }; });
+    };
+    var create = function (copy) {
+      return getDoc(O + '/homebrew/creations/create-magic-item').then(function (p) {
+        var f = pickForm(p.doc, /create-magic-item/); if (!f) throw new Error('the Create Magic Item page has changed, or you are not signed in');
+        var typeSel = f.querySelector('[name="magic-item-type"]'), want = q.kind === 'weapon' ? 'Weapon' : q.kind === 'armor' ? 'Armor' : (q.base || 'Wondrous Item');
+        var o = optionFor(typeSel, want) || optionFor(typeSel, 'Wondrous Item') || (typeSel && typeSel.options[1]);
+        var set = { 'magic-item': '' }; if (o) set['magic-item-type'] = o.value;
+        if (copy) {
+          var ms = f.querySelector('[name="magic-item"]'), os = ms ? Array.prototype.slice.call(ms.options).filter(function (x) { return x.value; }) : [];
+          if (!os.length) return { err: 'there is no item to copy on the create page' };
+          var b = norm(q.base), pick = os.find(function (x) { return b && norm(x.text).indexOf(b) >= 0 && !/\+\d/.test(x.text); }) || os.find(function (x) { return b && norm(x.text).indexOf(b) >= 0; }) || os.find(function (x) { return /^(weapon|armor|wondrous)/i.test(x.text) || !/\+\d/.test(x.text); }) || os[0];
+          set['magic-item'] = pick.value; hbStep('copying "' + pick.text.trim().slice(0, 60) + '" as a starting point');
+          warn.push('started from a copy of "' + pick.text.trim().slice(0, 40) + '": check its homebrew page for any leftover modifiers');
+        }
+        return post(f, p.url, set).then(editFrom);
       });
+    };
+    create(false).then(function (c) {
+      if (c.id) return c;
+      hbStep('D&D Beyond would not make a blank item' + (c.err ? ' (it said: ' + c.err + ')' : '') + '; trying a copy');
+      return create(true).then(function (c2) { if (c2.id) return c2; throw new Error('D&D Beyond did not open the new item' + (c2.err || c.err ? ' (it said: ' + (c2.err || c.err) + ')' : '')); });
+    }).then(function (c) {
+      itemId = c.id; editUrl = c.url; hbStep('created item ' + itemId); return getDoc(editUrl);
     }).then(function (p) {
       var f = pickForm(p.doc, /\/edit/); if (!f) throw new Error('the item edit page has changed');
       var set = { name: q.name, notes: q.notes || '' };
