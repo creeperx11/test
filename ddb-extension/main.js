@@ -238,6 +238,8 @@
   }
   function makeHomebrew(q) {
     hbStep('started "' + q.name + '" (' + q.kind + (q.base ? ', ' + q.base : '') + ', ' + (q.mods || []).length + ' modifiers, ' + (q.acts || []).length + ' actions)');
+    var dm = (q.mods || []).filter(function (m) { return m.type === 'Damage'; }).map(function (m) { return m.dice + ' ' + [].concat(m.sub)[0] + (m.from ? ' (' + m.from + ')' : ''); });
+    hbStep('weapon damage extras: ' + (dm.join(', ') || 'none') + ' · actions: ' + (q.acts || []).map(function (a) { return a.name + (a.dice ? ' ' + a.dice + ' ' + (a.dt || '') : '') + (a.uses ? ' ' + a.uses + '/' + a.reset : ''); }).join(', '));
     var done = function (ok, err, extra) { if (extra && extra.warn) extra.warn = extra.warn.filter(function (w, i, A) { return A.indexOf(w) === i; }); hbStep((ok ? 'done' : 'FAILED: ' + (err || '')) + (extra && extra.edit ? ' · item page ' + extra.edit : '') + (extra && extra.warn && extra.warn.length ? ' · notes: ' + extra.warn.join('; ') : '')); window.postMessage(Object.assign({ __gfddb: 'homebrew-done', id: q.id, ok: ok, err: err || '' }, extra || {}), '*'); };
     var cm = /\/characters\/(\d+)/.exec(location.pathname); if (!cm) return done(false, 'Open a character sheet first');
     var cid = +cm[1], O = location.origin, itemId = 0, editUrl = '', refreshAfter = false; warn = []; moves = [];

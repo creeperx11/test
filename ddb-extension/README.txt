@@ -43,6 +43,9 @@ can roll it. It works for all four forges:
   The sheet reloads itself after each change, so you never have to refresh.
   All of them get their rarity, attunement, charges (and when they come back:
   short rest or long rest) and the full description.
+New items the DM gives you are added to the open sheet by themselves (turn
+this off with "Add forged items to this sheet" in the panel). If the sheet
+was not open, they are added the next time you open the Forge panel on it.
 It takes about 10 seconds. You must be signed in to D&D Beyond. If D&D Beyond
 cannot take a part (for example a modifier it has no name for), the item is
 still made and the message says what was left out; you can add that part on

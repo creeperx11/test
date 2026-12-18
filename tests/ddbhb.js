@@ -64,10 +64,15 @@ await putEq('equipped',true);await p.waitForTimeout(1500);o.afterReEquip=actPost
 await putEq('equipped',true);await p.waitForTimeout(1200);o.afterDouble=actPosts();o.live=Object.values(ACTS).map(a=>a.name);o.reloads=await p.evaluate(()=>window.__gfReloads||0);
 o.acts=sentItems.filter(x=>/custom\/action/.test(x.url)&&x.method!=='DELETE').map(x=>[x.body.id||'new',x.body.name,x.body.diceCount,x.body.diceType,x.body.damageTypeId,x.body.activationType]);
 o.log=await p.evaluate(()=>new Promise(res=>{const a=[];const h=e=>{if(e.data&&e.data.__gfddb==='net'&&/Grand Forge/.test(e.data.rec.to))a.push(e.data.rec.to)};window.addEventListener('message',h);window.postMessage({__gfddb:'net?'},'*');setTimeout(()=>res(a.slice(-8)),300)}));
+{const b4=posts.filter(x=>/create-magic-item\/create/.test(x.path)).length;
+ o.autoName=await pf.evaluate(()=>{MYI.n1=JSON.parse(JSON.stringify(MYI.w));MYI.n1.id='n1';MYI.n1.name='Auto Blade';delete MYI.n1.ddbHb;delete MYI.n1.ddbAt;MYI.n1.ddbWant=1;MYI.w.ddbWant=0;saveMyI();PL.name=PL.ddb.name;PL.ddb.nextAt=0;ddbAutoAdd();return PL.ddb.name});
+ for(let i=0;i<60&&!(await pf.evaluate(()=>!!MYI.n1.ddbHb));i++)await p.waitForTimeout(250);
+ o.autoAdded=await pf.evaluate(()=>[!!MYI.n1.ddbHb,!MYI.n1.ddbWant]);o.autoPosts=posts.filter(x=>/create-magic-item\/create/.test(x.path)).length-b4;
+ o.autoAgain=await pf.evaluate(()=>{PL.ddb.nextAt=0;ddbAutoAdd();return Object.keys(PL.ddb.adding).length});}
 o.toast=await pf.evaluate(()=>(document.querySelector('.toast')||{}).textContent||'');
 console.log(JSON.stringify(o,null,1));
 const P=k=>res[k].posts,ed=k=>P(k).find(x=>/edit/.test(x.path)).fd;
-const ok=o.okDmg&&o.btn&&/create-magic-item\/create/.test(P('w')[0].path)&&P('w')[0].fd['base-weapon']==='4'&&P('w')[0].fd.rarity==='3'&&ed('w')['base-weapon']==='4'&&ed('w')['item-base-type']==='1782728300'&&ed('w').rarity==='3'&&ed('w')['requires-attunement']==='y'&&ed('w')['has-charges']==='y'&&ed('w')['number-of-charges']==='3'&&ed('w')['charge-reset-condition']==='2'
+const ok=o.autoAdded[0]&&o.autoAdded[1]&&o.autoPosts===1&&o.autoAgain===0&&o.okDmg&&o.btn&&/create-magic-item\/create/.test(P('w')[0].path)&&P('w')[0].fd['base-weapon']==='4'&&P('w')[0].fd.rarity==='3'&&ed('w')['base-weapon']==='4'&&ed('w')['item-base-type']==='1782728300'&&ed('w').rarity==='3'&&ed('w')['requires-attunement']==='y'&&ed('w')['has-charges']==='y'&&ed('w')['number-of-charges']==='3'&&ed('w')['charge-reset-condition']==='2'
  &&ed('r')['base-weapon']==='37'&&ed('r').rarity==='4'&&!ed('r')['requires-attunement']
  &&P('a')[0].fd['base-armor']==='14'&&ed('a')['base-armor']==='14'&&ed('a')['item-base-type']==='701257905'&&ed('a').rarity==='5'&&P('a').some(x=>x.fd['spell-modifier-sub-type']==='2'&&x.fd['fixed-value']==='2')
  &&P('f')[0].fd.type==='8'&&ed('f').type==='8'&&ed('f')['charge-reset-condition']==='1'&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='3')&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='51'&&x.fd['dice-count']==='1'&&x.fd['dice-value']==='10')
