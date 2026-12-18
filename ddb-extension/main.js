@@ -115,6 +115,9 @@
     return (F || fetch).call(window, url, { method: 'POST', body: body, credentials: 'include' }).then(function (r) { if (!r.ok) throw new Error('D&D Beyond refused the save (' + r.status + ')'); return r; });
   }
   function hbStep(t) { var R0 = { to: 'Grand Forge magic item: ' + String(t).slice(0, 200), fields: [] }; netBuf.push(R0); if (netBuf.length > 40) netBuf.shift(); window.postMessage({ __gfddb: 'net', rec: R0 }, '*'); }
+  // D&D Beyond's own ids for modifier types and sub-types, for when its page fills those lists in only after a click.
+  // t: type name -> id; s: 'type|sub' (normalised) -> id. Filled in from a report of the modifier page.
+  var MOD_IDS = { t: {}, s: {} };
   function makeHomebrew(q) {
     hbStep('started "' + q.name + '" (' + q.kind + (q.base ? ', ' + q.base : '') + ', ' + (q.mods || []).length + ' modifiers)');
     var done = function (ok, err, extra) { if (extra && extra.warn) extra.warn = extra.warn.filter(function (w, i, A) { return A.indexOf(w) === i; }); hbStep((ok ? 'done' : 'FAILED: ' + (err || '')) + (extra && extra.edit ? ' · item page ' + extra.edit : '') + (extra && extra.warn && extra.warn.length ? ' · notes: ' + extra.warn.join('; ') : '')); window.postMessage(Object.assign({ __gfddb: 'homebrew-done', id: q.id, ok: ok, err: err || '' }, extra || {}), '*'); };
@@ -186,15 +189,18 @@
     }).then(function () {
       // Modifiers, one page each.
       var chain = Promise.resolve();
-      (q.mods || []).slice(0, 8).forEach(function (md) {
+      (q.mods || []).slice(0, 20).forEach(function (md) {
         chain = chain.then(function () {
           return getDoc(O + '/modifier/create/' + itemId + '-' + MAGIC_ITEM_TYPE + '/0').then(function (p) {
             var f = pickForm(p.doc, /modifier\/create/) || p.doc.forms[p.doc.forms.length - 1]; if (!f) { warn.push('modifier page not found'); return; }
-            var to = optionFor(f.querySelector('[name="spell-modifier-type"]'), md.type), so = optionFor(f.querySelector('[name="spell-modifier-sub-type"]'), md.sub);
-            if (!to || !so) { warn.push('could not add "' + md.type + ': ' + md.sub + '"'); return; }
-            var set = { 'spell-modifier-type': to.value, 'spell-modifier-sub-type': so.value };
+            var TS = [].concat(md.type), SS = [].concat(md.sub), tv = '', sv = '';
+            TS.some(function (tn) { var o = optionFor(f.querySelector('[name="spell-modifier-type"]'), tn); if (o) { tv = o.value; return true; } return MOD_IDS.t[norm(tn)] && (tv = MOD_IDS.t[norm(tn)]); });
+            SS.some(function (sn) { var o = optionFor(f.querySelector('[name="spell-modifier-sub-type"]'), sn); if (o) { sv = o.value; return true; } var k = norm(TS[0]) + '|' + norm(sn); return MOD_IDS.s[k] && (sv = MOD_IDS.s[k]); });
+            if (!tv || !sv) { warn.push('could not add "' + TS[0] + ': ' + SS[0] + '"'); return; }
+            var set = { 'spell-modifier-type': tv, 'spell-modifier-sub-type': sv };
+            if (md.restr && f.querySelector('[name="restriction"]')) set.restriction = String(md.restr).slice(0, 120);
             if (md.dice) { var dm = /(\d+)d(\d+)/.exec(md.dice); set['dice-count'] = dm[1]; var dv = optionFor(f.querySelector('[name="dice-value"]'), 'd' + dm[2]); set['dice-value'] = dv ? dv.value : dm[2]; set['fixed-value'] = ''; }
-            else { set['fixed-value'] = String(md.fixed); set['dice-count'] = ''; }
+            else if (md.fixed != null) { set['fixed-value'] = String(md.fixed); set['dice-count'] = ''; }
             return post(f, p.url, set);
           }).catch(function (e) { warn.push(String(e.message || e)); });
         });

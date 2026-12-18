@@ -2620,6 +2620,36 @@ function plDdbAdd(id){var it=MYI[id];if(!it||PL.ddb.adding[id])return;PL.ddb.add
   toast('Adding '+(it.nick||it.name).split(',')[0]+' to D&D Beyond…');plRender();setTimeout(function(){if(PL.ddb.adding[id]){delete PL.ddb.adding[id];toast('D&D Beyond did not answer. Reload the sheet and try again.',true);plRender()}},20000)}
 // What a forged item becomes on D&D Beyond, for all four forges: base weapon or armor (or wand, rod, staff, ring, wondrous item),
 // rarity, attunement, charges, and modifiers (magic bonus, extra damage dice, AC, spell attack and save DC).
+// Powers as D&D Beyond pieces: always-on effects become modifiers (speed, AC, darkvision, advantage, resistance...),
+// and anything with uses, an action or its own dice becomes an action the player can use and roll from the sheet.
+var DDB_SKILLS=['Acrobatics','Animal Handling','Arcana','Athletics','Deception','History','Insight','Intimidation','Investigation','Medicine','Nature','Perception','Performance','Persuasion','Religion','Sleight of Hand','Stealth','Survival'];
+var DDB_DT=['acid','bludgeoning','cold','fire','force','lightning','necrotic','piercing','poison','psychic','radiant','slashing','thunder'];
+var DDB_DTS={lgt:'lightning',thu:'thunder',nec:'necrotic',rad:'radiant',psy:'psychic',frc:'force',pois:'poison'};
+function ddbEffects(it,kind,wdt,base){var lines=[],mods=[],acts=[],have=base||[];
+  (it.pw||[]).forEach(function(p){lines.push([p[0],p[1],!!p[2]])});(it.gr||[]).forEach(function(g,k){var m=/^([^.:]{2,40})[.:]\s*(.*)$/.exec(g);lines.push(m?[m[1],m[2],false]:['Level '+(k+2),g,false])});
+  (it.ech||[]).forEach(function(e){if(e[3])lines.push([e[0],e[1],false])});
+  lines.forEach(function(L){var nm=String(L[0]||'').slice(0,60),tx=String(L[1]||''),t=tx.toLowerCase(),used=false;
+    var uses=/(\d+)\s*\/\s*(short rest|long rest|day|dawn|turn|round|t\b|d\b|sr\b|lr\b)/i.exec(tx),act=/\b(bonus action|reaction|as an action|use an action|for 1 minute|for 10 minutes|until|cast)\b/i.test(tx);
+    var cond=/\b(once per turn|first hit|first attack|when you|while|at night|in dim light|if you|against|on a crit|critical)\b/i;
+    var clauses=tx.split(/,\s*and\s+|;\s*|\.\s+|,\s+(?=[a-z]+ (?:advantage|resistance|\+))/i);
+    var restr=function(hit){var c=clauses.find(function(x){return hit&&x.indexOf(hit.slice(0,22))>=0})||'';var m=/\b((?:in|while|at|when|against|if|that rely)\b[^.;,]{3,80})/i.exec(c);return m?m[1]:''};
+    if(!uses&&!act){
+      var ac=/([+-]\d+)\s*(?:to\s*)?ac\b/i.exec(tx);if(ac&&kind!=='armor'){mods.push({type:'Bonus',sub:['Armor Class'],fixed:+ac[1]});used=true}
+      var sp=/([+-]?\d+)\s*f(?:ee)?t\.?\s*(?:walking\s*)?speed/i.exec(tx)||/(?:walking\s*)?speed\s*(?:increases\s*by\s*|\+)\s*(\d+)/i.exec(tx);if(sp&&!/fly|swim|climb/i.test(t.slice(Math.max(0,sp.index-12),sp.index+30))){mods.push({type:'Bonus',sub:['Speed (Walking)','Speed','Walking Speed'],fixed:Math.abs(+sp[1])*(/-/.test(sp[1])||L[2]&&/reduc|lose|-/.test(t)?-1:1),restr:restr(sp[0])});used=true}
+      var dv=/darkvision\s*(?:out to\s*)?(\d+)/i.exec(tx);if(dv){mods.push({type:['Set Base','Sense'],sub:['Darkvision'],fixed:+dv[1]});used=true}
+      var fl=/(?:flying speed(?: of)?|fly(?:ing)?)\s*(\d+)\s*f/i.exec(tx);if(fl&&!cond.test(tx)){mods.push({type:['Set Innate Speed','Set Base'],sub:['Innate Speed (Flying)','Flying','Speed (Flying)'],fixed:+fl[1]});used=true}
+      var sw=/swim(?:ming)? speed(?: of)?\s*(\d+)/i.exec(tx);if(sw){mods.push({type:['Set Innate Speed','Set Base'],sub:['Innate Speed (Swimming)','Swimming','Speed (Swimming)'],fixed:+sw[1]});used=true}
+      var re=/advantage on ([^.;]+)/ig,m;while((m=re.exec(tx))){var what=m[1],r=restr(m[0]);var sk=DDB_SKILLS.filter(function(k){return new RegExp('\\b'+k+'\\b','i').test(what)});
+        if(sk.length)sk.forEach(function(k){mods.push({type:'Advantage',sub:[k],restr:r,adv:1})});else{var sv=/(strength|dexterity|constitution|intelligence|wisdom|charisma)\s*sav/i.exec(what);if(sv)mods.push({type:'Advantage',sub:[sv[1][0].toUpperCase()+sv[1].slice(1)+' Saving Throws',sv[1][0].toUpperCase()+sv[1].slice(1)+' Saving Throw'],restr:r,adv:1});else if(/saving throws?/i.test(what))mods.push({type:'Advantage',sub:['Saving Throws'],restr:r,adv:1});else if(/initiative/i.test(what))mods.push({type:'Advantage',sub:['Initiative'],restr:r,adv:1})}used=true}
+      var rs=/resistan(?:ce|t) to ([a-z ,]+?) damage/ig;while((m=rs.exec(tx))){DDB_DT.filter(function(d){return m[1].indexOf(d)>=0}).forEach(function(d){mods.push({type:'Resistance',sub:[d[0].toUpperCase()+d.slice(1)]})});used=true}
+    }
+    var dice=/([+]?\d*d\d+)(?:\s+([a-z]+))?/i.exec(tx);
+    var dup=dice&&!uses&&!act&&have.concat(mods).some(function(x){return x.type==='Damage'&&x.dice===dice[1].replace('+','')});
+    if(uses||act||(dice&&!dup)){var dt='';if(dice&&dice[2]){var w=dice[2].toLowerCase();dt=DDB_DT.indexOf(w)>=0?w:DDB_DTS[w.slice(0,4)]||DDB_DTS[w.slice(0,3)]||''}
+      if(dice&&!dt&&kind==='weapon')dt=wdt||'';
+      acts.push({name:nm,desc:tx.slice(0,900),dice:dice?dice[1].replace('+','').replace(/^d/,'1d'):'',dt:dt,uses:uses?+uses[1]:0,reset:uses?(/short|sr/i.test(uses[2])?'short':/turn|round|^t$/i.test(uses[2])?'turn':'long'):'',bad:L[2]})}
+  });
+  return{mods:mods.slice(0,16),acts:acts.slice(0,12)}}
 function ddbSpec(it){var sb=it.sb||[],L0=String(sb[0]||''),F=String(it.forge||'').toLowerCase(),mods=[],kind='item',base='',dt='';
   var RAR={common:'Common',uncommon:'Uncommon',rare:'Rare','very-rare':'Very Rare',legendary:'Legendary',artifact:'Artifact'};
   var n=function(re,t){var m=re.exec(t||'');return m?+m[1]:0};
@@ -2629,9 +2659,10 @@ function ddbSpec(it){var sb=it.sb||[],L0=String(sb[0]||''),F=String(it.forge||''
   else if(!isArc&&/weapon/i.test(L0)){kind='weapon';base=L0.replace(/\s*\(.*$/,'');var X=n(/Attack:\s*\+(\d+)/i,sb[1]),dm=/Damage:\s*\d+d\d+\s*(?:\+\s*(\d+))?\s*([a-z]+)/i.exec(sb[2]||''),Y=dm&&dm[1]?+dm[1]:0;dt=dm?dm[2]:'';var m0=Math.min(X,Y);
     if(m0)mods.push({type:'Bonus',sub:'Magic',fixed:m0});if(Y>m0&&dt)mods.push({type:'Damage',sub:dt,fixed:Y-m0});if(X>m0)mods.push({type:'Bonus',sub:(/ranged/i.test(L0)?'Ranged':'Melee')+' Weapon Attacks',fixed:X-m0});mods=mods.concat(dice(sb[3]))}
   else{kind='item';var nm=(it.name+' '+(it.nick||'')).toLowerCase();base=/\bwand\b/.test(nm)?'Wand':/\brod\b/.test(nm)?'Rod':/\bstaff\b/.test(nm)?'Staff':/\bring\b/.test(nm)?'Ring':'Wondrous Item';var sp=n(/\+(\d+)\s*to spell attack/i,L0);if(sp){mods.push({type:'Bonus',sub:'Spell Attacks',fixed:sp});mods.push({type:'Bonus',sub:'Spell Save DC',fixed:sp})}mods=mods.concat(dice(sb[1]))}
+  var E=ddbEffects(it,kind,dt,mods);mods=mods.concat(E.mods);
   var C=typeof chargesOf==='function'?chargesOf(it):[],ch=null;if(C.length){ch={n:Math.min(20,C.reduce(function(a,c){return Math.max(a,c.max)},0)),reset:C[0].rest==='short'?'short':'long'}}
   var html=itemText(it).split('\n').filter(function(l){return l.trim()}).map(function(l){return'<p>'+esc(l)+'</p>'}).join('');
-  return{name:str(it.nick||it.name,60),rarity:RAR[it.rar]||'Unknown Rarity',att:!!it.att,kind:kind,base:base,charges:ch,mods:mods.slice(0,8),html:html.slice(0,8000),notes:'Grand Forge · '+str(it.tier,20)+' '+str(it.forge,20)}}
+  return{name:str(it.nick||it.name,60),rarity:RAR[it.rar]||'Unknown Rarity',att:!!it.att,kind:kind,base:base,charges:ch,mods:mods.slice(0,20),acts:E.acts,html:html.slice(0,8000),notes:'Grand Forge · '+str(it.tier,20)+' '+str(it.forge,20)}}
 function plDdbHomebrew(id){var it=MYI[id];if(!it||PL.ddb.adding[id])return;PL.ddb.adding[id]=1;var q=ddbSpec(it);q.id=String(id);
   try{parent.postMessage({gfddb:'homebrew',q:q},'*')}catch(e){delete PL.ddb.adding[id];toast('Could not reach the extension',true);return}
   toast('Making '+q.name.split(',')[0]+' on D&D Beyond… (about 10 seconds)');plRender();setTimeout(function(){if(PL.ddb.adding[id]){delete PL.ddb.adding[id];toast('D&D Beyond did not answer. Reload the sheet and try again.',true);plRender()}},60000)}
