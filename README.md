@@ -670,8 +670,14 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **🏆 Table feats and themes** (DM tools): eight table achievements; each one unlocks a forge colour theme (six in all).
 - **📅 Weekly challenge** (🌱 Seasons): a new challenge every week (for example Frostbound Week, Lean Week or Week of Voices), each with a twist and a goal; switch "Play it" on to play it and earn the reward.
 - **🏛 Hall of Legends:** retire an item into the Hall. It keeps its story, and once the table can call on it during a forging: +3 at the Awakening and +2 of its main essence.
-- **🖼 Item pictures:** the forge draws every item itself (no outside AI, works offline): its shape from the weapon, armour or focus type, its metal from the material, its glow and gems from its essences, and more runes, gems and aura the rarer it is. Shattered items show cracks. The picture is in the Armory (👁 View), on the player's item card and in the TV reveal.
-- **Live forging on the TV:** the TV display draws the item being built beside the anvil, filling in from the hilt up with a glowing heat line as each step is done, with a hammer swing on every step.
+- **🖼 Item pictures:** the forge draws every item itself (no outside AI, works offline), animated, and no two look alike:
+  - **Shape:** the weapon, armour or focus type, then a variant picked from the type and material. Swords have six blade shapes (straight, leaf, curved, flame-bladed, cleaver, serrated), five guards and four pommels; axes, spears, hammers, maces, bows, shields, armour, staffs, wands, orbs, tomes and rings have their own variants. Arcane foci get their form from the material.
+  - **Metal:** the colours come from the material (mithral, gold, adamantine, obsidian, bone, crystal, dragon scale and more).
+  - **Essences:** each of the 30 essences has its own moving effect, strongest for the main essence: flames lick the blade, frost and snowflakes, lightning arcs, vines growing, shadow smoke, a void vortex, orbiting stones, music notes, ghosts circling, a clock face, chains, a floating crown, and so on.
+  - **Rarity:** rarer items get runes, gems, a light sweeping over the metal, an aura, a turning rune circle (very rare and up) and drifting motes (legendary). Shattered items show glowing cracks.
+  - The picture is in the Armory (👁 View), on the player's item card and in the TV reveal, and an item looks the same in all of them.
+- **Live forging on the TV:** beside the anvil, the TV draws the item being built. It fills in from the bottom as the steps go by, and each step has its own animation and caption: molten metal pouring, flames for Heating, a hammer striking sparks for Folding and Shaping, steam for Quenching and Tempering, rivets for Joining, feathers for Fletching, runes etched one by one for Engraving, essence swirling in for Soul, Core, Lattice and Infuse, a magic circle for Stability, a shine for Polish and Finish, a red shake for mishaps, a burst of colour for Chaos and light rays at the Awakening.
+- **The reveal:** when the item is finished, the TV forges it from the bottom up, then a flash, spinning light rays in its essence colours, and its essence effects come alive while it floats.
 
 ## Table extras
 

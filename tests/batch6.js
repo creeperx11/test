@@ -8,7 +8,7 @@ const o=await p.evaluate(()=>{const out={};const a=armory();
  // 1 moods
  out.m0=moodOf(armory()[ix(2001)])[1];moodNudge(2001,4,'test');out.m1=moodOf(armory()[ix(2001)])[1];out.moodLine=itemPayload(armory()[ix(2001)]).pw.some(l=>/Mood/.test(l[0]));out.plainNoMood=!isSentient(armory()[ix(2002)]);
  // 4 quests: level 3 at 15 xp
- armXp(ix(2001),11);const q=armory()[ix(2001)].quest;out.quest=!!q&&!q.done;questDone(2001);out.questDone=!!armory()[ix(2001)].quest.done;out.questLine=itemPayload(armory()[ix(2001)]).pw.some(l=>/🗺/.test(l[0]));
+ armXp(ix(2001),11);const q=armory()[ix(2001)].quest;out.quest=!!q&&!q.done;iqDone(2001);out.questDone=!!armory()[ix(2001)].quest.done;out.questLine=itemPayload(armory()[ix(2001)]).pw.some(l=>/🗺/.test(l[0]));
  // 2 city patron
  const cid=CITIES[0][0];REN.city=cid;try{citySet&&0}catch(e){}
  const n0=cmList().length;if(cityId()){cityPatron();out.patron=cmList().length===n0+1&&!!cmList()[0].due&&/of /.test(cmList()[0].who)}else out.patron='nocity';
