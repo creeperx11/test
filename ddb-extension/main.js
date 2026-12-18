@@ -125,11 +125,39 @@
       while ((m = re.exec(t))) { var name; try { name = JSON.parse('"' + m[2] + '"'); } catch (e) { name = m[2]; } (out[m[3]] = out[m[3]] || []).push({ id: +m[1], name: name }); } });
     return out;
   }
+  // Powers as the character's custom actions (Actions tab): POST makes one with a name, PUT fills it in, the same as the sheet does.
+  var DMG_ID = { bludgeoning: 1, piercing: 2, slashing: 3, necrotic: 4, acid: 5, cold: 6, fire: 7, lightning: 8, thunder: 9, poison: 10, psychic: 11, radiant: 12, force: 13 };
+  function addActions(acts, cid, itemName) {
+    if (!acts.length) return Promise.resolve();
+    var tok = null, made = 0, short = String(itemName || '').split(',')[0].slice(0, 30);
+    var call = function (method, body) { return (F || fetch).call(window, 'https://character-service.dndbeyond.com/character/v5/custom/action', { method: method, credentials: 'include', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }, body: JSON.stringify(body) }).then(function (r) { if (!r.ok) throw new Error('custom action refused (' + r.status + ')'); return r.json().catch(function () { return {}; }); }); };
+    var findId = function (j, name) { var d = j && (j.data !== undefined ? j.data : j); if (d && d.id) return d.id; var arr = Array.isArray(d) ? d : d && (d.customActions || d.actions || d.items); if (Array.isArray(arr)) { var hit = arr.filter(function (x) { return x && x.name === name; }).pop(); if (hit) return hit.id; } return 0; };
+    return (F || fetch).call(window, 'https://auth-service.dndbeyond.com/v1/cobalt-token', { method: 'POST', credentials: 'include' }).then(function (r) { return r.json(); }).then(function (t) {
+      tok = t && t.token; if (!tok) throw new Error('could not sign in to add actions');
+      var chain = Promise.resolve();
+      acts.slice(0, 12).forEach(function (a) {
+        chain = chain.then(function () {
+          var uses = a.uses ? ' (' + a.uses + '/' + (a.reset === 'short' ? 'short rest' : a.reset === 'turn' ? 'turn' : 'long rest') + ')' : '';
+          var name = String(a.name + uses).slice(0, 60), dm = /(\d+)d(\d+)/.exec(a.dice || '');
+          var at = /bonus action/i.test(a.desc) ? 3 : /reaction/i.test(a.desc) ? 4 : (dm && !uses && !/\baction\b/i.test(a.desc)) ? 8 : 1;
+          return call('POST', { characterId: cid, name: name, actionType: 3 }).then(function (j) {
+            var id = findId(j, name); if (!id) throw new Error('no id for the new action');
+            return call('PUT', { characterId: cid, id: id, actionType: 3, activationTime: 1, activationType: at, aoeSize: null, aoeType: null, attackSubtype: null, damageBonus: null,
+              damageTypeId: dm && DMG_ID[a.dt] || null, description: String(a.desc || '') + '\n\nFrom ' + short + ' (Grand Forge).', diceCount: dm ? +dm[1] : null, diceType: dm ? +dm[2] : null, fixedValue: null,
+              displayAsAttack: false, fixedSaveDc: null, isMartialArts: false, isOffhand: false, isProficient: false, isSilvered: false, longRange: null, name: name, onMissDescription: null, range: null, rangeId: null,
+              saveFailDescription: null, saveStatId: null, saveSuccessDescription: null, snippet: String(a.desc || '').slice(0, 300) + uses, spellRangeType: null, statId: null, toHitBonus: null });
+          }).then(function () { made++; }).catch(function (e) { warn.push('action "' + a.name + '": ' + (e.message || e)); });
+        });
+      });
+      return chain.then(function () { hbStep('added ' + made + ' of ' + acts.length + ' powers as actions'); });
+    }).catch(function (e) { warn.push(String(e.message || e)); });
+  }
+  var warn = [];
   function makeHomebrew(q) {
-    hbStep('started "' + q.name + '" (' + q.kind + (q.base ? ', ' + q.base : '') + ', ' + (q.mods || []).length + ' modifiers)');
+    hbStep('started "' + q.name + '" (' + q.kind + (q.base ? ', ' + q.base : '') + ', ' + (q.mods || []).length + ' modifiers, ' + (q.acts || []).length + ' actions)');
     var done = function (ok, err, extra) { if (extra && extra.warn) extra.warn = extra.warn.filter(function (w, i, A) { return A.indexOf(w) === i; }); hbStep((ok ? 'done' : 'FAILED: ' + (err || '')) + (extra && extra.edit ? ' · item page ' + extra.edit : '') + (extra && extra.warn && extra.warn.length ? ' · notes: ' + extra.warn.join('; ') : '')); window.postMessage(Object.assign({ __gfddb: 'homebrew-done', id: q.id, ok: ok, err: err || '' }, extra || {}), '*'); };
     var cm = /\/characters\/(\d+)/.exec(location.pathname); if (!cm) return done(false, 'Open a character sheet first');
-    var cid = +cm[1], O = location.origin, itemId = 0, editUrl = '', warn = [];
+    var cid = +cm[1], O = location.origin, itemId = 0, editUrl = ''; warn = [];
     var fill = function (f) {
       var set = { name: q.name, notes: q.notes || '' };
       var ro = optionFor(f.querySelector('[name="rarity"]'), q.rarity || 'Unknown Rarity'); if (ro) set.rarity = ro.value;
@@ -226,8 +254,8 @@
         if (!t || !t.token) throw new Error('made the item, but could not sign in to add it to the character');
         return (F || fetch).call(window, 'https://character-service.dndbeyond.com/character/v5/inventory/item', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t.token },
           body: JSON.stringify({ characterId: cid, equipment: [{ containerEntityId: cid, containerEntityTypeId: CHAR_CONTAINER_TYPE, entityId: itemId, entityTypeId: MAGIC_ITEM_TYPE, quantity: 1 }] }) });
-      }).then(function (r) { if (!r.ok) throw new Error('made the item, but D&D Beyond would not add it to the character (' + r.status + ')'); });
-    }).then(function () { done(true, '', { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); })
+      }).then(function (r) { if (!r.ok) throw new Error('made the item, but D&D Beyond would not add it to the character (' + r.status + ')'); hbStep('added to the character'); });
+    }).then(function () { return addActions(q.acts || [], cid, q.name); }).then(function () { done(true, '', { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); })
       .catch(function (e) { done(false, String(e && e.message || e), { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); });
   }
   window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'homebrew' && e.data.q && typeof e.data.q.name === 'string') makeHomebrew(e.data.q); });

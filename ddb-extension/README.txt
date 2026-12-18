@@ -28,6 +28,12 @@ can roll it. It works for all four forges:
   - Armor and shields: their base armor and the extra AC.
   - Arcane items: a Wand, Rod, Staff or Ring if the name says so, otherwise
     a Wondrous Item, with its spell attack and spell save DC bonus and damage dice.
+  Always-on powers become the item's modifiers: speed, AC, darkvision, flying
+  or swimming speed, advantage (with its condition), resistances, damage dice.
+  Powers you use (with uses, an action, or their own dice) are added to the
+  character's Actions tab as custom actions you can roll, with their uses in
+  the name, for example "Shadow II (1/short rest)". Making the item again adds
+  them again, so remove the old ones first.
   All of them get their rarity, attunement, charges (and when they come back:
   short rest or long rest) and the full description.
 It takes about 10 seconds. You must be signed in to D&D Beyond. If D&D Beyond

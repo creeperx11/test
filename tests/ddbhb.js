@@ -13,7 +13,7 @@ await ctx.route('https://creeperx11.github.io/dnd-forge/Player.html*',r=>r.fulfi
 const CORS={'access-control-allow-origin':'https://www.dndbeyond.com','access-control-allow-credentials':'true','access-control-allow-headers':'content-type, authorization','access-control-allow-methods':'POST, OPTIONS'};
 const sentItems=[];
 await ctx.route('https://auth-service.dndbeyond.com/**',r=>r.request().method()==='OPTIONS'?r.fulfill({status:204,headers:CORS}):r.fulfill({status:200,headers:{...CORS,'content-type':'application/json'},body:JSON.stringify({token:'TESTTOKEN',ttl:300})}));
-await ctx.route('https://character-service.dndbeyond.com/**',r=>{const q=r.request();if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:CORS});sentItems.push({url:q.url(),auth:q.headers()['authorization'],body:JSON.parse(q.postData()||'{}')});return r.fulfill({status:200,headers:{...CORS,'content-type':'application/json'},body:JSON.stringify({success:true,data:{}})})});
+await ctx.route('https://character-service.dndbeyond.com/**',r=>{const q=r.request();if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:CORS});sentItems.push({url:q.url(),auth:q.headers()['authorization'],body:JSON.parse(q.postData()||'{}')});const isAct=/custom\/action/.test(q.url())&&q.method()==='POST';return r.fulfill({status:200,headers:{...CORS,'content-type':'application/json'},body:JSON.stringify({success:true,data:isAct?{id:7000+sentItems.length}:{}})})});
 const posts=[];let nid=900;
 const opts=(name,list)=>'<select name="'+name+'">'+list.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select>';
 const TOK='<input type="hidden" name="security-token" value="S"><input type="hidden" name="authenticity-token" value="A">';
@@ -45,7 +45,8 @@ o.specs=await pf.evaluate(()=>['w','r','a','f'].map(k=>{const q=ddbSpec(MYI[k]);
 const res={};for(const k of ['w','r','a','f']){const before=posts.length;await pf.evaluate(k=>plDdbHomebrew(k),k);
  for(let i=0;i<40&&!(await pf.evaluate(k=>!PL.ddb.adding[k],k));i++)await p.waitForTimeout(250);
  res[k]={posts:posts.slice(before).map(x=>({path:x.path.replace(/\d{3}/,'N'),fd:Object.fromEntries(Object.entries(x.fd).filter(([n])=>!/token|^f1|description|notes|version/.test(n)))})),hb:await pf.evaluate(k=>MYI[k].ddbHb,k)}}
-o.res=res;o.inv=sentItems.map(x=>x.body.equipment&&x.body.equipment[0].entityId);
+o.res=res;o.inv=sentItems.filter(x=>x.body.equipment).map(x=>x.body.equipment[0].entityId);
+o.acts=sentItems.filter(x=>/custom\/action/.test(x.url)).map(x=>[x.body.id||'new',x.body.name,x.body.diceCount,x.body.diceType,x.body.damageTypeId,x.body.activationType]);
 o.log=await p.evaluate(()=>new Promise(res=>{const a=[];const h=e=>{if(e.data&&e.data.__gfddb==='net'&&/Grand Forge/.test(e.data.rec.to))a.push(e.data.rec.to)};window.addEventListener('message',h);window.postMessage({__gfddb:'net?'},'*');setTimeout(()=>res(a.slice(0,5)),300)}));
 o.toast=await pf.evaluate(()=>(document.querySelector('.toast')||{}).textContent||'');
 console.log(JSON.stringify(o,null,1));
@@ -55,5 +56,5 @@ const ok=o.btn&&/create-magic-item\/create/.test(P('w')[0].path)&&P('w')[0].fd['
  &&P('a')[0].fd['base-armor']==='14'&&ed('a')['base-armor']==='14'&&ed('a')['item-base-type']==='701257905'&&ed('a').rarity==='5'&&P('a').some(x=>x.fd['spell-modifier-sub-type']==='2'&&x.fd['fixed-value']==='2')
  &&P('f')[0].fd.type==='8'&&ed('f').type==='8'&&ed('f')['charge-reset-condition']==='1'&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='3')&&P('f').some(x=>x.fd['spell-modifier-sub-type']==='51'&&x.fd['dice-count']==='1'&&x.fd['dice-value']==='10')
  &&P('w').some(x=>x.fd['spell-modifier-sub-type']==='1'&&x.fd['fixed-value']==='1')&&P('w').some(x=>x.fd['spell-modifier-sub-type']==='51'&&x.fd['dice-value']==='6')&&P('w').some(x=>x.fd['spell-modifier-sub-type']==='5'&&x.fd['fixed-value']==='1')
- &&o.inv.length===4&&['w','r','a','f'].every(k=>res[k].hb);
+ &&o.inv.length===4&&o.acts.some(a=>a[0]!=='new'&&/Spark \(2\/short rest\)/.test(a[1])&&a[2]===1&&a[3]===10&&a[4]===7)&&o.acts.some(a=>a[0]!=='new'&&/Burning edge/.test(a[1]))&&['w','r','a','f'].every(k=>res[k].hb);
 if(!ok)console.log('FAIL');console.log('errs',errs);await ctx.close()})();
