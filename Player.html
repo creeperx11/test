@@ -2615,18 +2615,18 @@ function ddbSetNat(v){var r=PL.ddb.last;if(!r)return;var n=num(v,1,r.die);if(!n)
 function ddbAuto(on){PL.ddb.auto=!!on;try{localStorage.setItem('grandforge.ddbauto',on?'1':'0')}catch(e){}plRender()}
 function gotDdb(m){
   if(m.gfddb==='char'){var nm=str(m.name,32);PL.ddb.name=nm;if(nm&&!PL.name){PL.name=nm;try{localStorage.setItem('grandforge.pname',nm)}catch(e){}var n=document.getElementById('pName');if(n)n.value=nm;plPresence()}plRender();return}
+  if(m.gfddb==='hitdmg'){try{ddbItemXp(m)}catch(x){}return}
   if(m.gfddb!=='roll')return;var die=num(m.die,2,100),nat=num(m.nat,0,100),mod=num(m.mod,-50,50),tot=num(m.total,-50,200);if(!die||!nat)return;
   var r={id:rid(),die:die,nat:nat,mod:mod,total:tot,label:str(m.label,48)||('d'+die),at:Date.now(),unsure:!!m.unsure};PL.ddb.last=r;
-  try{ddbItemXp(m)}catch(x){}
   var w=ddbWant(),hm=w&&w.k==='check'&&!PL.hammer[w.id]&&w.q.g;
   if(PL.ddb.auto&&ddbFresh()&&!hm&&!r.unsure){ddbUse();return}
   plSend({kind:'free',label:str(r.label+' · D&D Beyond',48),die:die,res:[nat],nat:nat,mod:mod,total:tot,mode:''});if(die===20)plFx(20,nat);
 }
-// An attack roll with a forged weapon on the sheet gives it experience: once per fight (10 minutes), like the DM's "+1 xp: used in a fight".
+// A damage roll with a forged weapon on the sheet (not the attack roll) gives it experience: once per fight (10 minutes), like the DM's "+1 xp: used in a fight".
 function ddbLog(t){if(DDB)try{parent.postMessage({gfddb:'log',t:String(t).slice(0,220)},'*')}catch(e){}}
 function ddbKey(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
-function ddbItemXp(m){if(num(m.die,2,100)!==20||!/to hit|attack/i.test(String(m.rtype||'')+' '+String(m.label||''))){if(/hit|attack/i.test(String(m.label||'')))ddbLog('roll "'+str(m.label,60)+'" was not read as an attack');return}
-  var a=ddbKey(m.action||m.label).replace(/ (to hit|attack)$/,'');if(a.length<4)return;
+function ddbItemXp(m){if(!/damage/i.test(String(m.rtype||'')))return;
+  var a=ddbKey(m.action||m.label).replace(/ damage$/,'');if(a.length<4)return;
   var id=Object.keys(MYI).find(function(k){var n=ddbKey(MYI[k].name),s=ddbKey(String(MYI[k].name).split(',')[0]);return n===a||n.indexOf(a)===0&&a.length>=12||a.indexOf(s)===0&&s.length>=4});if(!id){ddbLog('attack roll "'+a.slice(0,60)+'" matches none of your '+Object.keys(MYI).length+' forge items');return}
   PL.ddb.xpAt=PL.ddb.xpAt||{};try{PL.ddb.xpAt=JSON.parse(localStorage.getItem('grandforge.ddbxp')||'{}')||{}}catch(e){}
   if(Date.now()-(PL.ddb.xpAt[id]||0)<600000){ddbLog(MYI[id].name.split(',')[0]+' already got its xp for this fight');return}PL.ddb.xpAt[id]=Date.now();try{localStorage.setItem('grandforge.ddbxp',JSON.stringify(PL.ddb.xpAt))}catch(e){}

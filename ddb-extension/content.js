@@ -122,6 +122,7 @@
       var kind = String(r.rollKind || '').toLowerCase(), nat;
       if (die === 20 && vals.length > 1 && /advantage/.test(kind)) nat = /dis/.test(kind) ? Math.min.apply(null, vals) : Math.max.apply(null, vals);
       else nat = total - c;
+      if (/damage/i.test(String(r.rollType || ''))) send({ gfddb: 'hitdmg', action: String(data.action || '').slice(0, 90), rtype: 'damage' });
       var label = [data.action, r.rollType].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() || ('d' + die);
       if (kind) label += ' (' + (/dis/.test(kind) ? 'dis' : /adv/.test(kind) ? 'adv' : kind) + ')';
       emitRoll({ gfddb: 'roll', die: die, total: total, mod: total - nat, nat: nat, label: label.slice(0, 40), action: String(data.action || '').slice(0, 90), rtype: String(r.rollType || '').toLowerCase() }); ok = true;
@@ -233,6 +234,7 @@
     var me = (charName() || '').toLowerCase(); if (who && me && who.toLowerCase().indexOf(me) < 0 && me.indexOf(who.toLowerCase().replace(/'s character$/, '')) < 0) return null;
     var tm = /\s(saving throw|save|check|to hit|attack|damage|healing|heal|roll)$/i.exec(' ' + body), type = tm ? tm[1].toLowerCase() : '', action = tm ? body.slice(0, body.length - tm[1].length).trim() : body;
     var label = (action + (type ? ' ' + type : '')).slice(0, 40);
+    if (/damage/.test(type)) send({ gfddb: 'hitdmg', action: action.slice(0, 90), rtype: 'damage' });
     if (/damage|heal/.test(type)) { var dd = damageDie(action); if (!dd) return null; return { gfddb: 'roll', die: dd.die, total: total, mod: dd.c, nat: Math.max(1, total - dd.c), label: label }; }
     var b = bonusFor(action, type), nat;
     if (b == null) { nat = Math.max(2, Math.min(19, total)); b = total - nat; label += ' (bonus not found)'; }
