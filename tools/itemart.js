@@ -472,24 +472,25 @@ var IART_STEPS = [
   [/polish|finish/i, 'polish', '✨ Polishing']];
 function iartStep(stage) { stage = String(stage || ''); for (var i = 0; i < IART_STEPS.length; i++) if (IART_STEPS[i][0].test(stage)) return { k: IART_STEPS[i][1], label: IART_STEPS[i][2] }; return { k: 'hammer', label: '🔨 ' + stage }; }
 function iartStepFx(k, X) {
+  var TH = X.th || {}, H0 = TH.h0 || '#f97316', H1 = TH.h1 || '#fb923c', H2 = TH.h2 || '#fde047', W0 = TH.w0 || '#38bdf8', W1 = TH.w1 || '#e0f2fe';
   var R = X.R, id = X.id, F = iartF, cx = X.core[0], cy = X.core[1], st = X.strike, A = iartAlong(X.axis, 8), cols = X.cols, b = '', f = '', shake = '', i, gl = 'url(#' + id + 'g)';
   var tint = function (col, vals, dur, once) { return '<rect width="200" height="240" fill="' + col + '" mask="url(#' + id + 'k)" opacity="0">' + iartAnim('opacity', vals, dur, 0, once) + '</rect>'; };
   // sparks that fly once per period, at the moment `at` (0..1) of the period
-  var sparks = function (x, y, n, per, at, beg) { var s = '', kt = '0;' + at + ';' + Math.min(.99, at + .4) + ';1'; for (var j = 0; j < n; j++) { var a = R() * 6.28, L = 14 + R() * 24, ex = F(x + Math.cos(a) * L), ey = F(y + Math.sin(a) * L), rep = ' dur="' + per + 's" begin="' + (beg || 0) + 's" keyTimes="' + kt + '" repeatCount="indefinite"'; s += '<line x1="' + F(x) + '" y1="' + F(y) + '" x2="' + F(x) + '" y2="' + F(y) + '" stroke="' + (j % 3 ? '#fde68a' : '#fb923c') + '" stroke-width="1.6" stroke-linecap="round" opacity="0"><animate attributeName="x2" values="' + F(x) + ';' + F(x) + ';' + ex + ';' + ex + '"' + rep + '/><animate attributeName="y2" values="' + F(y) + ';' + F(y) + ';' + ey + ';' + ey + '"' + rep + '/><animate attributeName="opacity" values="0;1;0;0"' + rep + '/></line>'; } return s; };
+  var sparks = function (x, y, n, per, at, beg) { var s = '', kt = '0;' + at + ';' + Math.min(.99, at + .4) + ';1'; for (var j = 0; j < n; j++) { var a = R() * 6.28, L = 14 + R() * 24, ex = F(x + Math.cos(a) * L), ey = F(y + Math.sin(a) * L), rep = ' dur="' + per + 's" begin="' + (beg || 0) + 's" keyTimes="' + kt + '" repeatCount="indefinite"'; s += '<line x1="' + F(x) + '" y1="' + F(y) + '" x2="' + F(x) + '" y2="' + F(y) + '" stroke="' + (j % 3 ? '#fde68a' : H1) + '" stroke-width="1.6" stroke-linecap="round" opacity="0"><animate attributeName="x2" values="' + F(x) + ';' + F(x) + ';' + ex + ';' + ex + '"' + rep + '/><animate attributeName="y2" values="' + F(y) + ';' + F(y) + ';' + ey + ';' + ey + '"' + rep + '/><animate attributeName="opacity" values="0;1;0;0"' + rep + '/></line>'; } return s; };
   if (k === 'pour') {
-    f += '<rect x="' + (cx - 3) + '" y="0" width="6" height="0" fill="#fb923c" filter="' + gl + '">' + iartAnim('height', '0;' + cy + ';' + cy + ';0', 2.2) + '</rect>' + tint('#f97316', '0;.8;.4', 2.2, 0) + sparks(cx, cy, 10, 2.2, .45);
+    f += '<rect x="' + (cx - 3) + '" y="0" width="6" height="0" fill="' + H1 + '" filter="' + gl + '">' + iartAnim('height', '0;' + cy + ';' + cy + ';0', 2.2) + '</rect>' + tint(H0, '0;.8;.4', 2.2, 0) + sparks(cx, cy, 10, 2.2, .45);
   } else if (k === 'heat') {
-    for (i = 0; i < 5; i++) b += iartAt(60 + i * 20, 236, iartFlame(10 + R() * 8, '#ea580c', '#fde047', .5 + R() * .4));
+    for (i = 0; i < 5; i++) b += iartAt(60 + i * 20, 236, iartFlame(10 + R() * 8, H0, H2, .5 + R() * .4));
     f += tint('#ef4444', '.15;.65;.15', 2);
   } else if (k === 'hammer') {
-    f += tint('#f97316', '.35;.55;.35', .9) + iartBurst(R, st[0], st[1], 16, ['#fff7d6', '#fde047', '#fb923c', '#f97316'], .42, .6, .9) +
+    f += tint(H0, '.35;.55;.35', .9) + iartBurst(R, st[0], st[1], 16, ['#fff7d6', H2, H1, H0], .42, .6, .9) +
       '<circle cx="' + F(st[0]) + '" cy="' + F(st[1]) + '" r="10" fill="url(#' + id + 'hot)" opacity="0"><animate attributeName="opacity" values="0;0;1;.3;0" keyTimes="0;.42;.48;.7;1" dur=".9s" repeatCount="indefinite"/><animate attributeName="r" values="6;6;16;12;6" keyTimes="0;.42;.48;.7;1" dur=".9s" repeatCount="indefinite"/></circle>';
     f += '<g transform="translate(' + F(st[0] + 18) + ',' + F(st[1] - 52) + ')"><g><rect x="-4" y="0" width="8" height="46" rx="2" fill="#78350f"/><rect x="-16" y="-10" width="32" height="16" rx="3" fill="#71717a" stroke="#27272a"/><animateTransform attributeName="transform" type="rotate" values="-40 0 46;12 0 46;-40 0 46" keyTimes="0;.45;1" dur=".9s" repeatCount="indefinite"/></g></g>';
     shake = '<animateTransform attributeName="transform" type="translate" values="0,0;0,0;0,2.5;0,0" keyTimes="0;.44;.5;1" dur=".9s" repeatCount="indefinite"/>';
   } else if (k === 'quench') {
-    f += tint('#f97316', '.8;0', 2.4, 0);
+    f += tint(H0, '.8;0', 2.4, 0);
     for (i = 0; i < 9; i++) { var sp = A[Math.floor(R() * A.length)], d = 1.6 + R() * 1.4, bg = R() * 1.2; f += iartAt(sp[0] + (R() - .5) * 20, sp[1], '<circle r="5" fill="#e5e7eb" opacity="0" filter="url(#' + id + 'd)">' + iartAnim('r', '4;16', d, bg) + iartAnim('opacity', '.8;0', d, bg) + '</circle>' + iartMove((R() - .5) * 20, -50, d, bg)); }
-    b += '<path d="M-40,228 q20,-6 40,0 t40,0 t40,0 t40,0 t40,0 t40,0" fill="none" stroke="#38bdf8" stroke-width="3" opacity=".6">' + iartMove(40, 0, 1.6) + '</path>';
+    b += '<path d="M-40,228 q20,-6 40,0 t40,0 t40,0 t40,0 t40,0 t40,0" fill="none" stroke="' + W0 + '" stroke-width="3" opacity=".6">' + iartMove(40, 0, 1.6) + '</path>';
   } else if (k === 'join') {
     A.forEach(function (p, j) { f += '<circle cx="' + F(p[0]) + '" cy="' + F(p[1]) + '" r="0" fill="#fbbf24" stroke="#78350f">' + iartAnim('r', '0;5;3.5', .35, j * .25, 0) + '</circle>' + sparks(p[0], p[1], 4, 2, Math.min(.9, j * .25 / 2)); });
   } else if (k === 'fletch') {
@@ -521,13 +522,13 @@ function iartStepFx(k, X) {
     shake = iartBob(-8, 1.6);
   }
   // ---- richer layers on top of each step ----
-  var hotC = ['#fff7d6', '#fde047', '#fb923c', '#f97316'], ec = cols[0] || '#a855f7';
-  if (k !== 'quench' && k !== 'stable' && k !== 'polish') b = iartEmbers(R, 12, ['#fb923c', '#fde047', '#f97316']) + '<ellipse cx="100" cy="226" rx="80" ry="12" fill="url(#' + id + 'hot)" opacity=".35">' + iartAnim('opacity', '.2;.45;.2', 2.2) + '</ellipse>' + b;
-  if (k === 'pour') { f += iartBurst(R, cx, cy, 14, hotC, 1, .8, 2.2) + iartRing(cx, cy, 40, '#fde047', 2.5, .6, 0, 2.2, .45, gl); b += '<ellipse cx="' + F(cx) + '" cy="' + F(cy + 10) + '" rx="30" ry="8" fill="url(#' + id + 'hot)">' + iartAnim('rx', '0;34;30', 2.2) + '</ellipse>'; }
-  else if (k === 'heat') { b += '<circle cx="' + F(cx) + '" cy="' + F(cy) + '" r="90" fill="url(#' + id + 'hot)" opacity=".35">' + iartAnim('opacity', '.15;.5;.15', 1.4) + iartAnim('r', '80;100;80', 1.4) + '</circle>'; f += tint('#fde047', '0;.35;0', 1.4) + iartEmbers(R, 10, hotC, 200); }
+  var hotC = ['#fff7d6', H2, H1, H0], ec = cols[0] || '#a855f7';
+  if (k !== 'quench' && k !== 'stable' && k !== 'polish') b = iartEmbers(R, 12, [H1, H2, H0]) + '<ellipse cx="100" cy="226" rx="80" ry="12" fill="url(#' + id + 'hot)" opacity=".35">' + iartAnim('opacity', '.2;.45;.2', 2.2) + '</ellipse>' + b;
+  if (k === 'pour') { f += iartBurst(R, cx, cy, 14, hotC, 1, .8, 2.2) + iartRing(cx, cy, 40, H2, 2.5, .6, 0, 2.2, .45, gl); b += '<ellipse cx="' + F(cx) + '" cy="' + F(cy + 10) + '" rx="30" ry="8" fill="url(#' + id + 'hot)">' + iartAnim('rx', '0;34;30', 2.2) + '</ellipse>'; }
+  else if (k === 'heat') { b += '<circle cx="' + F(cx) + '" cy="' + F(cy) + '" r="90" fill="url(#' + id + 'hot)" opacity=".35">' + iartAnim('opacity', '.15;.5;.15', 1.4) + iartAnim('r', '80;100;80', 1.4) + '</circle>'; f += tint(H2, '0;.35;0', 1.4) + iartEmbers(R, 10, hotC, 200); }
   else if (k === 'hammer') { f += iartRing(st[0], st[1], 48, '#fde68a', 3, .35, 0, .9, .46, gl) + iartRing(st[0], st[1], 28, '#fff', 1.5, .25, 0, .9, .46) + '<rect width="200" height="240" fill="#fff" mask="url(#' + id + 'k)" opacity="0"><animate attributeName="opacity" values="0;0;.55;0;0" keyTimes="0;.44;.47;.58;1" dur=".9s" repeatCount="indefinite"/></rect>'; }
-  else if (k === 'quench') { f += iartBurst(R, cx, 224, 18, ['#e0f2fe', '#7dd3fc', '#38bdf8', '#fff'], .1, .9, 2.4) + iartRing(cx, 226, 70, '#bae6fd', 2, 1, 0, 2.4, .05); b += '<ellipse cx="100" cy="228" rx="90" ry="14" fill="#0ea5e9" opacity=".25">' + iartAnim('ry', '10;16;10', 1.2) + '</ellipse>'; }
-  else if (k === 'join') { var jp = 'M' + A.map(function (p) { return F(p[0]) + ',' + F(p[1]); }).join(' L'); f += '<g filter="' + gl + '"><circle r="5" fill="#e0f2fe"><animateMotion dur="2s" repeatCount="indefinite" path="' + jp + '"/><animate attributeName="r" values="4;7;3;6;4" dur=".25s" repeatCount="indefinite"/></circle><circle r="12" fill="#7dd3fc" opacity=".35"><animateMotion dur="2s" repeatCount="indefinite" path="' + jp + '"/></circle></g>'; }
+  else if (k === 'quench') { f += iartBurst(R, cx, 224, 18, [W1, W0, W0, '#fff'], .1, .9, 2.4) + iartRing(cx, 226, 70, W1, 2, 1, 0, 2.4, .05); b += '<ellipse cx="100" cy="228" rx="90" ry="14" fill="' + W0 + '" opacity=".25">' + iartAnim('ry', '10;16;10', 1.2) + '</ellipse>'; }
+  else if (k === 'join') { var jp = 'M' + A.map(function (p) { return F(p[0]) + ',' + F(p[1]); }).join(' L'); f += '<g filter="' + gl + '"><circle r="5" fill="' + W1 + '"><animateMotion dur="2s" repeatCount="indefinite" path="' + jp + '"/><animate attributeName="r" values="4;7;3;6;4" dur=".25s" repeatCount="indefinite"/></circle><circle r="12" fill="' + W0 + '" opacity=".35"><animateMotion dur="2s" repeatCount="indefinite" path="' + jp + '"/></circle></g>'; }
   else if (k === 'engrave') { A.forEach(function (p, j) { var d = 2.6 + R() * 1.5; f += iartAt(p[0] + 10, p[1], '<text font-size="8" fill="' + ec + '" filter="' + gl + '" text-anchor="middle">' + IART_RUNES[Math.floor(R() * IART_RUNES.length)] + '</text>' + iartAnim('opacity', '0;1;0', d, 1 + j * .3) + iartMove((R() - .5) * 20, -50, d, 1 + j * .3)); }); }
   else if (k === 'infuse') { f += iartConverge(R, cx, cy, 18, cols.concat(['#fff']), 1.6, 0, 1, gl) + iartRing(cx, cy, 60, ec, 2, 1.2, 0, 1.6, .1, gl); b += iartRuneCircle(R, cx, cy, 70, ec, 1, 16, 0, gl); for (i = 0; i < 3; i++) { var ta = R() * 6.28; f += '<polyline points="' + iartBolt([cx + Math.cos(ta) * 80, cy + Math.sin(ta) * 80], [cx, cy], R) + '" fill="none" stroke="' + ec + '" stroke-width="1.6" filter="' + gl + '" opacity="0"><animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.06;.15;1" dur="' + F(1.2 + R()) + 's" begin="' + F(R()) + 's" repeatCount="indefinite"/></polyline>'; } }
   else if (k === 'stable') { b += iartRuneCircle(R, 100, 224, 80, ec, .3, 14, 0, gl) + iartRuneCircle(R, 100, 224, 52, '#fde68a', .3, -10, .4); f += iartConverge(R, cx, cy, 10, [ec, '#fff'], 2.4, 0, 1); }
@@ -536,6 +537,36 @@ function iartStepFx(k, X) {
   else if (k === 'event' || k === 'chaos') { f += iartRing(cx, cy, 90, k === 'chaos' ? '#a855f7' : '#ef4444', 3, .6, 0, 1.2, .02, gl); }
   return { b: b, f: f, shake: shake };
 }
+
+// ---- every material and method has its own look while it is worked: colours and an effect ----
+var IART_THEMES = [
+  [/frost|rime|\bice|snow|hoar|cold|glacier|winter|freez/, 'frost', '#7dd3fc', '#e0f2fe'], [/storm|thunder|lightning|tempest|\bsky/, 'storm', '#60a5fa', '#e0f2fe'],
+  [/void|vacuum|abyss|\bnull|unmaking|nebulite/, 'void', '#7c3aed', '#c4b5fd'], [/holy|divine|angel|god-|radiant|dawn|sunlit|aegis|hymn|sunsteel|sunplate/, 'radiant', '#facc15', '#fffbeb'],
+  [/phoenix|ember|flame|fire|magma|lava|forgeheart|chainfire|molten|heat weld|dragon blood/, 'flame', '#f97316', '#fde047'], [/doom|demon|infernal|hell/, 'doom', '#dc2626', '#fca5a5'],
+  [/blood|flesh|sinew|viscera/, 'flesh', '#b91c1c', '#fca5a5'], [/venom|poison|viper/, 'venom', '#65a30d', '#d9f99d'], [/\brot\b|grave|plague|decay|gallows/, 'rot', '#84cc16', '#d9f99d'],
+  [/spirit|ghost|ecto|soul|ancestor|ethereal|phase|lich/, 'spirit', '#a5f3fc', '#ecfeff'], [/shadow|umbral|night|gloom|obsidian|black/, 'shadow', '#a78bfa', '#ede9fe'],
+  [/dream|lullaby|nightmare/, 'dream', '#c4b5fd', '#fbcfe8'], [/mind|thought|psion|psychic|beholder/, 'mind', '#f472b6', '#fbcfe8'],
+  [/time|chrono|hourglass|clock|slow temper|\bages/, 'time', '#fbbf24', '#fef3c7'], [/sand|dune|desert|dust/, 'sand', '#d6b370', '#fef3c7'],
+  [/song|chim|\bbell|sonic|choir|flute|tuning/, 'song', '#38bdf8', '#e0f2fe'], [/silen|hush|quiet|whisper/, 'silence', '#cbd5e1', '#f8fafc'],
+  [/star|astral|aether|moon|celest|comet|meteor|mithral|moonsilver/, 'aether', '#a5b4fc', '#e0e7ff'], [/\blaw|order|oath|plumb|ruled/, 'order', '#fde68a', '#fffbeb'],
+  [/crown|royal|\bking/, 'crown', '#fbbf24', '#fef3c7'], [/chaos|wild|prism/, 'chaos', '#f43f5e', '#fde047'], [/luck|clover|fortune/, 'luck', '#22c55e', '#fde047'],
+  [/truth|witness/, 'truth', '#fef3c7', '#fffbeb'], [/tide|water|\bsea|coral|river|rain|brine|holy water/, 'tide', '#0ea5e9', '#bae6fd'],
+  [/balm|heal|angel tears/, 'balm', '#f9a8d4', '#fdf2f8'], [/\blife|vine|living|green|wood|oak|root|yggdrasil|willow|fey|whittl/, 'life', '#4ade80', '#bbf7d0'],
+  [/beast|wolf|bear|fang|claw|totem|\bhide|chitin|scale/, 'beast', '#d97706', '#fde68a'], [/chain|\blink/, 'chain', '#a1a1aa', '#f4f4f5'],
+  [/stone|rock|earth|geode|granite|giant|titan|bone/, 'stone', '#a8a29e', '#e7e5e4'], [/\boil\b|tallow|amber|slake/, null, '#d4a017', '#fde68a'],
+  [/adamant|copper|\biron|steel|anvil|gear|cold forge/, 'iron', '#94a3b8', '#e2e8f0'], [/crystal|glass|diamond|quartz|gem/, 'aether', '#67e8f9', '#ecfeff'],
+  [/\bsun|solar|blazing|seraph|hallow|paragon|mercy|dove/, 'radiant', '#facc15', '#fffbeb'], [/gambler|dice|coin|rabbit|four-leaf|fable|spring/, 'luck', '#22c55e', '#fde047'],
+  [/gold|gild|regal|sovereign|gavel|judge/, 'crown', '#fbbf24', '#fef3c7'], [/ash|basalt|kiln|coals|heat|forge|blaz|burn/, 'flame', '#ea580c', '#fdba74'],
+  [/acid|mire|\bbog|mold|alchem/, 'venom', '#a3e635', '#ecfccb'], [/banshee|wraith|limbo|dead air|shade|lantern|echo/, 'spirit', '#a5f3fc', '#ecfeff'],
+  [/hangman|noose|reaper|requiem|necro|cursed|vampire|apocalypse|godslayer|pain/, 'doom', '#dc2626', '#fca5a5'], [/shackle|lock/, 'chain', '#a1a1aa', '#f4f4f5'],
+  [/kraken|narwhal|steam|ink/, 'tide', '#0ea5e9', '#bae6fd'], [/serpent|basilisk|wasp|troll|mammoth|griffon|lion|feral|hawk|raven|\bbat\b|owl|eagle|wyrm|talon|tusk|ivory|horn|tooth|gut|leather/, 'beast', '#d97706', '#fde68a'],
+  [/chorus|harp|lute|heartstring|score/, 'song', '#38bdf8', '#e0f2fe'], [/sight|scope|\beye|mark|true|memory/, 'truth', '#fef3c7', '#fffbeb'],
+  [/rune|glyph|script|sigil|etch|ward|measured|balance|precision|modron|cube|reach|defense/, 'order', '#fde68a', '#fffbeb'],
+  [/gravity|warp|compass|limbo/, 'void', '#7c3aed', '#c4b5fd'], [/maelstrom|wind|cloud|feather|quill|fletch|speed/, 'storm', '#93c5fd', '#f0f9ff'],
+  [/arcane|flux|elemental|essence|power/, 'chaos', '#e879f9', '#fde047'], [/thorn|briar|maple|spruce|ebony|yew|reed|bough|treant|acorn|sap|tiller|carve|branch|limb|bend|bark|verdant/, 'life', '#4ade80', '#bbf7d0'],
+  [/clay|golem|stone|heavy/, 'stone', '#a8a29e', '#e7e5e4'], [/heart/, 'flesh', '#e11d48', '#fecdd3'],
+  [/silver|plate|mail|frame|laminat|composite|draw|splint|hammer|rivet|stitch|glue|pad|brigandine|gambeson|disc|cutting|bind|fold|quench|tempering|finish|polish/, 'iron', '#cbd5e1', '#f8fafc']];
+function iartTheme(t) { t = String(t || '').toLowerCase(); if (!t) return null; for (var i = 0; i < IART_THEMES.length; i++) if (IART_THEMES[i][0].test(t)) { var q = IART_THEMES[i]; return { e: q[1], c: q[2], l: q[3], h0: q[2], h1: q[2], h2: q[3], w0: q[2], w1: q[3] }; } return null; }
 
 function itemArt(o) {
   o = o || {}; var id = 'ia' + (++IART_N), R = iartRand(o.seed || 7), key = o.key || [o.forge, o.text].join('|'), RS = iartRand(iartHash(key)), F = iartF;
@@ -623,7 +654,21 @@ function itemArt(o) {
   if (calm) circle = '';
   if (fr >= .85 && !o.shat) for (var mi = 0; mi < 9; mi++) { var mx = F(40 + R() * 120), my = F(60 + R() * 150), d = F(3 + R() * 4); motes += '<circle cx="' + mx + '" cy="' + my + '" r="' + F(1.4 + R() * 1.8) + '" fill="' + [c1, c2, c3][mi % 3] + '"><animate attributeName="cy" values="' + my + ';' + F(my - 40) + '" dur="' + d + 's" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="' + d + 's" repeatCount="indefinite"/></circle>'; }
   // the forging step being done
-  var SF = o.fx ? iartStepFx(iartStep(o.fx).k, X) : { b: '', f: '', shake: '' };
+  var SF = { b: '', f: '', shake: '' };
+  if (o.fx) {
+    var sk = iartStep(o.fx).k, stg = String(o.fx).toLowerCase().replace(/^event /, ''), meth = '';
+    (o.tx || []).forEach(function (t) { t = String(t); if (t.indexOf(stg + ' ') === 0) meth = t.slice(stg.length + 1).split('~')[0]; });
+    var mT = iartTheme(meth), aT = iartTheme(o.mat || o.text), hT = sk === 'pour' || sk === 'heat' ? aT || mT : mT || aT;
+    var XS = { R: iartRand(iartHash((meth || stg) + '|' + (o.mat || '')) + (o.seed || 7)), id: id, core: S.core, axis: S.axis, strike: S.strike, cols: mT ? [mT.c, mT.l].concat(cols) : cols, th: hT ? { h0: hT.h0, h1: hT.h1, h2: hT.h2, w0: (mT || {}).w0, w1: (mT || {}).w1 } : null };
+    SF = iartStepFx(sk, XS);
+    // the method's own effect, strong, and the material's, softer
+    var gT = mT || aT;
+    if (gT) { defs += '<radialGradient id="' + id + 'th"><stop offset="0" stop-color="' + gT.l + '" stop-opacity=".7"/><stop offset=".4" stop-color="' + gT.c + '" stop-opacity=".35"/><stop offset="1" stop-color="' + gT.c + '" stop-opacity="0"/></radialGradient>';
+      SF.b = '<ellipse cx="' + F(S.core[0]) + '" cy="' + F(S.core[1]) + '" rx="105" ry="120" fill="url(#' + id + 'th)"><animate attributeName="opacity" values=".55;1;.55" dur="' + F(1.6 + XS.R() * 1.4) + 's" repeatCount="indefinite"/></ellipse>' + SF.b;
+      SF.f += '<rect x="-40" y="-40" width="280" height="320" fill="' + gT.c + '" mask="url(#' + id + 'k)" opacity="0" style="mix-blend-mode:color"><animate attributeName="opacity" values=".15;.4;.15" dur="2s" repeatCount="indefinite"/></rect>'; }
+    if (mT && mT.e) { XS.col = mT.c; var mf = iartEssFx(mT.e, .9, XS); SF.b += mf[0]; SF.f += mf[1]; }
+    if (aT && aT.e && (!mT || aT.e !== mT.e)) { XS.col = aT.c; var af = iartEssFx(aT.e, sk === 'pour' || sk === 'heat' ? .8 : .4, XS); SF.b += af[0]; SF.f += af[1]; }
+  }
   var RF = o.res && IART_RES[o.res] ? iartResFx(o.res, X) : { b: '', f: '', shake: '' };
   SF = { b: SF.b + RF.b, f: SF.f + RF.f, shake: SF.shake, rs: RF.shake };
   var item = '<g filter="url(#' + id + 'p)"><use href="#' + id + 'i"/></g>', out;
