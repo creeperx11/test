@@ -117,6 +117,20 @@
     if (!/multipart/i.test(form.getAttribute('enctype') || '') && !form.querySelector('input[type=file]')) { body = new URLSearchParams(); fd.forEach(function (v, k) { if (typeof v === 'string') body.append(k, v); }); }
     return (F || fetch).call(window, url, { method: 'POST', body: body, credentials: 'include' }).then(function (r) { if (!r.ok) throw new Error('D&D Beyond refused the save (' + r.status + ')'); return r; });
   }
+  // The item's picture from the forge (a PNG), put into the edit page's image upload fields.
+  function imgFile(src) {
+    var m = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+\/=]+)$/.exec(String(src || '')); if (!m) return null;
+    try { var b = atob(m[2]), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new File([u], 'grand-forge-item.' + (m[1] === 'png' ? 'png' : 'jpg'), { type: 'image/' + m[1] }); } catch (e) { return null; }
+  }
+  function labelOf(el, doc) {
+    var t = ''; try { if (el.id) { var l = doc.querySelector('label[for="' + el.id.replace(/"/g, '') + '"]'); if (l) t += l.textContent; } var p = el.closest && el.closest('.form-field, .field, .form-group, li, p, div'); if (p) t += ' ' + p.textContent.slice(0, 200); } catch (e) {}
+    return t + ' ' + (el.getAttribute('accept') || '');
+  }
+  function addImage(form, doc, set, file) {
+    if (!file) return 0; var ins = Array.prototype.filter.call(form.elements, function (el) { return el.name && String(el.type).toLowerCase() === 'file'; });
+    var pick = ins.filter(function (el) { return /avatar|image|picture|portrait|art|icon|png|jpe?g/i.test(labelOf(el, doc)); }); if (!pick.length) pick = ins;
+    pick.forEach(function (el) { set[el.name] = file; }); return pick.length;
+  }
   function hbStep(t) { var R0 = { to: 'Grand Forge magic item: ' + String(t).slice(0, 200), fields: [] }; netBuf.push(R0); if (netBuf.length > 40) netBuf.shift(); window.postMessage({ __gfddb: 'net', rec: R0 }, '*'); }
   // D&D Beyond's own ids for modifier types and sub-types, for when its page fills those lists in only after a click.
   // t: type name -> id; s: 'type|sub' (normalised) -> id. Filled in from a report of the modifier page.
@@ -348,8 +362,8 @@
       itemId = c.id; editUrl = c.url; hbStep('created item ' + itemId); return getDoc(editUrl);
     }).then(function (p) {
       var f = pickForm(p.doc, /\/edit/); if (!f) throw new Error('the item edit page has changed');
-      var set = fill(f);
-      return post(f, p.url, set);
+      var set = fill(f), nImg = addImage(f, p.doc, set, imgFile(q.img));
+      return post(f, p.url, set).then(function (r) { if (q.img) hbStep(nImg ? 'added the item\'s picture' : 'the edit page has no picture field, so the item has no picture'); return r; });
     }).then(function () {
       // Modifiers, one page each.
       var chain = Promise.resolve();
@@ -382,7 +396,7 @@
       if (!moves.length) return;
       q.mv = moves.map(function (md) { return { move: md.move, fixed: md.fixed }; }).slice(0, 3);
       hbStep('D&D Beyond has no item modifier for ' + q.mv.map(function (md) { return (MOVE_NAME[md.move] || 'special') + ' speed'; }).join(' or ') + ': it is set on the character while the item is in use');
-      return getDoc(editUrl).then(function (p) { var f = pickForm(p.doc, /\/edit/); if (f) return post(f, p.url, fill(f)); });
+      return getDoc(editUrl).then(function (p) { var f = pickForm(p.doc, /\/edit/); if (f) { var set2 = fill(f); addImage(f, p.doc, set2, imgFile(q.img)); return post(f, p.url, set2); } });
     }).then(function () {
       return (F || fetch).call(window, 'https://auth-service.dndbeyond.com/v1/cobalt-token', { method: 'POST', credentials: 'include' }).then(function (r) { return r.json(); }).then(function (t) {
         if (!t || !t.token) throw new Error('made the item, but could not sign in to add it to the character');

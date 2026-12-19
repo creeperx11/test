@@ -3642,8 +3642,12 @@ function ddbSpec(it){var sb=it.sb||[],L0=String(sb[0]||''),F=String(it.forge||''
   var C=typeof chargesOf==='function'?chargesOf(it):[],ch=null;if(C.length){ch={n:Math.min(20,C.reduce(function(a,c){return Math.max(a,c.max)},0)),reset:C[0].rest==='short'?'short':'long'}}
   var html=itemText(it).split('\n').filter(function(l){return l.trim()}).map(function(l){return'<p>'+esc(l)+'</p>'}).join('');
   return{name:str(it.nick||it.name,60),rarity:RAR[it.rar]||'Unknown Rarity',att:!!it.att,kind:kind,base:base,charges:ch,mods:mods.slice(0,20),acts:E.acts,html:html.slice(0,8000),notes:'Grand Forge · '+str(it.tier,20)+' '+str(it.forge,20)}}
+// the item's forge drawing as a square PNG, for the D&D Beyond item's picture
+function ddbImg(it){return new Promise(function(ok){try{var d=document.createElement('div');d.innerHTML=itArt(it,'400px');var sv=d.querySelector('svg');if(!sv)return ok('');sv.setAttribute('width','400');sv.setAttribute('height','480');sv.removeAttribute('style');
+  var im=new Image(),done=false,to=setTimeout(function(){if(!done){done=true;ok('')}},4000);im.onload=function(){if(done)return;done=true;clearTimeout(to);try{var c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d'),g=x.createRadialGradient(256,240,40,256,256,360);g.addColorStop(0,'#2a2230');g.addColorStop(1,'#0b0a0f');x.fillStyle=g;x.fillRect(0,0,512,512);x.drawImage(im,256-200*.98,24,400*.98,480*.98);ok(c.toDataURL('image/png'))}catch(e){ok('')}};im.onerror=function(){if(!done){done=true;clearTimeout(to);ok('')}};
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(sv))}catch(e){ok('')}})}
 function plDdbHomebrew(id){var it=MYI[id];if(!it||PL.ddb.adding[id])return;PL.ddb.adding[id]=1;var q=ddbSpec(it);q.id=String(id);var oe=/magic-items\/(\d+)/.exec(it.ddbHb||'');if(oe)q.replace=oe[1];
-  try{parent.postMessage({gfddb:'homebrew',q:q},'*')}catch(e){delete PL.ddb.adding[id];toast('Could not reach the extension',true);return}
+  ddbImg(it).then(function(img){if(img&&img.length<3e6)q.img=img;try{parent.postMessage({gfddb:'homebrew',q:q},'*')}catch(e){delete PL.ddb.adding[id];toast('Could not reach the extension',true);plRender()}});
   toast('Making '+q.name.split(',')[0]+' on D&D Beyond… (about 10 seconds)');plRender();setTimeout(function(){if(PL.ddb.adding[id]){delete PL.ddb.adding[id];toast('D&D Beyond did not answer. Reload the sheet and try again.',true);plRender()}},60000)}
 function gotDdbAdded(m){var id=str(m.id,40);if(!PL.ddb.adding[id])return;delete PL.ddb.adding[id];var it=MYI[id];
   var W=Array.isArray(m.warn)?m.warn.slice(0,4).map(function(w){return str(w,80)}):[];

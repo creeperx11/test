@@ -22,7 +22,8 @@ natural die (for natural 20s and 1s). It also works alongside AboveVTT.
 Finished items: in the panel, open one of your items and click
 "Add to D&D Beyond as a magic item". It becomes one of your D&D Beyond
 homebrew magic items and goes into that character's inventory, so the sheet
-can roll it. It works for all four forges:
+can roll it. The item also gets its picture: the drawing the forge made of it
+is uploaded as the homebrew item's image. It works for all four forges:
   - Weapons and ranged weapons: their base weapon (Longsword, Longbow...),
     the magic bonus, and extra damage dice (+1d6 fire etc.) as modifiers.
   - Armor and shields: their base armor and the extra AC.

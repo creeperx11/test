@@ -27,6 +27,7 @@ const MOD='<html><body><script>window.SUBS=[{"id":1,"name":"Magic","type":1},{"i
 await ctx.route(/https:\/\/www\.dndbeyond\.com\/(homebrew|modifier)\/.*/,async r=>{const q=r.request(),u=new URL(q.url());
  if(q.method()==='POST'){const fd={};const ct=q.headers()['content-type']||'';const body=q.postDataBuffer()?q.postDataBuffer().toString('latin1'):'';
   if(/multipart/.test(ct)){const re=/name="([^"]+)"(?:; filename="[^"]*")?\r\n(?:Content-Type:[^\r]*\r\n)?\r\n([\s\S]*?)\r\n--/g;let m;while(m=re.exec(body))fd[m[1]]=fd[m[1]]?[].concat(fd[m[1]],m[2]):m[2]}else new URLSearchParams(body).forEach((v,k)=>fd[k]=fd[k]?[].concat(fd[k],v):v);
+  fd.__files=[...body.matchAll(/name="([^"]+)"; filename="([^"]+)"\r\nContent-Type: (image\/png)\r\n\r\n\x89PNG/g)].map(m=>m[1]+':'+m[2]);
   posts.push({path:u.pathname,fd});
   if(/create-magic-item\/create/.test(u.pathname)){if(!fd.rarity||!fd.name)return r.fulfill({status:200,contentType:'text/html',body:'<div class="error">Rarity is required</div>'});const id=++nid;return r.fulfill({status:200,contentType:'text/html',body:'<a href="/homebrew/creations/magic-items/'+id+'-new/edit">e</a>'})}
   if(/create-magic-item/.test(u.pathname)){if(!fd['magic-item'])return r.fulfill({status:200,contentType:'text/html',body:CREATE.replace('<form','<div class="field-validation-error">Please choose an item.</div><form')});const id=++nid;return r.fulfill({status:200,contentType:'text/html',body:'<html><a href="/homebrew/creations/magic-items/'+id+'-new-item/edit">Edit</a></html>'})}
@@ -53,7 +54,7 @@ const res={};for(const k of ['w','r','a','f']){const before=posts.length;await p
  res[k]={posts:posts.slice(before).map(x=>({path:x.path.replace(/\d{3}/,'N'),fd:Object.fromEntries(Object.entries(x.fd).filter(([n])=>!/token|^f1|description|notes|version/.test(n)))})),hb:await pf.evaluate(k=>MYI[k].ddbHb,k)}}
 o.res=res;o.inv=sentItems.filter(x=>x.body.equipment).map(x=>x.body.equipment[0].entityId);
 o.acts=sentItems.filter(x=>/custom\/action/.test(x.url)).map(x=>[x.body.id||'new',x.body.name,x.body.diceCount,x.body.diceType,x.body.damageTypeId,x.body.activationType]);
-o.actsAtCreate=o.acts.length;o.descTag=posts.some(x=>/<!--gfacts:/.test(x.fd['item-description']||''));
+o.picture=posts.filter(x=>/edit/.test(x.path)).map(x=>x.fd.__files.join(',')).filter(Boolean);o.actsAtCreate=o.acts.length;o.descTag=posts.some(x=>/<!--gfacts:/.test(x.fd['item-description']||''));
 await p.evaluate(()=>{window.__gfNoReload=true;localStorage.removeItem('gfddb.hb')});
 const fEnt=o.inv[3],fInv=5000+fEnt,putEq=(kind,v)=>p.evaluate(([k,id,v])=>fetch('https://character-service.dndbeyond.com/character/v5/inventory/item/'+k,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({characterId:12345,id:id,value:v})}),[kind,fInv,v]);
 const actPosts=()=>sentItems.filter(x=>/custom\/action/.test(x.url)&&x.method==='POST').length,actDels=()=>sentItems.filter(x=>/custom\/action/.test(x.url)&&x.method==='DELETE');
