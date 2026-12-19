@@ -2766,7 +2766,7 @@ function journalHtml(){if(!JRN)return'';var J=JRN;return'<details class="myi" st
   (J.best?'<div>🏆 Best work: <b>'+esc(J.best[0])+'</b> ('+esc(J.best[1])+')</div>':'')+(J.leg?'<div>✨ First legendary: <b>'+esc(J.leg[0])+'</b>, '+esc(J.leg[1])+'</div>':'<div style="color:var(--muted)">✨ No legendary item yet.</div>')+
   (J.mats.length?'<div>🪨 Favourite materials: '+J.mats.map(function(m){return esc(m[0])+' ×'+m[1]}).join(', ')+'</div>':'')+'<div>📚 Special materials the party has found: <b>'+J.fd+'</b></div></div></details>'}
 (function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{return h+journalHtml()}catch(e){return h}}})();
-function itArt(it,w){var r=it.rar||'';return itemArt({forge:it.forge,key:iartKey(it.forge,it.wt,it.mt||it.name),mat:it.mt||it.name,text:[it.wt,it.mt].join(' '),ess:iartEss(it.c),cols:iartCols(it.c),frac:IART_RAR[r]!=null?IART_RAR[r]:.3,seed:+it.id||7,w:w||'200px'})}
+function itArt(it,w){var r=it.rar||'';return itemPic({forge:it.forge,key:iartKey(it.forge,it.wt,it.mt||it.name),mat:it.mt||it.name,text:[it.wt,it.mt].join(' '),ess:iartEss(it.c),cols:iartCols(it.c),frac:IART_RAR[r]!=null?IART_RAR[r]:.3,seed:+it.id||7,w:w||'200px'})}
 // ---- Live anvil on the TV display ----
 var TVA={fp:null,item:null};
 function tvAnvilSvg(st){var c=st.c||{},dom=null,mx=0;Object.keys(c).forEach(function(e){if(c[e]>mx&&ESS[e]){mx=c[e];dom=e}});var col=dom&&ESS[dom].c||'#f97316',inst=+st.inst||0,heat=Math.min(1,.35+inst/20);
