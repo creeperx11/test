@@ -2923,7 +2923,7 @@ function iartRand(seed) { var s = (Math.abs(Math.floor(+seed || 1)) % 2147483646
 function iartHash(t) { t = String(t || ''); var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) % 2147483646 + 1; }
 function iartKind(forge, t, h) {
   t = String(t || '').toLowerCase(); var f = String(forge || '').toLowerCase();
-  if (/arcane|focus/.test(f)) return /wand/.test(t) ? 'wand' : /\borb\b|sphere|crystal ball/.test(t) ? 'orb' : /tome|book|grimoire|codex/.test(t) ? 'tome' : /\bring\b|\bband\b|signet/.test(t) ? 'ring' : /staff|rod|stave/.test(t) || !h ? 'staff' : ['staff', 'wand', 'orb', 'tome', 'ring'][h % 5];
+  if (/arcane|focus/.test(f)) return /wand|feather|shard/.test(t) ? 'wand' : /\borb\b|sphere|crystal ball|geode|pearl|\beye\b|heart|core|diamond|mana|vial|phylactery/.test(t) ? 'orb' : /tome|book|grimoire|codex|dust|sand/.test(t) ? 'tome' : /\bring\b|\bband\b|signet|charm|rope/.test(t) ? 'ring' : /staff|rod|stave|sceptre|scepter|root|totem|skull|willow|bone/.test(t) || !h ? 'staff' : ['staff', 'wand', 'orb', 'tome', 'ring'][h % 5];
   if (/armor|armour/.test(f)) return /shield|buckler|aegis/.test(t) ? 'shield' : 'plate';
   if (/ranged/.test(f) || /\bbow\b|longbow|shortbow|crossbow|sling/.test(t)) return /crossbow/.test(t) ? 'crossbow' : 'bow';
   if (/axe/.test(t)) return 'axe';
@@ -2988,6 +2988,30 @@ function iartParts(P) {
     if (T.nicks) t += '<path d="' + d + '" fill="none" stroke="#0c0a09" stroke-width="3.2" stroke-dasharray="1.6 ' + F(40 / T.nicks) + '" stroke-dashoffset="' + F(TR() * 30) + '"/>';
     return t;
   };
+  // the same marks, clipped to any outline (armour, shields, covers, shafts)
+  o.texIn = function (d, ridge) { var t = o.tex(d, ridge); if (!t) return ''; var n = ++o.n; return '<clipPath id="' + id + 'tx' + n + '"><path d="' + d + '"/></clipPath><g clip-path="url(#' + id + 'tx' + n + ')">' + t + '</g>'; };
+  // a pattern laid over an outline
+  o.fillIn = function (d, pat, op) { return '<path d="' + d + '" fill="' + U(pat) + '" opacity="' + (op || 1) + '"/>'; };
+  // stitches running just inside an outline
+  o.stitches = function (d, cx, cy, sc) { sc = sc || .93; return '<path d="' + d + '" fill="none" stroke="#e7dcc0" stroke-width="1.1" stroke-dasharray="3 2.4" opacity=".75" transform="translate(' + F(cx * (1 - sc)) + ',' + F(cy * (1 - sc)) + ') scale(' + sc + ')"/>'; };
+  // a row of rivet heads
+  o.rivets = function (pts, r) { return pts.map(function (p) { return o.sphere(p[0], p[1], r || 2, U('As')); }).join(''); };
+  // chain links hanging in a fringe or wound along a line
+  o.chainLine = function (x0, y0, x1, y1, n) { var t = ''; for (var k = 0; k <= n; k++) { var x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n, a = Math.atan2(y1 - y0, x1 - x0) * 57.3; t += '<ellipse cx="' + F(x) + '" cy="' + F(y) + '" rx="' + (k % 2 ? 2 : 4) + '" ry="' + (k % 2 ? 4 : 2.2) + '" fill="none" stroke="#0c0a09" stroke-opacity=".6" stroke-width="2.6" transform="rotate(' + F(a) + ' ' + F(x) + ' ' + F(y) + ')"/><ellipse cx="' + F(x) + '" cy="' + F(y) + '" rx="' + (k % 2 ? 2 : 4) + '" ry="' + (k % 2 ? 4 : 2.2) + '" fill="none" stroke="' + U('A') + '" stroke-width="1.6" transform="rotate(' + F(a) + ' ' + F(x) + ' ' + F(y) + ')"/>'; } return t; };
+  // a hanging feather
+  o.feather = function (x, y, ang, len, col) { return '<g transform="rotate(' + F(ang) + ' ' + F(x) + ' ' + F(y) + ')"><path d="M' + F(x) + ',' + F(y) + ' q' + F(-len * .32) + ',' + F(len * .45) + ' 0,' + F(len) + ' q' + F(len * .32) + ',' + F(-len * .55) + ' 0,' + F(-len) + ' Z" fill="' + col + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".5"/><path d="M' + F(x) + ',' + F(y) + ' v' + F(len) + '" stroke="#f5f5f4" stroke-width=".6" opacity=".7"/>' + [.3, .5, .7].map(function (q) { return '<path d="M' + F(x) + ',' + F(y + len * q) + ' l' + F(-len * .18) + ',' + F(len * .08) + ' M' + F(x) + ',' + F(y + len * q) + ' l' + F(len * .18) + ',' + F(len * .08) + '" stroke="#0c0a09" stroke-opacity=".3" stroke-width=".5"/>'; }).join('') + '</g>'; };
+  // a curling horn
+  o.horn = function (x, y, flip) { var f = flip ? -1 : 1; return '<path d="M' + F(x) + ',' + F(y) + ' q' + F(-14 * f) + ',-6 ' + F(-20 * f) + ',-24 q' + F(-2 * f) + ',-10 ' + F(6 * f) + ',-14 q' + F(-4 * f) + ',10 ' + F(2 * f) + ',16 q' + F(6 * f) + ',10 ' + F(18 * f) + ',14 Z" fill="' + U('bo') + '" stroke="#0c0a09" stroke-opacity=".45" stroke-width=".7"/><path d="M' + F(x - 6 * f) + ',' + F(y - 2) + ' l' + F(-3 * f) + ',-4 M' + F(x - 12 * f) + ',' + F(y - 7) + ' l' + F(-3 * f) + ',-4 M' + F(x - 17 * f) + ',' + F(y - 14) + ' l' + F(-3 * f) + ',-3" stroke="#4f4636" stroke-width=".8" opacity=".6"/>'; };
+  // a glowing heart-stone that beats slowly
+  o.heartGlow = function (x, y, r) { return '<circle cx="' + F(x) + '" cy="' + F(y) + '" r="' + F(r * 2.2) + '" fill="url(#' + id + 'a)"><animate attributeName="r" values="' + F(r * 1.8) + ';' + F(r * 2.6) + ';' + F(r * 1.8) + '" dur="1.6s" repeatCount="indefinite"/></circle>' + o.gem(x, y, r); };
+  // little gears
+  o.gear = function (x, y, r) { var t = ''; for (var k = 0; k < 8; k++) { var a = k * Math.PI / 4; t += '<rect x="' + F(x - 1.6) + '" y="' + F(y - r - 2.4) + '" width="3.2" height="3.4" fill="' + U('A') + '" transform="rotate(' + F(a * 57.3) + ' ' + F(x) + ' ' + F(y) + ')"/>'; } return '<g>' + t + '<circle cx="' + F(x) + '" cy="' + F(y) + '" r="' + F(r) + '" fill="' + U('A') + '" stroke="#0c0a09" stroke-opacity=".5" stroke-width=".6"/><circle cx="' + F(x) + '" cy="' + F(y) + '" r="' + F(r * .35) + '" fill="#1c1917"/><animateTransform attributeName="transform" type="rotate" from="0 ' + F(x) + ' ' + F(y) + '" to="360 ' + F(x) + ' ' + F(y) + '" dur="12s" repeatCount="indefinite"/></g>'; };
+  // copper wire wound round a shaft
+  o.wire = function (x, w, y0, y1, col) { var t = ''; for (var k = y0; k < y1; k += 3.2) t += '<path d="M' + F(x - .5) + ',' + F(k + 2) + ' Q' + F(x + w / 2) + ',' + F(k - 1) + ' ' + F(x + w + .5) + ',' + F(k + .6) + '" fill="none" stroke="' + (col || '#c27c3e') + '" stroke-width="1.4"/>'; return t; };
+  // a vine with leaves growing along a line
+  o.vine = function (x, y0, y1, amp) { var p = 'M' + F(x) + ',' + F(y0), lv = '', k = 0; for (var y = y0; y < y1; y += 12, k++) { p += ' Q' + F(x + (k % 2 ? amp : -amp)) + ',' + F(y + 6) + ' ' + F(x) + ',' + F(y + 12); if (k % 2 === 0) lv += '<path d="M' + F(x + (k % 4 ? 6 : -6)) + ',' + F(y + 6) + ' q' + (k % 4 ? 7 : -7) + ',-6 ' + (k % 4 ? 12 : -12) + ',1 q' + (k % 4 ? -6 : 6) + ',5 ' + (k % 4 ? -12 : 12) + ',-1 Z" fill="#4d7c0f" stroke="#1a2e05" stroke-width=".5"/>'; } return '<path d="' + p + '" fill="none" stroke="#365314" stroke-width="2"/>' + lv; };
+  // a small skull
+  o.skull = function (x, y, s) { s = s || 1; return '<g transform="translate(' + F(x) + ',' + F(y) + ') scale(' + s + ')"><path d="M-9,0 Q-10,-12 0,-12 Q10,-12 9,0 Q9,5 5,6 L5,10 L-5,10 L-5,6 Q-9,5 -9,0 Z" fill="' + U('bo') + '" stroke="#0c0a09" stroke-opacity=".5" stroke-width=".7"/><ellipse cx="-3.6" cy="-1" rx="2.6" ry="3" fill="#1c1917"/><ellipse cx="3.6" cy="-1" rx="2.6" ry="3" fill="#1c1917"/><circle cx="-3.6" cy="-1" r=".9" fill="' + P.c1 + '"/><circle cx="3.6" cy="-1" r=".9" fill="' + P.c1 + '"/><path d="M-3,10 v-3 M0,10 v-3 M3,10 v-3" stroke="#1c1917" stroke-width=".8"/></g>'; };
   // a round bar (haft, grip core) shaded across its width
   o.cyl = function (x, y, w, h, fill) { return '<rect' + (fill === U('w') ? ' filter="' + U('wg') + '"' : '') + ' x="' + F(x) + '" y="' + F(y) + '" width="' + F(w) + '" height="' + F(h) + '" rx="' + F(w * .35) + '" fill="' + (fill || U('h')) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".7"/><line x1="' + F(x + w * .3) + '" y1="' + F(y + 2) + '" x2="' + F(x + w * .3) + '" y2="' + F(y + h - 2) + '" stroke="#fff" stroke-width="' + F(Math.max(.6, w * .12)) + '" opacity=".35" stroke-linecap="round"/>'; };
   // a metal ring around a bar
@@ -3025,7 +3049,7 @@ function iartParts(P) {
 }
 
 function iartShape(kind, P) {
-  var RS = P.RS, M = P.M, accent = P.accent, c1 = P.c1, fr = P.fr, F = iartF, Q = iartParts(P), g = '', spots = [], axis, core, strike, v;
+  var RS = P.RS, M = P.M, accent = P.accent, c1 = P.c1, c2 = P.c2, fr = P.fr, F = iartF, Q = iartParts(P), g = '', spots = [], axis, core, strike, v;
   var U = function (n) { return 'url(#' + P.id + n + ')'; };
   var metalHaft = RS() > .45, haft = metalHaft ? U('h') : U('w');
   var pommel = function (cx, y) { var pv = Math.floor(RS() * 4); if (pv === 1) return Q.band(cx - 5, y, 10, 3) + '<path d="M' + (cx - 5) + ',' + (y + 3) + ' L' + cx + ',' + (y + 14) + ' L' + (cx + 5) + ',' + (y + 3) + ' Z" fill="' + U('A') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>'; if (pv === 2) return Q.band(cx - 5, y, 10, 3) + Q.sphere(cx, y + 9, 6.5, U('As')); if (pv === 3) return Q.collar(cx, y, 9, 13, 6) + Q.gem(cx, y + 11, 4.5); return Q.band(cx - 5, y, 10, 3) + Q.band(cx - 6, y + 4, 12, 3) + '<path d="M' + (cx - 5) + ',' + (y + 7) + ' Q' + cx + ',' + (y + 18) + ' ' + (cx + 5) + ',' + (y + 7) + ' Z" fill="' + U('A') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>'; };
@@ -3117,24 +3141,72 @@ function iartShape(kind, P) {
     if (v === 1) { sh = 'M100,36 A84,84 0 1,1 99.9,36 Z'; bx = 100; by = 120; }
     else if (v === 2) { sh = 'M100,14 Q160,30 156,90 Q146,170 100,232 Q54,170 44,90 Q40,30 100,14 Z'; bx = 100; by = 86; }
     else { sh = 'M38,28 H162 V108 Q162,190 100,228 Q38,190 38,108 Z'; bx = 100; by = 104; }
-    g += '<path d="' + sh + '" fill="' + U('m') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="1.2"/><path d="' + sh + '" fill="url(#' + P.id + 'gl)"/>';
+    var TS = P.T || {}, sWood = TS.grain || /wood|root|oak/.test(P.text || ''), sHide = TS.hide;
+    g += '<path d="' + sh + '" fill="' + (sWood ? U('w') : sHide ? U('L') : U('m')) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="1.2"/>';
+    if (sWood) { g += '<clipPath id="' + P.id + 'shc"><path d="' + sh + '"/></clipPath><g clip-path="url(#' + P.id + 'shc)">'; for (var pk = 30; pk < 180; pk += 18) g += '<rect x="' + pk + '" y="0" width="18" height="240" fill="' + U('w') + '" filter="' + U('wg') + '" stroke="#2c1d10" stroke-width="1"/>'; g += '</g>'; }
+    if (TS.scales) g += Q.fillIn(sh, 'sm', .9);
+    g += '<path d="' + sh + '" fill="url(#' + P.id + 'gl)"/>' + Q.texIn(sh, 'M' + bx + ',' + (by - 60) + ' L' + bx + ',' + (by + 90));
+    if (sHide) g += Q.stitches(sh, bx, by, .9);
     g += '<path d="' + sh + '" fill="none" stroke="' + U('Av') + '" stroke-width="7" transform="translate(' + F(bx * .06) + ',' + F(by * .06) + ') scale(.94)"/>';
-    if (RS() > .45) g += '<path d="M' + bx + ',' + (by - 60) + ' V' + (by + 100) + ' M' + (bx - 52) + ',' + by + ' H' + (bx + 52) + '" stroke="' + c1 + '" stroke-width="9" opacity=".8"/>';
+    // the emblem follows the strongest essence
+    var em = (P.ess || [])[0], ec = c1, EM = { flame: 'M0,-26 C10,-12 16,-2 10,10 C8,16 2,20 0,20 C-2,20 -8,16 -10,10 C-16,-2 -10,-12 -4,-18 C-4,-8 0,-6 2,-4 C4,-12 2,-20 0,-26 Z', frost: 'M0,-26 V26 M-22,-13 L22,13 M-22,13 L22,-13 M-5,-20 L0,-15 L5,-20 M-5,20 L0,15 L5,20', radiant: 'M0,-28 L5,-8 L24,-14 L10,0 L24,14 L5,8 L0,28 L-5,8 L-24,14 L-10,0 L-24,-14 L-5,-8 Z', shadow: 'M6,-24 A24,24 0 1,0 6,24 A18,18 0 1,1 6,-24 Z', storm: 'M6,-28 L-12,4 L0,4 L-6,28 L14,-6 L2,-6 Z', life: 'M0,24 C-22,8 -18,-18 0,-26 C18,-18 22,8 0,24 Z M0,24 V-18', void: 'M0,-22 A22,22 0 1,1 -0.1,-22 Z M0,-10 A10,10 0 1,0 0.1,-10 Z', beast: 'M-14,-22 Q-6,0 -16,22 M0,-26 Q8,0 -2,26 M14,-22 Q22,0 12,22', order: 'M0,-24 L21,12 L-21,12 Z M0,22 L-21,-12 L21,-12 Z', crown: 'M-20,12 L-20,-8 L-10,2 L0,-16 L10,2 L20,-8 L20,12 Z', death: 'M-14,-4 Q-14,-22 0,-22 Q14,-22 14,-4 Q14,6 6,8 L6,16 L-6,16 L-6,8 Q-14,6 -14,-4 Z' };
+    if (em && EM[em]) { var stroked = /frost|beast/.test(em); g += '<g transform="translate(' + bx + ',' + (by + (v === 1 ? 0 : 34)) + ')"><path d="' + EM[em] + '" fill="' + (stroked ? 'none' : ec) + '" stroke="' + (stroked ? ec : '#0c0a09') + '" stroke-opacity="' + (stroked ? 1 : .5) + '" stroke-width="' + (stroked ? 4 : .8) + '" stroke-linecap="round" opacity=".9"/></g>'; }
+    else if (RS() > .45) g += '<path d="M' + bx + ',' + (by - 60) + ' V' + (by + 100) + ' M' + (bx - 52) + ',' + by + ' H' + (bx + 52) + '" stroke="' + c1 + '" stroke-width="9" opacity=".8"/>';
     else g += '<path d="M' + (bx - 16) + ',' + (by + 30) + ' l16,-12 l16,12 l-16,32 Z" fill="' + c1 + '" opacity=".85" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>';
+    if (TS.links) g += Q.chainLine(bx - 50, by - 50, bx + 50, by - 50, 16);
+    if (TS.horn) g += Q.horn(bx - 46, by - 50, 0) + Q.horn(bx + 46, by - 50, 1);
+    if (TS.feather) g += Q.feather(bx - 40, by + 70, 14, 34, c2) + Q.feather(bx + 40, by + 70, -14, 34, c2);
+    if (TS.skull) g += Q.skull(bx, by - 40, .9);
     for (var q = 0; q < 10; q++) { var qa = q * Math.PI / 5; g += Q.sphere(bx + Math.cos(qa) * 64, by + Math.sin(qa) * 64 * (v === 1 ? 1 : .9), 2.2, U('As')); }
-    g += Q.sphere(bx, by, 16, U('As')) + Q.gem(bx, by, fr >= .45 ? 7 : 4.5);
+    g += Q.sphere(bx, by, 16, U('As')) + ((P.T || {}).heart ? Q.heartGlow(bx, by, fr >= .45 ? 8 : 6) : Q.gem(bx, by, fr >= .45 ? 7 : 4.5)) + ((P.T || {}).gears ? Q.gear(bx - 30, by, 6) + Q.gear(bx + 30, by, 6) : '') + ((P.T || {}).rivet ? Q.rivets([[bx - 20, by - 20], [bx + 20, by - 20], [bx - 20, by + 20], [bx + 20, by + 20]], 2.6) : '');
     core = [bx, by]; strike = core; axis = v === 1 ? [[40, 60], [160, 60], [160, 180], [40, 180], [40, 60]] : v === 2 ? [[100, 16], [154, 90], [100, 228], [46, 90], [100, 16]] : [[40, 30], [160, 30], [160, 110], [100, 224], [40, 110], [40, 30]]; spots.push([bx - 30, by - 34], [bx + 30, by - 34], [bx, by + 60]);
   } else if (kind === 'plate') {
     v = Math.floor(RS() * 3);
-    var cu = 'M60,40 Q100,26 140,40 L150,78 Q146,150 132,196 H68 Q54,150 50,78 Z';
-    g += '<path d="' + cu + '" fill="' + U('m') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="1.2"/><path d="' + cu + '" fill="url(#' + P.id + 'gl)"/>';
-    g += '<path d="M60,40 Q34,46 28,82 L52,92 L50,78 Z M140,40 Q166,46 172,82 L148,92 L150,78 Z" fill="' + U('mD') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".9"/><path d="M60,40 Q40,46 34,70 L50,74 Z M140,40 Q160,46 166,70 L150,74 Z" fill="' + M[0] + '" opacity=".35"/>';
-    if (v === 1) g += '<path d="M34,62 L20,38 L42,56 Z M44,52 L40,26 L54,48 Z M166,62 L180,38 L158,56 Z M156,52 L160,26 L146,48 Z" fill="' + M[1] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>';
-    if (v === 2) g += '<path d="M82,178 L118,178 L114,234 L100,226 L86,234 Z" fill="' + c1 + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/><path d="M82,178 L118,178 L117,186 L83,186 Z" fill="#000" opacity=".25"/>';
-    g += '<path d="M84,32 Q100,48 116,32" fill="none" stroke="' + U('Av') + '" stroke-width="4"/>';
-    for (var ri = 0; ri < 3; ri++) g += '<path d="M' + (58 + ri * 2) + ',' + (112 + ri * 18) + ' Q100,' + (124 + ri * 18) + ' ' + (142 - ri * 2) + ',' + (112 + ri * 18) + '" fill="none" stroke="#0c0a09" stroke-opacity=".38" stroke-width="1.2" opacity=".55"/><path d="M' + (58 + ri * 2) + ',' + (114 + ri * 18) + ' Q100,' + (126 + ri * 18) + ' ' + (142 - ri * 2) + ',' + (114 + ri * 18) + '" fill="none" stroke="#fff" stroke-width=".8" opacity=".35"/>';
-    g += '<line x1="100" y1="46" x2="100" y2="164" stroke="#fff" opacity=".35" stroke-width="1.6"/><rect x="62" y="164" width="76" height="12" rx="3" fill="' + P.leather[1] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".7"/>' + Q.band(93, 162, 14, 16) + Q.gem(100, 92, fr >= .45 ? 8 : 5);
-    for (var rv = 0; rv < 6; rv++) g += Q.sphere([64, 136, 60, 140, 70, 130][rv], [52, 52, 90, 90, 150, 150][rv], 2.2, U('As'));
+    var tt = P.text || '', TT = P.T || {};
+    var sty = /pad|quilt/.test(tt) ? 'pad' : /stud/.test(tt) ? 'stud' : /leather/.test(tt) ? 'lea' : /hide/.test(tt) ? 'hide' : /chain|ring ?mail/.test(tt) ? 'chain' : /scale/.test(tt) ? 'scale' : /splint/.test(tt) ? 'splint' : /half/.test(tt) ? 'half' : /breast/.test(tt) ? 'breast' : /plate/.test(tt) ? 'full' : TT.cloth ? 'pad' : TT.hide ? 'hide' : TT.scales ? 'scale' : ['breast', 'half', 'full'][v];
+    var soft = sty === 'pad' || sty === 'stud' || sty === 'lea' || sty === 'hide', metalB = !soft;
+    var cu = sty === 'chain' ? 'M60,40 Q100,28 140,40 L148,80 Q150,150 146,206 L54,206 Q50,150 52,80 Z' : soft ? 'M62,40 Q100,30 138,40 L146,80 Q142,150 134,200 H66 Q58,150 54,80 Z' : 'M60,40 Q100,26 140,40 L150,78 Q146,150 132,196 H68 Q54,150 50,78 Z';
+    var bodyFill = soft ? (sty === 'pad' ? P.leather[0] : U('L')) : U('m');
+    // shoulders first so the body sits over them
+    if (sty === 'chain') g += '<path d="M60,40 Q36,48 26,96 L50,104 L52,80 Z M140,40 Q164,48 174,96 L150,104 L148,80 Z" fill="' + M[1] + '"/><path d="M60,40 Q36,48 26,96 L50,104 L52,80 Z M140,40 Q164,48 174,96 L150,104 L148,80 Z" fill="' + U('cm') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>';
+    else if (soft) g += '<path d="M62,40 Q44,46 38,74 L56,80 L54,72 Z M138,40 Q156,46 162,74 L144,80 L146,72 Z" fill="' + bodyFill + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>';
+    g += '<path d="' + cu + '" fill="' + bodyFill + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="1.2"/>';
+    if (sty === 'pad') g += Q.fillIn(cu, 'qt', .9) + Q.stitches(cu, 100, 120, .95);
+    else if (sty === 'stud') g += Q.fillIn(cu, 'sd', 1) + Q.stitches(cu, 100, 120, .94);
+    else if (sty === 'lea') g += '<path d="M70,60 Q100,74 130,60 M68,112 Q100,124 132,112" fill="none" stroke="' + P.leather[2] + '" stroke-width="1.6" opacity=".6"/>' + Q.stitches(cu, 100, 120, .94);
+    else if (sty === 'hide') { g += Q.fillIn(cu, 'fu', .55) + Q.stitches(cu, 100, 120, .94); var fur = 'M58,42'; for (var fz = 0; fz <= 16; fz++) fur += ' L' + F(58 + fz * 5.25) + ',' + F(38 + (fz % 2 ? -7 : 2) + (fz > 4 && fz < 12 ? 6 : 0)); g += '<path d="' + fur + ' L142,50 Q100,58 58,50 Z" fill="#d6cfc2" stroke="#57534e" stroke-width=".6"/><path d="' + fur + '" fill="none" stroke="#fff" stroke-width=".6" opacity=".6"/>'; }
+    else if (sty === 'chain') g += Q.fillIn(cu, 'cm', 1);
+    else if (sty === 'scale') g += '<path d="' + cu + '" fill="' + M[1] + '" opacity=".6"/>' + Q.fillIn(cu, 'sm', 1);
+    else if (sty === 'splint') { g += '<clipPath id="' + P.id + 'spc"><path d="' + cu + '"/></clipPath><g clip-path="url(#' + P.id + 'spc)">'; for (var sx2 = 50; sx2 < 152; sx2 += 11) g += '<rect x="' + sx2 + '" y="34" width="9" height="170" rx="2" fill="' + U('mL') + '" stroke="#0c0a09" stroke-opacity=".5" stroke-width=".8"/>' + Q.sphere(sx2 + 4.5, 62, 1.4, U('As')) + Q.sphere(sx2 + 4.5, 150, 1.4, U('As')); g += '</g>'; }
+    g += '<path d="' + cu + '" fill="url(#' + P.id + 'gl)"/>';
+    // marks from the techniques, inside the body
+    g += Q.texIn(cu, 'M100,52 L100,158');
+    if (metalB && sty !== 'chain' && sty !== 'scale' && sty !== 'splint') for (var ri = 0; ri < 3; ri++) g += '<path d="M' + (58 + ri * 2) + ',' + (112 + ri * 18) + ' Q100,' + (124 + ri * 18) + ' ' + (142 - ri * 2) + ',' + (112 + ri * 18) + '" fill="none" stroke="#0c0a09" stroke-opacity=".38" stroke-width="1.2" opacity=".55"/><path d="M' + (58 + ri * 2) + ',' + (114 + ri * 18) + ' Q100,' + (126 + ri * 18) + ' ' + (142 - ri * 2) + ',' + (114 + ri * 18) + '" fill="none" stroke="#fff" stroke-width=".8" opacity=".35"/>';
+    if (metalB && sty !== 'chain') g += '<line x1="100" y1="46" x2="100" y2="164" stroke="#fff" opacity=".35" stroke-width="1.6"/>';
+    // plate shoulders, a gorget and faulds for the heavier suits
+    if (sty === 'half' || sty === 'full' || (sty === 'scale' && v)) {
+      g += '<path d="M60,40 Q34,46 28,82 L52,92 L50,78 Z M140,40 Q166,46 172,82 L148,92 L150,78 Z" fill="' + U('mD') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".9"/><path d="M60,40 Q40,46 34,70 L50,74 Z M140,40 Q160,46 166,70 L150,74 Z" fill="' + M[0] + '" opacity=".35"/>';
+      g += '<path d="M34,72 Q30,86 30,96 L52,102 L52,92 Z M166,72 Q170,86 170,96 L148,102 L148,92 Z" fill="' + U('mD') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>';
+    }
+    if (sty === 'full') { g += '<path d="M76,40 Q100,22 124,40 L120,48 Q100,34 80,48 Z" fill="' + U('mL') + '" stroke="#0c0a09" stroke-opacity=".45" stroke-width=".8"/>'; for (var fa = 0; fa < 3; fa++) g += '<path d="M' + (68 + fa * 2) + ',' + (188 + fa * 10) + ' L' + (132 - fa * 2) + ',' + (188 + fa * 10) + ' L' + (130 - fa * 3) + ',' + (200 + fa * 10) + ' L' + (70 + fa * 3) + ',' + (200 + fa * 10) + ' Z" fill="' + U('mD') + '" stroke="#0c0a09" stroke-opacity=".45" stroke-width=".8"/>' + Q.sphere(73 + fa * 3, 194 + fa * 10, 1.4, U('As')) + Q.sphere(127 - fa * 3, 194 + fa * 10, 1.4, U('As')); }
+    if (sty === 'breast') g += '<path d="M66,40 L60,26 L72,26 L78,38 Z M134,40 L140,26 L128,26 L122,38 Z" fill="' + P.leather[1] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>' + Q.band(62, 26, 12, 3) + Q.band(126, 26, 12, 3);
+    if (metalB && v === 1 && (sty === 'half' || sty === 'full')) g += '<path d="M34,62 L20,38 L42,56 Z M44,52 L40,26 L54,48 Z M166,62 L180,38 L158,56 Z M156,52 L160,26 L146,48 Z" fill="' + M[1] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>';
+    if (v === 2 && sty !== 'chain') g += '<path d="M82,178 L118,178 L114,234 L100,226 L86,234 Z" fill="' + c1 + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/><path d="M82,178 L118,178 L117,186 L83,186 Z" fill="#000" opacity=".25"/>';
+    if (sty === 'chain') { var hem = ''; for (var hz = 0; hz < 15; hz++) hem += Q.sphere(57 + hz * 6.2, 207 + (hz % 2) * 2, 1.6, U('As')); g += hem; }
+    g += '<path d="M84,32 Q100,48 116,32" fill="none" stroke="' + (soft ? P.leather[2] : U('Av')) + '" stroke-width="4"/>';
+    g += '<rect x="62" y="164" width="76" height="12" rx="3" fill="' + P.leather[1] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".7"/>' + Q.band(93, 162, 14, 16);
+    if (metalB) for (var rv = 0; rv < 6; rv++) g += Q.sphere([64, 136, 60, 140, 70, 130][rv], [52, 52, 90, 90, 150, 150][rv], 2.2, U('As'));
+    // how it was joined
+    if (TT.rivet) g += Q.rivets([[58, 70], [56, 100], [58, 130], [62, 156], [142, 70], [144, 100], [142, 130], [138, 156], [76, 170], [124, 170]], 2.4);
+    if (TT.stitch && metalB) g += '<path d="M60,58 Q56,120 66,186 M140,58 Q144,120 134,186" fill="none" stroke="' + P.leather[0] + '" stroke-width="2.2" stroke-dasharray="4 3"/>';
+    if (TT.links && sty !== 'chain') g += Q.chainLine(66, 196, 134, 196, 14);
+    // what sits at its heart
+    if (TT.heart) g += Q.heartGlow(100, 92, fr >= .45 ? 9 : 7); else g += Q.gem(100, 92, fr >= .45 ? 8 : 5);
+    if (TT.gems) g += Q.gem(78, 170, 3.2) + Q.gem(122, 170, 3.2);
+    if (TT.gears) g += Q.gear(82, 92, 6) + Q.gear(118, 92, 6);
+    if (TT.horn) g += Q.horn(40, 50, 0) + Q.horn(160, 50, 1);
+    if (TT.feather) g += Q.feather(30, 92, 18, 30, c1) + Q.feather(170, 92, -18, 30, c1);
+    if (TT.skull) g += Q.skull(100, 140, .9);
     core = [100, 92]; axis = [[56, 46], [100, 34], [144, 46], [138, 190], [62, 190], [56, 46]]; strike = [100, 120]; spots.push([80, 120], [120, 120], [100, 140]);
   } else if (kind === 'orb') {
     v = Math.floor(RS() * 2);
@@ -3142,12 +3214,31 @@ function iartShape(kind, P) {
     else g += '<path d="M70,190 Q100,160 130,190 L140,222 H60 Z" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>' + Q.band(62, 216, 76, 6);
     g += '<circle cx="100" cy="110" r="58" fill="' + U('e') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="1"/><circle cx="100" cy="110" r="58" fill="url(#' + P.id + 'gl)"/>';
     g += '<path d="M60,110 Q100,70 140,110 Q100,150 60,110" fill="none" stroke="' + P.c2 + '" stroke-width="2" opacity=".7">' + iartSpin(100, 110, 14) + '</path><ellipse cx="78" cy="84" rx="16" ry="9" fill="#fff" opacity=".45" transform="rotate(-35 78 84)"/>';
+    var TO = P.T || {};
+    if (TO.crystal) for (var fc = 0; fc < 6; fc++) { var fa1 = fc * 1.05 + RS(); g += '<path d="M100,110 L' + F(100 + Math.cos(fa1) * 56) + ',' + F(110 + Math.sin(fa1) * 56) + '" stroke="#fff" stroke-width=".8" opacity=".35"/>'; }
+    if (TO.speck) for (var sk = 0; sk < 22; sk++) g += '<circle cx="' + F(100 + (RS() - .5) * 90) + '" cy="' + F(110 + (RS() - .5) * 90) + '" r="' + F(.5 + RS()) + '" fill="#fff" opacity=".8"><animate attributeName="opacity" values=".2;1;.2" dur="' + F(2 + RS() * 3) + 's" repeatCount="indefinite"/></circle>';
+    if (TO.wire || TO.inlay) { var wc = TO.inlay ? U('A') : '#c27c3e'; g += '<ellipse cx="100" cy="110" rx="60" ry="22" fill="none" stroke="' + wc + '" stroke-width="2.4"/><ellipse cx="100" cy="110" rx="22" ry="60" fill="none" stroke="' + wc + '" stroke-width="2.4"/><ellipse cx="100" cy="110" rx="44" ry="60" fill="none" stroke="' + wc + '" stroke-width="1.4" opacity=".8"/>'; }
+    if (TO.links) g += Q.chainLine(44, 90, 156, 130, 22);
+    if (TO.vine) g += '<path d="M62,190 Q40,150 52,120 Q60,90 80,70 M138,190 Q160,150 148,120 Q140,90 120,70" fill="none" stroke="#365314" stroke-width="2.4"/>' + [[50, 140], [58, 104], [150, 140], [142, 104]].map(function (p, j) { return '<path d="M' + p[0] + ',' + p[1] + ' q' + (j < 2 ? -8 : 8) + ',-6 ' + (j < 2 ? -13 : 13) + ',1 q' + (j < 2 ? 6 : -6) + ',5 ' + (j < 2 ? 13 : -13) + ',-1 Z" fill="#4d7c0f"/>'; }).join('');
+    if (TO.gears) g += Q.gear(64, 184, 8) + Q.gear(136, 184, 8);
+    if (TO.skull) g += Q.skull(100, 196, 1.1);
+    if (TO.feather) g += Q.feather(56, 176, 30, 34, c2) + Q.feather(144, 176, -30, 34, c2);
+    if (TO.engrave) for (var oe = 0; oe < 10; oe++) { var oa = oe * Math.PI / 5; g += '<text x="' + F(100 + Math.cos(oa) * 50) + '" y="' + F(113 + Math.sin(oa) * 50) + '" font-size="8" text-anchor="middle" fill="' + P.c2 + '" opacity=".8">' + IART_RUNES[Math.floor(RS() * IART_RUNES.length)] + '</text>'; }
     core = [100, 110]; axis = [[50, 110], [100, 54], [150, 110], [100, 166], [50, 110]]; strike = core; spots.push([100, 206]);
   } else if (kind === 'tome') {
     v = Math.floor(RS() * 2);
     g += '<rect x="46" y="30" width="112" height="170" rx="6" fill="' + P.leather[1] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="1"/><rect x="46" y="30" width="112" height="170" rx="6" fill="url(#' + P.id + 'gl)"/><rect x="152" y="36" width="14" height="158" fill="#f5f5f4" stroke="#a8a29e" stroke-width=".6"/>';
     for (var pl = 0; pl < 6; pl++) g += '<line x1="153" y1="' + (40 + pl * 26) + '" x2="165" y2="' + (40 + pl * 26) + '" stroke="#d6d3d1" stroke-width=".6"/>';
+    var cov = 'M52,30 H158 V200 H52 Z', TB = P.T || {};
+    if (TB.scales) g += Q.fillIn(cov, 'sm', .8); if (TB.bone) g += '<path d="' + cov + '" fill="' + U('bo') + '" opacity=".7"/>' + Q.fillIn(cov, 'bn', .6);
+    if (TB.hide || TB.feather) g += Q.fillIn(cov, 'fu', .35);
+    g += Q.texIn(cov, 'M102,50 L102,180') + Q.stitches(cov, 104, 115, .94);
     g += '<rect x="58" y="44" width="88" height="142" rx="4" fill="none" stroke="' + U('Av') + '" stroke-width="2"/>';
+    if (TB.links) g += Q.chainLine(46, 76, 168, 150, 22) + Q.chainLine(46, 150, 168, 76, 22);
+    if (TB.skull) g += Q.skull(102, 168, .9);
+    if (TB.gears) g += Q.gear(70, 60, 6) + Q.gear(134, 168, 6);
+    if (TB.feather) g += Q.feather(120, 196, -8, 30, c1);
+    if (TB.wire) g += '<path d="M46,100 Q100,92 166,104" fill="none" stroke="#c27c3e" stroke-width="2"/>';
     if (v === 1) g += '<path d="M72,114 Q102,84 132,114 Q102,144 72,114 Z" fill="#f5f5f4" stroke="' + accent + '" stroke-width="2"/><circle cx="102" cy="114" r="11" fill="' + U('e') + '"><animate attributeName="r" values="11;11;1;11;11" keyTimes="0;.9;.95;.97;1" dur="5s" repeatCount="indefinite"/></circle>';
     else g += '<circle cx="102" cy="114" r="26" fill="none" stroke="' + U('Av') + '" stroke-width="3"/>' + Q.gem(102, 114, 9);
     for (var cc = 0; cc < 4; cc++) g += '<path d="M' + [46, 158, 46, 158][cc] + ',' + [30, 30, 200, 200][cc] + ' l' + [16, -16, 16, -16][cc] + ',0 l' + [-16, 16, -16, 16][cc] + ',' + [16, 16, -16, -16][cc] + ' Z" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>';
@@ -3158,22 +3249,54 @@ function iartShape(kind, P) {
     g += '<ellipse cx="100" cy="136" rx="62" ry="48" fill="none" stroke="#0c0a09" stroke-opacity=".38" stroke-width="18"/><ellipse cx="100" cy="136" rx="62" ry="48" fill="none" stroke="' + U('Av') + '" stroke-width="15"/><ellipse cx="100" cy="132" rx="62" ry="46" fill="none" stroke="#fff" stroke-width="1.4" opacity=".45"/>';
     if (v === 1) g += '<path d="M44,124 Q30,100 52,94 Q66,92 70,104" stroke="' + U('Av') + '" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="54" cy="100" r="2" fill="' + c1 + '"/>' + Q.gem(100, 86, 13);
     else g += '<path d="M76,94 L100,70 L124,94 L100,106 Z" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>' + Q.gem(100, 82, 14);
+    var TR2 = P.T || {};
+    if (TR2.engrave || TR2.inlay) for (var re = 0; re < 9; re++) { var ra = Math.PI * (.15 + re * .085); g += '<text x="' + F(100 + Math.cos(ra) * 62) + '" y="' + F(139 + Math.sin(ra) * 48) + '" font-size="8" text-anchor="middle" fill="' + (TR2.inlay ? '#fde68a' : '#1c1917') + '" opacity=".8">' + IART_RUNES[Math.floor(RS() * IART_RUNES.length)] + '</text>'; }
+    if (TR2.vine) g += '<path d="M40,140 Q60,190 100,186 Q140,190 160,140" fill="none" stroke="#365314" stroke-width="2.2"/><path d="M70,178 q-6,-8 2,-12 q4,6 -2,12 Z M130,178 q6,-8 -2,-12 q-4,6 2,12 Z" fill="#4d7c0f"/>';
+    if (TR2.links) g += Q.chainLine(40, 140, 100, 190, 10) + Q.chainLine(100, 190, 160, 140, 10);
+    if (TR2.skull) g += Q.skull(100, 186, .8);
+    if (TR2.gems) g += Q.gem(62, 106, 4) + Q.gem(138, 106, 4);
     core = [100, 82]; axis = [[38, 136], [100, 88], [162, 136], [100, 184], [38, 136]]; strike = core; spots.push([46, 138], [154, 138], [100, 186]);
   } else { // staff, wand
     var wand = kind === 'wand', t0 = wand ? 92 : 64, hy = t0 - 26; v = Math.floor(RS() * 4); if (wand && v === 3) v = 0;
-    g += Q.cyl(95, t0, 10, 222 - t0, U('w'));
+    var TW = P.T || {}, shf = TW.bone || TW.skull && /bone|skull/.test(P.text || '') ? U('bo') : TW.crystal ? U('e') : TW.metalM ? U('h') : U('w');
+    g += Q.cyl(95, t0, 10, 222 - t0, shf) + Q.texIn('M95,' + t0 + ' h10 v' + (222 - t0) + ' h-10 Z', 'M100,' + (t0 + 10) + ' L100,210');
     for (var kn = 0; kn < 3; kn++) g += '<ellipse cx="' + (kn % 2 ? 103 : 97) + '" cy="' + (t0 + 40 + kn * 34) + '" rx="2" ry="3" fill="#3f2a1a"/>';
     g += Q.wrap(94, wand ? 168 : 146, 12, 34, 1) + Q.band(94, t0 + 2, 12, 4) + Q.band(94, 214, 12, 4);
     if (v === 1) g += '<circle cx="100" cy="' + hy + '" r="' + (wand ? 15 : 26) + '" fill="none" stroke="#0c0a09" stroke-opacity=".38" stroke-width="6"/><circle cx="100" cy="' + hy + '" r="' + (wand ? 15 : 26) + '" fill="none" stroke="' + U('Av') + '" stroke-width="4"/><g>' + iartBob(-4, 2.4) + '<circle cx="100" cy="' + hy + '" r="' + (wand ? 8 : 13) + '" fill="' + U('e') + '"/><ellipse cx="' + (wand ? 97 : 95) + '" cy="' + (hy - (wand ? 3 : 5)) + '" rx="' + (wand ? 3 : 5) + '" ry="' + (wand ? 2 : 3) + '" fill="#fff" opacity=".6"/></g>';
     else if (v === 2) g += '<path d="M100,' + (t0 + 2) + ' L88,' + (hy + 2) + ' L94,' + (hy - 28) + ' L100,' + (hy - 8) + ' L106,' + (hy - 34) + ' L112,' + (hy + 4) + ' Z" fill="' + U('e') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/><path d="M94,' + (hy - 28) + ' L100,' + (hy - 8) + ' L100,' + (t0 + 2) + ' L88,' + (hy + 2) + ' Z" fill="#fff" opacity=".25"/><path d="M90,' + (t0 + 2) + ' L80,' + (hy + 10) + ' L92,' + (hy + 6) + ' Z M110,' + (t0 + 2) + ' L120,' + (hy + 10) + ' L108,' + (hy + 6) + ' Z" fill="' + U('e') + '" opacity=".85" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>';
     else if (v === 3) g += '<path d="M100,' + (t0 + 2) + ' Q100,' + (hy - 30) + ' 124,' + (hy - 26) + ' Q140,' + (hy - 12) + ' 124,' + (hy + 4) + ' Q112,' + (hy + 8) + ' 114,' + (hy - 6) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M100,' + (t0 + 2) + ' Q100,' + (hy - 30) + ' 124,' + (hy - 26) + ' Q140,' + (hy - 12) + ' 124,' + (hy + 4) + ' Q112,' + (hy + 8) + ' 114,' + (hy - 6) + '" stroke="' + U('w') + '" stroke-width="8" fill="none" stroke-linecap="round"/>' + Q.gem(120, hy - 8, 7);
     else g += '<path d="M100,' + (t0 + 2) + ' Q74,' + (t0 - 10) + ' 82,' + (t0 - 36) + ' M100,' + (t0 + 2) + ' Q126,' + (t0 - 10) + ' 118,' + (t0 - 36) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M100,' + (t0 + 2) + ' Q74,' + (t0 - 10) + ' 82,' + (t0 - 36) + ' M100,' + (t0 + 2) + ' Q126,' + (t0 - 10) + ' 118,' + (t0 - 36) + '" stroke="' + U('Av') + '" stroke-width="4" fill="none" stroke-linecap="round"/>' + Q.gem(100, hy, wand ? 10 : 17);
-    if (RS() > .5) for (var lv = 0; lv < 2; lv++) g += '<path d="M104,' + (t0 + 24 + lv * 22) + ' q10,-6 14,2 q-8,6 -14,-2 Z" fill="' + c1 + '" opacity=".85" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".4"/>';
+    if (TW.vine) g += Q.vine(100, t0 + 6, wand ? 160 : 140, 7); else if (RS() > .5) for (var lv = 0; lv < 2; lv++) g += '<path d="M104,' + (t0 + 24 + lv * 22) + ' q10,-6 14,2 q-8,6 -14,-2 Z" fill="' + c1 + '" opacity=".85" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".4"/>';
+    if (TW.wire) g += Q.wire(95, 10, t0 + 10, t0 + 46);
+    if (TW.links) g += Q.chainLine(100, t0 + 8, 100, t0 + 70, 9);
+    if (TW.gems) g += Q.gem(100, t0 + 60, 3.4) + Q.gem(100, t0 + 80, 3);
+    if (TW.feather) g += '<path d="M106,' + (t0 + 6) + ' q8,6 10,18" stroke="#78716c" stroke-width=".7" fill="none"/>' + Q.feather(116, t0 + 24, -10, 26, c1) + Q.feather(110, t0 + 22, 8, 22, c2);
+    if (TW.skull) g += Q.skull(100, hy + (wand ? 18 : 34), wand ? .7 : 1);
+    if (TW.gears) g += Q.gear(100, t0 + 40, 6);
+    if (TW.heart) g += Q.heartGlow(100, hy, wand ? 5 : 7);
     core = [100, hy]; axis = [[100, hy - 20], [100, 218]]; strike = core; spots.push([100, t0 + 30], [100, t0 + 52], [100, t0 + 74]);
   }
   return { g: g, spots: spots, axis: axis, core: core, strike: strike || core };
 }
 var IART_TILT = { sword: 30, dagger: 34, axe: 24, hammer: 26, mace: 30, spear: 30, staff: 22, wand: 34, bow: 14, crossbow: 18, shield: 6, plate: 0, orb: 0, tome: -8, ring: -10 };
+
+
+// ---- shared animated effects ----
+// embers drifting up from the forge, forever
+function iartEmbers(R, n, cols, y0) { var F = iartF, s = ''; for (var i = 0; i < n; i++) { var x = 20 + R() * 160, d = 2.4 + R() * 2.6, b = R() * d, sw = (R() - .5) * 40, r = .8 + R() * 1.6, c = cols[i % cols.length]; s += '<circle cx="' + F(x) + '" cy="' + (y0 || 236) + '" r="' + F(r) + '" fill="' + c + '" opacity="0"><animate attributeName="cy" values="' + (y0 || 236) + ';' + F(20 + R() * 60) + '" dur="' + F(d) + 's" begin="' + F(b) + 's" repeatCount="indefinite"/><animate attributeName="cx" values="' + F(x) + ';' + F(x + sw) + ';' + F(x - sw * .4) + '" dur="' + F(d) + 's" begin="' + F(b) + 's" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;.8;0" dur="' + F(d) + 's" begin="' + F(b) + 's" repeatCount="indefinite"/></circle>'; } return s; }
+// an expanding ring, once or every `per` seconds at moment `at`
+function iartRing(x, y, r1, col, w, dur, begin, per, at, filt) { var F = iartF; if (per) { var kt = '0;' + at + ';' + Math.min(.99, at + dur / per) + ';1'; return '<circle cx="' + F(x) + '" cy="' + F(y) + '" r="2" fill="none" stroke="' + col + '" stroke-width="' + w + '"' + (filt ? ' filter="' + filt + '"' : '') + ' opacity="0"><animate attributeName="r" values="2;2;' + r1 + ';' + r1 + '" keyTimes="' + kt + '" dur="' + per + 's" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0;0" keyTimes="' + kt + '" dur="' + per + 's" repeatCount="indefinite"/><animate attributeName="stroke-width" values="' + w + ';' + w + ';.3;.3" keyTimes="' + kt + '" dur="' + per + 's" repeatCount="indefinite"/></circle>'; }
+  return '<circle cx="' + F(x) + '" cy="' + F(y) + '" r="2" fill="none" stroke="' + col + '" stroke-width="' + w + '"' + (filt ? ' filter="' + filt + '"' : '') + ' opacity="0"><animate attributeName="r" values="2;' + r1 + '" dur="' + dur + 's" begin="' + begin + 's" fill="freeze"/><animate attributeName="opacity" values="0;1;0" dur="' + dur + 's" begin="' + begin + 's" fill="freeze"/><animate attributeName="stroke-width" values="' + w + ';.3" dur="' + dur + 's" begin="' + begin + 's" fill="freeze"/></circle>'; }
+// a magic circle of runes that draws itself and turns
+function iartRuneCircle(R, cx, cy, r, col, sq, spin, begin, filt) { var F = iartF, t = '', n = Math.round(r / 4.2); for (var i = 0; i < n; i++) { var a = i * 2 * Math.PI / n; t += '<text x="' + F(cx + Math.cos(a) * (r - 7)) + '" y="' + F(cy + Math.sin(a) * (r - 7) + 2.5) + '" font-size="7" text-anchor="middle" fill="' + col + '" transform="rotate(' + F(a * 57.3 + 90) + ' ' + F(cx + Math.cos(a) * (r - 7)) + ' ' + F(cy + Math.sin(a) * (r - 7)) + ')">' + IART_RUNES[Math.floor(R() * IART_RUNES.length)] + '</text>'; }
+  var circ = F(2 * Math.PI * r), b = begin || 0, star = ''; for (var k = 0; k < 6; k++) { var a1 = k * Math.PI / 3, a2 = (k + 2) * Math.PI / 3; star += 'M' + F(cx + Math.cos(a1) * (r - 14)) + ',' + F(cy + Math.sin(a1) * (r - 14)) + ' L' + F(cx + Math.cos(a2) * (r - 14)) + ',' + F(cy + Math.sin(a2) * (r - 14)) + ' '; }
+  return '<g transform="translate(' + F(cx) + ',' + F(cy) + ') scale(1,' + (sq || 1) + ') translate(' + F(-cx) + ',' + F(-cy) + ')"' + (filt ? ' filter="' + filt + '"' : '') + '><g><circle cx="' + F(cx) + '" cy="' + F(cy) + '" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-dasharray="' + circ + '" stroke-dashoffset="' + circ + '"><animate attributeName="stroke-dashoffset" values="' + circ + ';0" dur="1.2s" begin="' + b + 's" fill="freeze"/></circle><circle cx="' + F(cx) + '" cy="' + F(cy) + '" r="' + (r - 14) + '" fill="none" stroke="' + col + '" stroke-width="1" opacity=".8"/><path d="' + star + '" fill="none" stroke="' + col + '" stroke-width=".9" opacity="0"><animate attributeName="opacity" values="0;.8" dur=".8s" begin="' + (b + .6) + 's" fill="freeze"/></path><g opacity="0"><animate attributeName="opacity" values="0;1" dur=".8s" begin="' + (b + .4) + 's" fill="freeze"/>' + t + '</g>' + (spin ? '<animateTransform attributeName="transform" type="rotate" from="0 ' + F(cx) + ' ' + F(cy) + '" to="' + (spin > 0 ? 360 : -360) + ' ' + F(cx) + ' ' + F(cy) + '" dur="' + Math.abs(spin) + 's" repeatCount="indefinite"/>' : '') + '</g></g>'; }
+// motes spiralling into a point (once at `begin`, or forever)
+function iartConverge(R, cx, cy, n, cols, dur, begin, rep, filt) { var F = iartF, s = ''; for (var i = 0; i < n; i++) { var a = R() * 6.28, r = 80 + R() * 50, a2 = a + 1.6 + R(), d = dur * (.7 + R() * .5), b = begin + (rep ? R() * dur : R() * .4), path = 'M' + F(cx + Math.cos(a) * r) + ',' + F(cy + Math.sin(a) * r) + ' Q' + F(cx + Math.cos(a2) * r * .6) + ',' + F(cy + Math.sin(a2) * r * .6) + ' ' + F(cx) + ',' + F(cy); s += '<circle r="' + F(1.4 + R() * 1.8) + '" fill="' + cols[i % cols.length] + '"' + (filt ? ' filter="' + filt + '"' : '') + ' opacity="0"><animateMotion path="' + path + '" dur="' + F(d) + 's" begin="' + F(b) + 's"' + (rep ? ' repeatCount="indefinite"' : ' fill="freeze"') + '/><animate attributeName="opacity" values="0;1;1;0" dur="' + F(d) + 's" begin="' + F(b) + 's"' + (rep ? ' repeatCount="indefinite"' : ' fill="freeze"') + '/></circle>'; } return s; }
+// light rays from a point
+function iartRays(cx, cy, n, len, col, op, spin) { var F = iartF, b = ''; for (var i = 0; i < n; i++) { var a = i * 2 * Math.PI / n, w = .035 + (i % 3) * .02, L = len * (i % 2 ? .7 : 1); b += '<path d="M' + F(cx) + ',' + F(cy) + ' L' + F(cx + Math.cos(a - w) * L) + ',' + F(cy + Math.sin(a - w) * L) + ' L' + F(cx + Math.cos(a + w) * L) + ',' + F(cy + Math.sin(a + w) * L) + ' Z" fill="' + col + '"/>'; } return '<g opacity="' + op + '"><g>' + b + (spin ? '<animateTransform attributeName="transform" type="rotate" from="0 ' + F(cx) + ' ' + F(cy) + '" to="360 ' + F(cx) + ' ' + F(cy) + '" dur="' + spin + 's" repeatCount="indefinite"/>' : '') + '</g></g>'; }
+// shards of the item flying off
+function iartShards(R, x, y, n, col, begin) { var F = iartF, s = ''; for (var i = 0; i < n; i++) { var a = R() * 6.28, L = 50 + R() * 70, d = 1 + R() * .6, sz = 3 + R() * 4; s += '<g transform="translate(' + F(x) + ',' + F(y) + ')"><path d="M0,' + F(-sz) + ' L' + F(sz * .7) + ',' + F(sz * .4) + ' L' + F(-sz * .5) + ',' + F(sz * .6) + ' Z" fill="' + col + '" stroke="#0c0a09" stroke-width=".4" opacity="0"><animateMotion path="M0,0 Q' + F(Math.cos(a) * L * .6) + ',' + F(Math.sin(a) * L * .6 - 30) + ' ' + F(Math.cos(a) * L) + ',' + F(Math.sin(a) * L + 40) + '" dur="' + F(d) + 's" begin="' + begin + 's" fill="freeze"/><animateTransform attributeName="transform" type="rotate" from="0" to="' + F(360 + R() * 360) + '" dur="' + F(d) + 's" begin="' + begin + 's" fill="freeze"/><animate attributeName="opacity" values="1;1;0" dur="' + F(d) + 's" begin="' + begin + 's" fill="freeze"/></path></g>'; } return s; }
 
 // ---- how a roll went: a one-time burst on top of the step ----
 var IART_RES = { nat20: ['⭐ NATURAL 20!', '#fbbf24'], legendary: ['💜 Legendary success!', '#c4b5fd'], great: ['✅ Great success', '#34d399'], basic: ['✔ Success', '#86efac'], fail: ['✖ Failure', '#f87171'], nat1: ['💀 NATURAL 1', '#ef4444'] };
@@ -3186,22 +3309,25 @@ function iartResFx(oc, X) {
   if (oc === 'nat20') {
     for (i = 0; i < 16; i++) b += '<path d="M' + F(cx) + ',' + F(cy) + ' L' + F(cx + Math.cos(i * Math.PI / 8 - .05) * 170) + ',' + F(cy + Math.sin(i * Math.PI / 8 - .05) * 170) + ' L' + F(cx + Math.cos(i * Math.PI / 8 + .05) * 170) + ',' + F(cy + Math.sin(i * Math.PI / 8 + .05) * 170) + ' Z" fill="#fde68a"/>';
     b = '<g opacity="0">' + iartAnim('opacity', '0;.4;.25;0', 2.6, 0, 0) + '<g>' + b + iartSpin(cx, cy, 6) + '</g></g>';
-    f += tint('#fff3c4', '0;.6;0', 1.2) + wave('#fde68a', 140, 1, 4) + wave('#fff', 100, .8, 2) + burst(26, ['#fde047', '#fff', '#f59e0b'], 120, 1.6, 'star');
+    f += tint('#fff3c4', '0;.6;0', 1.2) + wave('#fde68a', 140, 1, 4) + wave('#fff', 100, .8, 2) + burst(26, ['#fde047', '#fff', '#f59e0b'], 120, 1.6, 'star') + iartBurst(R, st[0], st[1], 30, ['#fff7d6', '#fde047', '#f59e0b'], 0, 1.8) + iartRing(st[0], st[1], 170, '#fde68a', 5, 1.4, .25, 0, 0, gl) + iartRing(st[0], st[1], 120, '#fff', 2, 1.1, .5);
+    b += '<g opacity="0">' + iartAnim('opacity', '0;1;.6;0', 3.4, 0, 0) + iartRays(cx, cy, 24, 190, '#fde68a', .55, 8) + '</g><g opacity="0">' + iartAnim('opacity', '0;1;1;0', 3.4, .2, 0) + iartRuneCircle(R, cx, cy, 96, '#fde047', 1, 10, .2, gl) + '</g>';
     shake = '<animateTransform attributeName="transform" type="translate" values="0,0;0,-10;0,0" dur=".9s" fill="freeze"/>';
   } else if (oc === 'legendary') {
-    f += tint('#e9e3ff', '0;.5;0', 1.1) + wave('#a855f7', 120, 1, 3) + wave('#fde68a', 80, .8, 2) + burst(20, ['#c4b5fd', '#fde68a', '#fff'], 100, 1.4, 'star');
+    f += tint('#e9e3ff', '0;.5;0', 1.1) + wave('#a855f7', 120, 1, 3) + wave('#fde68a', 80, .8, 2) + burst(20, ['#c4b5fd', '#fde68a', '#fff'], 100, 1.4, 'star') + iartConverge(R, cx, cy, 16, ['#c4b5fd', '#a855f7', '#fff'], .9, 0, 0, gl) + iartRing(cx, cy, 140, '#c4b5fd', 3, 1.2, .3, 0, 0, gl);
+    b += '<g opacity="0">' + iartAnim('opacity', '0;1;1;0', 3, 0, 0) + iartRuneCircle(R, cx, cy, 88, '#a855f7', 1, -12, 0, gl) + '</g>';
     shake = '<animateTransform attributeName="transform" type="translate" values="0,0;0,-7;0,0" dur=".8s" fill="freeze"/>';
   } else if (oc === 'great') {
-    f += tint('#f3f7ee', '0;.4;0', .9) + wave('#34d399', 90, .8, 2.5) + burst(16, ['#fde68a', '#fb923c', '#fff'], 80, 1.1);
+    f += tint('#f3f7ee', '0;.4;0', .9) + wave('#34d399', 90, .8, 2.5) + burst(16, ['#fde68a', '#fb923c', '#fff'], 80, 1.1) + iartBurst(R, st[0], st[1], 16, ['#bbf7d0', '#34d399', '#fde68a'], .05, 1.3) + iartRing(st[0], st[1], 70, '#86efac', 1.6, .9, .2);
   } else if (oc === 'basic') {
-    f += tint('#fff7ed', '0;.35;0', .7) + burst(8, ['#fde68a', '#fb923c'], 50, .9);
+    f += tint('#fff7ed', '0;.35;0', .7) + burst(8, ['#fde68a', '#fb923c'], 50, .9) + iartRing(st[0], st[1], 44, '#fde68a', 1.6, .7, 0) + iartBurst(R, st[0], st[1], 8, ['#fde68a', '#fb923c'], 0, 1);
   } else if (oc === 'fail') {
-    f += tint('#000', '0;.55;0', 1.6) + smoke(6, '#52525b') + burst(4, ['#78716c'], 30, .8);
+    f += tint('#000', '0;.55;0', 1.6) + smoke(9, '#52525b') + burst(4, ['#78716c'], 30, .8) + iartShards(R, st[0], st[1], 4, '#57534e', .1) + iartRing(st[0], st[1], 50, '#78716c', 2, .8, 0);
     shake = '<animateTransform attributeName="transform" type="rotate" values="0 ' + F(cx) + ' ' + F(cy) + ';3 ' + F(cx) + ' ' + F(cy) + ';-2 ' + F(cx) + ' ' + F(cy) + ';0 ' + F(cx) + ' ' + F(cy) + '" dur=".7s" fill="freeze"/>';
   } else if (oc === 'nat1') {
     var cr = ''; for (i = 0; i < 3; i++) { var p0 = X.axis[0], p1 = X.axis[X.axis.length - 1], a0 = [p0[0] + (p1[0] - p0[0]) * (.2 + i * .25), p0[1] + (p1[1] - p0[1]) * (.2 + i * .25)]; cr += '<polyline points="' + iartBolt(a0, [a0[0] + (R() - .5) * 50, a0[1] + 20 + R() * 30], R) + '" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="120" stroke-dashoffset="120" filter="' + gl + '">' + iartAnim('stroke-dashoffset', '120;0', .5, i * .12, 0) + iartAnim('opacity', '1;1;0', 2.6, 0, 0) + '</polyline>'; }
     b += '<circle cx="' + F(cx) + '" cy="' + F(cy) + '" r="120" fill="url(#' + id + 'Q)" opacity="0">' + iartAnim('opacity', '0;1;0', 1.4, 0, 0) + '</circle>';
-    f += tint('#7f1d1d', '0;.75;.2;0', 1.8) + cr + smoke(8, '#1c1917') + burst(10, ['#ef4444', '#f97316'], 70, 1.3);
+    f += tint('#7f1d1d', '0;.75;.2;0', 1.8) + cr + smoke(10, '#1c1917') + burst(10, ['#ef4444', '#f97316'], 70, 1.3) + iartShards(R, cx, cy, 12, '#a8a29e', .15) + iartRing(cx, cy, 130, '#ef4444', 4, 1, .1, 0, 0, gl);
+    b += '<g opacity="0">' + iartAnim('opacity', '0;.9;0', 1.6, 0, 0) + iartRays(cx, cy, 14, 160, '#7f1d1d', .6, 0) + '</g>';
     shake = '<animateTransform attributeName="transform" type="translate" values="0,0;-6,2;5,-3;-4,3;6,0;-3,-2;0,0" dur=".7s" fill="freeze"/>';
   }
   return { b: b, f: f, shake: shake };
@@ -3305,6 +3431,20 @@ function iartStepFx(k, X) {
     f += '<circle cx="' + cx + '" cy="' + cy + '" r="10" fill="#fff" filter="' + gl + '">' + iartAnim('r', '6;30;6', 1.6) + iartAnim('opacity', '1;.3;1', 1.6) + '</circle>' + tint('#fff', '0;.45;0', 1.6);
     shake = iartBob(-8, 1.6);
   }
+  // ---- richer layers on top of each step ----
+  var hotC = ['#fff7d6', '#fde047', '#fb923c', '#f97316'], ec = cols[0] || '#a855f7';
+  if (k !== 'quench' && k !== 'stable' && k !== 'polish') b = iartEmbers(R, 12, ['#fb923c', '#fde047', '#f97316']) + '<ellipse cx="100" cy="226" rx="80" ry="12" fill="url(#' + id + 'hot)" opacity=".35">' + iartAnim('opacity', '.2;.45;.2', 2.2) + '</ellipse>' + b;
+  if (k === 'pour') { f += iartBurst(R, cx, cy, 14, hotC, 1, .8, 2.2) + iartRing(cx, cy, 40, '#fde047', 2.5, .6, 0, 2.2, .45, gl); b += '<ellipse cx="' + F(cx) + '" cy="' + F(cy + 10) + '" rx="30" ry="8" fill="url(#' + id + 'hot)">' + iartAnim('rx', '0;34;30', 2.2) + '</ellipse>'; }
+  else if (k === 'heat') { b += '<circle cx="' + F(cx) + '" cy="' + F(cy) + '" r="90" fill="url(#' + id + 'hot)" opacity=".35">' + iartAnim('opacity', '.15;.5;.15', 1.4) + iartAnim('r', '80;100;80', 1.4) + '</circle>'; f += tint('#fde047', '0;.35;0', 1.4) + iartEmbers(R, 10, hotC, 200); }
+  else if (k === 'hammer') { f += iartRing(st[0], st[1], 48, '#fde68a', 3, .35, 0, .9, .46, gl) + iartRing(st[0], st[1], 28, '#fff', 1.5, .25, 0, .9, .46) + '<rect width="200" height="240" fill="#fff" mask="url(#' + id + 'k)" opacity="0"><animate attributeName="opacity" values="0;0;.55;0;0" keyTimes="0;.44;.47;.58;1" dur=".9s" repeatCount="indefinite"/></rect>'; }
+  else if (k === 'quench') { f += iartBurst(R, cx, 224, 18, ['#e0f2fe', '#7dd3fc', '#38bdf8', '#fff'], .1, .9, 2.4) + iartRing(cx, 226, 70, '#bae6fd', 2, 1, 0, 2.4, .05); b += '<ellipse cx="100" cy="228" rx="90" ry="14" fill="#0ea5e9" opacity=".25">' + iartAnim('ry', '10;16;10', 1.2) + '</ellipse>'; }
+  else if (k === 'join') { var jp = 'M' + A.map(function (p) { return F(p[0]) + ',' + F(p[1]); }).join(' L'); f += '<g filter="' + gl + '"><circle r="5" fill="#e0f2fe"><animateMotion dur="2s" repeatCount="indefinite" path="' + jp + '"/><animate attributeName="r" values="4;7;3;6;4" dur=".25s" repeatCount="indefinite"/></circle><circle r="12" fill="#7dd3fc" opacity=".35"><animateMotion dur="2s" repeatCount="indefinite" path="' + jp + '"/></circle></g>'; }
+  else if (k === 'engrave') { A.forEach(function (p, j) { var d = 2.6 + R() * 1.5; f += iartAt(p[0] + 10, p[1], '<text font-size="8" fill="' + ec + '" filter="' + gl + '" text-anchor="middle">' + IART_RUNES[Math.floor(R() * IART_RUNES.length)] + '</text>' + iartAnim('opacity', '0;1;0', d, 1 + j * .3) + iartMove((R() - .5) * 20, -50, d, 1 + j * .3)); }); }
+  else if (k === 'infuse') { f += iartConverge(R, cx, cy, 18, cols.concat(['#fff']), 1.6, 0, 1, gl) + iartRing(cx, cy, 60, ec, 2, 1.2, 0, 1.6, .1, gl); b += iartRuneCircle(R, cx, cy, 70, ec, 1, 16, 0, gl); for (i = 0; i < 3; i++) { var ta = R() * 6.28; f += '<polyline points="' + iartBolt([cx + Math.cos(ta) * 80, cy + Math.sin(ta) * 80], [cx, cy], R) + '" fill="none" stroke="' + ec + '" stroke-width="1.6" filter="' + gl + '" opacity="0"><animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.06;.15;1" dur="' + F(1.2 + R()) + 's" begin="' + F(R()) + 's" repeatCount="indefinite"/></polyline>'; } }
+  else if (k === 'stable') { b += iartRuneCircle(R, 100, 224, 80, ec, .3, 14, 0, gl) + iartRuneCircle(R, 100, 224, 52, '#fde68a', .3, -10, .4); f += iartConverge(R, cx, cy, 10, [ec, '#fff'], 2.4, 0, 1); }
+  else if (k === 'polish') { f += iartRing(cx, cy, 90, '#fff', 1.2, 1.4, 0, 1.4, .5); }
+  else if (k === 'awaken') { b += iartRuneCircle(R, cx, cy, 92, ec, 1, 20, 0, gl); f += iartConverge(R, cx, cy, 24, cols.concat(['#fff', '#fde68a']), 1.6, 0, 1, gl); }
+  else if (k === 'event' || k === 'chaos') { f += iartRing(cx, cy, 90, k === 'chaos' ? '#a855f7' : '#ef4444', 3, .6, 0, 1.2, .02, gl); }
   return { b: b, f: f, shake: shake };
 }
 
@@ -3317,7 +3457,7 @@ function itemArt(o) {
   var LEA = [['#a5463c', '#5e1f1a', '#1f0907'], ['#8f6d50', '#4a3324', '#1a110a'], ['#555', '#222', '#0a0a0a'], ['#66704f', '#2f3a24', '#10140c'], ['#55607a', '#28304a', '#0e1220'], ['#a88a5c', '#6a5132', '#2a1e10']], leather = LEA[iartHash(key + '#l') % LEA.length];
   var T = iartTraits(o.tx, o.mat || o.text);
   if (T.wrap) leather = T.wrap;
-  var S = iartShape(kind, { RS: RS, M: M, accent: accent, leather: leather, c1: c1, c2: c2, fr: fr, id: id, T: T });
+  var S = iartShape(kind, { RS: RS, M: M, accent: accent, leather: leather, c1: c1, c2: c2, fr: fr, id: id, T: T, text: String(o.text || '').toLowerCase() + ' ' + String(o.mat || '').toLowerCase(), ess: ess });
   // tilt long items like a drawing in a sourcebook, and move the effect anchors with them
   var tilt = IART_TILT[kind] || 0, tsc = 1, tca = Math.cos(tilt * Math.PI / 180), tsa = Math.sin(tilt * Math.PI / 180);
   var TP = function (p) { var x = p[0] - 100, y = p[1] - 120; return [100 + tsc * (tca * x - tsa * y), 120 + tsc * (tsa * x + tca * y)]; };
@@ -3337,6 +3477,12 @@ function itemArt(o) {
     '<radialGradient id="' + id + 'dp" cx=".35" cy=".35"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>' +
     '<pattern id="' + id + 'hm" width="9" height="8" patternUnits="userSpaceOnUse"><ellipse cx="2.5" cy="2" rx="2.4" ry="1.9" fill="url(#' + id + 'dp)"/><ellipse cx="7" cy="6" rx="2.2" ry="1.8" fill="url(#' + id + 'dp)"/></pattern>' +
     '<pattern id="' + id + 'sc" width="10" height="7" patternUnits="userSpaceOnUse"><path d="M0,7 A5,5 0 0,1 10,7" fill="none" stroke="#1a0806" stroke-width="1"/><path d="M1.5,6 A3.6,3.6 0 0,1 8.5,6" fill="none" stroke="#fff" stroke-width=".5" opacity=".5"/><path d="M-5,3.5 A5,5 0 0,1 5,3.5 M5,3.5 A5,5 0 0,1 15,3.5" fill="none" stroke="#1a0806" stroke-width="1"/></pattern>' +
+    '<linearGradient id="' + id + 'bo" x1="0" x2="1"><stop offset="0" stop-color="#8a8170"/><stop offset=".45" stop-color="#efe9da"/><stop offset="1" stop-color="#9c927c"/></linearGradient>' +
+    '<pattern id="' + id + 'cm" width="6" height="5" patternUnits="userSpaceOnUse"><rect width="6" height="5" fill="' + M[2] + '"/><circle cx="3" cy="2.5" r="2.1" fill="none" stroke="' + M[0] + '" stroke-width="1"/><circle cx="0" cy="0" r="2.1" fill="none" stroke="' + M[1] + '" stroke-width="1"/><circle cx="6" cy="0" r="2.1" fill="none" stroke="' + M[1] + '" stroke-width="1"/><circle cx="0" cy="5" r="2.1" fill="none" stroke="' + M[1] + '" stroke-width="1"/><circle cx="6" cy="5" r="2.1" fill="none" stroke="' + M[1] + '" stroke-width="1"/></pattern>' +
+    '<pattern id="' + id + 'qt" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="' + leather[0] + '"/><rect width="12" height="12" fill="none" stroke="' + leather[2] + '" stroke-width="1.2" opacity=".55"/><circle cx="6" cy="6" r="3.6" fill="#fff" opacity=".12"/></pattern>' +
+    '<pattern id="' + id + 'sd" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="5.5" cy="5.5" r="1.8" fill="' + M[1] + '" stroke="#0c0a09" stroke-opacity=".5" stroke-width=".5"/><circle cx="4.9" cy="4.9" r=".6" fill="#fff" opacity=".8"/></pattern>' +
+    '<pattern id="' + id + 'fu" width="6" height="8" patternUnits="userSpaceOnUse"><path d="M1,8 q1,-5 0,-8 M4,8 q-1,-4 1,-8" stroke="#1c1917" stroke-width=".6" fill="none" opacity=".6"/></pattern>' +
+    '<pattern id="' + id + 'sm" width="10" height="8" patternUnits="userSpaceOnUse"><path d="M0,0 Q0,7 5,8 Q10,7 10,0 Z" fill="' + M[1] + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".7"/><path d="M2,1 Q2,5 5,6" fill="none" stroke="' + M[0] + '" stroke-width=".8" opacity=".8"/><path d="M-5,4 Q-5,11 0,12 Q5,11 5,4 Z M5,4 Q5,11 10,12 Q15,11 15,4 Z" fill="' + M[2] + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".7"/></pattern>' +
     '<pattern id="' + id + 'bn" width="200" height="6" patternUnits="userSpaceOnUse"><path d="M0,3 Q50,1.5 100,3 T200,3" fill="none" stroke="#3a3226" stroke-width="1.1"/></pattern>' +
     '<filter id="' + id + 'hw" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="' + (iartHash(key) % 41) + '"/><feDisplacementMap in="SourceGraphic" scale="6"/><feGaussianBlur stdDeviation=".6"/></filter>' +
     '<filter id="' + id + 'ru" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="' + (iartHash(key) % 37) + '" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 .55 0 0 0 0 .2 0 0 0 0 .06 0 0 0 -11 4.9" result="a"/><feComposite in="a" in2="SourceAlpha" operator="in"/></filter>' +
@@ -3398,13 +3544,17 @@ function itemArt(o) {
     var rays = ''; for (var ri = 0; ri < 18; ri++) rays += '<path d="M' + S.core[0] + ',' + S.core[1] + ' L' + F(S.core[0] + Math.cos(ri * Math.PI / 9 - .05) * 170) + ',' + F(S.core[1] + Math.sin(ri * Math.PI / 9 - .05) * 170) + ' L' + F(S.core[0] + Math.cos(ri * Math.PI / 9 + .05) * 170) + ',' + F(S.core[1] + Math.sin(ri * Math.PI / 9 + .05) * 170) + ' Z" fill="' + [c1, c2, c3][ri % 3] + '"/>';
     var wipe = '<animate attributeName="y" values="240;0" dur="1.5s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".3 0 .3 1"/>';
     defs += '<clipPath id="' + id + 'c"><rect x="-40" y="240" width="280" height="320">' + wipe + '</rect></clipPath>';
-    out = defs + '</defs>' + '' +
+    var rc = cols.concat(['#fff', '#fde68a']);
+    out = defs + '</defs>' + iartRuneCircle(R, 100, 224, 86, c1, .3, 18, 0, 'url(#' + id + 'g)') +
+      '<g opacity="0">' + iartAnim('opacity', '0;1;1;.35', 4, 1.4, 0) + iartRays(S.core[0], S.core[1], 20, 200, c1, .28, 30) + '</g>' +
       '<g opacity="0">' + iartAnim('opacity', '0;1', .8, 1.5, 0) + circle + aura + back + '</g>' +
       '<g><animateTransform attributeName="transform" type="translate" values="0,0;0,-5;0,0" dur="3.4s" begin="1.6s" repeatCount="indefinite"/><g opacity=".15" style="filter:grayscale(1) brightness(.6)">' + item + '</g><g clip-path="url(#' + id + 'c)">' + item + '<g opacity="0">' + iartAnim('opacity', '0;1', 1.2, 3.4, 0) + veins + '</g></g>' +
       '<rect x="-40" y="-40" width="280" height="320" fill="#fffbeb" mask="url(#' + id + 'k)" opacity="0"><animate attributeName="fill" values="#fffbeb;#fde047;#f97316;#b91c1c" dur="2.4s" begin="1.3s" fill="freeze"/>' + iartAnim('opacity', '0;.95;.75;.3;0', 2.4, 1.3, 0) + '</rect>' + shine + '</g>' +
       '<rect x="' + F(S.core[0] - 14) + '" y="-40" width="28" height="300" fill="url(#' + id + 'bm)" opacity="0">' + iartAnim('opacity', '0;.75;0', 1.6, 1.45, 0) + '</rect>' +
       '<ellipse cx="100" cy="222" rx="0" ry="0" fill="none" stroke="' + c1 + '" stroke-width="2.5" opacity="0" filter="url(#' + id + 'g)">' + iartAnim('rx', '0;120', 1, 1.5, 0) + iartAnim('ry', '0;22', 1, 1.5, 0) + iartAnim('opacity', '0;.9;0', 1, 1.5, 0) + '</ellipse>' +
       iartBurst(R, S.core[0], S.core[1], 26, ['#fff7d6', '#fde047', '#fb923c', c1], 1.5, 1.6) +
+      iartConverge(R, S.core[0], S.core[1], 30, rc, 1.1, .2, 0, 'url(#' + id + 'g)') +
+      iartRing(S.core[0], S.core[1], 150, c1, 4, 1.2, 1.5, 0, 0, 'url(#' + id + 'g)') + iartRing(S.core[0], S.core[1], 110, '#fff', 2, 1, 1.75) +
       '<g opacity="0">' + iartAnim('opacity', '0;1', .8, 1.7, 0) + '<g style="mix-blend-mode:screen" opacity=".85" filter="url(#' + id + 'fs)">' + front + '</g>' + motes + '</g>' +
       '<circle cx="' + S.core[0] + '" cy="' + S.core[1] + '" r="0" fill="#fff" opacity="0" filter="url(#' + id + 'g)">' + iartAnim('r', '0;120', .9, 1.5, 0) + iartAnim('opacity', '0;.9;0', .9, 1.5, 0) + '</circle>' +
       '<rect x="20" y="240" width="160" height="3" fill="#fb923c" filter="url(#' + id + 'g)">' + wipe + iartAnim('opacity', '1;1;0', 1.6, 0, 0) + '</rect>';
@@ -3557,6 +3707,21 @@ function iartTraits(tx, mat) {
   T.crystal = /crystal|glass|ice|diamond|quartz|prism/.test(m);
   T.grain = /wood|oak|yew|root|bark|branch|ash\b/.test(m);
   T.bone = /bone|ivory|horn|tooth|skull/.test(m);
+  T.rivet = /rivet/.test(t);
+  T.stitch = /stitch|lacing|seam|sinew|strap|knot/.test(t);
+  T.links = /chain|link/.test(t);
+  T.feather = /feather|plume|fletch/.test(t + ' ' + m);
+  T.horn = /horn|antler/.test(t);
+  T.heart = /heart|engine|phoenix|spirit cage/.test(t) || /heart|core|phylactery/.test(m);
+  T.gears = /clockwork|gear|hourglass|chrono/.test(t);
+  T.wire = /wire|thread|string|strand/.test(t);
+  T.vine = /vine|greenwood|wild whittling|worldroot|yggdrasil/.test(t + ' ' + m);
+  T.gems = /gem|jewel/.test(t);
+  T.skull = /skull|grave|lich|death|bone flute/.test(t + ' ' + m);
+  T.cloth = /silk|weave|ectoplasm|padded/.test(m);
+  T.hide = /hide|leather|wolf|fur|pelt/.test(m);
+  T.metalM = /iron|steel|mithral|silver|adamant|bronze|metal|sunsteel|lawsteel|gravesteel|moonsilver|nebulite|rod/.test(m);
+  if (/chitin|carapace/.test(m)) T.scales = true;
   // the grip wrap from the techniques used on it
   T.wrap = /silk/.test(t) ? ['#a78bfa', '#5b21b6', '#1e1036'] : /shark|ray|eel/.test(t) ? ['#9ca3af', '#4b5563', '#111827'] : /dragonhide|wyvern|crimson|red/.test(t) ? ['#dc2626', '#7f1d1d', '#2a0808'] : /fur|wolf|bear/.test(t) ? ['#a8a29e', '#57534e', '#1c1917'] : /gold|royal/.test(t) ? ['#fde68a', '#b45309', '#3a1d05'] : null;
   return T;
