@@ -60,7 +60,7 @@
       cb(Array.prototype.slice.call(t.options).filter(function (o) { return o.value; }).map(function (o) { var L = out[o.value] || []; return o.value + ' ' + o.textContent.trim() + ' (' + L.length + ') => ' + (L.length > 140 ? L.slice(0, 140).join(', ') + ', …' : L.join(', ')); }).join('\n'));
     }
     rb.onclick = function () { rb.textContent = '🐞 Working…'; scanModifiers(function (mods) { rb.textContent = '🐞 Forge report'; fullLog(function (L) { showBox(['Grand Forge D&D Beyond report', 'Page: ' + location.pathname, 'Extension ' + chrome.runtime.getManifest().version, '', 'This page\'s forms:', pageForms() || 'none', '', mods ? 'Modifier types and their choices:\n' + mods + '\n' : '', 'Recorded (oldest first):', L || 'nothing yet'].join('\n')); }); }); };
-    try { chrome.storage.local.get('gfDebug', function (o) { if (!o || !o.gfDebug) return; (document.body ? document.body.appendChild(rb) : addEventListener('DOMContentLoaded', function () { document.body.appendChild(rb); })); }); } catch (e) {}
+    try { chrome.storage.local.get('gfDebug', function (o) { if ((!o || !o.gfDebug) && !/\/homebrew\/|\/magic-items\//.test(location.pathname)) return; (document.body ? document.body.appendChild(rb) : addEventListener('DOMContentLoaded', function () { document.body.appendChild(rb); })); }); } catch (e) {}
     return;
   }
 

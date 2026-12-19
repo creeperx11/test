@@ -129,7 +129,9 @@
   function addImage(form, doc, set, file) {
     if (!file) return 0; var ins = Array.prototype.filter.call(form.elements, function (el) { return el.name && String(el.type).toLowerCase() === 'file'; });
     var pick = ins.filter(function (el) { return /avatar|image|picture|portrait|art|icon|png|jpe?g/i.test(labelOf(el, doc)); }); if (!pick.length) pick = ins;
-    pick.forEach(function (el) { set[el.name] = file; }); return pick.length;
+    pick.forEach(function (el) { set[el.name] = file; });
+    hbStep('picture fields on the edit page: ' + (ins.length ? ins.map(function (el) { return el.name.slice(0, 10) + ' "' + labelOf(el, doc).replace(/\s+/g, ' ').trim().slice(0, 60) + '"' + (pick.indexOf(el) >= 0 ? ' (used)' : ''); }).join('; ') : 'none found'));
+    return pick.length;
   }
   function hbStep(t) { var R0 = { to: 'Grand Forge magic item: ' + String(t).slice(0, 200), fields: [] }; netBuf.push(R0); if (netBuf.length > 40) netBuf.shift(); window.postMessage({ __gfddb: 'net', rec: R0 }, '*'); }
   // D&D Beyond's own ids for modifier types and sub-types, for when its page fills those lists in only after a click.
@@ -296,6 +298,7 @@
   function makeHomebrew(q) {
     making++;
     hbStep('started "' + q.name + '" (' + q.kind + (q.base ? ', ' + q.base : '') + ', ' + (q.mods || []).length + ' modifiers, ' + (q.acts || []).length + ' actions)');
+    hbStep(q.img ? 'the forge sent a picture (' + Math.round(String(q.img).length * .75 / 1024) + ' KB)' : 'the forge sent no picture (reload the forge panel so it has the newest version)');
     var dm = (q.mods || []).filter(function (m) { return m.type === 'Damage'; }).map(function (m) { return m.dice + ' ' + [].concat(m.sub)[0] + (m.from ? ' (' + m.from + ')' : ''); });
     hbStep('weapon damage extras: ' + (dm.join(', ') || 'none') + ' · actions: ' + (q.acts || []).map(function (a) { return a.name + (a.dice ? ' ' + a.dice + ' ' + (a.dt || '') : '') + (a.uses ? ' ' + a.uses + '/' + a.reset : ''); }).join(', '));
     var done = function (ok, err, extra) { making = Math.max(0, making - 1); if (extra && extra.warn) extra.warn = extra.warn.filter(function (w, i, A) { return A.indexOf(w) === i; }); hbStep((ok ? 'done' : 'FAILED: ' + (err || '')) + (extra && extra.edit ? ' · item page ' + extra.edit : '') + (extra && extra.warn && extra.warn.length ? ' · notes: ' + extra.warn.join('; ') : '')); window.postMessage(Object.assign({ __gfddb: 'homebrew-done', id: q.id, ok: ok, err: err || '' }, extra || {}), '*'); };
