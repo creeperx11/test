@@ -3405,11 +3405,12 @@ function iartPaintUrl(o) {
   // only the type and material go in, so the item gets the same painting while forging, at the reveal and in the armory
   var p = 'hyperrealistic fantasy weapon concept art, dungeons and dragons magic item, a single ' + (what.toLowerCase().indexOf(kind) >= 0 ? what : what + ' ' + kind) + (mat ? ' forged from ' + mat : '') +
     ', realistic forged steel and worn leather, scratches, patina, ornate details, ' + glow + ' glowing runes engraved in the metal, subtle magical glow, cinematic lighting, highly detailed, sharp focus, the whole item visible, centered, isolated on a plain dark stone background, no text, no people, no hands';
-  return 'https://image.pollinations.ai/prompt/' + encodeURIComponent(p) + '?width=512&height=640&nologo=true&seed=' + (iartHash(o.key || p) % 100000);
+  return 'https://image.pollinations.ai/prompt/' + encodeURIComponent(p) + '?width=512&height=640&nologo=true&referrer=grandforge&seed=' + (iartHash(o.key || p) % 100000);
 }
 function itemPic(o) {
   var svg = itemArt(o);
   if (!iartPaintOn()) return svg;
+  iartPaintWatch();
   var cl = function (v) { return Math.max(0, Math.min(1, +v)); }, p = o.prog == null ? 1 : cl(o.prog), pp = o.prev == null ? p : cl(o.prev);
   var ins = function (v) { return 'inset(' + ((1 - v) * 100).toFixed(1) + '% 0 0 0)'; };
   // the step, roll and reveal effects play over the painting
@@ -3418,9 +3419,91 @@ function itemPic(o) {
   var on = "this.style.opacity=1;var d=this.parentNode.querySelector('.iartdraw');if(d)d.style.visibility='hidden';var c=this.getAttribute('data-c');if(c){var t=this;requestAnimationFrame(function(){t.style.clipPath=c})}";
   return '<div class="iartpic" style="position:relative;width:' + (o.w || '100%') + ';max-width:100%;margin:0 auto;aspect-ratio:4/5">' +
     '<div class="iartdraw" style="position:absolute;inset:0">' + svg + '</div>' +
-    (p < 1 ? '<img alt="" aria-hidden="true" referrerpolicy="no-referrer" src="' + iartPaintUrl(o) + '" style="' + img + 'filter:grayscale(1) brightness(.45)" onload="this.style.opacity=.35" onerror="this.remove()">' : '') +
-    '<img alt="Painting of the item" referrerpolicy="no-referrer" src="' + iartPaintUrl(o) + '" data-c="' + (p < 1 ? ins(p) : '') + '" style="' + img + (p < 1 ? 'clip-path:' + ins(pp) + ';' : '') + (o.reveal ? 'animation:iartWipe 1.6s .1s ease-out both;' : '') + 'box-shadow:0 10px 30px rgba(0,0,0,.6)" onload="' + on + '" onerror="this.remove()">' +
+    (p < 1 ? '<img alt="" aria-hidden="true" data-lib="' + iartLibKey(o) + '" style="' + img + 'filter:grayscale(1) brightness(.45)" onload="this.style.opacity=.35" onerror="this.remove()">' : '') +
+    '<img alt="Painting of the item" data-lib="' + iartLibKey(o) + '" data-c="' + (p < 1 ? ins(p) : '') + '" style="' + img + (p < 1 ? 'clip-path:' + ins(pp) + ';' : '') + (o.reveal ? 'animation:iartWipe 1.6s .1s ease-out both;' : '') + 'box-shadow:0 10px 30px rgba(0,0,0,.6)" onload="' + on + '" onerror="this.remove()">' +
     fx + (o.reveal ? '<style>@keyframes iartWipe{from{clip-path:inset(100% 0 0 0);filter:brightness(2.4)}70%{filter:brightness(1.6)}to{clip-path:inset(0 0 0 0);filter:none}}</style>' : '') + '</div>';
+}
+
+// Paintings are asked for one at a time, with a pause between them, because the free service only allows a few per person
+// in a short time. Each finished painting is kept on this device (IndexedDB) so an item is only ever asked for once.
+var IART_P = { mem: {}, q: [], busy: false, wait: 0, fails: {}, db: null, watching: false };
+function iartPaintDb(cb) {
+  if (IART_P.db !== null) return cb(IART_P.db);
+  try { var r = indexedDB.open('grandforge-paintings', 1); r.onupgradeneeded = function () { r.result.createObjectStore('p'); }; r.onsuccess = function () { IART_P.db = r.result; cb(IART_P.db); }; r.onerror = function () { IART_P.db = false; cb(false); }; } catch (e) { IART_P.db = false; cb(false); }
+}
+function iartPaintSet(url, src) {
+  IART_P.mem[url] = src;
+  var all = document.querySelectorAll('img[data-psrc]');
+  for (var i = 0; i < all.length; i++) if (all[i].getAttribute('data-psrc') === url && all[i].getAttribute('src') !== src) all[i].setAttribute('src', src);
+}
+function iartPaintWant(url) {
+  if (IART_P.mem[url]) return iartPaintSet(url, IART_P.mem[url]);
+  if (IART_P.q.indexOf(url) >= 0 || IART_P.fails[url] >= 4) return;
+  iartPaintDb(function (db) {
+    var queue = function () { if (IART_P.q.indexOf(url) < 0) { IART_P.q.push(url); iartPaintNext(); } };
+    if (!db) return queue();
+    try { var g = db.transaction('p').objectStore('p').get(url); g.onsuccess = function () { if (g.result) iartPaintSet(url, URL.createObjectURL(g.result)); else queue(); }; g.onerror = queue; } catch (e) { queue(); }
+  });
+}
+function iartPaintNext() {
+  if (IART_P.busy || !IART_P.q.length) return;
+  IART_P.busy = true;
+  var url = IART_P.q[0], done = function (pause) { IART_P.q.shift(); IART_P.busy = false; setTimeout(iartPaintNext, pause); };
+  var retry = function () { IART_P.fails[url] = (IART_P.fails[url] || 0) + 1; IART_P.q.shift(); if (IART_P.fails[url] < 4) IART_P.q.push(url); IART_P.busy = false; setTimeout(iartPaintNext, 20000 * IART_P.fails[url]); };
+  fetch(url, { referrerPolicy: 'no-referrer' }).then(function (r) {
+    if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) return retry();
+    return r.blob().then(function (b) {
+      iartPaintSet(url, URL.createObjectURL(b));
+      iartPaintDb(function (db) { if (db) try { db.transaction('p', 'readwrite').objectStore('p').put(b, url); } catch (e) {} });
+      done(6000);
+    });
+  }).catch(function () { iartPaintSet(url, url); done(15000); }); // the page cannot read the answer: let the picture load it directly, slowly
+}
+function iartPaintScan(root) {
+  var libs = document.querySelectorAll('img[data-lib]:not([src])'), seen = {};
+  for (var j = 0; j < libs.length; j++) (function (key) { if (seen[key]) return; seen[key] = 1;
+    if (IART_P.mem['lib:' + key]) return iartLibShow(key, IART_P.mem['lib:' + key]);
+    iartLibGet(key, function (d) { var src = d || 'assets/paintings/' + key + '.webp'; IART_P.mem['lib:' + key] = src; iartLibShow(key, src); });
+  })(libs[j].getAttribute('data-lib'));
+  var all = (root || document).querySelectorAll ? (root || document).querySelectorAll('img[data-psrc]:not([src])') : [];
+  for (var i = 0; i < all.length; i++) iartPaintWant(all[i].getAttribute('data-psrc'));
+}
+function iartPaintWatch() {
+  if (IART_P.watching || typeof MutationObserver === 'undefined' || typeof document === 'undefined') return;
+  IART_P.watching = true;
+  new MutationObserver(function () { clearTimeout(IART_P.t); IART_P.t = setTimeout(iartPaintScan, 50); }).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(iartPaintScan, 50);
+}
+
+// ---- The picture library ----
+// One realistic painting per kind of item and material group, made once with the DM page's "Picture library" tool and
+// then shipped with the forge (assets/paintings/<kind>-<group>.webp). No limits, works offline.
+var IART_KINDS = [['sword', 'longsword'], ['dagger', 'dagger'], ['axe', 'battle axe'], ['hammer', 'warhammer'], ['mace', 'spiked mace'], ['spear', 'spear'], ['bow', 'longbow'], ['crossbow', 'crossbow'], ['shield', 'shield'], ['plate', 'suit of plate armor displayed on an armor stand'], ['staff', 'wizard staff'], ['wand', 'magic wand'], ['orb', 'crystal orb arcane focus in an ornate metal holder'], ['tome', 'leather-bound spellbook tome with metal corners'], ['ring', 'magic ring, close-up']];
+var IART_MATG = [
+  ['gold', /gold|aurum|sun/, 'gold and gilded steel', 'warm golden'],
+  ['adamant', /adamant/, 'dark adamantine with a purple-black sheen', 'pale violet'],
+  ['silver', /mithral|mithril|silver|moon/, 'bright mithral silver', 'cold moonlight blue'],
+  ['bone', /bone|ivory|tooth|horn|grave/, 'carved bone and ivory', 'sickly green'],
+  ['crystal', /crystal|glass|ice|frost|diamond/, 'translucent blue ice crystal', 'icy blue'],
+  ['obsidian', /obsidian|onyx|shadow|night|black|void/, 'black obsidian and dark steel', 'violet'],
+  ['bronze', /copper|bronze|brass/, 'bronze and copper', 'amber'],
+  ['dragon', /dragon|scale|blood|ruby|infernal|flame/, 'blood-red steel and dragon scales', 'crimson'],
+  ['wood', /wood|oak|yew|ash|root|bark|branch/, 'living wood and twisted roots', 'emerald green'],
+  ['jade', /jade|verdant|emerald/, 'jade stone and green steel', 'green'],
+  ['star', /star|meteor|sky|astral/, 'dark meteoric star metal with silver flecks', 'pale silver-violet'],
+  ['iron', /.*/, 'dark forged iron and steel', 'faint blue']];
+function iartMatGroup(t) { t = String(t || '').toLowerCase(); for (var i = 0; i < IART_MATG.length; i++) if (IART_MATG[i][1].test(t)) return IART_MATG[i][0]; return 'iron'; }
+function iartLibKey(o) { return iartKind(o.forge, o.text || '', iartHash(o.key || '')) + '-' + iartMatGroup(o.mat || o.text); }
+function iartLibUrl(kind, group, seed) {
+  var k = IART_KINDS.filter(function (x) { return x[0] === kind; })[0] || [kind, kind], g = IART_MATG.filter(function (x) { return x[0] === group; })[0] || IART_MATG[IART_MATG.length - 1];
+  var p = 'hyperrealistic fantasy concept art of a single ' + k[1] + ', dungeons and dragons magic item, made of ' + g[2] + ', worn leather, scratches and patina, ornate details, ' + g[3] + ' glowing runes engraved in it, subtle magical glow, cinematic lighting, highly detailed, sharp focus, the whole item visible and centered, plain dark stone background, no text, no people, no hands';
+  return 'https://image.pollinations.ai/prompt/' + encodeURIComponent(p) + '?width=512&height=640&nologo=true&referrer=grandforge&seed=' + (seed || 1);
+}
+function iartLibGet(key, cb) { iartPaintDb(function (db) { if (!db) return cb(null); try { var g = db.transaction('p').objectStore('p').get('lib:' + key); g.onsuccess = function () { cb(g.result || null); }; g.onerror = function () { cb(null); }; } catch (e) { cb(null); } }); }
+function iartLibPut(key, data, cb) { iartPaintDb(function (db) { if (!db) return cb && cb(); try { var t = db.transaction('p', 'readwrite'); t.objectStore('p').put(data, 'lib:' + key); t.oncomplete = function () { IART_P.mem['lib:' + key] = data; cb && cb(); }; } catch (e) { cb && cb(); } }); }
+function iartLibShow(key, src) {
+  var all = document.querySelectorAll('img[data-lib]');
+  for (var i = 0; i < all.length; i++) if (all[i].getAttribute('data-lib') === key && all[i].getAttribute('src') !== src) all[i].setAttribute('src', src);
 }
 </script>
 <script>
@@ -5880,7 +5963,7 @@ function saveArmory(){
 }
 function safetyHtml(){var L=snaps();return'<details style="margin:0 0 10px"><summary class="fl" style="cursor:pointer">🛟 Safety snapshots and moving to another device</summary><p class="hint" style="margin:6px 0">The forge keeps up to three automatic snapshots in this browser (once a day, and before any restore). If something goes wrong, go back to one.</p>'+(L.length?L.map(function(o,i){return'<div class="row" style="margin:0 0 4px;align-items:center"><span style="flex:1;font-size:.82rem">'+new Date(o.t).toLocaleString()+' · '+esc(o.why)+'</span><button class="nb" onclick="restoreSnap('+i+')">Go back</button></div>'}).join(''):'<p class="hint">No snapshots yet.</p>')+'<p class="hint" style="margin:8px 0 0"><b>Moving to another computer or browser:</b> press Back up progress here, copy the file to the other device (email it to yourself, or use a USB stick), open the forge there and press Restore a backup. Renown, coin, Star Shards, the Armory, purses, trophies, statistics and the forging in progress all move with it.</p></details>'}
 function openArmory(){
-  pbInit();var a=armory(),h=safetyHtml()+pbHtml()+partySynHtml()+kinHtml()+setsHtml()+(a.length?'<div class="row" style="margin:0 0 10px;flex-wrap:wrap"><button class="nb" onclick="deckPrint()">🖨 Print the item deck</button><button class="nb" onclick="deckSave()">⤓ Save the item deck</button><button class="nb" title="Realistic paintings from an online image AI (only the type, material, essence and rarity of the item are sent). When off or offline, the drawing from the forge is shown." onclick="aiPaintToggle()">🎨 AI paintings: '+(iartPaintOn()?'on':'off')+'</button><span class="hint" style="margin:0">💎 Gems in the box: '+GEMS.filter(function(g){return gemsOf()[g.id]>0}).map(function(g){return g.i+gemsOf()[g.id]}).join(' ')+'</span></div>':'');
+  pbInit();var a=armory(),h=safetyHtml()+pbHtml()+partySynHtml()+kinHtml()+setsHtml()+(a.length?'<div class="row" style="margin:0 0 10px;flex-wrap:wrap"><button class="nb" onclick="deckPrint()">🖨 Print the item deck</button><button class="nb" onclick="deckSave()">⤓ Save the item deck</button><button class="nb" title="Show the realistic paintings from the picture library instead of the drawings." onclick="aiPaintToggle()">🎨 Paintings: '+(iartPaintOn()?'on':'off')+'</button><button class="nb" onclick="openPicLib()">🖼 Picture library</button><span class="hint" style="margin:0">💎 Gems in the box: '+GEMS.filter(function(g){return gemsOf()[g.id]>0}).map(function(g){return g.i+gemsOf()[g.id]}).join(' ')+'</span></div>':'');
   if(!a.length)h='<div class="empty">Nothing saved yet. Forge an item and press "Save to Armory".</div>';
   if(a.length)h+=bondsHtml()+armFilterHtml(a);armOrder(a).forEach(function(i){var x=a[i];h+='<div class="ae"><div class="at"><div style="display:flex;gap:10px;align-items:center">'+(x.c?sigil(x.c,46):'')+'<div><b>'+esc(x.name)+'</b>'+(x.title?' <i style="color:#fde68a">“'+esc(x.title)+'”</i>':'')+(function(){var s0=statOf(x);return s0&&s0.w?' <span style="color:var(--muted);font-size:.8rem">· '+esc(s0.w[1])+(s0.dmg?' '+esc(s0.dmg):s0.ac?' AC '+esc(s0.ac):'')+'</span>':''})()+'<span class="lvl">Lv '+levelOf(x.xp||0)+'</span>'+(x.ddbAt?'<span class="lvl" style="background:rgba(185,28,28,.18);color:#fca5a5" title="Synced to the player\'s D&amp;D Beyond sheet '+esc(new Date(x.ddbAt).toLocaleString())+(x.ixpN?' · '+x.ixpN+' xp from damage rolled on the sheet':'')+'">🐉 D&amp;D Beyond'+(x.ixpN?' · '+x.ixpN+' xp':'')+'</span>':'')+'<div style="font-size:.74rem;color:var(--muted)">'+esc(x.forge)+' · '+esc(x.tier)+' · score '+x.total+' · '+new Date(x.date).toLocaleDateString()+(x.wielders&&x.wielders.length?' · <span title="Previous wielders">🕯 once '+x.wielders.map(function(w){return esc(w.n)}).join(', ')+'</span>':'')+'</div></div></div><div class="arb"><button class="nb" onclick="armView('+i+')">View</button><button class="nb" onclick="armCopy('+i+')">Copy</button><button class="nb" onclick="armReforge('+i+')" title="Use as the heirloom core of a new forging">⚜ Reforge</button><button class="nb" onclick="lsExport('+i+')" title="Download this item as LootStash JSON">📦 LootStash</button><button class="nb" onclick="armDeedP('+i+')" title="'+esc((x.mem||[]).map(function(m){return'• '+m.t}).join('\n')||'Record something great this item did. '+DEED_AT)+'">✍ Deed'+((x.mem||[]).length?' ('+x.mem.length+')':'')+'</button><button class="nb" onclick="armSocketP('+i+')" title="Gem sockets">💎 '+(x.sock||[]).length+'/'+slotsOf(x)+'</button>'+(evoReady(x)?'<button class="nb" style="border-color:#fbbf24;color:#fde68a" onclick="armEvolve('+i+')">⟳ Evolve</button>':'')+(PB.mcp?(x.pb?(x.pb.link&&/^https:\/\//.test(x.pb.link)?'<a class="nb" href="'+esc(x.pb.link)+'" target="_blank" rel="noopener" style="text-decoration:none">📘 In DndPlaybook ↗</a>':'<span class="nb" style="opacity:.7">📘 Sent</span>'):'<button class="nb" '+(PB.busy[x.date]?'disabled':'')+' onclick="pbSend('+i+')">'+(PB.busy[x.date]?'Sending…':'📘 To DndPlaybook')+'</button>'):'')+'<button class="nb" onclick="armFeedAsk('+i+')" title="Feed lesser items into this one to raise its tier">⬆ Feed</button><button class="nb" style="'+(CMP.indexOf(String(x.date))>=0?'border-color:#fbbf24;color:#fde68a':'')+'" onclick="armCmp('+i+')">⚖ Compare</button><button class="nb" onclick="armPassP('+i+')" title="Give this item to another character, keeping its history">🕯 Pass on</button><button class="nb" onclick="armRetireP('+i+')" title="Retire it into the Hall of Legends">🏛</button>'+(x.quest&&!x.quest.done?'<button class="nb" style="border-color:#fbbf24;color:#fde68a" onclick="iqDone(\''+x.date+'\')" title="'+esc(IQUESTS[x.quest.q][0])+'">🗺 Quest done</button>':'')+(isSentient(x)?'<span class="nb" style="cursor:default" title="'+esc(moodOf(x)[1]+(moodOf(x)[4]?': '+moodOf(x)[4]:''))+'">'+moodOf(x)[2]+'</span>':'')+'<button class="nb" onclick="armReplay('+i+')">▶ Replay</button><button class="nb" onclick="armStory('+i+')">📜 Story</button><button class="nb" onclick="armFoundry('+i+')" title="Download for Foundry VTT">⇩ Foundry</button><button class="nb" onclick="armMelt('+i+')" title="Melt it into a new special material with its strongest essences">♨ Melt</button><button class="nb" onclick="armSalvage('+i+')" title="Break it down for coin and Star Shards">♻ Salvage</button><button class="nb" onclick="armDel('+i+')">Delete</button></div></div><pre id="arm'+i+'" style="display:none">'+esc(armMd(x))+'</pre>'+armOwnerHtml(x,i)+armPowers(x,i)+armEchoes(x,i)+armGrowth(x,i)+'</div>'});
   h='<div class="pl" style="margin-bottom:10px;align-items:center"><span style="color:var(--muted)">Your progress lives in this browser. Back it up now and then.'+(backupAge()>=0?' Last backup: '+(backupAge()===0?'today':backupAge()+' days ago')+'.':' No backup yet.')+'</span><button class="nb" onclick="exportProgress()">⤓ Back up progress</button><label class="nb" style="cursor:pointer">⤒ Restore a backup<input type="file" accept=".json,application/json" style="display:none" onchange="importProgress(this.files[0])"></label></div><datalist id="ownL">'+players().map(function(p){return'<option value="'+esc(str(p.presence.name,32))+'">'}).join('')+'</datalist>'+h;
@@ -6822,6 +6905,35 @@ function importProgress(file){
   };
   r.readAsText(file);
 }
+
+// ---- Picture library builder (DM): makes one realistic painting per kind of item and material group, once ----
+var PL_LIB={run:false,seeds:{}};
+try{PL_LIB.seeds=JSON.parse(localStorage.getItem('grandforge.libseeds')||'{}')}catch(e){}
+function picLibKeys(){var k=[];IART_KINDS.forEach(function(a){IART_MATG.forEach(function(g){k.push(a[0]+'-'+g[0])})});return k}
+function openPicLib(){
+  var o=document.getElementById('picLibO');if(!o){o=document.createElement('div');o.id='picLibO';o.className='ov vi';o.style.zIndex=9000;document.body.appendChild(o)}else o.classList.add('vi');
+  o.innerHTML='<div class="mo" style="max-width:1100px"><div class="mh"><h3>🖼 Picture library</h3><button class="nb" id="plGo" onclick="picLibRun()">'+(PL_LIB.run?'⏸ Pause':'▶ Build the missing pictures')+'</button><button class="nb" onclick="picLibSave()">⤓ Save the library file</button><label class="nb" style="cursor:pointer">⤒ Load a library file<input type="file" accept=".json" style="display:none" onchange="picLibLoad(this.files[0])"></label><button class="mx" onclick="document.getElementById(\'picLibO\').classList.remove(\'vi\')">Close</button></div><div class="mb"><p class="hint" style="margin:0 0 10px">The forge needs one realistic painting for each kind of item and material: '+picLibKeys().length+' in all. Press Build and leave this window open; it asks a free image AI for one picture at a time, slowly, so it never hits a limit (about half an hour to an hour). Redo any picture you do not like. When it is done, press <b>Save the library file</b> and send the file to Claude, who builds it into the forge so everyone sees the paintings, for ever, with no limits. Until then the pictures show on this browser only.</p><div id="plStat" class="hint" style="margin:0 0 8px"></div><div id="plGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px"></div></div></div>';
+  picLibGrid();
+}
+function picLibGrid(){
+  var g=document.getElementById('plGrid');if(!g)return;var keys=picLibKeys(),have=0,left=keys.length;
+  g.innerHTML=keys.map(function(k){return'<div style="background:#0b0b0d;border:1px solid var(--bdr);border-radius:8px;padding:4px;text-align:center;font-size:.72rem"><div style="aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;color:var(--muted)" id="plc_'+k+'">…</div><div>'+esc(k.replace('-',' · '))+'</div><button class="nb" style="padding:2px 6px;font-size:.7rem" onclick="picLibRedo(\''+k+'\')">↻ Redo</button></div>'}).join('');
+  keys.forEach(function(k){iartLibGet(k,function(d){var c=document.getElementById('plc_'+k);if(d){have++;if(c)c.innerHTML='<img src="'+d+'" style="width:100%;height:100%;object-fit:cover;border-radius:6px">'}else if(c)c.textContent=PL_LIB.cur===k?'painting…':'not made yet';if(!--left){var st=document.getElementById('plStat');if(st)st.textContent=have+' of '+keys.length+' pictures made'+(PL_LIB.run?' · building…':'')}})});
+}
+function picLibOne(k,cb){
+  var p=k.split('-'),seed=PL_LIB.seeds[k]||1,url=iartLibUrl(p[0],p[1],seed),tries=0;PL_LIB.cur=k;var c=document.getElementById('plc_'+k);if(c)c.textContent='painting…';
+  var go=function(){fetch(url,{referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok||!/^image\//.test(r.headers.get('content-type')||''))throw new Error('limit '+r.status);return r.blob()}).then(function(b){return createImageBitmap(b)}).then(function(bm){
+      var cv=document.createElement('canvas');cv.width=384;cv.height=480;var x=cv.getContext('2d'),s=Math.max(384/bm.width,480/bm.height);x.drawImage(bm,(384-bm.width*s)/2,(480-bm.height*s)/2,bm.width*s,bm.height*s);var d=cv.toDataURL('image/webp',.82);if(d.indexOf('image/webp')<0)d=cv.toDataURL('image/jpeg',.85);
+      iartLibPut(k,d,function(){PL_LIB.cur=null;iartLibShow(k,d);picLibGrid();cb(true)})}).catch(function(){tries++;PL_LIB.cur=null;var st=document.getElementById('plStat');if(st)st.textContent='The image AI is busy; waiting a little before trying '+k+' again…';if(tries<5&&PL_LIB.run!==false)setTimeout(go,20000*tries);else{if(c)c.textContent='failed, press Redo';cb(false)}})};
+  go();
+}
+function picLibRun(){
+  PL_LIB.run=!PL_LIB.run;var b=document.getElementById('plGo');if(b)b.textContent=PL_LIB.run?'⏸ Pause':'▶ Build the missing pictures';if(!PL_LIB.run)return;
+  var keys=picLibKeys(),i=0,next=function(){if(!PL_LIB.run)return;if(i>=keys.length){PL_LIB.run=false;if(b)b.textContent='▶ Build the missing pictures';toast('The picture library is complete');picLibGrid();return}var k=keys[i++];iartLibGet(k,function(d){if(d)return next();picLibOne(k,function(){setTimeout(next,7000)})})};next();
+}
+function picLibRedo(k){PL_LIB.seeds[k]=(PL_LIB.seeds[k]||1)+1;try{localStorage.setItem('grandforge.libseeds',JSON.stringify(PL_LIB.seeds))}catch(e){}picLibOne(k,function(){})}
+function picLibSave(){var keys=picLibKeys(),out={},left=keys.length;keys.forEach(function(k){iartLibGet(k,function(d){if(d)out[k]=d;if(!--left){var n=Object.keys(out).length;if(!n){toast('No pictures made yet');return}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download='grandforge-pictures.json';document.body.appendChild(a);a.click();a.remove();toast('Saved '+n+' pictures')}})})}
+function picLibLoad(f){if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result),ks=Object.keys(o).filter(function(k){return /^[a-z]+-[a-z]+$/.test(k)&&/^data:image\//.test(o[k])}),left=ks.length;if(!left)return toast('No pictures in that file');ks.forEach(function(k){iartLibPut(k,o[k],function(){iartLibShow(k,o[k]);if(!--left){toast('Loaded '+ks.length+' pictures');picLibGrid()}})})}catch(e){toast('That is not a picture library file')}};r.readAsText(f)}
 function aiPaintToggle(){try{localStorage.setItem('grandforge.aipaint',iartPaintOn()?'0':'1')}catch(e){}openArmory()}
 function armView(i){var e=document.getElementById('arm'+i);e.style.display=e.style.display==='none'?'block':'none'}
 function armCopy(i){var t=armMd(armory()[i]);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied')},function(){copyBox('Stat block',t)})}
