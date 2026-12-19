@@ -5836,10 +5836,18 @@ function feeBar(){var t=document.getElementById('tabs');if(!t||!S)return;var b=d
 function feeTableHtml(id){if(!feeCfg().on)return'';var C=cityOf(id),sp=FEE_SPEC[id];
   return'<div class="inc" style="margin-top:8px">💰 <b>Forge prices'+(C?' in '+esc(C[1]):' on the road')+'</b> (gold the player pays to have the item forged)'+(sp?'<br><small>Specialty: '+esc(sp.w)+'</small>':'')+'<table style="margin-top:6px"><tbody>'+Object.keys(FEE_BASE).map(function(k){var f=feeFor(k,id);return'<tr><td>'+F_NAME(k)+'</td><td style="text-align:right"><b>'+f.gp+' gp</b></td><td><small style="color:var(--muted)">'+feeLine(k,id)+'</small></td></tr>'}).join('')+'</tbody></table></div>'}
 // A player paid the fee from their D&D Beyond gold (the extension took it): mark their bench's forging paid.
-function gotFeePaid(r){var k=pkey(r.who||''),gp=Math.max(0,Math.round(+r.gp||0));if(!k||!gp)return;var hit=0;
-  BENCH.list.forEach(function(b,i){var bs=i===BENCH.cur?S:b&&b.S;if(!bs||bs.done||bs.fee&&bs.fee.paid||hit)return;if(!bs.owner&&i===BENCH.cur&&!BENCH.list.some(function(b2,j){var s2=j===BENCH.cur?S:b2&&b2.S;return s2&&pkey(s2.owner||'')===k}))bs.owner=str(r.who,32);if(pkey(bs.owner||'')!==k)return;var s0=S;S=bs;var f=feeNow();S=s0;bs.fee={gp:gp,city:f?f.city:'',cid:f?f.cid:'',forge:bs.forge,paid:true,who:bs.owner,ddb:1};hit++;
-    var t='💰 '+bs.owner+' paid the forge fee from D&D Beyond: '+gp+' gp'+(f&&f.city?' in '+f.city:'')+'.';if(i===BENCH.cur)lg(t,'au');toast(t)});
-  if(hit){try{saveForging()}catch(e){}render();try{netPush()}catch(e){}try{benchStatePush()}catch(e){}}}
+function gotFeePaid(r){var who=str(r.who||'',32).trim(),k=pkey(who),gp=Math.max(0,Math.round(+r.gp||0));if(!k||!gp)return;
+  var bsOf=function(i){return i===BENCH.cur?S:BENCH.list[i]&&BENCH.list[i].S},idx=-1;
+  // Their own bench (an unfinished forging in their name), else the open bench if nobody owns it, else a new bench in their name.
+  BENCH.list.forEach(function(b,i){var bs=bsOf(i);if(idx<0&&bs&&!bs.done&&pkey(bs.owner||'')===k)idx=i});
+  if(idx<0&&S&&!S.done&&!S.owner){S.owner=who;idx=BENCH.cur}
+  if(idx<0){if(XR){toast('💰 '+who+' paid '+gp+' gp. Finish the crossroads, then open a bench for them.',true);return}benchNew(who);idx=BENCH.cur}
+  else if(idx!==BENCH.cur){if(XR)toast('💰 '+who+' paid '+gp+' gp for their bench. Finish the crossroads to switch to it.');else benchGo(idx)}
+  var bs=bsOf(idx);if(!bs||bs.fee&&bs.fee.paid)return;var s0=S;S=bs;var f=feeNow();S=s0;
+  bs.fee={gp:gp,city:f?f.city:'',cid:f?f.cid:'',forge:bs.forge,paid:true,who:who,ddb:1};
+  var t='💰 '+who+' paid the forge fee from D&D Beyond: '+gp+' gp'+(f&&f.city?' in '+f.city:'')+'.';if(idx===BENCH.cur)lg(t,'au');toast(t);
+  try{saveForging()}catch(e){}render();try{netPush()}catch(e){}try{benchStatePush()}catch(e){}}
+
 function feeSet(k,v){var c=feeCfg();if(k==='on')c.on=!!v;else c.base[k]=Math.max(0,Math.min(100000,Math.round(+v||0)));saveRen();render();try{openDmTools()}catch(e){}}
 function feeToolsHtml(){var c=feeCfg();return'<div class="fl" style="margin-top:14px">Forge fees (gold)</div><div class="hint" style="margin:0 0 6px">What players pay to have an item forged. Each city multiplies the base price (big cities ×1.2 to ×1.8, towns ×0.85, frontier villages ×0.7), some cities do one kind of work cheaper, and reputation there gives 5% / 10% / 20% off. The fee shows on the forge with a Paid box, and on the city page.</div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" '+(c.on?'checked':'')+' onchange="feeSet(\'on\',this.checked)"> Charge forge fees</label><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px">'+Object.keys(FEE_BASE).map(function(k){return'<label style="display:flex;gap:4px;align-items:center">'+F_NAME(k)+' <input type="number" min="0" step="5" value="'+c.base[k]+'" style="width:80px" onchange="feeSet(\''+k+'\',this.value)"> gp</label>'}).join('')+'</div>'}
 function routesFrom(id){return ROUTES.filter(function(r){return r[0]===id||r[1]===id}).map(function(r){return{to:r[0]===id?r[1]:r[0],k:r[2],d:r[3]}})}
