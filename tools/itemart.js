@@ -58,7 +58,25 @@ function iartStar(s, col) { var F = iartF; return '<path d="M0,' + F(-s) + ' L' 
 function iartParts(P) {
   var id = P.id, M = P.M, F = iartF, RS = P.RS;
   var U = function (n) { return 'url(#' + id + n + ')'; };
-  var o = { n: 0 };
+  var o = { n: 0 }, T = P.T || {}, TR = iartRand(iartHash(id + '#t'));
+  // surface marks from how the item was made and what it is made of, drawn inside a part's outline
+  o.tex = function (d, ridge) {
+    var t = '', k;
+    if (T.crystal) { t += '<path d="' + d + '" fill="#bae6fd" opacity=".22"/>'; for (k = 0; k < 7; k++) t += '<path d="M' + F(70 + TR() * 60) + ',' + F(TR() * 200) + ' l' + F((TR() - .5) * 40) + ',' + F(20 + TR() * 40) + '" stroke="#fff" stroke-width=".6" opacity=".5"/>'; }
+    if (T.fold) t += '<path d="' + d + '" fill="' + U('dm') + '" opacity=".5"/>';
+    if (T.hammer) t += '<path d="' + d + '" fill="' + U('hm') + '" opacity=".55"/>';
+    if (T.scales) t += '<path d="' + d + '" fill="' + U('sc') + '" opacity=".6"/>';
+    if (T.bone) t += '<path d="' + d + '" fill="' + U('bn') + '" opacity=".5"/>';
+    if (T.grain) t += '<path d="' + d + '" fill="#6b4a2b" opacity=".35" filter="' + U('wg') + '"/>';
+    if (T.speck) for (k = 0; k < 26; k++) t += '<circle cx="' + F(60 + TR() * 80) + '" cy="' + F(TR() * 230) + '" r="' + F(.4 + TR() * .9) + '" fill="#fff" opacity="' + F(.4 + TR() * .5) + '"/>';
+    if (T.quench) t += '<path d="' + d + '" fill="none" stroke="' + T.quench + '" stroke-width="5.5" opacity=".42" filter="' + U('hw') + '"/>';
+    if (T.inlay && ridge) t += '<path d="' + ridge + '" fill="none" stroke="' + P.accent + '" stroke-width="1.1" transform="translate(-3.2,0)"/><path d="' + ridge + '" fill="none" stroke="' + P.accent + '" stroke-width="1.1" transform="translate(3.2,0)"/>';
+    if (T.engrave && ridge) t += '<path d="' + ridge + '" fill="none" stroke="#120d09" stroke-width="2.2" stroke-dasharray="3 2 1 2" opacity=".55"/>';
+    if (T.rust) t += '<path d="' + d + '" fill="#9a3412" opacity=".8" filter="' + U('ru') + '"/>';
+    if (T.serrate) t += '<path d="' + d + '" fill="none" stroke="#0c0a09" stroke-width="2.6" stroke-dasharray="2.4 2.6"/>';
+    if (T.nicks) t += '<path d="' + d + '" fill="none" stroke="#0c0a09" stroke-width="3.2" stroke-dasharray="1.6 ' + F(40 / T.nicks) + '" stroke-dashoffset="' + F(TR() * 30) + '"/>';
+    return t;
+  };
   // a round bar (haft, grip core) shaded across its width
   o.cyl = function (x, y, w, h, fill) { return '<rect' + (fill === U('w') ? ' filter="' + U('wg') + '"' : '') + ' x="' + F(x) + '" y="' + F(y) + '" width="' + F(w) + '" height="' + F(h) + '" rx="' + F(w * .35) + '" fill="' + (fill || U('h')) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".7"/><line x1="' + F(x + w * .3) + '" y1="' + F(y + 2) + '" x2="' + F(x + w * .3) + '" y2="' + F(y + h - 2) + '" stroke="#fff" stroke-width="' + F(Math.max(.6, w * .12)) + '" opacity=".35" stroke-linecap="round"/>'; };
   // a metal ring around a bar
@@ -73,7 +91,7 @@ function iartParts(P) {
     return s;
   };
   // a shaded metal ball
-  o.sphere = function (cx, cy, r, fill) { return '<circle cx="' + F(cx) + '" cy="' + F(cy) + '" r="' + F(r) + '" fill="' + (fill || U('S')) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>' + (r > 9 ? '<path d="M' + F(cx - r * .97) + ',' + F(cy + r * .12) + ' Q' + F(cx) + ',' + F(cy - r * .08) + ' ' + F(cx + r * .97) + ',' + F(cy + r * .12) + ' A' + F(r) + ',' + F(r) + ' 0 0,1 ' + F(cx - r * .97) + ',' + F(cy + r * .12) + ' Z" fill="#000" opacity=".3"/><ellipse cx="' + F(cx - r * .38) + '" cy="' + F(cy - r * .42) + '" rx="' + F(r * .16) + '" ry="' + F(r * .1) + '" transform="rotate(-35 ' + F(cx - r * .38) + ' ' + F(cy - r * .42) + ')" fill="#fff" opacity=".9"/>' : '') + '<path d="M' + F(cx + r * .2) + ',' + F(cy + r * .95) + ' A' + F(r * .95) + ',' + F(r * .95) + ' 0 0,0 ' + F(cx + r * .95) + ',' + F(cy + r * .2) + '" fill="none" stroke="' + M[0] + '" stroke-width="' + F(r * .08) + '" opacity=".35"/><ellipse cx="' + F(cx - r * .38) + '" cy="' + F(cy - r * .4) + '" rx="' + F(r * .28) + '" ry="' + F(r * .18) + '" fill="#fff" opacity=".55" transform="rotate(-35 ' + F(cx - r * .38) + ' ' + F(cy - r * .4) + ')"/>'; };
+  o.sphere = function (cx, cy, r, fill) { var cd = 'M' + F(cx - r) + ',' + F(cy) + ' a' + F(r) + ',' + F(r) + ' 0 1,0 ' + F(r * 2) + ',0 a' + F(r) + ',' + F(r) + ' 0 1,0 ' + F(-r * 2) + ',0 Z'; return '<circle cx="' + F(cx) + '" cy="' + F(cy) + '" r="' + F(r) + '" fill="' + (fill || U('S')) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>' + (r > 9 ? '<g clip-path="url(#' + id + 'sp' + (++o.n) + ')"><clipPath id="' + id + 'sp' + o.n + '"><path d="' + cd + '"/></clipPath>' + o.tex(cd) + '</g>' : '') + (r > 9 ? '<path d="M' + F(cx - r * .97) + ',' + F(cy + r * .12) + ' Q' + F(cx) + ',' + F(cy - r * .08) + ' ' + F(cx + r * .97) + ',' + F(cy + r * .12) + ' A' + F(r) + ',' + F(r) + ' 0 0,1 ' + F(cx - r * .97) + ',' + F(cy + r * .12) + ' Z" fill="#000" opacity=".3"/><ellipse cx="' + F(cx - r * .38) + '" cy="' + F(cy - r * .42) + '" rx="' + F(r * .16) + '" ry="' + F(r * .1) + '" transform="rotate(-35 ' + F(cx - r * .38) + ' ' + F(cy - r * .42) + ')" fill="#fff" opacity=".9"/>' : '') + '<path d="M' + F(cx + r * .2) + ',' + F(cy + r * .95) + ' A' + F(r * .95) + ',' + F(r * .95) + ' 0 0,0 ' + F(cx + r * .95) + ',' + F(cy + r * .2) + '" fill="none" stroke="' + M[0] + '" stroke-width="' + F(r * .08) + '" opacity=".35"/><ellipse cx="' + F(cx - r * .38) + '" cy="' + F(cy - r * .4) + '" rx="' + F(r * .28) + '" ry="' + F(r * .18) + '" fill="#fff" opacity=".55" transform="rotate(-35 ' + F(cx - r * .38) + ' ' + F(cy - r * .4) + ')"/>'; };
   // a cone spike out of a ball: lit half and shadow half
   o.spike = function (cx, cy, r, a, len, bw) {
     var dx = Math.cos(a), dy = Math.sin(a), px = -dy, py = dx, bx = cx + dx * (r - 2), by = cy + dy * (r - 2), tx = cx + dx * (r + len), ty = cy + dy * (r + len);
@@ -81,7 +99,7 @@ function iartParts(P) {
     return '<path d="M' + F(bx + px * bw) + ',' + F(by + py * bw) + ' L' + F(tx) + ',' + F(ty) + ' L' + F(bx) + ',' + F(by) + ' Z" fill="' + (lit > 0 ? M[0] : M[2]) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".5"/><path d="M' + F(bx - px * bw) + ',' + F(by - py * bw) + ' L' + F(tx) + ',' + F(ty) + ' L' + F(bx) + ',' + F(by) + ' Z" fill="' + (lit > 0 ? M[2] : M[1]) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".5"/>';
   };
   // a blade: shadowed right half, lit left half, a ridge and bright edges
-  o.blade = function (d, ridge, axisX) { axisX = axisX || 100; var sc = ''; for (var k = 0; k < 7; k++) { var y = 30 + RS() * 120, x = 92 + RS() * 16, l = 3 + RS() * 7, a = (RS() - .5) * 1.2; sc += '<line x1="' + F(x) + '" y1="' + F(y) + '" x2="' + F(x + Math.sin(a) * l) + '" y2="' + F(y + Math.cos(a) * l) + '" stroke="' + (k % 2 ? '#fff' : '#000') + '" stroke-width=".35" opacity=".35"/>'; } return '<path d="' + d + '" fill="' + U('env') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".9"/><path d="' + d + '" fill="' + U('mL') + '" opacity=".45" clip-path="url(#' + id + 'cl)"/><g clip-path="url(#' + id + 'bl' + (++o.n) + ')"><clipPath id="' + id + 'bl' + o.n + '"><path d="' + d + '"/></clipPath><rect x="' + F(axisX) + '" y="0" width="120" height="240" fill="#000" opacity=".28"/><path d="' + d + '" fill="none" stroke="#000" stroke-width="7" opacity=".22"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="4.2" opacity=".32"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/>' + sc + '</g>' + (ridge ? '<path d="' + ridge + '" fill="none" stroke="#fff" stroke-width=".9" opacity=".6"/>' : '') + '<path d="' + d + '" fill="none" stroke="' + M[0] + '" stroke-width=".7" opacity=".55" transform="translate(.6,0)"/>'; };
+  o.blade = function (d, ridge, axisX) { axisX = axisX || 100; var sc = ''; for (var k = 0; k < 7; k++) { var y = 30 + RS() * 120, x = 92 + RS() * 16, l = 3 + RS() * 7, a = (RS() - .5) * 1.2; sc += '<line x1="' + F(x) + '" y1="' + F(y) + '" x2="' + F(x + Math.sin(a) * l) + '" y2="' + F(y + Math.cos(a) * l) + '" stroke="' + (k % 2 ? '#fff' : '#000') + '" stroke-width=".35" opacity=".35"/>'; } return '<path d="' + d + '" fill="' + U('env') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".9"/><path d="' + d + '" fill="' + U('mL') + '" opacity=".45" clip-path="url(#' + id + 'cl)"/><g clip-path="url(#' + id + 'bl' + (++o.n) + ')"><clipPath id="' + id + 'bl' + o.n + '"><path d="' + d + '"/></clipPath><rect x="' + F(axisX) + '" y="0" width="120" height="240" fill="#000" opacity=".28"/><path d="' + d + '" fill="none" stroke="#000" stroke-width="7" opacity=".22"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="4.2" opacity=".32"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/>' + o.tex(d, ridge) + sc + '</g>' + (ridge ? '<path d="' + ridge + '" fill="none" stroke="#fff" stroke-width=".9" opacity=".6"/>' : '') + '<path d="' + d + '" fill="none" stroke="' + M[0] + '" stroke-width=".7" opacity=".55" transform="translate(.6,0)"/>'; };
   // a faceted gem
   o.gem = function (x, y, r) {
     var s = '<circle cx="' + F(x) + '" cy="' + F(y) + '" r="' + F(r + 1.2) + '" fill="' + U('A') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/><circle cx="' + F(x) + '" cy="' + F(y) + '" r="' + F(r) + '" fill="' + U('e') + '"/>';
@@ -338,7 +356,8 @@ function iartStepFx(k, X) {
     for (i = 0; i < 5; i++) b += iartAt(60 + i * 20, 236, iartFlame(10 + R() * 8, '#ea580c', '#fde047', .5 + R() * .4));
     f += tint('#ef4444', '.15;.65;.15', 2);
   } else if (k === 'hammer') {
-    f += tint('#f97316', '.35;.55;.35', .9) + sparks(st[0], st[1], 14, .9, .45);
+    f += tint('#f97316', '.35;.55;.35', .9) + iartBurst(R, st[0], st[1], 16, ['#fff7d6', '#fde047', '#fb923c', '#f97316'], .42, .6, .9) +
+      '<circle cx="' + F(st[0]) + '" cy="' + F(st[1]) + '" r="10" fill="url(#' + id + 'hot)" opacity="0"><animate attributeName="opacity" values="0;0;1;.3;0" keyTimes="0;.42;.48;.7;1" dur=".9s" repeatCount="indefinite"/><animate attributeName="r" values="6;6;16;12;6" keyTimes="0;.42;.48;.7;1" dur=".9s" repeatCount="indefinite"/></circle>';
     f += '<g transform="translate(' + F(st[0] + 18) + ',' + F(st[1] - 52) + ')"><g><rect x="-4" y="0" width="8" height="46" rx="2" fill="#78350f"/><rect x="-16" y="-10" width="32" height="16" rx="3" fill="#71717a" stroke="#27272a"/><animateTransform attributeName="transform" type="rotate" values="-40 0 46;12 0 46;-40 0 46" keyTimes="0;.45;1" dur=".9s" repeatCount="indefinite"/></g></g>';
     shake = '<animateTransform attributeName="transform" type="translate" values="0,0;0,0;0,2.5;0,0" keyTimes="0;.44;.5;1" dur=".9s" repeatCount="indefinite"/>';
   } else if (k === 'quench') {
@@ -385,7 +404,9 @@ function itemArt(o) {
   if (o.shat) M = ['#a8a29e', '#57534e', '#1c1917'];
   var AC = fr >= .6 ? ['#eadcb0', '#9c7a35', '#3a2a0c'] : fr >= .3 ? ['#d6cdbd', '#8a7d68', '#2e271d'] : ['#a3a3a3', '#525252', '#171717'], accent = AC[1];
   var LEA = [['#a5463c', '#5e1f1a', '#1f0907'], ['#8f6d50', '#4a3324', '#1a110a'], ['#555', '#222', '#0a0a0a'], ['#66704f', '#2f3a24', '#10140c'], ['#55607a', '#28304a', '#0e1220'], ['#a88a5c', '#6a5132', '#2a1e10']], leather = LEA[iartHash(key + '#l') % LEA.length];
-  var S = iartShape(kind, { RS: RS, M: M, accent: accent, leather: leather, c1: c1, c2: c2, fr: fr, id: id });
+  var T = iartTraits(o.tx, o.mat || o.text);
+  if (T.wrap) leather = T.wrap;
+  var S = iartShape(kind, { RS: RS, M: M, accent: accent, leather: leather, c1: c1, c2: c2, fr: fr, id: id, T: T });
   // tilt long items like a drawing in a sourcebook, and move the effect anchors with them
   var tilt = IART_TILT[kind] || 0, tsc = 1, tca = Math.cos(tilt * Math.PI / 180), tsa = Math.sin(tilt * Math.PI / 180);
   var TP = function (p) { var x = p[0] - 100, y = p[1] - 120; return [100 + tsc * (tca * x - tsa * y), 120 + tsc * (tsa * x + tca * y)]; };
@@ -401,6 +422,13 @@ function itemArt(o) {
   var defs = '<defs><linearGradient id="' + id + 'm" x1="0" x2="1" gradientTransform="rotate(' + ang + ' .5 .5)"><stop offset="0" stop-color="' + M[2] + '"/><stop offset=".45" stop-color="' + M[0] + '"/><stop offset=".6" stop-color="' + M[1] + '"/><stop offset="1" stop-color="' + M[2] + '"/></linearGradient>' +
     '<linearGradient id="' + id + 'env" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="' + M[0] + '"/><stop offset=".16" stop-color="' + M[1] + '"/><stop offset=".3" stop-color="#f4f4f2"/><stop offset=".46" stop-color="' + M[2] + '"/><stop offset=".6" stop-color="' + M[0] + '"/><stop offset=".78" stop-color="' + M[1] + '"/><stop offset=".9" stop-color="' + M[2] + '"/><stop offset="1" stop-color="' + M[1] + '"/></linearGradient>' +
     '<filter id="' + id + 'wg" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9 .025" numOctaves="3" seed="' + (iartHash(key) % 53) + '" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .02 -1.6 0 0 0 1.05" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="g2"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g2"/></feMerge></filter>' +
+    '<pattern id="' + id + 'dm" width="22" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(' + (iartHash(key + '#d') % 30 - 15) + ')"><path d="M0,2 Q5.5,-1 11,2 T22,2" fill="none" stroke="' + M[0] + '" stroke-width=".9"/><path d="M0,5 Q5.5,2 11,5 T22,5" fill="none" stroke="' + M[2] + '" stroke-width=".8"/></pattern>' +
+    '<radialGradient id="' + id + 'dp" cx=".35" cy=".35"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>' +
+    '<pattern id="' + id + 'hm" width="9" height="8" patternUnits="userSpaceOnUse"><ellipse cx="2.5" cy="2" rx="2.4" ry="1.9" fill="url(#' + id + 'dp)"/><ellipse cx="7" cy="6" rx="2.2" ry="1.8" fill="url(#' + id + 'dp)"/></pattern>' +
+    '<pattern id="' + id + 'sc" width="10" height="7" patternUnits="userSpaceOnUse"><path d="M0,7 A5,5 0 0,1 10,7" fill="none" stroke="#1a0806" stroke-width="1"/><path d="M1.5,6 A3.6,3.6 0 0,1 8.5,6" fill="none" stroke="#fff" stroke-width=".5" opacity=".5"/><path d="M-5,3.5 A5,5 0 0,1 5,3.5 M5,3.5 A5,5 0 0,1 15,3.5" fill="none" stroke="#1a0806" stroke-width="1"/></pattern>' +
+    '<pattern id="' + id + 'bn" width="200" height="6" patternUnits="userSpaceOnUse"><path d="M0,3 Q50,1.5 100,3 T200,3" fill="none" stroke="#3a3226" stroke-width="1.1"/></pattern>' +
+    '<filter id="' + id + 'hw" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="' + (iartHash(key) % 41) + '"/><feDisplacementMap in="SourceGraphic" scale="6"/><feGaussianBlur stdDeviation=".6"/></filter>' +
+    '<filter id="' + id + 'ru" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="' + (iartHash(key) % 37) + '" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 .55 0 0 0 0 .2 0 0 0 0 .06 0 0 0 -11 4.9" result="a"/><feComposite in="a" in2="SourceAlpha" operator="in"/></filter>' +
     '<filter id="' + id + 'fs" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".7" result="b"/><feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="b2"/><feMerge><feMergeNode in="b2"/><feMergeNode in="b"/></feMerge></filter>' +
     '<linearGradient id="' + id + 'w" x1="0" x2="1"><stop offset="0" stop-color="#3f2a1a"/><stop offset=".5" stop-color="#92603a"/><stop offset="1" stop-color="#3f2a1a"/></linearGradient>' +
     '<linearGradient id="' + id + 's" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
@@ -424,6 +452,8 @@ function itemArt(o) {
     '<radialGradient id="' + id + 'e" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '" stop-opacity=".9"/></radialGradient>' +
     '<radialGradient id="' + id + 'a"><stop offset="0" stop-color="' + c1 + '" stop-opacity=".55"/><stop offset=".6" stop-color="' + c2 + '" stop-opacity=".18"/><stop offset="1" stop-color="' + c2 + '" stop-opacity="0"/></radialGradient>' +
     '<radialGradient id="' + id + 'Q"><stop offset="0" stop-color="#ef4444" stop-opacity=".7"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/></radialGradient><radialGradient id="' + id + 'P"><stop offset="0" stop-color="#a855f7" stop-opacity=".7"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient>' +
+    "<radialGradient id=\"" + id + "hot\"><stop offset=\"0\" stop-color=\"#fffbeb\"/><stop offset=\".35\" stop-color=\"#fde047\" stop-opacity=\".9\"/><stop offset=\"1\" stop-color=\"#f97316\" stop-opacity=\"0\"/></radialGradient>" +
+    '<linearGradient id="' + id + 'bm" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fffbeb" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
     '<radialGradient id="' + id + 'v"><stop offset=".25" stop-color="#7f1d1d" stop-opacity="0"/><stop offset=".7" stop-color="#7f1d1d" stop-opacity=".55"/><stop offset="1" stop-color="#450a0a" stop-opacity="0"/></radialGradient>' +
     '<filter id="' + id + 'g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
     '<filter id="' + id + 'd" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>' +
@@ -432,7 +462,7 @@ function itemArt(o) {
     '<mask id="' + id + 'k" maskUnits="userSpaceOnUse" x="-40" y="-40" width="280" height="320"><use href="#' + id + 'i" filter="url(#' + id + 'W)"/></mask>';
   // essence effects, rarity backdrop, shine
   var X = { R: R, id: id, core: S.core, axis: S.axis, strike: S.strike, cols: cols }, back = '', front = '';
-  if (!o.shat) ess.forEach(function (e, j) { if (calm && j > 0) return; var k = (j === 0 ? 1 : j === 1 ? .55 : .3) * (.35 + fr * .65) * (calm ? .55 : 1); if (o.prog != null && o.prog < 1) k *= Math.max(.25, o.prog); X.col = cols[j] || c1; var r = iartEssFx(e, k, X); back += r[0]; front += r[1]; });
+  if (!o.shat) ess.forEach(function (e, j) { if (calm && j > 1) return; var k = (j === 0 ? 1 : j === 1 ? .55 : .3) * (.35 + fr * .65) * (calm ? .75 : 1); if (o.prog != null && o.prog < 1) k *= Math.max(.25, o.prog); X.col = cols[j] || c1; var r = iartEssFx(e, k, X); back += r[0]; front += r[1]; });
   var aura = fr >= .6 && !o.shat ? '<ellipse cx="100" cy="120" rx="' + F(70 + fr * 20) + '" ry="' + F(100 + fr * 14) + '" fill="url(#' + id + 'a)"' + (calm ? ' opacity=".5"/>' : '><animate attributeName="opacity" values=".55;1;.55" dur="3.2s" repeatCount="indefinite"/></ellipse>') : '';
   var circle = '';
   if (fr >= .75 && !o.shat) { var cr = '', cxr = S.core[0], cyr = S.core[1]; for (var q = 0; q < 24; q++) { var qa = q * Math.PI / 12, tx = F(cxr + Math.cos(qa) * 96), ty = F(cyr + Math.sin(qa) * 96); cr += '<text x="' + tx + '" y="' + F(ty + 3) + '" font-size="8" fill="' + c2 + '" text-anchor="middle" transform="rotate(' + F(qa * 57.3 + 90) + ' ' + tx + ' ' + ty + ')">' + IART_RUNES[Math.floor(R() * IART_RUNES.length)] + '</text>'; } circle = '<g opacity=".22" filter="url(#' + id + 'g)"><g><circle cx="' + cxr + '" cy="' + cyr + '" r="104" fill="none" stroke="' + c2 + '" stroke-width=".8"/><circle cx="' + cxr + '" cy="' + cyr + '" r="88" fill="none" stroke="' + c2 + '" stroke-width=".8"/>' + cr + iartSpin(cxr, cyr, 60) + '</g></g>'; }
@@ -441,10 +471,11 @@ function itemArt(o) {
   if (fr >= .6 && !o.shat) { var a0 = S.axis[0], a1 = S.axis[S.axis.length - 1], va = Math.atan2(a1[1] - a0[1], a1[0] - a0[0]) * 57.3, nR = Math.round(5 + fr * 4), vp = '';
     for (var vi = 0; vi < nR; vi++) { var t = .14 + vi * (.6 / nR), vx = F(a0[0] + (a1[0] - a0[0]) * t), vy = F(a0[1] + (a1[1] - a0[1]) * t); vp += '<text x="' + vx + '" y="' + vy + '" font-size="6.5" text-anchor="middle" dominant-baseline="middle" fill="' + vcol + '" transform="rotate(' + F(va - 90) + ' ' + vx + ' ' + vy + ')">' + IART_RUNES[Math.floor(R() * IART_RUNES.length)] + '</text>'; }
     veins = '<g mask="url(#' + id + 'k)" filter="url(#' + id + 'g)" opacity=".85">' + vp + '<animate attributeName="opacity" values=".6;.95;.6" dur="7s" repeatCount="indefinite"/></g>'; }
-  var shine = fr >= .3 && !o.shat && !calm ? '<rect x="-60" y="0" width="34" height="240" fill="url(#' + id + 's)" mask="url(#' + id + 'k)" transform="skewX(-18)" opacity=".8"><animate attributeName="x" values="-60;-60;260" keyTimes="0;.7;1" dur="' + F(5 + R() * 3) + 's" begin="' + F(R() * 3) + 's" repeatCount="indefinite"/></rect>' : '';
+  var glint = !o.shat && !o.noItem ? iartAt(S.axis[0][0], S.axis[0][1], '<g opacity="0">' + iartStar(9, '#fff') + '<animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;.86;.9;.95;1" dur="' + F(6 + R() * 3) + 's" repeatCount="indefinite"/><animateTransform attributeName="transform" type="rotate" values="0;90" dur="1.2s" repeatCount="indefinite"/></g>') : '';
+  var shine = fr >= .3 && !o.shat ? '<rect x="-60" y="0" width="34" height="240" fill="url(#' + id + 's)" mask="url(#' + id + 'k)" transform="skewX(-18)" opacity=".8"><animate attributeName="x" values="-60;-60;260" keyTimes="0;.7;1" dur="' + F(5 + R() * 3) + 's" begin="' + F(R() * 3) + 's" repeatCount="indefinite"/></rect>' : '';
   var motes = '';
   if (calm) circle = '';
-  if (fr >= .85 && !o.shat && !calm) for (var mi = 0; mi < 9; mi++) { var mx = F(40 + R() * 120), my = F(60 + R() * 150), d = F(3 + R() * 4); motes += '<circle cx="' + mx + '" cy="' + my + '" r="' + F(1.4 + R() * 1.8) + '" fill="' + [c1, c2, c3][mi % 3] + '"><animate attributeName="cy" values="' + my + ';' + F(my - 40) + '" dur="' + d + 's" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="' + d + 's" repeatCount="indefinite"/></circle>'; }
+  if (fr >= .85 && !o.shat) for (var mi = 0; mi < 9; mi++) { var mx = F(40 + R() * 120), my = F(60 + R() * 150), d = F(3 + R() * 4); motes += '<circle cx="' + mx + '" cy="' + my + '" r="' + F(1.4 + R() * 1.8) + '" fill="' + [c1, c2, c3][mi % 3] + '"><animate attributeName="cy" values="' + my + ';' + F(my - 40) + '" dur="' + d + 's" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="' + d + 's" repeatCount="indefinite"/></circle>'; }
   // the forging step being done
   var SF = o.fx ? iartStepFx(iartStep(o.fx).k, X) : { b: '', f: '', shake: '' };
   var RF = o.res && IART_RES[o.res] ? iartResFx(o.res, X) : { b: '', f: '', shake: '' };
@@ -458,12 +489,15 @@ function itemArt(o) {
     defs += '<clipPath id="' + id + 'c"><rect x="-40" y="240" width="280" height="320">' + wipe + '</rect></clipPath>';
     out = defs + '</defs>' + '' +
       '<g opacity="0">' + iartAnim('opacity', '0;1', .8, 1.5, 0) + circle + aura + back + '</g>' +
-      '<g><animateTransform attributeName="transform" type="translate" values="0,0;0,-5;0,0" dur="3.4s" begin="1.6s" repeatCount="indefinite"/><g opacity=".15" style="filter:grayscale(1) brightness(.6)">' + item + '</g><g clip-path="url(#' + id + 'c)">' + item + veins + '</g>' +
-      '<rect x="-40" y="-40" width="280" height="320" fill="#fde68a" mask="url(#' + id + 'k)" opacity="0">' + iartAnim('opacity', '0;.9;0', 1.1, 1.3, 0) + '</rect>' + shine + '</g>' +
+      '<g><animateTransform attributeName="transform" type="translate" values="0,0;0,-5;0,0" dur="3.4s" begin="1.6s" repeatCount="indefinite"/><g opacity=".15" style="filter:grayscale(1) brightness(.6)">' + item + '</g><g clip-path="url(#' + id + 'c)">' + item + '<g opacity="0">' + iartAnim('opacity', '0;1', 1.2, 3.4, 0) + veins + '</g></g>' +
+      '<rect x="-40" y="-40" width="280" height="320" fill="#fffbeb" mask="url(#' + id + 'k)" opacity="0"><animate attributeName="fill" values="#fffbeb;#fde047;#f97316;#b91c1c" dur="2.4s" begin="1.3s" fill="freeze"/>' + iartAnim('opacity', '0;.95;.75;.3;0', 2.4, 1.3, 0) + '</rect>' + shine + '</g>' +
+      '<rect x="' + F(S.core[0] - 14) + '" y="-40" width="28" height="300" fill="url(#' + id + 'bm)" opacity="0">' + iartAnim('opacity', '0;.75;0', 1.6, 1.45, 0) + '</rect>' +
+      '<ellipse cx="100" cy="222" rx="0" ry="0" fill="none" stroke="' + c1 + '" stroke-width="2.5" opacity="0" filter="url(#' + id + 'g)">' + iartAnim('rx', '0;120', 1, 1.5, 0) + iartAnim('ry', '0;22', 1, 1.5, 0) + iartAnim('opacity', '0;.9;0', 1, 1.5, 0) + '</ellipse>' +
+      iartBurst(R, S.core[0], S.core[1], 26, ['#fff7d6', '#fde047', '#fb923c', c1], 1.5, 1.6) +
       '<g opacity="0">' + iartAnim('opacity', '0;1', .8, 1.7, 0) + '<g style="mix-blend-mode:screen" opacity=".85" filter="url(#' + id + 'fs)">' + front + '</g>' + motes + '</g>' +
       '<circle cx="' + S.core[0] + '" cy="' + S.core[1] + '" r="0" fill="#fff" opacity="0" filter="url(#' + id + 'g)">' + iartAnim('r', '0;120', .9, 1.5, 0) + iartAnim('opacity', '0;.9;0', .9, 1.5, 0) + '</circle>' +
       '<rect x="20" y="240" width="160" height="3" fill="#fb923c" filter="url(#' + id + 'g)">' + wipe + iartAnim('opacity', '1;1;0', 1.6, 0, 0) + '</rect>';
-  } else if (p >= 1 && pp >= 1) out = defs + '</defs>' + circle + aura + back + SF.b + '<g>' + SF.rs + '<g>' + SF.shake + item + veins + shine + SF.f + '</g></g>' + '<g style="mix-blend-mode:screen" opacity=".85" filter="url(#' + id + 'fs)">' + front + '</g>' + motes;
+  } else if (p >= 1 && pp >= 1) out = defs + '</defs>' + circle + aura + back + SF.b + '<g>' + SF.rs + '<g>' + SF.shake + item + veins + shine + glint + SF.f + '</g></g>' + '<g style="mix-blend-mode:screen" opacity=".85" filter="url(#' + id + 'fs)">' + front + '</g>' + motes;
   else {
     var y1 = F(240 - 240 * p), y0 = F(240 - 240 * pp);
     out = defs + '<clipPath id="' + id + 'c"><rect x="-40" y="' + y1 + '" width="280" height="320"><animate attributeName="y" from="' + y0 + '" to="' + y1 + '" dur="1.4s" fill="freeze"/></rect></clipPath></defs>' + back + SF.b +
@@ -483,7 +517,7 @@ function iartKey(forge, wt, mat) { return [forge || '', wt || '', mat || ''].joi
 // ---- Painted pictures from an online image AI ----
 // The drawing above is shown at once; a painting is asked for with a description of the item (never names of players)
 // and fades in over it when it arrives. If the painting cannot load (offline, blocked), the drawing stays.
-function iartPaintOn() { try { return localStorage.getItem('grandforge.aipaint') !== '0'; } catch (e) { return true; } }
+function iartPaintOn() { return false; } // paintings retired: the forge draws every item itself
 function iartPaintUrl(o) {
   var kind = iartKind(o.forge, o.text || '', iartHash(o.key || ''));
   var clean = function (t) { return String(t || '').replace(/[^A-Za-z' -]/g, ' ').replace(/\s+/g, ' ').trim(); };
@@ -594,4 +628,39 @@ function iartLibPut(key, data, cb) { iartPaintDb(function (db) { if (!db) return
 function iartLibShow(key, src) {
   var all = document.querySelectorAll('img[data-lib]');
   for (var i = 0; i < all.length; i++) if (all[i].getAttribute('data-lib') === key && all[i].getAttribute('src') !== src) all[i].setAttribute('src', src);
+}
+
+// What went into the item shows on it: technique names (stage + method, with the roll result) and the material
+function iartTraits(tx, mat) {
+  var t = (tx || []).join(' | ').toLowerCase(), m = String(mat || '').toLowerCase(), T = {};
+  T.fold = /fold|layer|damascus|pattern|twist|weave/.test(t);
+  if (/quench|temper|cool|bath|douse|plunge/.test(t)) T.quench = /ice|frost|snow|cold|glacier/.test(t) ? '#7dd3fc' : /blood/.test(t) ? '#dc2626' : /oil|tallow|amber/.test(t) ? '#d4a017' : /fire|lava|flame|magma|ember/.test(t) ? '#f97316' : /void|shadow|night|ink/.test(t) ? '#7c3aed' : /water|brine|sea|tide|river|rain/.test(t) ? '#93c5fd' : '#cbd5e1';
+  T.hammer = /hammer|beat|strik|pound|anvil|draw|upset|swage/.test(t);
+  T.inlay = /gild|inlay|gold|silver|filigree|chase/.test(t);
+  T.engrave = /engrav|etch|rune|inscri|carv|sigil|glyph|script/.test(t);
+  T.serrate = /serrat|tooth|teeth|\bsaw|barb|jag|fang/.test(t);
+  T.nicks = Math.min(4, (t.match(/~fail/g) || []).length);
+  T.rust = /~nat1/.test(t);
+  T.scales = /dragon|scale|wyrm|drake/.test(m);
+  T.speck = /star|meteor|astral|sky|comet/.test(m);
+  T.crystal = /crystal|glass|ice|diamond|quartz|prism/.test(m);
+  T.grain = /wood|oak|yew|root|bark|branch|ash\b/.test(m);
+  T.bone = /bone|ivory|horn|tooth|skull/.test(m);
+  // the grip wrap from the techniques used on it
+  T.wrap = /silk/.test(t) ? ['#a78bfa', '#5b21b6', '#1e1036'] : /shark|ray|eel/.test(t) ? ['#9ca3af', '#4b5563', '#111827'] : /dragonhide|wyvern|crimson|red/.test(t) ? ['#dc2626', '#7f1d1d', '#2a0808'] : /fur|wolf|bear/.test(t) ? ['#a8a29e', '#57534e', '#1c1917'] : /gold|royal/.test(t) ? ['#fde68a', '#b45309', '#3a1d05'] : null;
+  return T;
+}
+
+// sparks flying out in arcs and falling under gravity: once (kept at the end), or every `per` seconds
+function iartBurst(R, x, y, n, cols, begin, dur, per) {
+  var F = iartF, out = '';
+  for (var i = 0; i < n; i++) {
+    var a = -Math.PI / 2 + (R() - .5) * 2.6, v = 30 + R() * 70, dx = Math.cos(a) * v, dy = Math.sin(a) * v, fall = 50 + R() * 60, d = dur * (.7 + R() * .5), col = cols[i % cols.length];
+    var path = 'M0,0 Q' + F(dx * .6) + ',' + F(dy * 1.1) + ' ' + F(dx) + ',' + F(dy + fall), sp = '<path d="M0,0 l' + F(-dx * .05) + ',' + F(-dy * .05) + '" stroke="' + col + '" stroke-width="' + F(1 + R() * 1.4) + '" stroke-linecap="round" opacity="0">';
+    if (per) { var t0 = Math.min(.9, begin / per), t1 = Math.min(.99, t0 + d / per), kt = '0;' + F(t0) + ';' + F(t1) + ';1';
+      sp += '<animateMotion path="' + path + '" dur="' + per + 's" keyPoints="0;0;1;1" keyTimes="' + kt + '" calcMode="linear" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0;0" keyTimes="' + kt + '" dur="' + per + 's" repeatCount="indefinite"/>'; }
+    else sp += '<animateMotion path="' + path + '" dur="' + F(d) + 's" begin="' + F(begin) + 's" fill="freeze"/><animate attributeName="opacity" values="1;1;0" dur="' + F(d) + 's" begin="' + F(begin) + 's" fill="freeze"/>';
+    out += '<g transform="translate(' + F(x) + ',' + F(y) + ')">' + sp + '</path></g>';
+  }
+  return out;
 }
