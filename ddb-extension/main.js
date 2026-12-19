@@ -126,9 +126,10 @@
     var t = ''; try { if (el.id) { var l = doc.querySelector('label[for="' + el.id.replace(/"/g, '') + '"]'); if (l) t += l.textContent; } var p = el.closest && el.closest('.form-field, .field, .form-group, li, p, div'); if (p) t += ' ' + p.textContent.slice(0, 200); } catch (e) {}
     return t + ' ' + (el.getAttribute('accept') || '');
   }
-  function addImage(form, doc, set, file) {
+  function addImage(form, doc, set, file, which) {
     if (!file) return 0; var ins = Array.prototype.filter.call(form.elements, function (el) { return el.name && String(el.type).toLowerCase() === 'file'; });
-    var pick = ins.filter(function (el) { return /avatar|image|picture|portrait|art|icon|png|jpe?g/i.test(labelOf(el, doc)); }); if (!pick.length) pick = ins;
+    var pick = ins.filter(function (el) { return el.id === (which === 'large' ? 'field-large-avatar' : 'field-avatar'); });
+    if (!pick.length && !ins.some(function (el) { return /^field-(large-)?avatar$/.test(el.id); })) { pick = ins.filter(function (el) { return /avatar|image|picture|portrait|icon/i.test(labelOf(el, doc)); }).slice(which === 'large' ? 1 : 0, which === 'large' ? 2 : 1); }
     pick.forEach(function (el) { set[el.name] = file; });
     hbStep('picture fields on the edit page: ' + (ins.length ? ins.map(function (el) { return el.name.slice(0, 10) + ' "' + labelOf(el, doc).replace(/\s+/g, ' ').trim().slice(0, 60) + '"' + (pick.indexOf(el) >= 0 ? ' (used)' : ''); }).join('; ') : 'none found'));
     return pick.length;
@@ -295,7 +296,11 @@
       return post(f, p.url, {}).then(function () { hbStep('deleted the old copy (item ' + entity + ') from your homebrew'); });
     }).catch(function (e) { hbStep('remove the old copy (item ' + entity + ') under My Creations (' + (e.message || e) + ')'); });
   }
+  var hbLast = { name: '', t: 0 };
   function makeHomebrew(q) {
+    // A second click on the same item while it is still being made would make a second copy.
+    if (q.name === hbLast.name && Date.now() - hbLast.t < 90000) { hbStep('already making "' + q.name + '"; ignored the second click'); return; }
+    hbLast = { name: q.name, t: Date.now() };
     making++;
     hbStep('started "' + q.name + '" (' + q.kind + (q.base ? ', ' + q.base : '') + ', ' + (q.mods || []).length + ' modifiers, ' + (q.acts || []).length + ' actions)');
     hbStep(q.img ? 'the forge sent a picture (' + Math.round(String(q.img).length * .75 / 1024) + ' KB)' : 'the forge sent no picture (reload the forge panel so it has the newest version)');
@@ -326,9 +331,14 @@
         Array.prototype.forEach.call(d.querySelectorAll('.field-validation-error,.validation-summary-errors,.error,.errors,.alert,.notification,[class*="error"],[role="alert"]'), function (el) { var t = (el.textContent || '').replace(/\s+/g, ' ').trim(); if (t && t.length < 200 && out.indexOf(t) < 0) out.push(t); });
         return out.slice(0, 4).join(' / '); } catch (e) { return ''; } };
     // Looks at the item's edit page for a picture next to the Avatar fields.
-    var picSaved = function () { return getDoc(editUrl).then(function (p) { var d = p.doc, hits = [];
-      ['#field-avatar', '#field-large-avatar'].forEach(function (sel) { var el = d.querySelector(sel); if (!el) return; var box = el.closest('.ddb-homebrew-create-form-fields-item') || el.parentElement; var im = box && box.querySelector('img[src], a[href*="attachments"], a[href*=".png"], a[href*=".jp"]'); if (im) hits.push(sel.slice(7) + ': ' + String(im.getAttribute('src') || im.getAttribute('href')).slice(0, 80)); else if (box) hbStep('around ' + sel.slice(7) + ': ' + box.innerHTML.replace(/\s+/g, ' ').slice(0, 300)); });
+    var picSaved1 = function (only) { return getDoc(editUrl).then(function (p) { var d = p.doc, hits = [];
+      [only].forEach(function (sel) { var el = d.querySelector(sel); if (!el) return; var box = el.closest('.ddb-homebrew-create-form-fields-item') || el.parentElement; var im = box && box.querySelector('img[src], a[href*="attachments"], a[href*=".png"], a[href*=".jp"]'); if (im) hits.push(sel.slice(7) + ': ' + String(im.getAttribute('src') || im.getAttribute('href')).slice(0, 80)); else if (box) hbStep('around ' + sel.slice(7) + ': ' + box.innerHTML.replace(/\s+/g, ' ').slice(0, 300)); });
       return hits.join(', '); }).catch(function () { return ''; }); };
+    var picSaved = function (only) { return picSaved1(only).then(function (ok) { return ok || new Promise(function (r) { setTimeout(r, 4000); }).then(function () { return picSaved1(only); }); }); };
+    // One picture field per save, as a person does it: Avatar (the icon), then Large Avatar (the details page).
+    var savePic = function (which, img) { var sel = which === 'large' ? '#field-large-avatar' : '#field-avatar';
+      return getDoc(editUrl).then(function (p2) { var f2 = pickForm(p2.doc, /\/edit/); if (!f2) return ''; var set2 = fill(f2); if (!addImage(f2, p2.doc, set2, imgFile(img), which)) return '';
+        return post(f2, p2.url, set2).then(function (r2) { return r2.text(); }).then(function (t2) { var s2 = errText(t2); if (s2) hbStep('after the picture, D&D Beyond said: ' + s2); return picSaved(sel); }); }); };
     var editFrom = function (r) {
       var m = /magic-items\/(\d+)[^/?#]*\/edit/.exec(r.url); if (m) return Promise.resolve({ id: +m[1], url: r.url });
       return r.text().then(function (t) { var l = /\/homebrew\/creations\/magic-items\/(\d+)[^"'\s<>?#]*\/edit/.exec(t); return l ? { id: +l[1], url: O + l[0] } : { err: errText(t) }; });
@@ -369,19 +379,12 @@
       itemId = c.id; editUrl = c.url; hbStep('created item ' + itemId); return getDoc(editUrl);
     }).then(function (p) {
       var f = pickForm(p.doc, /\/edit/); if (!f) throw new Error('the item edit page has changed');
-      var set = fill(f), nImg = addImage(f, p.doc, set, imgFile(q.img));
-      return post(f, p.url, set).then(function (r) { return r.text(); }).then(function (t) {
+      var set = fill(f);
+      return post(f, p.url, set).then(function (r) { return r.text(); }).then(function () {
         if (!q.img) return;
-        if (!nImg) { hbStep('the edit page has no picture field, so the item has no picture'); return; }
-        var said = errText(t); if (said) hbStep('after the picture, D&D Beyond said: ' + said);
-        // Did the picture stick? If not, try once more with a smaller JPEG.
-        return picSaved().then(function (ok) {
-          if (ok) { hbStep('the item\'s picture is saved (' + ok + ')'); return; }
-          if (!q.imgJ) { hbStep('D&D Beyond did not keep the picture'); return; }
-          hbStep('D&D Beyond did not keep the PNG picture; trying a smaller JPEG');
-          return getDoc(editUrl).then(function (p2) { var f2 = pickForm(p2.doc, /\/edit/); if (!f2) return; var set2 = fill(f2); addImage(f2, p2.doc, set2, imgFile(q.imgJ));
-            return post(f2, p2.url, set2).then(function (r2) { return r2.text(); }).then(function (t2) { var s2 = errText(t2); if (s2) hbStep('after the JPEG, D&D Beyond said: ' + s2); return picSaved(); }).then(function (ok2) { hbStep(ok2 ? 'the item\'s picture is saved (' + ok2 + ')' : 'D&D Beyond did not keep the JPEG picture either'); }); });
-        });
+        var tryOne = function (which) { return savePic(which, q.img).then(function (ok) { if (ok || !q.imgJ) return ok; hbStep('D&D Beyond did not keep the PNG ' + which + ' picture; trying a smaller JPEG'); return savePic(which, q.imgJ); }); };
+        return tryOne('avatar').then(function (ok) { hbStep(ok ? 'the item\'s icon picture is saved' : 'D&D Beyond did not keep the icon picture'); return tryOne('large'); })
+          .then(function (ok) { hbStep(ok ? 'the item\'s large picture is saved' : 'D&D Beyond did not keep the large picture'); });
       });
     }).then(function () {
       // Modifiers, one page each.
@@ -415,7 +418,7 @@
       if (!moves.length) return;
       q.mv = moves.map(function (md) { return { move: md.move, fixed: md.fixed }; }).slice(0, 3);
       hbStep('D&D Beyond has no item modifier for ' + q.mv.map(function (md) { return (MOVE_NAME[md.move] || 'special') + ' speed'; }).join(' or ') + ': it is set on the character while the item is in use');
-      return getDoc(editUrl).then(function (p) { var f = pickForm(p.doc, /\/edit/); if (f) { var set2 = fill(f); addImage(f, p.doc, set2, imgFile(q.img)); return post(f, p.url, set2); } });
+      return getDoc(editUrl).then(function (p) { var f = pickForm(p.doc, /\/edit/); if (f) { var set2 = fill(f); return post(f, p.url, set2); } });
     }).then(function () {
       return (F || fetch).call(window, 'https://auth-service.dndbeyond.com/v1/cobalt-token', { method: 'POST', credentials: 'include' }).then(function (r) { return r.json(); }).then(function (t) {
         if (!t || !t.token) throw new Error('made the item, but could not sign in to add it to the character');
