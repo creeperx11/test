@@ -471,12 +471,16 @@ body.tv #pAnvil h3{font-size:1.8rem}
 body.cbm .chip{border-style:dashed!important;font-weight:800}
 body.cbm td.fl,body.cbm td.n1,body.cbm .fr .bad{text-decoration:underline wavy}
 body.cbm .ei{border-left-width:5px!important}
+body.cbm td.cn:not(:first-child)::before{content:'✖✖ '}body.cbm td.cf:not(:first-child)::before{content:'✖ '}body.cbm td.cb:not(:first-child)::before{content:'✔ '}body.cbm td.cg:not(:first-child)::before{content:'✔✔ '}body.cbm td.cl:not(:first-child)::before{content:'★ '}body.cbm td.cm:not(:first-child)::before{content:'✦ '}
+body.cb-de,body.cb-pr{--ok:#3d9bff;--bad:#ff7a1a}body.cb-de .cn,body.cb-pr .cn{color:#ffb27a}body.cb-de .cf,body.cb-pr .cf{color:#ffd59e}body.cb-de .cb,body.cb-pr .cb{color:#cfe8ff}body.cb-de .cg,body.cb-pr .cg{color:#9ccfff}body.cb-de .cl,body.cb-pr .cl{color:#f5c2e7}body.cb-de .cm,body.cb-pr .cm{color:#fff3a0}
+body.cb-tr{--ok:#14b8a6;--bad:#ff4d4d}body.cb-tr .cb,body.cb-tr .cg{color:#99f6e4}body.cb-tr .cl{color:#ffb3ec}body.cb-tr .cm{color:#fff}
+body.cb-mono{--ok:#ffffff;--bad:#9a9a9a}body.cb-mono .cn,body.cb-mono .cf{color:#a3a3a3;text-decoration:underline wavy}body.cb-mono .cb,body.cb-mono .cg,body.cb-mono .cl,body.cb-mono .cm{color:#fff;font-weight:800}
 .matwrap{display:flex;gap:12px;align-items:flex-start}.matmain{flex:1;min-width:0}.matside{flex:0 0 230px;position:sticky;top:8px;border:1px solid #3b5b8a;background:rgba(59,91,138,.15);border-radius:10px;padding:8px}.matside .matl{grid-template-columns:1fr;max-height:52vh}@media(max-width:640px){.matwrap{flex-direction:column}.matside{flex:none;width:100%;box-sizing:border-box}}
 </style>
 </head>
 <body class="player">
 <script>if(/[?&]dmpc\b/.test(location.search)){(function(){var P=Storage.prototype,g=P.getItem,st=P.setItem,r=P.removeItem,k=function(x){x=String(x);return x.indexOf("grandforge.")===0?"grandforge.dmpc."+x.slice(11):x};P.getItem=function(x){return g.call(this,k(x))};P.setItem=function(x,v){return st.call(this,k(x),v)};P.removeItem=function(x){return r.call(this,k(x))}})()}</script>
-<script>if(/[?&]tv\b/.test(location.search)){document.body.classList.add("tv");addEventListener("DOMContentLoaded",function(){var t=document.querySelector(".ptag");if(t)t.textContent="Table display"})}</script>
+<script>if(/[?&#]tv\b/.test(location.search+location.hash)){document.body.classList.add("tv");addEventListener("DOMContentLoaded",function(){var t=document.querySelector(".ptag");if(t)t.textContent="Table display"})}</script>
 <div id="plv">
   <header class="pnav"><div class="brand">THE GRAND <span>FORGE</span></div><span class="ptag">Player</span><span class="pconn"><i class="dot" id="pDot"></i><span id="pConn">Not connected</span></span>
     <button class="nb" id="sndB" onclick="toggleSound()" style="margin-left:auto"></button><label class="pname" style="margin-left:0">Character <input type="text" id="pName" maxlength="32" placeholder="Your character's name" autocomplete="off"></label></header>
@@ -2006,10 +2010,21 @@ function plAccept(id,k){var it=MYI[id];if(!it||!it.au||!it.au[k]||!dmPeer())retu
 
 // ---- Display options: text size and colour-blind friendly marks --------------
 function dispGet(){try{return JSON.parse(localStorage.getItem('grandforge.display')||'{}')||{}}catch(e){return{}}}
-function dispApply(){var d=dispGet();document.documentElement.style.fontSize=d.size==='xl'?'130%':d.size==='l'?'115%':'';document.body.classList.toggle('cbm',!!d.cb)}
+var CB_MX={de:'1 0 0 0 0 .1628 .725 .1122 0 0 .4547 -.6454 1.1907 0 0 0 0 0 1 0',pr:'1 0 0 0 0 .4789 .4769 .0442 0 0 .5973 -.6887 1.0914 0 0 0 0 0 1 0',tr:'1 0 0 0 0 -.1005 1.1229 -.0225 0 0 -.1836 -.6376 1.8212 0 0 0 0 0 1 0'};
+var CB_PAL={de:{nat1:'#ff7a1a',fail:'#ffb347',basic:'#8ecbff',great:'#3d9bff',legendary:'#e48ad0',nat20:'#f5e663'},tr:{nat1:'#ff4d4d',fail:'#ff9a9a',basic:'#99f6e4',great:'#14b8a6',legendary:'#ff7ad9',nat20:'#ffffff'},mono:{nat1:'#8a8a8a',fail:'#b0b0b0',basic:'#e5e5e5',great:'#ffffff',legendary:'#ffffff',nat20:'#ffffff'}};CB_PAL.pr=CB_PAL.de;
+var CB_SYM={nat1:'✖✖',fail:'✖',basic:'✔',great:'✔✔',legendary:'★',nat20:'✦'},CB_OUT0=null;
+function cbMode(){var c=dispGet().cb;return c===true?'de':(c||'')}
+function dispApply(){var d=dispGet(),m=cbMode(),b=document.body;document.documentElement.style.fontSize=d.size==='xl'?'130%':d.size==='l'?'115%':'';
+ b.classList.toggle('cbm',!!m);['de','pr','tr','mono'].forEach(function(k){b.classList.toggle('cb-'+k,m===k)});
+ if(CB_MX[m]&&!document.getElementById('cbSvg')){var s=document.createElement('div');s.id='cbSvg';s.style.cssText='position:absolute;width:0;height:0;overflow:hidden';s.innerHTML='<svg width="0" height="0">'+Object.keys(CB_MX).map(function(k){return'<filter id="cbf-'+k+'"><feColorMatrix type="matrix" values="'+CB_MX[k]+'"/></filter>'}).join('')+'</svg>';b.appendChild(s)}
+ document.documentElement.style.filter=CB_MX[m]&&d.cbfix!==false?'url(#cbf-'+m+')':'';
+ if(typeof OUT!=='undefined'){if(!CB_OUT0){CB_OUT0={};Object.keys(OUT).forEach(function(k){CB_OUT0[k]={l:OUT[k].l,col:OUT[k].col}})}
+  Object.keys(OUT).forEach(function(k){var o=CB_OUT0[k];if(!o)return;OUT[k].l=m&&CB_SYM[k]?CB_SYM[k]+' '+o.l:o.l;OUT[k].col=m&&CB_PAL[m]&&CB_PAL[m][k]||o.col})}}
 function dispSet(k,v){var d=dispGet();d[k]=v;try{localStorage.setItem('grandforge.display',JSON.stringify(d))}catch(e){}dispApply();if(typeof openDisplay==='function'&&document.getElementById('dispO')&&document.getElementById('dispO').classList.contains('vi'))openDisplay()}
 function dispHtml(){var d=dispGet();return'<div class="fl" style="margin-top:0">Text size</div><div class="seg">'+[['','Normal'],['l','Large'],['xl','Larger']].map(function(o){return'<button class="'+((d.size||'')===o[0]?'on s':'')+'" onclick="dispSet(\'size\',\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div>'+
-  '<label class="tg" style="margin-top:12px"><input type="checkbox" '+(d.cb?'checked':'')+' onchange="dispSet(\'cb\',this.checked)"> Colour-blind friendly: outlines and symbols on results and essences, so nothing depends on colour alone</label>'+
+  '<div class="fl" style="margin-top:12px">Colour-blind mode</div><div class="seg" style="flex-wrap:wrap">'+[['','Off'],['de','Green-weak'],['pr','Red-weak'],['tr','Blue-yellow'],['mono','No colour']].map(function(o){return'<button class="'+(cbMode()===o[0]?'on s':'')+'" onclick="dispSet(\'cb\',\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div>'+
+  '<small style="display:block;color:var(--muted);margin-top:6px;line-height:1.45">Green-weak (deuteranopia) is the most common kind; red-weak is protanopia; blue-yellow is tritanopia. Any mode puts symbols on every roll result (✖✖ natural 1, ✖ failure, ✔ success, ✔✔ great, ★ legendary, ✦ natural 20), switches results to colours you can tell apart (orange for bad, blue for good), and marks essences with their symbol. The colour modes also shift the colours of the whole page, item pictures and minigames included, so reds and greens stay different.</small>'+
+  (CB_MX[cbMode()]?'<label class="tg" style="margin-top:8px"><input type="checkbox" '+(dispGet().cbfix!==false?'checked':'')+' onchange="dispSet(\'cbfix\',this.checked)"> Shift the colours of the whole page</label>':'')+
   '<div class="fl" style="margin-top:12px">Guided tour</div><button class="b sm" onclick="closeO(\'dispO\');tourStart(true)">Show me around again</button>'}
 // ---- Guided tour: points at each part of the page the first time -------------
 var TOUR=null;
