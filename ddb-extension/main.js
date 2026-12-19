@@ -336,6 +336,29 @@
       return hits.join(', '); }).catch(function () { return ''; }); };
     var picSaved = function (only) { return picSaved1(only).then(function (ok) { return ok || new Promise(function (r) { setTimeout(r, 4000); }).then(function () { return picSaved1(only); }); }); };
     // One picture field per save, as a person does it: Avatar (the icon), then Large Avatar (the details page).
+    // The way a person does it: the edit page in a hidden frame, the picture put in its upload box, then Save pressed there.
+    // D&D Beyond drops pictures sent from the background, but keeps them from its own page.
+    var savePicFrame = function (which, img) { var sel = which === 'large' ? '#field-large-avatar' : '#field-avatar', file = imgFile(img);
+      if (!file) return Promise.resolve('');
+      return new Promise(function (done) {
+        var fr = document.createElement('iframe'), step = 0, end = function (v) { if (step < 0) return; step = -1; clearTimeout(tm); setTimeout(function () { fr.remove(); }, 500); done(v); };
+        var tm = setTimeout(function () { hbStep('the edit page took too long to save the picture'); end(''); }, 45000);
+        fr.style.cssText = 'position:fixed;left:-3000px;top:0;width:1000px;height:800px;opacity:0;pointer-events:none;border:0';
+        fr.onload = function () {
+          var w = fr.contentWindow, d; try { d = fr.contentDocument; } catch (e) { hbStep('could not open the edit page in a frame'); return end(''); }
+          if (step === 0) { step = 1;
+            var inp = d && d.querySelector(sel); if (!inp || !inp.form) { hbStep('the edit page in the frame has no ' + which + ' box'); return end(''); }
+            try { var dt = new w.DataTransfer(); dt.items.add(new w.File([file], file.name, { type: file.type })); inp.files = dt.files; inp.dispatchEvent(new w.Event('input', { bubbles: true })); inp.dispatchEvent(new w.Event('change', { bubbles: true })); }
+            catch (e) { hbStep('could not put the picture in the box: ' + (e.message || e)); return end(''); }
+            setTimeout(function () { try { var form = inp.form, btn = form.querySelector('button[type=submit], input[type=submit]'); if (form.requestSubmit) form.requestSubmit(btn || undefined); else form.submit(); } catch (e) { hbStep('could not press Save: ' + (e.message || e)); end(''); } }, 800);
+          } else if (step === 1) { step = 2;
+            try { var said = errText(d.documentElement.outerHTML); if (said) hbStep('after the picture, D&D Beyond said: ' + said); } catch (e) {}
+            picSaved(sel).then(end);
+          }
+        };
+        fr.src = editUrl; document.body.appendChild(fr);
+      });
+    };
     var savePic = function (which, img) { var sel = which === 'large' ? '#field-large-avatar' : '#field-avatar';
       return getDoc(editUrl).then(function (p2) { var f2 = pickForm(p2.doc, /\/edit/); if (!f2) return ''; var set2 = fill(f2); if (!addImage(f2, p2.doc, set2, imgFile(img), which)) return '';
         return post(f2, p2.url, set2).then(function (r2) { return r2.text(); }).then(function (t2) { var s2 = errText(t2); if (s2) hbStep('after the picture, D&D Beyond said: ' + s2); return picSaved(sel); }); }); };
@@ -382,7 +405,7 @@
       var set = fill(f);
       return post(f, p.url, set).then(function (r) { return r.text(); }).then(function () {
         if (!q.img) return;
-        var tryOne = function (which) { return savePic(which, q.img).then(function (ok) { if (ok || !q.imgJ) return ok; hbStep('D&D Beyond did not keep the PNG ' + which + ' picture; trying a smaller JPEG'); return savePic(which, q.imgJ); }); };
+        var tryOne = function (which) { return savePicFrame(which, q.img).then(function (ok) { if (ok || !q.imgJ) return ok; hbStep('the ' + which + ' picture did not stick from the edit page; trying a smaller JPEG'); return savePicFrame(which, q.imgJ); }); };
         return tryOne('avatar').then(function (ok) { hbStep(ok ? 'the item\'s icon picture is saved' : 'D&D Beyond did not keep the icon picture'); return tryOne('large'); })
           .then(function (ok) { hbStep(ok ? 'the item\'s large picture is saved' : 'D&D Beyond did not keep the large picture'); });
       });

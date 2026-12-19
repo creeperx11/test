@@ -51,8 +51,8 @@ o.btn=await pf.evaluate(()=>/as a magic item/.test(itemBody(MYI.w)));
 o.specs=await pf.evaluate(()=>['w','r','a','f'].map(k=>{const q=ddbSpec(MYI[k]);return {kind:q.kind,base:q.base,rar:q.rarity,att:q.att,ch:q.charges,mods:q.mods}}));
 o.wacts=await pf.evaluate(()=>ddbSpec(MYI.w).acts.map(a=>[a.name,a.dice,a.dt]));
 const wm=o.specs[0].mods,okDmg=wm.some(m=>m.type==='Damage'&&m.dice==='2d6'&&/Lightning/.test(m.sub))&&wm.some(m=>m.type==='Damage'&&m.dice==='1d4'&&/Force/.test(m.sub))&&!wm.some(m=>m.dice==='3d8')&&o.wacts.some(a=>a[0]==='Storm Edge'&&a[1]==='')&&o.wacts.some(a=>a[0]==='Thunderclap'&&a[1]==='3d8')&&wm.filter(m=>m.type==='Damage'&&/fire/i.test(m.sub)).length===1;o.okDmg=okDmg&&wm.some(m=>m.type==='Damage'&&m.dice==='1d8'&&/Lightning/.test(m.sub))&&wm.some(m=>m.type==='Damage'&&m.dice==='1d10'&&/Slashing/.test(m.sub))&&!o.wacts.some(a=>/Storm Edge II|Artifact/.test(a[0]));
-const res={};for(const k of ['w','r','a','f']){const before=posts.length;await pf.evaluate(k=>plDdbHomebrew(k),k);
- for(let i=0;i<40&&!(await pf.evaluate(k=>!PL.ddb.adding[k],k));i++)await p.waitForTimeout(250);
+await p.evaluate(()=>{window.__gfNoReload=true});const res={};for(const k of ['w','r','a','f']){const before=posts.length;await pf.evaluate(k=>plDdbHomebrew(k),k);
+ for(let i=0;i<240&&!(await pf.evaluate(k=>!PL.ddb.adding[k],k));i++)await p.waitForTimeout(250);
  res[k]={posts:posts.slice(before).map(x=>({path:x.path.replace(/\d{3}/,'N'),fd:Object.fromEntries(Object.entries(x.fd).filter(([n])=>!/token|^f1|description|notes|version/.test(n)))})),hb:await pf.evaluate(k=>MYI[k].ddbHb,k)}}
 o.res=res;o.inv=sentItems.filter(x=>x.body.equipment).map(x=>x.body.equipment[0].entityId);
 o.acts=sentItems.filter(x=>/custom\/action/.test(x.url)).map(x=>[x.body.id||'new',x.body.name,x.body.diceCount,x.body.diceType,x.body.damageTypeId,x.body.activationType]);
