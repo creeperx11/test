@@ -527,6 +527,12 @@ body.cbm .ei{border-left-width:5px!important}
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 <script>/*__PEERJS__*/</script>
+<script>
+// If anything on this page crashes, say so on screen instead of leaving it blank or frozen.
+(function(){var shown=0;function show(m){if(shown++>2)return;try{var d=document.getElementById('gfErr');if(!d){d=document.createElement('div');d.id='gfErr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#7f1d1d;color:#fff;font:13px/1.4 system-ui,sans-serif;padding:10px 12px;border-radius:8px;box-shadow:0 4px 20px #000a';(document.body||document.documentElement).appendChild(d)}d.innerHTML='<b>Something went wrong on this page.</b> Press Ctrl+F5 to reload. If it keeps happening, send this to whoever runs the forge: <code style="user-select:all;background:#0005;padding:1px 4px;border-radius:4px">'+String(m).replace(/[<&]/g,'')+'</code> <button onclick="this.parentNode.remove()" style="float:right;background:#fff2;color:#fff;border:0;border-radius:4px;padding:2px 8px;cursor:pointer">Close</button>'}catch(e){}}
+window.addEventListener('error',function(e){if(!e||e.target&&e.target!==window)return;show((e.message||'Error')+' @'+(e.lineno||'?')+':'+(e.colno||'?'))});
+window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&&/peer|network|fetch|Failed to fetch|Lost connection/i.test(String(r.message||r)))return;})})();
+</script>
 <script>/*__ITEMART__*/</script>
 <script>
 /* The Grand Forge: player page.

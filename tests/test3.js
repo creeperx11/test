@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
  const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});
  const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/0\.peerjs\.com|tunnel via proxy/.test(m.text()))errs.push(m.text())});
  await p.goto('file://'+ROOT+'GrandForge.html');
- await p.evaluate(()=>{SND.on=false;RM=true;});
+ await p.evaluate(()=>{SND.on=false;RM=true;localStorage.setItem('grandforge.dmart','0');});
  const stats=await p.evaluate(()=>{const out={};
   for(const fk of Object.keys(DATA)){let ech=0,n=0,bonds=0,act=0,fus=0,par=0,pure=0,sig=0,zone=0,tot=[];
    for(let i=0;i<300;i++){S=null;S=fresh(fk);S.mod=4;S.patron=PATRON_ORDER[i%12];let g=0;

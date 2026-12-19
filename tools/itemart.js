@@ -10,9 +10,18 @@
 var IART_N = 0;
 function iartRand(seed) { var s = (Math.abs(Math.floor(+seed || 1)) % 2147483646) + 1; return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }; }
 function iartHash(t) { t = String(t || ''); var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) % 2147483646 + 1; }
+// every weapon, ranged weapon and armor type: [drawing, variant, size, sword shape]
+var IART_WT = {
+  club: ['club', 0], greatclub: ['club', 1], dagger: ['dagger', 0], handaxe: ['axe', 2, .8], javelin: ['javelin', 0], lighthammer: ['hammer', 0, .78], mace: ['mace', 1], quarterstaff: ['qstaff', 0], sickle: ['sickle', 0], spear: ['spear', 0],
+  battleaxe: ['axe', 0], flail: ['flail', 0], glaive: ['spear', 3], greataxe: ['axe', 1], greatsword: ['sword', 0, 1, [4, 15, 44, 1, 1]], halberd: ['spear', 2], lance: ['lance', 0], longsword: ['sword', 0, 1, [14, 11, 32, 0]], maul: ['hammer', 2], morningstar: ['mace', 0], pike: ['pike', 0],
+  rapier: ['sword', 0, 1, [6, 4.6, 22, 3, 0, 1]], scimitar: ['sword', 2, 1, [22, 11, 26, 0]], shortsword: ['sword', 1, 1, [58, 10, 20, 2]], trident: ['spear', 1], warhammer: ['hammer', 1], warpick: ['pick', 0], whip: ['whip', 0],
+  longbow: ['bow', 0], shortbow: ['bow', 1, .84], lightcrossbow: ['crossbow', 0], handcrossbow: ['crossbow', 0, .7], heavycrossbow: ['crossbow', 1], sling: ['sling', 0], dart: ['dart', 0], blowgun: ['blowgun', 0], musket: ['gun', 0], pistol: ['gun', 1]
+};
+function iartWt(t) { var w = String(t || '').toLowerCase().split(/\s+/)[0]; return IART_WT[w] ? w : ''; }
 function iartKind(forge, t, h) {
   t = String(t || '').toLowerCase(); var f = String(forge || '').toLowerCase();
-  if (/arcane|focus/.test(f)) return /wand|feather|shard/.test(t) ? 'wand' : /\borb\b|sphere|crystal ball|geode|pearl|\beye\b|heart|core|diamond|mana|vial|phylactery/.test(t) ? 'orb' : /tome|book|grimoire|codex|dust|sand/.test(t) ? 'tome' : /\bring\b|\bband\b|signet|charm|rope/.test(t) ? 'ring' : /staff|rod|stave|sceptre|scepter|root|totem|skull|willow|bone/.test(t) || !h ? 'staff' : ['staff', 'wand', 'orb', 'tome', 'ring'][h % 5];
+  var wt = iartWt(t); if (wt && !/arcane|focus|armor|armour/.test(f)) return IART_WT[wt][0];
+  if (/arcane|focus/.test(f)) return /wand|feather/.test(t) ? 'wand' : /amulet|pendant|holy|symbol|locket|talisman|medallion|reliquary/.test(t) ? 'amulet' : /totem|idol|mask|skull|antler/.test(t) ? 'totem' : /\brod\b|sceptre|scepter|mace/.test(t) ? 'rod' : /shard|prism|quartz|crystal(?! ball)|geode/.test(t) ? 'crystal' : /\borb\b|sphere|crystal ball|pearl|\beye\b|heart|core|diamond|mana|vial|phylactery/.test(t) ? 'orb' : /tome|book|grimoire|codex|dust|sand/.test(t) ? 'tome' : /\bring\b|\bband\b|signet|charm|rope/.test(t) ? 'ring' : /staff|stave|root|willow|bone/.test(t) || !h ? 'staff' : ['staff', 'wand', 'orb', 'tome', 'ring', 'amulet', 'crystal', 'rod', 'totem'][h % 9];
   if (/armor|armour/.test(f)) return /shield|buckler|aegis/.test(t) ? 'shield' : 'plate';
   if (/ranged/.test(f) || /\bbow\b|longbow|shortbow|crossbow|sling/.test(t)) return /crossbow/.test(t) ? 'crossbow' : 'bow';
   if (/axe/.test(t)) return 'axe';
@@ -24,18 +33,18 @@ function iartKind(forge, t, h) {
 }
 function iartMetal(t) {
   t = String(t || '').toLowerCase();
-  if (/gold|aurum|sun/.test(t)) return ['#efe2b8', '#a88a3d', '#3d2e0e'];
-  if (/adamant/.test(t)) return ['#c9c6d6', '#4a4560', '#16141f'];
-  if (/mithral|mithril|silver|moon/.test(t)) return ['#eef0f2', '#a9b0b8', '#3a4048'];
-  if (/bone|ivory|tooth|horn/.test(t)) return ['#efe8d6', '#b9ad8f', '#4f4636'];
-  if (/crystal|glass|ice|frost|diamond/.test(t)) return ['#e6f4f6', '#8fb9c2', '#2c4a52'];
-  if (/obsidian|onyx|shadow|night|black|void/.test(t)) return ['#8a8a8f', '#2e2e33', '#0b0b0d'];
-  if (/copper|bronze|brass/.test(t)) return ['#e3c29a', '#8c5a2b', '#2e1a0b'];
-  if (/dragon|scale|blood|ruby/.test(t)) return ['#d9b2a8', '#7a3328', '#26100c'];
-  if (/wood|oak|yew|ash|root|bark|branch/.test(t)) return ['#cdb08a', '#7a5534', '#2c1d10'];
-  if (/jade|verdant|emerald/.test(t)) return ['#cfe0cf', '#5d8a6c', '#1d3326'];
-  if (/star|meteor|sky/.test(t)) return ['#d8dcea', '#68708f', '#1a1d2b'];
-  return ['#c4c6c9', '#5f6268', '#1b1c1f'];
+  if (/gold|aurum|sun/.test(t)) return ['#fef3c7', '#f59e0b', '#78350f'];
+  if (/adamant/.test(t)) return ['#ddd6fe', '#5b21b6', '#1e1b4b'];
+  if (/mithral|mithril|silver|moon/.test(t)) return ['#f8fafc', '#cbd5e1', '#475569'];
+  if (/bone|ivory|tooth|horn/.test(t)) return ['#fffbeb', '#e7e5d0', '#78716c'];
+  if (/crystal|glass|ice|frost|diamond/.test(t)) return ['#ecfeff', '#67e8f9', '#0e7490'];
+  if (/obsidian|onyx|shadow|night|black|void/.test(t)) return ['#a1a1aa', '#3f3f46', '#09090b'];
+  if (/copper|bronze|brass/.test(t)) return ['#fed7aa', '#c2410c', '#431407'];
+  if (/dragon|scale|blood|ruby/.test(t)) return ['#fecaca', '#b91c1c', '#450a0a'];
+  if (/wood|oak|yew|ash|root|bark|branch/.test(t)) return ['#e7c9a0', '#92603a', '#3f2a1a'];
+  if (/jade|verdant|emerald/.test(t)) return ['#d1fae5', '#10b981', '#064e3b'];
+  if (/star|meteor|sky/.test(t)) return ['#e0e7ff', '#818cf8', '#1e1b4b'];
+  return ['#f4f4f5', '#a1a1aa', '#3f3f46'];
 }
 var IART_RUNES = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
 function iartF(n) { return Math.round(n * 10) / 10; }
@@ -88,7 +97,7 @@ function iartParts(P) {
   // chain links hanging in a fringe or wound along a line
   o.chainLine = function (x0, y0, x1, y1, n) { var t = ''; for (var k = 0; k <= n; k++) { var x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n, a = Math.atan2(y1 - y0, x1 - x0) * 57.3; t += '<ellipse cx="' + F(x) + '" cy="' + F(y) + '" rx="' + (k % 2 ? 2 : 4) + '" ry="' + (k % 2 ? 4 : 2.2) + '" fill="none" stroke="#0c0a09" stroke-opacity=".6" stroke-width="2.6" transform="rotate(' + F(a) + ' ' + F(x) + ' ' + F(y) + ')"/><ellipse cx="' + F(x) + '" cy="' + F(y) + '" rx="' + (k % 2 ? 2 : 4) + '" ry="' + (k % 2 ? 4 : 2.2) + '" fill="none" stroke="' + U('A') + '" stroke-width="1.6" transform="rotate(' + F(a) + ' ' + F(x) + ' ' + F(y) + ')"/>'; } return t; };
   // a hanging feather
-  o.feather = function (x, y, ang, len, col) { return '<g transform="rotate(' + F(ang) + ' ' + F(x) + ' ' + F(y) + ')"><path d="M' + F(x) + ',' + F(y) + ' q' + F(-len * .32) + ',' + F(len * .45) + ' 0,' + F(len) + ' q' + F(len * .32) + ',' + F(-len * .55) + ' 0,' + F(-len) + ' Z" fill="' + col + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".5"/><path d="M' + F(x) + ',' + F(y) + ' v' + F(len) + '" stroke="#f5f5f4" stroke-width=".6" opacity=".7"/>' + [.3, .5, .7].map(function (q) { return '<path d="M' + F(x) + ',' + F(y + len * q) + ' l' + F(-len * .18) + ',' + F(len * .08) + ' M' + F(x) + ',' + F(y + len * q) + ' l' + F(len * .18) + ',' + F(len * .08) + '" stroke="#0c0a09" stroke-opacity=".3" stroke-width=".5"/>'; }).join('') + '</g>'; };
+  o.feather = function (x, y, ang, len, col) { return '<g transform="rotate(' + F(ang) + ' ' + F(x) + ' ' + F(y) + ')"><path d="M' + F(x) + ',' + F(y) + ' q' + F(-len * .32) + ',' + F(len * .45) + ' 0,' + F(len) + ' q' + F(len * .32) + ',' + F(-len * .55) + ' 0,' + F(-len) + ' Z" fill="' + col + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".5"/><path d="M' + F(x) + ',' + F(y) + ' v' + F(len) + '" stroke="#f5f5f4" stroke-width=".6" opacity=".7"/>' + [.3, .5, .7].map(function (q) { return '<path d="M' + F(x) + ',' + F(y + len * q) + ' l' + F(-len * .18) + ',' + F(len * .08) + ' M' + F(x) + ',' + F(y + len * q) + ' l' + F(len * .18) + ',' + F(len * .08) + '" stroke="#0c0a09" stroke-opacity=".3" stroke-width=".5"/>'; }).join('') + '</g>'; };
   // a curling horn
   o.horn = function (x, y, flip) { var f = flip ? -1 : 1; return '<path d="M' + F(x) + ',' + F(y) + ' q' + F(-14 * f) + ',-6 ' + F(-20 * f) + ',-24 q' + F(-2 * f) + ',-10 ' + F(6 * f) + ',-14 q' + F(-4 * f) + ',10 ' + F(2 * f) + ',16 q' + F(6 * f) + ',10 ' + F(18 * f) + ',14 Z" fill="' + U('bo') + '" stroke="#0c0a09" stroke-opacity=".45" stroke-width=".7"/><path d="M' + F(x - 6 * f) + ',' + F(y - 2) + ' l' + F(-3 * f) + ',-4 M' + F(x - 12 * f) + ',' + F(y - 7) + ' l' + F(-3 * f) + ',-4 M' + F(x - 17 * f) + ',' + F(y - 14) + ' l' + F(-3 * f) + ',-3" stroke="#4f4636" stroke-width=".8" opacity=".6"/>'; };
   // a glowing heart-stone that beats slowly
@@ -102,11 +111,11 @@ function iartParts(P) {
   // a small skull
   o.skull = function (x, y, s) { s = s || 1; return '<g transform="translate(' + F(x) + ',' + F(y) + ') scale(' + s + ')"><path d="M-9,0 Q-10,-12 0,-12 Q10,-12 9,0 Q9,5 5,6 L5,10 L-5,10 L-5,6 Q-9,5 -9,0 Z" fill="' + U('bo') + '" stroke="#0c0a09" stroke-opacity=".5" stroke-width=".7"/><ellipse cx="-3.6" cy="-1" rx="2.6" ry="3" fill="#1c1917"/><ellipse cx="3.6" cy="-1" rx="2.6" ry="3" fill="#1c1917"/><circle cx="-3.6" cy="-1" r=".9" fill="' + P.c1 + '"/><circle cx="3.6" cy="-1" r=".9" fill="' + P.c1 + '"/><path d="M-3,10 v-3 M0,10 v-3 M3,10 v-3" stroke="#1c1917" stroke-width=".8"/></g>'; };
   // a round bar (haft, grip core) shaded across its width
-  o.cyl = function (x, y, w, h, fill) { return '<rect' + (fill === U('w') ? ' filter="' + U('wg') + '"' : '') + ' x="' + F(x) + '" y="' + F(y) + '" width="' + F(w) + '" height="' + F(h) + '" rx="' + F(w * .35) + '" fill="' + (fill || U('h')) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".7"/><line x1="' + F(x + w * .3) + '" y1="' + F(y + 2) + '" x2="' + F(x + w * .3) + '" y2="' + F(y + h - 2) + '" stroke="#fff" stroke-width="' + F(Math.max(.6, w * .12)) + '" opacity=".35" stroke-linecap="round"/>'; };
+  o.cyl = function (x, y, w, h, fill) { return '<rect' + (fill === U('w') ? ' filter="' + U('wg') + '"' : '') + ' x="' + F(x) + '" y="' + F(y) + '" width="' + F(w) + '" height="' + F(h) + '" rx="' + F(w * .35) + '" fill="' + (fill || U('h')) + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".7"/><line x1="' + F(x + w * .3) + '" y1="' + F(y + 2) + '" x2="' + F(x + w * .3) + '" y2="' + F(y + h - 2) + '" stroke="#fff" stroke-width="' + F(Math.max(.6, w * .12)) + '" opacity=".35" stroke-linecap="round"/>'; };
   // a metal ring around a bar
-  o.band = function (x, y, w, h) { return '<rect x="' + F(x) + '" y="' + F(y) + '" width="' + F(w) + '" height="' + F(h) + '" rx="' + F(Math.min(2, h / 2)) + '" fill="' + U('A') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".7"/><line x1="' + F(x + 1) + '" y1="' + F(y + .9) + '" x2="' + F(x + w - 1) + '" y2="' + F(y + .9) + '" stroke="#fff" stroke-width=".7" opacity=".55"/>'; };
+  o.band = function (x, y, w, h) { return '<rect x="' + F(x) + '" y="' + F(y) + '" width="' + F(w) + '" height="' + F(h) + '" rx="' + F(Math.min(2, h / 2)) + '" fill="' + U('A') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".7"/><line x1="' + F(x + 1) + '" y1="' + F(y + .9) + '" x2="' + F(x + w - 1) + '" y2="' + F(y + .9) + '" stroke="#fff" stroke-width=".7" opacity=".55"/>'; };
   // a flared collar (where a head meets the haft)
-  o.collar = function (cx, y, w1, w2, h) { return '<path d="M' + F(cx - w1 / 2) + ',' + F(y + h) + ' Q' + F(cx - w2 / 2 - 2) + ',' + F(y + h * .5) + ' ' + F(cx - w2 / 2) + ',' + F(y) + ' L' + F(cx + w2 / 2) + ',' + F(y) + ' Q' + F(cx + w2 / 2 + 2) + ',' + F(y + h * .5) + ' ' + F(cx + w1 / 2) + ',' + F(y + h) + ' Z" fill="' + U('A') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".7"/><path d="M' + F(cx - w2 / 2 + 2) + ',' + F(y + h * .3) + ' Q' + F(cx) + ',' + F(y + h * .9) + ' ' + F(cx + w2 / 2 - 2) + ',' + F(y + h * .3) + '" fill="none" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6" opacity=".6"/>'; };
+  o.collar = function (cx, y, w1, w2, h) { return '<path d="M' + F(cx - w1 / 2) + ',' + F(y + h) + ' Q' + F(cx - w2 / 2 - 2) + ',' + F(y + h * .5) + ' ' + F(cx - w2 / 2) + ',' + F(y) + ' L' + F(cx + w2 / 2) + ',' + F(y) + ' Q' + F(cx + w2 / 2 + 2) + ',' + F(y + h * .5) + ' ' + F(cx + w1 / 2) + ',' + F(y + h) + ' Z" fill="' + U('A') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".7"/><path d="M' + F(cx - w2 / 2 + 2) + ',' + F(y + h * .3) + ' Q' + F(cx) + ',' + F(y + h * .9) + ' ' + F(cx + w2 / 2 - 2) + ',' + F(y + h * .3) + '" fill="none" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".6" opacity=".6"/>'; };
   // leather wrapped in overlapping strips, with ribbon tails
   o.wrap = function (x, y, w, h, tails) {
     var s = '<rect x="' + F(x) + '" y="' + F(y) + '" width="' + F(w) + '" height="' + F(h) + '" rx="2" fill="' + P.leather[2] + '"/>';
@@ -115,23 +124,23 @@ function iartParts(P) {
     return s;
   };
   // a shaded metal ball
-  o.sphere = function (cx, cy, r, fill) { var cd = 'M' + F(cx - r) + ',' + F(cy) + ' a' + F(r) + ',' + F(r) + ' 0 1,0 ' + F(r * 2) + ',0 a' + F(r) + ',' + F(r) + ' 0 1,0 ' + F(-r * 2) + ',0 Z'; return '<circle cx="' + F(cx) + '" cy="' + F(cy) + '" r="' + F(r) + '" fill="' + (fill || U('S')) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>' + (r > 9 ? '<g clip-path="url(#' + id + 'sp' + (++o.n) + ')"><clipPath id="' + id + 'sp' + o.n + '"><path d="' + cd + '"/></clipPath>' + o.tex(cd) + '</g>' : '') + (r > 9 ? '<path d="M' + F(cx - r * .97) + ',' + F(cy + r * .12) + ' Q' + F(cx) + ',' + F(cy - r * .08) + ' ' + F(cx + r * .97) + ',' + F(cy + r * .12) + ' A' + F(r) + ',' + F(r) + ' 0 0,1 ' + F(cx - r * .97) + ',' + F(cy + r * .12) + ' Z" fill="#000" opacity=".3"/><ellipse cx="' + F(cx - r * .38) + '" cy="' + F(cy - r * .42) + '" rx="' + F(r * .16) + '" ry="' + F(r * .1) + '" transform="rotate(-35 ' + F(cx - r * .38) + ' ' + F(cy - r * .42) + ')" fill="#fff" opacity=".9"/>' : '') + '<path d="M' + F(cx + r * .2) + ',' + F(cy + r * .95) + ' A' + F(r * .95) + ',' + F(r * .95) + ' 0 0,0 ' + F(cx + r * .95) + ',' + F(cy + r * .2) + '" fill="none" stroke="' + M[0] + '" stroke-width="' + F(r * .08) + '" opacity=".35"/><ellipse cx="' + F(cx - r * .38) + '" cy="' + F(cy - r * .4) + '" rx="' + F(r * .28) + '" ry="' + F(r * .18) + '" fill="#fff" opacity=".55" transform="rotate(-35 ' + F(cx - r * .38) + ' ' + F(cy - r * .4) + ')"/>'; };
+  o.sphere = function (cx, cy, r, fill) { var cd = 'M' + F(cx - r) + ',' + F(cy) + ' a' + F(r) + ',' + F(r) + ' 0 1,0 ' + F(r * 2) + ',0 a' + F(r) + ',' + F(r) + ' 0 1,0 ' + F(-r * 2) + ',0 Z'; return '<circle cx="' + F(cx) + '" cy="' + F(cy) + '" r="' + F(r) + '" fill="' + (fill || U('S')) + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/>' + (r > 9 ? '<g clip-path="url(#' + id + 'sp' + (++o.n) + ')"><clipPath id="' + id + 'sp' + o.n + '"><path d="' + cd + '"/></clipPath>' + o.tex(cd) + '</g>' : '') + (r > 9 ? '<path d="M' + F(cx - r * .97) + ',' + F(cy + r * .12) + ' Q' + F(cx) + ',' + F(cy - r * .08) + ' ' + F(cx + r * .97) + ',' + F(cy + r * .12) + ' A' + F(r) + ',' + F(r) + ' 0 0,1 ' + F(cx - r * .97) + ',' + F(cy + r * .12) + ' Z" fill="#000" opacity=".3"/><ellipse cx="' + F(cx - r * .38) + '" cy="' + F(cy - r * .42) + '" rx="' + F(r * .16) + '" ry="' + F(r * .1) + '" transform="rotate(-35 ' + F(cx - r * .38) + ' ' + F(cy - r * .42) + ')" fill="#fff" opacity=".9"/>' : '') + '<path d="M' + F(cx + r * .2) + ',' + F(cy + r * .95) + ' A' + F(r * .95) + ',' + F(r * .95) + ' 0 0,0 ' + F(cx + r * .95) + ',' + F(cy + r * .2) + '" fill="none" stroke="' + M[0] + '" stroke-width="' + F(r * .08) + '" opacity=".35"/><ellipse cx="' + F(cx - r * .38) + '" cy="' + F(cy - r * .4) + '" rx="' + F(r * .28) + '" ry="' + F(r * .18) + '" fill="#fff" opacity=".55" transform="rotate(-35 ' + F(cx - r * .38) + ' ' + F(cy - r * .4) + ')"/>'; };
   // a cone spike out of a ball: lit half and shadow half
   o.spike = function (cx, cy, r, a, len, bw) {
     var dx = Math.cos(a), dy = Math.sin(a), px = -dy, py = dx, bx = cx + dx * (r - 2), by = cy + dy * (r - 2), tx = cx + dx * (r + len), ty = cy + dy * (r + len);
     var lit = (px * -1 + py * -1) > 0 ? 1 : -1;
-    return '<path d="M' + F(bx + px * bw) + ',' + F(by + py * bw) + ' L' + F(tx) + ',' + F(ty) + ' L' + F(bx) + ',' + F(by) + ' Z" fill="' + (lit > 0 ? M[0] : M[2]) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".5"/><path d="M' + F(bx - px * bw) + ',' + F(by - py * bw) + ' L' + F(tx) + ',' + F(ty) + ' L' + F(bx) + ',' + F(by) + ' Z" fill="' + (lit > 0 ? M[2] : M[1]) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".5"/>';
+    return '<path d="M' + F(bx + px * bw) + ',' + F(by + py * bw) + ' L' + F(tx) + ',' + F(ty) + ' L' + F(bx) + ',' + F(by) + ' Z" fill="' + (lit > 0 ? M[0] : M[2]) + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".5"/><path d="M' + F(bx - px * bw) + ',' + F(by - py * bw) + ' L' + F(tx) + ',' + F(ty) + ' L' + F(bx) + ',' + F(by) + ' Z" fill="' + (lit > 0 ? M[2] : M[1]) + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".5"/>';
   };
   // a blade: shadowed right half, lit left half, a ridge and bright edges
-  o.blade = function (d, ridge, axisX) { axisX = axisX || 100; var sc = ''; for (var k = 0; k < 7; k++) { var y = 30 + RS() * 120, x = 92 + RS() * 16, l = 3 + RS() * 7, a = (RS() - .5) * 1.2; sc += '<line x1="' + F(x) + '" y1="' + F(y) + '" x2="' + F(x + Math.sin(a) * l) + '" y2="' + F(y + Math.cos(a) * l) + '" stroke="' + (k % 2 ? '#fff' : '#000') + '" stroke-width=".35" opacity=".35"/>'; } return '<path d="' + d + '" fill="' + U('env') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".9"/><path d="' + d + '" fill="' + U('mL') + '" opacity=".45" clip-path="url(#' + id + 'cl)"/><g clip-path="url(#' + id + 'bl' + (++o.n) + ')"><clipPath id="' + id + 'bl' + o.n + '"><path d="' + d + '"/></clipPath><rect x="' + F(axisX) + '" y="0" width="120" height="240" fill="#000" opacity=".28"/><path d="' + d + '" fill="none" stroke="#000" stroke-width="7" opacity=".22"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="4.2" opacity=".32"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/>' + o.tex(d, ridge) + sc + '</g>' + (ridge ? '<path d="' + ridge + '" fill="none" stroke="#fff" stroke-width=".9" opacity=".6"/>' : '') + '<path d="' + d + '" fill="none" stroke="' + M[0] + '" stroke-width=".7" opacity=".55" transform="translate(.6,0)"/>'; };
+  o.blade = function (d, ridge, axisX) { axisX = axisX || 100; var sc = ''; for (var k = 0; k < 7; k++) { var y = 30 + RS() * 120, x = 92 + RS() * 16, l = 3 + RS() * 7, a = (RS() - .5) * 1.2; sc += '<line x1="' + F(x) + '" y1="' + F(y) + '" x2="' + F(x + Math.sin(a) * l) + '" y2="' + F(y + Math.cos(a) * l) + '" stroke="' + (k % 2 ? '#fff' : '#000') + '" stroke-width=".35" opacity=".35"/>'; } return '<path d="' + d + '" fill="' + U('env') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".9"/><path d="' + d + '" fill="' + U('mL') + '" opacity=".45" clip-path="url(#' + id + 'cl)"/><g clip-path="url(#' + id + 'bl' + (++o.n) + ')"><clipPath id="' + id + 'bl' + o.n + '"><path d="' + d + '"/></clipPath><rect x="' + F(axisX) + '" y="0" width="120" height="240" fill="#000" opacity=".28"/><path d="' + d + '" fill="none" stroke="#000" stroke-width="7" opacity=".22"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="4.2" opacity=".32"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/>' + o.tex(d, ridge) + sc + '</g>' + (ridge ? '<path d="' + ridge + '" fill="none" stroke="#fff" stroke-width=".9" opacity=".6"/>' : '') + '<path d="' + d + '" fill="none" stroke="' + M[0] + '" stroke-width=".7" opacity=".55" transform="translate(.6,0)"/>'; };
   // a faceted gem
   o.gem = function (x, y, r) {
-    var s = '<circle cx="' + F(x) + '" cy="' + F(y) + '" r="' + F(r + 1.2) + '" fill="' + U('A') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/><circle cx="' + F(x) + '" cy="' + F(y) + '" r="' + F(r) + '" fill="' + U('e') + '"/>';
+    var s = '<circle cx="' + F(x) + '" cy="' + F(y) + '" r="' + F(r + 1.2) + '" fill="' + U('A') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".6"/><circle cx="' + F(x) + '" cy="' + F(y) + '" r="' + F(r) + '" fill="' + U('e') + '"/>';
     for (var k = 0; k < 8; k++) { var a1 = k * Math.PI / 4, a2 = a1 + Math.PI / 4; s += '<path d="M' + F(x) + ',' + F(y) + ' L' + F(x + Math.cos(a1) * r) + ',' + F(y + Math.sin(a1) * r) + ' L' + F(x + Math.cos(a2) * r) + ',' + F(y + Math.sin(a2) * r) + ' Z" fill="' + (k % 2 ? '#fff' : '#000') + '" opacity="' + (k % 2 ? .1 : .14) + '"/>'; }
     return s + '<circle cx="' + F(x - r * .35) + '" cy="' + F(y - r * .35) + '" r="' + F(r * .28) + '" fill="#fff" opacity=".85"/>';
   };
   // a box shaded as a 3D block (hammer heads)
-  o.block = function (x, y, w, h, dep) { return '<path d="M' + F(x) + ',' + F(y) + ' l' + F(dep) + ',' + F(-dep) + ' h' + F(w) + ' l' + F(-dep) + ',' + F(dep) + ' Z" fill="' + M[0] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".7"/><path d="M' + F(x + w) + ',' + F(y) + ' l' + F(dep) + ',' + F(-dep) + ' v' + F(h) + ' l' + F(-dep) + ',' + F(dep) + ' Z" fill="' + M[2] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".7"/><rect x="' + F(x) + '" y="' + F(y) + '" width="' + F(w) + '" height="' + F(h) + '" fill="' + U('m') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>'; };
+  o.block = function (x, y, w, h, dep) { return '<path d="M' + F(x) + ',' + F(y) + ' l' + F(dep) + ',' + F(-dep) + ' h' + F(w) + ' l' + F(-dep) + ',' + F(dep) + ' Z" fill="' + M[0] + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".7"/><path d="M' + F(x + w) + ',' + F(y) + ' l' + F(dep) + ',' + F(-dep) + ' v' + F(h) + ' l' + F(-dep) + ',' + F(dep) + ' Z" fill="' + M[2] + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".7"/><rect x="' + F(x) + '" y="' + F(y) + '" width="' + F(w) + '" height="' + F(h) + '" fill="' + U('m') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/>'; };
   // little filigree curls in the accent colour
   o.curl = function (x, y, s, flip) { var f = flip ? -1 : 1; return '<path d="M' + F(x) + ',' + F(y) + ' q' + F(8 * s * f) + ',' + F(-2 * s) + ' ' + F(9 * s * f) + ',' + F(-9 * s) + ' q' + F(-1 * s * f) + ',' + F(-5 * s) + ' ' + F(-5 * s * f) + ',' + F(-4 * s) + ' q' + F(-3 * s * f) + ',' + F(2 * s) + ' ' + F(-1 * s * f) + ',' + F(4 * s) + '" fill="none" stroke="' + P.accent + '" stroke-width="' + F(1.3 * s) + '" stroke-linecap="round"/>'; };
   return o;
@@ -140,11 +149,128 @@ function iartParts(P) {
 function iartShape(kind, P) {
   var RS = P.RS, M = P.M, accent = P.accent, c1 = P.c1, c2 = P.c2, fr = P.fr, F = iartF, Q = iartParts(P), g = '', spots = [], axis, core, strike, v;
   var U = function (n) { return 'url(#' + P.id + n + ')'; };
+  var V = function (n) { var r = Math.floor(RS() * n); return P.wv != null ? P.wv : r; };
   var metalHaft = RS() > .45, haft = metalHaft ? U('h') : U('w');
-  var pommel = function (cx, y) { var pv = Math.floor(RS() * 4); if (pv === 1) return Q.band(cx - 5, y, 10, 3) + '<path d="M' + (cx - 5) + ',' + (y + 3) + ' L' + cx + ',' + (y + 14) + ' L' + (cx + 5) + ',' + (y + 3) + ' Z" fill="' + U('A') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>'; if (pv === 2) return Q.band(cx - 5, y, 10, 3) + Q.sphere(cx, y + 9, 6.5, U('As')); if (pv === 3) return Q.collar(cx, y, 9, 13, 6) + Q.gem(cx, y + 11, 4.5); return Q.band(cx - 5, y, 10, 3) + Q.band(cx - 6, y + 4, 12, 3) + '<path d="M' + (cx - 5) + ',' + (y + 7) + ' Q' + cx + ',' + (y + 18) + ' ' + (cx + 5) + ',' + (y + 7) + ' Z" fill="' + U('A') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>'; };
-  if (kind === 'sword' || kind === 'dagger') {
-    var dag = kind === 'dagger', top = F(dag ? 70 : 10 + RS() * 10), bw = F((dag ? 11 : 10) + RS() * 4), gy = dag ? 160 : 156, mid = F((top + gy) / 2), d, tipx = 100, i;
-    v = Math.floor(RS() * 6);
+  var pommel = function (cx, y) { var pv = Math.floor(RS() * 4); if (pv === 1) return Q.band(cx - 5, y, 10, 3) + '<path d="M' + (cx - 5) + ',' + (y + 3) + ' L' + cx + ',' + (y + 14) + ' L' + (cx + 5) + ',' + (y + 3) + ' Z" fill="' + U('A') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".6"/>'; if (pv === 2) return Q.band(cx - 5, y, 10, 3) + Q.sphere(cx, y + 9, 6.5, U('As')); if (pv === 3) return Q.collar(cx, y, 9, 13, 6) + Q.gem(cx, y + 11, 4.5); return Q.band(cx - 5, y, 10, 3) + Q.band(cx - 6, y + 4, 12, 3) + '<path d="M' + (cx - 5) + ',' + (y + 7) + ' Q' + cx + ',' + (y + 18) + ' ' + (cx + 5) + ',' + (y + 7) + ' Z" fill="' + U('A') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".6"/>'; };
+  var stroke = '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"';
+  if (kind === 'club') {
+    v = V(2);
+    var cd2 = v ? 'M93,222 L86,152 Q68,74 74,32 Q100,4 126,32 Q132,74 114,152 L107,222 Z' : 'M95,220 L91,156 Q82,86 85,44 Q100,22 115,44 Q118,86 109,156 L105,220 Z';
+    g += '<path d="' + cd2 + '" fill="' + U('w') + stroke + '/>' + Q.texIn(cd2, 'M100,40 L100,200');
+    for (var kn2 = 0; kn2 < 4; kn2++) g += '<ellipse cx="' + F(92 + RS() * 16) + '" cy="' + F(50 + kn2 * 30 + RS() * 10) + '" rx="3" ry="4.5" fill="#3f2a1a" opacity=".75"/>';
+    if (v) { g += Q.band(76, 46, 48, 6) + Q.band(80, 96, 40, 6); for (var st2 = 0; st2 < 9; st2++) g += Q.spike(100, 70, 20, -Math.PI / 2 + (st2 - 4) * .62, 9, 3.6); }
+    else g += Q.band(88, 132, 24, 4);
+    g += Q.wrap(93, 176, 14, 36, 1) + (fr >= .45 ? Q.gem(100, 70, 5) : '');
+    axis = [[100, 30], [100, 200]]; core = [100, 70]; strike = [100, 40]; spots.push([100, 100], [100, 130]);
+  } else if (kind === 'qstaff') {
+    g += Q.cyl(95, 10, 10, 220, haft === U('h') ? U('w') : haft) + Q.texIn('M95,10 h10 v220 h-10 Z', 'M100,20 L100,220');
+    g += Q.collar(100, 4, 9, 13, 10) + Q.band(93, 16, 14, 4) + Q.collar(100, 222, 13, 9, 10) + Q.band(93, 214, 14, 4) + Q.wrap(94, 94, 12, 52, 1) + Q.band(93, 90, 14, 4) + Q.band(93, 146, 14, 4);
+    if (fr >= .3) g += Q.gem(100, 120, fr >= .45 ? 5 : 3.6);
+    axis = [[100, 8], [100, 232]]; core = [100, 120]; strike = [100, 20]; spots.push([100, 50], [100, 190]);
+  } else if (kind === 'sickle') {
+    var sk2 = 'M96,128 Q92,46 146,28 Q184,24 182,62 Q166,40 142,48 Q112,62 108,128 Z';
+    g += Q.blade(sk2, '') + '<path d="M150,30 Q180,30 180,58" fill="none" stroke="#fff" stroke-width="1.4" opacity=".6"/>';
+    g += Q.collar(102, 124, 12, 16, 8) + Q.wrap(95, 132, 14, 60, 1) + pommel(102, 194);
+    if (fr >= .45) g += Q.gem(102, 128, 4);
+    axis = [[102, 126], [118, 60], [160, 30], [180, 58]]; core = [102, 130]; strike = [150, 34]; spots.push([110, 90], [130, 50]);
+  } else if (kind === 'whip') {
+    var lash = 'M100,140 C100,92 164,104 154,62 C144,22 58,36 66,80 C72,112 134,112 124,146 C116,170 60,160 38,124';
+    g += '<g><animateTransform attributeName="transform" type="rotate" values="0 100 142;3 100 142;0 100 142" dur="2.4s" repeatCount="indefinite"/><path d="' + lash + '" fill="none" stroke="#0c0a09" stroke-opacity=".6" stroke-width="7" stroke-linecap="round"/><path d="' + lash + '" fill="none" stroke="' + P.leather[1] + '" stroke-width="5" stroke-linecap="round"/><path d="' + lash + '" fill="none" stroke="' + P.leather[0] + '" stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round"/><path d="M38,124 l-12,-8 l6,12 Z" fill="' + P.leather[2] + '"/></g>';
+    g += Q.band(93, 138, 14, 6) + Q.wrap(94, 146, 12, 58, 1) + pommel(100, 206);
+    if (fr >= .45) g += Q.gem(100, 141, 4);
+    axis = [[100, 140], [154, 62], [66, 80], [124, 146], [38, 124]]; core = [100, 142]; strike = [38, 124]; spots.push([100, 170], [100, 190]);
+  } else if (kind === 'flail') {
+    g += Q.cyl(95, 104, 10, 92, haft) + Q.wrap(94, 146, 12, 40, 1) + pommel(100, 188) + Q.collar(100, 92, 8, 14, 12);
+    g += '<g><animateTransform attributeName="transform" type="rotate" values="0 100 96;-7 100 96;0 100 96" dur="2.2s" repeatCount="indefinite"/>' + Q.chainLine(100, 94, 132, 56, 6);
+    var fsp = []; for (var fa2 = 0; fa2 < 10; fa2++) fsp.push(fa2 * Math.PI / 5);
+    fsp.forEach(function (an) { if (Math.sin(an) < 0) g += Q.spike(138, 40, 19, an, 12, 3.6); });
+    g += Q.sphere(138, 40, 19); fsp.forEach(function (an) { if (Math.sin(an) >= 0) g += Q.spike(138, 40, 19, an, 12, 3.6); });
+    g += '</g>' + (fr >= .45 ? Q.gem(100, 100, 4) : '');
+    axis = [[100, 96], [138, 40]]; core = [138, 40]; strike = [138, 40]; spots.push([100, 130], [100, 160]);
+  } else if (kind === 'pick') {
+    g += Q.cyl(95, 44, 10, 150, haft) + Q.band(94, 110, 12, 3) + Q.wrap(94, 150, 12, 40, 1) + pommel(100, 192);
+    g += Q.blade('M108,46 Q150,44 182,80 Q150,62 108,66 Z', '');
+    g += '<path d="M150,50 Q170,58 180,76" fill="none" stroke="#fff" stroke-width="1.3" opacity=".55"/>' + Q.block(72, 48, 20, 16, 3);
+    g += '<rect x="90" y="38" width="20" height="38" rx="3" fill="' + U('Av') + stroke + '/>' + Q.band(89, 36, 22, 4) + Q.band(89, 74, 22, 4) + (fr >= .45 ? Q.gem(100, 56, 4.5) : Q.sphere(100, 56, 3, U('As')));
+    axis = [[100, 56], [180, 78]]; core = [100, 56]; strike = [176, 76]; spots.push([140, 58], [100, 120]);
+  } else if (kind === 'javelin') {
+    g += Q.cyl(97, 54, 6, 170, haft) + Q.wrap(96, 118, 8, 26, 0) + '<path d="M97,224 L100,234 L103,224 Z" fill="' + M[1] + '"/>';
+    g += Q.blade('M100,6 Q107,30 103,58 L97,58 Q93,30 100,6 Z', 'M100,12 L100,52') + Q.collar(100, 54, 6, 10, 8);
+    g += '<path d="M97,200 l-10,14 l10,-4 Z M103,200 l10,14 l-10,-4 Z" fill="' + c1 + '" opacity=".85"/>' + (fr >= .45 ? Q.gem(100, 62, 3) : '');
+    axis = [[100, 8], [100, 56]]; core = [100, 62]; strike = [100, 30]; spots.push([100, 130], [100, 170]);
+  } else if (kind === 'pike') {
+    g += Q.cyl(96, 40, 8, 188, haft) + Q.band(95, 130, 10, 3) + Q.wrap(95, 150, 10, 40, 0) + '<path d="M96,228 L100,238 L104,228 Z" fill="' + M[1] + '"/>';
+    g += Q.blade('M100,2 L108,24 L100,44 L92,24 Z', 'M100,6 L100,40') + Q.collar(100, 40, 6, 10, 10) + '<path d="M97,48 V84 M103,48 V84" stroke="' + U('Av') + '" stroke-width="2"/>' + (fr >= .45 ? Q.gem(100, 46, 3) : '');
+    axis = [[100, 4], [100, 42]]; core = [100, 48]; strike = [100, 20]; spots.push([100, 100], [100, 170]);
+  } else if (kind === 'lance') {
+    var ln = 'M100,4 L116,150 L84,150 Z';
+    g += '<path d="' + ln + '" fill="' + U('m') + stroke + '/><clipPath id="' + P.id + 'lnc"><path d="' + ln + '"/></clipPath><g clip-path="url(#' + P.id + 'lnc)">';
+    for (var lz = 0; lz < 9; lz++) g += '<path d="M70,' + (lz * 18 + 10) + ' L130,' + (lz * 18 - 8) + ' L130,' + (lz * 18 + 1) + ' L70,' + (lz * 18 + 19) + ' Z" fill="' + c1 + '" opacity=".55"/>';
+    g += '</g><path d="M100,6 L100,148" stroke="#fff" stroke-width="1.2" opacity=".4"/>';
+    g += '<path d="M66,150 Q100,134 134,150 L120,172 Q100,164 80,172 Z" fill="' + U('Av') + stroke + '/>' + Q.wrap(94, 172, 12, 40, 1) + Q.band(93, 212, 14, 6);
+    if (fr >= .45) g += Q.gem(100, 152, 5);
+    axis = [[100, 8], [100, 148]]; core = [100, 154]; strike = [100, 40]; spots.push([100, 100], [100, 190]);
+  } else if (kind === 'sling') {
+    g += '<g><animateTransform attributeName="transform" type="rotate" values="0 100 24;4 100 24;0 100 24;-4 100 24;0 100 24" dur="3s" repeatCount="indefinite"/>';
+    g += '<path d="M94,30 Q68,100 80,166 M106,30 Q132,100 120,166" fill="none" stroke="#0c0a09" stroke-opacity=".6" stroke-width="4"/><path d="M94,30 Q68,100 80,166 M106,30 Q132,100 120,166" fill="none" stroke="' + P.leather[0] + '" stroke-width="2.4"/>';
+    g += '<path d="M74,164 Q100,196 126,164 Q100,176 74,164 Z" fill="' + P.leather[1] + stroke + '/>' + Q.sphere(100, 164, 10, U('mD')) + '<path d="M74,164 Q100,196 126,164" fill="none" stroke="' + P.leather[2] + '" stroke-width="2"/></g>';
+    g += '<circle cx="100" cy="22" r="9" fill="none" stroke="#0c0a09" stroke-opacity=".6" stroke-width="5"/><circle cx="100" cy="22" r="9" fill="none" stroke="' + P.leather[1] + '" stroke-width="3"/>' + (fr >= .45 ? Q.gem(100, 164, 4) : '');
+    axis = [[100, 24], [100, 166]]; core = [100, 164]; strike = [100, 164]; spots.push([82, 100], [118, 100]);
+  } else if (kind === 'dart') {
+    [[76, 150, -16], [124, 150, 16], [100, 138, 0]].forEach(function (dp) {
+      g += iartAt(dp[0], dp[1], Q.cyl(-2.5, -42, 5, 64, haft) + '<path d="M0,-78 L4,-44 L-4,-44 Z" fill="' + U('m') + stroke + '/>' + Q.band(-4, -46, 8, 4) + '<path d="M-2,14 L-12,34 L-2,28 Z M2,14 L12,34 L2,28 Z" fill="' + c1 + stroke + '/><path d="M0,12 L0,34" stroke="' + c2 + '" stroke-width="2"/>', ' rotate(' + dp[2] + ')');
+    });
+    if (fr >= .45) g += Q.gem(100, 96, 3.4);
+    axis = [[100, 60], [100, 172]]; core = [100, 96]; strike = [100, 62]; spots.push([76, 140], [124, 140]);
+  } else if (kind === 'blowgun') {
+    g += '<g transform="rotate(-28 100 120)">' + Q.cyl(95, 6, 10, 228, haft) + Q.collar(100, 0, 10, 14, 10) + Q.band(93, 60, 14, 5) + Q.band(93, 170, 14, 5) + Q.wrap(94, 120, 12, 36, 1) + '<rect x="93" y="226" width="14" height="10" rx="4" fill="' + U('Av') + stroke + '/></g>';
+    g += iartAt(150, 170, Q.cyl(-1.2, -30, 2.4, 40, U('w')) + '<path d="M0,-38 L2,-30 L-2,-30 Z" fill="' + M[1] + '"/><circle cy="12" r="5" fill="' + c1 + '" opacity=".85"/>', ' rotate(12)');
+    if (fr >= .45) g += Q.gem(100, 120, 3.6);
+    axis = [[47, 21], [156, 222]]; core = [100, 120]; strike = [48, 22]; spots.push([72, 70], [128, 170]);
+  } else if (kind === 'gun') {
+    v = V(2);
+    if (v === 1) {
+      g += '<path d="M118,72 L168,72 Q176,88 162,104 Q168,150 178,192 Q162,212 140,200 Q136,152 120,106 Z" fill="' + U('w') + stroke + '/>';
+      g += '<rect x="30" y="78" width="96" height="16" rx="3" fill="' + U('m') + stroke + '/>' + Q.band(28, 76, 8, 20) + Q.band(78, 77, 6, 18) + Q.band(116, 74, 10, 24);
+      g += '<path d="M126,72 Q122,54 134,52 L138,58 Q130,60 132,72 Z" fill="' + U('mD') + stroke + '/><path d="M130,104 Q132,130 150,124" fill="none" stroke="' + U('Av') + '" stroke-width="3"/><path d="M138,104 L140,118" stroke="' + M[2] + '" stroke-width="2.4"/>' + Q.sphere(160, 196, 6, U('As'));
+      if (fr >= .45) g += Q.gem(150, 150, 4);
+      axis = [[32, 86], [124, 86]]; core = [140, 90]; strike = [34, 86]; spots.push([150, 150], [80, 86]);
+    } else {
+      g += Q.cyl(96, 6, 8, 140, U('m')) + Q.band(94, 6, 12, 6) + Q.band(95, 60, 10, 4) + Q.band(95, 100, 10, 4);
+      g += '<path d="M92,112 L108,112 L112,164 Q128,196 132,228 L96,228 Q98,196 90,166 Z" fill="' + U('w') + stroke + '/>';
+      g += '<rect x="104" y="128" width="14" height="22" rx="2" fill="' + U('mD') + stroke + '/><path d="M114,128 Q126,118 122,108 L116,112 Q118,120 110,128 Z" fill="' + U('mD') + stroke + '/><path d="M92,160 Q78,166 86,180" fill="none" stroke="' + U('Av') + '" stroke-width="3"/>' + Q.band(94, 220, 38, 7);
+      if (fr >= .45) g += Q.gem(110, 196, 4);
+      axis = [[100, 8], [100, 140]]; core = [110, 140]; strike = [100, 10]; spots.push([110, 190], [100, 60]);
+    }
+  } else if (kind === 'amulet') {
+    g += Q.chainLine(48, 6, 100, 100, 14) + Q.chainLine(152, 6, 100, 100, 14) + Q.band(94, 98, 12, 8);
+    var am = Math.floor(RS() * 3);
+    if (am === 1) { for (var ar = 0; ar < 8; ar++) g += Q.spike(100, 150, 36, ar * Math.PI / 4, 14, 8); }
+    else if (am === 2) g += '<path d="M100,104 L140,150 L100,204 L60,150 Z" fill="' + U('Av') + stroke + '/>';
+    g += '<circle cx="100" cy="150" r="40" fill="' + U('Av') + stroke + '/><circle cx="100" cy="150" r="32" fill="' + U('mD') + '" opacity=".6"/>';
+    for (var ae = 0; ae < 8; ae++) { var aa = ae * Math.PI / 4; g += '<text x="' + F(100 + Math.cos(aa) * 26) + '" y="' + F(153 + Math.sin(aa) * 26) + '" font-size="7" text-anchor="middle" fill="#fde68a" opacity=".85">' + IART_RUNES[(ae * 5) % IART_RUNES.length] + '</text>'; }
+    g += Q.gem(100, 150, 16);
+    axis = [[60, 150], [100, 110], [140, 150], [100, 190], [60, 150]]; core = [100, 150]; strike = core; spots.push([74, 60], [126, 60]);
+  } else if (kind === 'crystal') {
+    g += '<ellipse cx="100" cy="214" rx="60" ry="14" fill="#44403c" stroke="#0c0a09" stroke-opacity=".6"/>';
+    [[60, 214, 10, 48], [82, 214, 9, 34], [128, 214, 10, 52], [146, 214, 8, 30]].forEach(function (c) { g += '<path d="M' + (c[0] - c[2]) + ',' + c[1] + ' L' + c[0] + ',' + (c[1] - c[3]) + ' L' + (c[0] + c[2]) + ',' + c[1] + ' Z" fill="' + U('e') + stroke + '/><path d="M' + c[0] + ',' + (c[1] - c[3]) + ' L' + (c[0] + c[2]) + ',' + c[1] + '" stroke="#fff" opacity=".5"/>'; });
+    g += '<g>' + iartBob(-6, 3) + '<path d="M100,16 L128,84 L100,164 L72,84 Z" fill="' + U('e') + stroke + '/><path d="M100,16 L100,164 M72,84 L128,84" stroke="#fff" stroke-width="1" opacity=".45"/><path d="M100,16 L86,84 L100,164" fill="#fff" opacity=".18"/></g>';
+    axis = [[100, 16], [128, 84], [100, 164], [72, 84], [100, 16]]; core = [100, 84]; strike = core; spots.push([60, 190], [128, 186]);
+  } else if (kind === 'rod') {
+    g += Q.cyl(96, 84, 8, 132, U('h')) + Q.band(94, 120, 12, 4) + Q.wrap(95, 160, 10, 40, 0) + pommel(100, 214);
+    for (var rf = 0; rf < 7; rf++) { var xo2 = -24 + rf * 8; g += '<path d="M' + (100 + xo2 * .4) + ',28 L' + (100 + xo2) + ',44 L' + (100 + xo2) + ',70 L' + (100 + xo2 * .4) + ',86 Z" fill="' + (xo2 < 0 ? M[0] : xo2 > 0 ? M[2] : M[1]) + stroke + '/>'; }
+    g += '<path d="M82,30 L88,12 L94,26 L100,6 L106,26 L112,12 L118,30 Z" fill="' + U('Av') + stroke + '/>' + Q.gem(100, 56, fr >= .45 ? 9 : 7) + Q.collar(100, 84, 8, 16, 8);
+    axis = [[100, 8], [100, 90]]; core = [100, 56]; strike = core; spots.push([100, 130], [100, 180]);
+  } else if (kind === 'totem') {
+    var tb = 'M72,40 H128 V224 H72 Z';
+    g += Q.feather(64, 40, -40, 40, c1) + Q.feather(136, 40, 40, 40, c2);
+    g += '<path d="' + tb + '" fill="' + U('w') + stroke + '/>' + Q.texIn(tb, 'M100,50 L100,214') + '<path d="M66,40 Q100,14 134,40 Z" fill="' + U('w') + stroke + '/>';
+    for (var tf = 0; tf < 2; tf++) { var ty = 70 + tf * 86; g += '<path d="M72,' + (ty + 46) + ' H128" stroke="#3f2a1a" stroke-width="2"/><path d="M80,' + ty + ' q10,-8 18,0 M102,' + ty + ' q10,-8 18,0" fill="none" stroke="#3f2a1a" stroke-width="3"/><ellipse cx="89" cy="' + (ty + 8) + '" rx="5" ry="4" fill="' + c1 + '"><animate attributeName="opacity" values=".5;1;.5" dur="2.4s" repeatCount="indefinite"/></ellipse><ellipse cx="111" cy="' + (ty + 8) + '" rx="5" ry="4" fill="' + c1 + '"><animate attributeName="opacity" values=".5;1;.5" dur="2.4s" repeatCount="indefinite"/></ellipse><path d="M86,' + (ty + 26) + ' Q100,' + (ty + 36) + ' 114,' + (ty + 26) + '" fill="#1c1917" stroke="#3f2a1a"/><path d="M72,' + (ty + 18) + ' h8 M120,' + (ty + 18) + ' h8" stroke="' + c2 + '" stroke-width="3"/>'; }
+    axis = [[72, 40], [128, 40], [128, 224], [72, 224], [72, 40]]; core = [100, 78]; strike = core; spots.push([100, 120], [100, 200]);
+  } else if (kind === 'sword' || kind === 'dagger') {
+    var SW = P.sw, dag = kind === 'dagger', top = F(dag ? 70 : 10 + RS() * 10), bw = F((dag ? 11 : 10) + RS() * 4), gy = SW && SW[4] ? 146 : dag ? 160 : 156, mid, d, tipx = 100, i;
+    if (SW) { top = SW[0]; bw = SW[1]; } mid = F((top + gy) / 2);
+    v = V(6);
     if (v === 1) d = 'M100,' + top + ' Q' + F(100 + bw * 1.9) + ',' + mid + ' ' + F(100 + bw * .7) + ',' + gy + ' L' + F(100 - bw * .7) + ',' + gy + ' Q' + F(100 - bw * 1.9) + ',' + mid + ' 100,' + top + ' Z';
     else if (v === 2) { tipx = 124; d = 'M' + F(100 - bw) + ',' + gy + ' C' + F(100 - bw) + ',' + mid + ' 104,' + F(top + 34) + ' 126,' + top + ' C' + F(122 + bw * .5) + ',' + F(top + 46) + ' ' + F(100 + bw * 1.5) + ',' + mid + ' ' + F(100 + bw) + ',' + gy + ' Z'; }
     else if (v === 3) { var Ls = [], Rr = [], n = 9; for (i = 0; i <= n; i++) { var y = F(top + 24 + (gy - top - 24) * i / n), w = bw * (.75 + .3 * Math.sin(i * 1.9)); Ls.push(F(100 - w) + ',' + y); Rr.unshift(F(100 + w) + ',' + y); } d = 'M100,' + top + ' L' + Ls.join(' L') + ' L' + Rr.join(' L') + ' Z'; }
@@ -152,20 +278,21 @@ function iartShape(kind, P) {
     else if (v === 5) { var T = []; for (i = 0; i < 7; i++) { var yy = F(top + 30 + i * (gy - top - 40) / 7); T.push(F(100 + bw) + ',' + yy, F(100 + bw + 4) + ',' + F(yy + 5)); } d = 'M100,' + top + ' L' + F(100 + bw * .6) + ',' + F(top + 22) + ' L' + T.join(' L') + ' L' + F(100 + bw) + ',' + gy + ' L' + F(100 - bw) + ',' + gy + ' L' + F(100 - bw * .6) + ',' + F(top + 22) + ' Z'; }
     else d = 'M100,' + top + ' L' + F(100 + bw * .5) + ',' + F(top + 20) + ' L' + F(100 + bw * .9) + ',' + gy + ' L' + F(100 - bw * .9) + ',' + gy + ' L' + F(100 - bw * .5) + ',' + F(top + 20) + ' Z';
     g += Q.blade(d, v === 2 || v === 4 ? '' : 'M100,' + F(top + 8) + ' L100,' + (gy - 6));
-    if (v !== 2 && v !== 4) g += '<path d="M' + F(100 - 1.6) + ',' + F(top + 30) + ' L' + F(100 - 1.6) + ',' + (gy - 14) + ' Q100,' + (gy - 10) + ' ' + F(101.6) + ',' + (gy - 14) + ' L' + F(101.6) + ',' + F(top + 30) + ' Q100,' + F(top + 26) + ' ' + F(98.4) + ',' + F(top + 30) + ' Z" fill="' + M[2] + '" opacity=".55"/>'; // fuller
+    if (v !== 2 && v !== 4 && bw > 6) g += '<path d="M' + F(100 - 1.6) + ',' + F(top + 30) + ' L' + F(100 - 1.6) + ',' + (gy - 14) + ' Q100,' + (gy - 10) + ' ' + F(101.6) + ',' + (gy - 14) + ' L' + F(101.6) + ',' + F(top + 30) + ' Q100,' + F(top + 26) + ' ' + F(98.4) + ',' + F(top + 30) + ' Z" fill="' + M[2] + '" opacity=".55"/>'; // fuller
     g += Q.band(100 - bw - 1, gy - 6, bw * 2 + 2, 6); // ricasso
-    var gl = F(24 + RS() * 18), gv = Math.floor(RS() * 4);
-    if (gv === 1) g += '<path d="M' + F(100 - gl) + ',' + (gy - 12) + ' Q' + F(100 - gl * .5) + ',' + (gy + 6) + ' 100,' + gy + ' Q' + F(100 + gl * .5) + ',' + (gy + 6) + ' ' + F(100 + gl) + ',' + (gy - 12) + ' L' + F(100 + gl - 4) + ',' + (gy - 4) + ' Q100,' + (gy + 14) + ' ' + F(100 - gl + 4) + ',' + (gy - 4) + ' Z" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>';
-    else if (gv === 2) g += '<rect x="' + F(100 - gl) + '" y="' + gy + '" width="' + F(gl * 2) + '" height="7" rx="3.5" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>' + Q.sphere(100 - gl, gy + 3.5, 4.4, U('As')) + Q.sphere(100 + gl, gy + 3.5, 4.4, U('As'));
-    else if (gv === 3) g += '<path d="M' + F(100 - gl) + ',' + (gy + 14) + ' Q' + F(100 - gl * .7) + ',' + (gy - 2) + ' 100,' + gy + ' Q' + F(100 + gl * .7) + ',' + (gy - 2) + ' ' + F(100 + gl) + ',' + (gy + 14) + ' L' + F(100 + gl - 4) + ',' + (gy + 14) + ' Q100,' + (gy + 8) + ' ' + F(100 - gl + 4) + ',' + (gy + 14) + ' Z" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>';
-    else g += '<path d="M' + F(100 - gl) + ',' + (gy + 2) + ' Q100,' + (gy - 6) + ' ' + F(100 + gl) + ',' + (gy + 2) + ' L' + F(100 + gl - 2) + ',' + (gy + 8) + ' Q100,' + (gy + 2) + ' ' + F(100 - gl + 2) + ',' + (gy + 8) + ' Z" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>';
+    var gl = F(24 + RS() * 18), gv = Math.floor(RS() * 4); if (SW) { gl = SW[2]; gv = SW[3]; }
+    if (SW && SW[5]) g += '<path d="M' + F(100 - gl) + ',' + (gy + 10) + ' Q' + F(100 - gl - 4) + ',' + (gy + 40) + ' 100,' + (gy + 50) + '" fill="none" stroke="#0c0a09" stroke-opacity=".6" stroke-width="5"/><path d="M' + F(100 - gl) + ',' + (gy + 10) + ' Q' + F(100 - gl - 4) + ',' + (gy + 40) + ' 100,' + (gy + 50) + '" fill="none" stroke="' + U('Av') + '" stroke-width="3"/><ellipse cx="100" cy="' + (gy + 2) + '" rx="14" ry="5" fill="none" stroke="' + U('Av') + '" stroke-width="2.4"/>';
+    if (gv === 1) g += '<path d="M' + F(100 - gl) + ',' + (gy - 12) + ' Q' + F(100 - gl * .5) + ',' + (gy + 6) + ' 100,' + gy + ' Q' + F(100 + gl * .5) + ',' + (gy + 6) + ' ' + F(100 + gl) + ',' + (gy - 12) + ' L' + F(100 + gl - 4) + ',' + (gy - 4) + ' Q100,' + (gy + 14) + ' ' + F(100 - gl + 4) + ',' + (gy - 4) + ' Z" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/>';
+    else if (gv === 2) g += '<rect x="' + F(100 - gl) + '" y="' + gy + '" width="' + F(gl * 2) + '" height="7" rx="3.5" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/>' + Q.sphere(100 - gl, gy + 3.5, 4.4, U('As')) + Q.sphere(100 + gl, gy + 3.5, 4.4, U('As'));
+    else if (gv === 3) g += '<path d="M' + F(100 - gl) + ',' + (gy + 14) + ' Q' + F(100 - gl * .7) + ',' + (gy - 2) + ' 100,' + gy + ' Q' + F(100 + gl * .7) + ',' + (gy - 2) + ' ' + F(100 + gl) + ',' + (gy + 14) + ' L' + F(100 + gl - 4) + ',' + (gy + 14) + ' Q100,' + (gy + 8) + ' ' + F(100 - gl + 4) + ',' + (gy + 14) + ' Z" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/>';
+    else g += '<path d="M' + F(100 - gl) + ',' + (gy + 2) + ' Q100,' + (gy - 6) + ' ' + F(100 + gl) + ',' + (gy + 2) + ' L' + F(100 + gl - 2) + ',' + (gy + 8) + ' Q100,' + (gy + 2) + ' ' + F(100 - gl + 2) + ',' + (gy + 8) + ' Z" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/>';
     if (fr >= .45) g += Q.curl(100 - 8, gy + 4, .9, 1) + Q.curl(100 + 8, gy + 4, .9, 0);
     g += Q.gem(100, gy + 4, fr >= .45 ? 4.6 : 3.4);
-    g += Q.wrap(93.5, gy + 10, 13, dag ? 24 : 34, RS() > .5) + pommel(100, gy + (dag ? 34 : 44));
+    var gripL = dag ? 24 : SW && SW[4] ? 52 : 34; g += Q.wrap(93.5, gy + 10, 13, gripL, RS() > .5) + pommel(100, gy + gripL + 10);
     axis = [[tipx, top + 6], [100, gy - 4]]; core = [100, gy + 4]; strike = [(tipx + 100) / 2, mid];
     for (var r = 0; r < 4; r++) spots.push([100 + (tipx - 100) * (1 - (r + .5) / 4) * .7, top + 46 + r * (gy - top - 60) / 4]);
   } else if (kind === 'axe') {
-    v = Math.floor(RS() * 3);
+    v = V(3);
     g += Q.cyl(95, 36, 10, 160, haft) + Q.band(94, 120, 12, 3) + Q.wrap(94, 160, 12, 34, 1) + pommel(100, 196);
     var hd;
     if (v === 1) hd = 'M104,44 Q150,30 162,80 Q150,128 104,122 Q118,84 104,44 Z M96,44 Q50,30 38,80 Q50,128 96,122 Q82,84 96,44 Z';
@@ -173,21 +300,22 @@ function iartShape(kind, P) {
     else hd = 'M104,46 Q150,30 164,84 Q150,136 104,122 Q120,86 104,46 Z';
     g += Q.blade(hd, '', 300);
     g += '<path d="' + (v === 2 ? 'M150,46 Q162,96 140,148' : 'M152,46 Q166,84 152,124') + '" fill="none" stroke="#fff" stroke-width="1.6" opacity=".55"/>'; // honed edge
-    if (v !== 1 && RS() > .4) g += '<path d="M96,62 L68,74 L96,90 Z" fill="' + M[1] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".7"/><path d="M96,62 L68,74 L96,74 Z" fill="' + M[0] + '" opacity=".6"/>';
-    g += '<rect x="92" y="56" width="16" height="54" rx="3" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>' + Q.band(91, 54, 18, 4) + Q.band(91, 108, 18, 4);
+    if (v !== 1 && RS() > .4) g += '<path d="M96,62 L68,74 L96,90 Z" fill="' + M[1] + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".7"/><path d="M96,62 L68,74 L96,74 Z" fill="' + M[0] + '" opacity=".6"/>';
+    g += '<rect x="92" y="56" width="16" height="54" rx="3" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/>' + Q.band(91, 54, 18, 4) + Q.band(91, 108, 18, 4);
     if (fr >= .45) g += Q.gem(100, 83, 5); else g += Q.sphere(100, 83, 3, U('As'));
     axis = [[150, 50], [158, 84], [146, 118]]; core = [100, 83]; strike = [140, 84]; spots.push([132, 72], [136, 94], [126, 110]);
   } else if (kind === 'hammer' || kind === 'mace') {
-    v = Math.floor(RS() * 2);
+    v = V(2);
     g += Q.cyl(95, 58, 10, 140, haft) + Q.band(94, 110, 12, 3) + Q.band(94, 140, 12, 3) + Q.wrap(94, 150, 12, 40, 1) + pommel(100, 190);
     if (kind === 'hammer') {
-      if (v === 1) g += Q.block(70, 38, 42, 34, 5) + '<path d="M112,42 L166,56 L112,68 Z" fill="' + M[2] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/><path d="M112,42 L166,56 L112,54 Z" fill="' + M[0] + '"/>' + Q.band(70, 50, 42, 5);
-      else g += Q.block(58, 36, 82, 40, 6) + Q.band(58, 44, 82, 5) + Q.band(58, 62, 82, 5) + (fr >= .3 ? '<path d="M70,56 h20 M110,56 h20" stroke="#0c0a09" stroke-opacity=".38" stroke-width="1" opacity=".4"/>' : '');
+      if (v === 2) { g += Q.block(44, 20, 112, 60, 9) + Q.band(44, 32, 112, 6) + Q.band(44, 64, 112, 6) + '<path d="M58,28 v48 M142,28 v48" stroke="#0c0a09" stroke-opacity=".35" stroke-width="1.4"/>'; }
+      else if (v === 1) g += Q.block(70, 38, 42, 34, 5) + '<path d="M112,42 L166,56 L112,68 Z" fill="' + M[2] + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/><path d="M112,42 L166,56 L112,54 Z" fill="' + M[0] + '"/>' + Q.band(70, 50, 42, 5);
+      else g += Q.block(58, 36, 82, 40, 6) + Q.band(58, 44, 82, 5) + Q.band(58, 62, 82, 5) + (fr >= .3 ? '<path d="M70,56 h20 M110,56 h20" stroke="#0c0a09" stroke-opacity=".6" stroke-width="1" opacity=".4"/>' : '');
       g += Q.collar(100, 76, 7, 16, 10);
       if (fr >= .45) g += Q.gem(100 + (v === 1 ? -9 : 0), 56, 6);
       axis = [[60, 56], [140, 56]]; core = [100, 56]; strike = [100, 38]; spots.push([80, 60], [120, 60]);
     } else {
-      if (v === 1) { for (var a2 = 0; a2 < 7; a2++) { var xo = -30 + a2 * 10; g += '<path d="M' + (100 + xo * .45) + ',30 L' + (100 + xo) + ',44 L' + (100 + xo) + ',78 L' + (100 + xo * .45) + ',92 Z" fill="' + (xo < 0 ? M[0] : xo > 0 ? M[2] : M[1]) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".7"/>'; } g += '<rect x="86" y="34" width="28" height="56" rx="8" fill="' + U('m') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>'; }
+      if (v === 1) { for (var a2 = 0; a2 < 7; a2++) { var xo = -30 + a2 * 10; g += '<path d="M' + (100 + xo * .45) + ',30 L' + (100 + xo) + ',44 L' + (100 + xo) + ',78 L' + (100 + xo * .45) + ',92 Z" fill="' + (xo < 0 ? M[0] : xo > 0 ? M[2] : M[1]) + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".7"/>'; } g += '<rect x="86" y="34" width="28" height="56" rx="8" fill="' + U('m') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/>'; }
       else {
         var sp = [], ns = 11 + Math.floor(RS() * 4); for (var a = 0; a < ns; a++) sp.push(-Math.PI / 2 + (a - (ns - 1) / 2) * (2 * Math.PI / ns));
         sp.sort(function (x, y) { return Math.sin(x) - Math.sin(y); });
@@ -200,7 +328,7 @@ function iartShape(kind, P) {
       axis = [[100, 28], [100, 92]]; core = [100, 60]; strike = [100, 38]; spots.push([100, 106]);
     }
   } else if (kind === 'spear') {
-    v = Math.floor(RS() * 4);
+    v = V(4);
     g += Q.cyl(96, 66, 8, 150, haft) + Q.band(95, 140, 10, 3) + Q.wrap(95, 150, 10, 30, 1) + pommel(100, 214);
     var hp;
     if (v === 1) hp = 'M100,4 L106,70 L94,70 Z M76,18 Q78,56 94,70 L94,62 Q86,48 84,22 Z M124,18 Q122,56 106,70 L106,62 Q114,48 116,22 Z';
@@ -211,18 +339,20 @@ function iartShape(kind, P) {
     g += Q.collar(100, 68, 7, 14, 10) + Q.band(96, 78, 8, 3) + '<path d="M95,82 q-6,14 -3,30 M105,82 q6,14 3,30 M100,82 q0,16 0,28" stroke="' + c1 + '" stroke-width="2" fill="none" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="0 100 82;5 100 82;0 100 82" dur="2.6s" repeatCount="indefinite"/></path>' + (fr >= .45 ? Q.gem(100, 74, 3.6) : '');
     axis = [[100, 8], [100, 70]]; core = [100, 74]; strike = [100, 40]; spots.push([100, 120], [100, 132]);
   } else if (kind === 'bow') {
-    v = Math.floor(RS() * 2);
+    v = V(2);
     var bp = v === 1 ? 'M70,14 Q96,24 106,60 Q120,120 106,180 Q96,216 70,226' : 'M84,14 Q176,120 84,226', sx = v === 1 ? 70 : 84, gx = v === 1 ? 106 : 122;
-    g += '<path d="' + bp + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="10" fill="none" stroke-linecap="round"/><path d="' + bp + '" stroke="' + U('w') + '" stroke-width="8" fill="none" stroke-linecap="round"/><path d="' + bp + '" stroke="#fff" stroke-width="1" fill="none" opacity=".3" transform="translate(-2,0)"/>';
+    g += '<path d="' + bp + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width="10" fill="none" stroke-linecap="round"/><path d="' + bp + '" stroke="' + U('w') + '" stroke-width="8" fill="none" stroke-linecap="round"/><path d="' + bp + '" stroke="#fff" stroke-width="1" fill="none" opacity=".3" transform="translate(-2,0)"/>';
     g += '<path d="' + bp + '" stroke="' + accent + '" stroke-width="2.4" fill="none" stroke-dasharray="3 26" stroke-linecap="round"/>';
     g += '<line x1="' + sx + '" y1="14" x2="' + sx + '" y2="226" stroke="#e7e5e4" stroke-width="1"/>' + Q.wrap(gx - 1, 100, 12, 40, 1) + (fr >= .45 ? Q.gem(gx + 5, 96, 4) : '');
-    g += '<line x1="' + (sx - 20) + '" y1="120" x2="166" y2="120" stroke="#78350f" stroke-width="2.4"/><path d="M168,120 l-12,-5 l2,5 l-2,5 Z" fill="' + M[1] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/><path d="M' + (sx - 20) + ',120 l10,-6 l4,0 l-8,6 l8,6 l-4,0 Z" fill="' + c1 + '"/>';
+    g += '<line x1="' + (sx - 20) + '" y1="120" x2="166" y2="120" stroke="#78350f" stroke-width="2.4"/><path d="M168,120 l-12,-5 l2,5 l-2,5 Z" fill="' + M[1] + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".6"/><path d="M' + (sx - 20) + ',120 l10,-6 l4,0 l-8,6 l8,6 l-4,0 Z" fill="' + c1 + '"/>';
     axis = v === 1 ? [[70, 14], [104, 60], [112, 120], [104, 180], [70, 226]] : [[84, 14], [118, 62], [130, 120], [118, 178], [84, 226]]; core = [gx + 5, 120]; strike = core; spots.push([gx - 14, 70], [gx - 14, 170]);
   } else if (kind === 'crossbow') {
-    g += '<rect x="91" y="58" width="18" height="150" rx="5" fill="' + U('w') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>' + Q.band(90, 96, 20, 4) + Q.wrap(93, 150, 14, 36, 0) + pommel(100, 206);
+    v = V(1);
+    if (v === 1) g += '<path d="M10,96 Q100,30 190,96" stroke="#0c0a09" stroke-opacity=".6" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M10,96 Q100,30 190,96" stroke="' + U('mD') + '" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M88,10 Q100,-2 112,10 L108,24 H92 Z" fill="none" stroke="' + U('Av') + '" stroke-width="4"/>' + Q.sphere(100, 186, 13, U('mD')) + '<path d="M100,186 L130,206 M70,166 L100,186" stroke="' + U('Av') + '" stroke-width="4" stroke-linecap="round"/>' + Q.sphere(130, 206, 4, U('As')) + Q.sphere(70, 166, 4, U('As'));
+    g += '<rect x="91" y="58" width="18" height="150" rx="5" fill="' + U('w') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/>' + Q.band(90, 96, 20, 4) + Q.wrap(93, 150, 14, 36, 0) + pommel(100, 206);
     var arc = 'M28,86 Q100,' + F(36 + RS() * 12) + ' 172,86';
-    g += '<path d="' + arc + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="9" fill="none" stroke-linecap="round"/><path d="' + arc + '" stroke="' + U('m') + '" stroke-width="7" fill="none" stroke-linecap="round"/><line x1="30" y1="86" x2="100" y2="106" stroke="#e7e5e4"/><line x1="170" y1="86" x2="100" y2="106" stroke="#e7e5e4"/>';
-    g += Q.cyl(96, 26, 8, 80, U('m')) + '<path d="M100,16 l-7,14 h14 Z" fill="' + M[1] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>' + Q.gem(100, 70, fr >= .45 ? 5 : 3.5);
+    g += '<path d="' + arc + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width="9" fill="none" stroke-linecap="round"/><path d="' + arc + '" stroke="' + U('m') + '" stroke-width="7" fill="none" stroke-linecap="round"/><line x1="30" y1="86" x2="100" y2="106" stroke="#e7e5e4"/><line x1="170" y1="86" x2="100" y2="106" stroke="#e7e5e4"/>';
+    g += Q.cyl(96, 26, 8, 80, U('m')) + '<path d="M100,16 l-7,14 h14 Z" fill="' + M[1] + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".6"/>' + Q.gem(100, 70, fr >= .45 ? 5 : 3.5);
     axis = [[30, 86], [100, 56], [170, 86]]; core = [100, 90]; strike = [100, 70]; spots.push([100, 124]);
   } else if (kind === 'shield') {
     v = Math.floor(RS() * 3);
@@ -231,7 +361,7 @@ function iartShape(kind, P) {
     else if (v === 2) { sh = 'M100,14 Q160,30 156,90 Q146,170 100,232 Q54,170 44,90 Q40,30 100,14 Z'; bx = 100; by = 86; }
     else { sh = 'M38,28 H162 V108 Q162,190 100,228 Q38,190 38,108 Z'; bx = 100; by = 104; }
     var TS = P.T || {}, sWood = TS.grain || /wood|root|oak/.test(P.text || ''), sHide = TS.hide;
-    g += '<path d="' + sh + '" fill="' + (sWood ? U('w') : sHide ? U('L') : U('m')) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="1.2"/>';
+    g += '<path d="' + sh + '" fill="' + (sWood ? U('w') : sHide ? U('L') : U('m')) + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width="1.2"/>';
     if (sWood) { g += '<clipPath id="' + P.id + 'shc"><path d="' + sh + '"/></clipPath><g clip-path="url(#' + P.id + 'shc)">'; for (var pk = 30; pk < 180; pk += 18) g += '<rect x="' + pk + '" y="0" width="18" height="240" fill="' + U('w') + '" filter="' + U('wg') + '" stroke="#2c1d10" stroke-width="1"/>'; g += '</g>'; }
     if (TS.scales) g += Q.fillIn(sh, 'sm', .9);
     g += '<path d="' + sh + '" fill="url(#' + P.id + 'gl)"/>' + Q.texIn(sh, 'M' + bx + ',' + (by - 60) + ' L' + bx + ',' + (by + 90));
@@ -241,7 +371,7 @@ function iartShape(kind, P) {
     var em = (P.ess || [])[0], ec = c1, EM = { flame: 'M0,-26 C10,-12 16,-2 10,10 C8,16 2,20 0,20 C-2,20 -8,16 -10,10 C-16,-2 -10,-12 -4,-18 C-4,-8 0,-6 2,-4 C4,-12 2,-20 0,-26 Z', frost: 'M0,-26 V26 M-22,-13 L22,13 M-22,13 L22,-13 M-5,-20 L0,-15 L5,-20 M-5,20 L0,15 L5,20', radiant: 'M0,-28 L5,-8 L24,-14 L10,0 L24,14 L5,8 L0,28 L-5,8 L-24,14 L-10,0 L-24,-14 L-5,-8 Z', shadow: 'M6,-24 A24,24 0 1,0 6,24 A18,18 0 1,1 6,-24 Z', storm: 'M6,-28 L-12,4 L0,4 L-6,28 L14,-6 L2,-6 Z', life: 'M0,24 C-22,8 -18,-18 0,-26 C18,-18 22,8 0,24 Z M0,24 V-18', void: 'M0,-22 A22,22 0 1,1 -0.1,-22 Z M0,-10 A10,10 0 1,0 0.1,-10 Z', beast: 'M-14,-22 Q-6,0 -16,22 M0,-26 Q8,0 -2,26 M14,-22 Q22,0 12,22', order: 'M0,-24 L21,12 L-21,12 Z M0,22 L-21,-12 L21,-12 Z', crown: 'M-20,12 L-20,-8 L-10,2 L0,-16 L10,2 L20,-8 L20,12 Z', death: 'M-14,-4 Q-14,-22 0,-22 Q14,-22 14,-4 Q14,6 6,8 L6,16 L-6,16 L-6,8 Q-14,6 -14,-4 Z' };
     if (em && EM[em]) { var stroked = /frost|beast/.test(em); g += '<g transform="translate(' + bx + ',' + (by + (v === 1 ? 0 : 34)) + ')"><path d="' + EM[em] + '" fill="' + (stroked ? 'none' : ec) + '" stroke="' + (stroked ? ec : '#0c0a09') + '" stroke-opacity="' + (stroked ? 1 : .5) + '" stroke-width="' + (stroked ? 4 : .8) + '" stroke-linecap="round" opacity=".9"/></g>'; }
     else if (RS() > .45) g += '<path d="M' + bx + ',' + (by - 60) + ' V' + (by + 100) + ' M' + (bx - 52) + ',' + by + ' H' + (bx + 52) + '" stroke="' + c1 + '" stroke-width="9" opacity=".8"/>';
-    else g += '<path d="M' + (bx - 16) + ',' + (by + 30) + ' l16,-12 l16,12 l-16,32 Z" fill="' + c1 + '" opacity=".85" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>';
+    else g += '<path d="M' + (bx - 16) + ',' + (by + 30) + ' l16,-12 l16,12 l-16,32 Z" fill="' + c1 + '" opacity=".85" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".6"/>';
     if (TS.links) g += Q.chainLine(bx - 50, by - 50, bx + 50, by - 50, 16);
     if (TS.horn) g += Q.horn(bx - 46, by - 50, 0) + Q.horn(bx + 46, by - 50, 1);
     if (TS.feather) g += Q.feather(bx - 40, by + 70, 14, 34, c2) + Q.feather(bx + 40, by + 70, -14, 34, c2);
@@ -252,38 +382,41 @@ function iartShape(kind, P) {
   } else if (kind === 'plate') {
     v = Math.floor(RS() * 3);
     var tt = P.text || '', TT = P.T || {};
-    var sty = /pad|quilt/.test(tt) ? 'pad' : /stud/.test(tt) ? 'stud' : /leather/.test(tt) ? 'lea' : /hide/.test(tt) ? 'hide' : /chain|ring ?mail/.test(tt) ? 'chain' : /scale/.test(tt) ? 'scale' : /splint/.test(tt) ? 'splint' : /half/.test(tt) ? 'half' : /breast/.test(tt) ? 'breast' : /plate/.test(tt) ? 'full' : TT.cloth ? 'pad' : TT.hide ? 'hide' : TT.scales ? 'scale' : ['breast', 'half', 'full'][v];
-    var soft = sty === 'pad' || sty === 'stud' || sty === 'lea' || sty === 'hide', metalB = !soft;
-    var cu = sty === 'chain' ? 'M60,40 Q100,28 140,40 L148,80 Q150,150 146,206 L54,206 Q50,150 52,80 Z' : soft ? 'M62,40 Q100,30 138,40 L146,80 Q142,150 134,200 H66 Q58,150 54,80 Z' : 'M60,40 Q100,26 140,40 L150,78 Q146,150 132,196 H68 Q54,150 50,78 Z';
+    var sty = /pad|quilt/.test(tt) ? 'pad' : /stud/.test(tt) ? 'stud' : /leather/.test(tt) ? 'lea' : /hide/.test(tt) ? 'hide' : /chain ?shirt/.test(tt) ? 'cshirt' : /ring ?mail/.test(tt) ? 'ringm' : /chain/.test(tt) ? 'chain' : /scale/.test(tt) ? 'scale' : /splint/.test(tt) ? 'splint' : /half/.test(tt) ? 'half' : /breast/.test(tt) ? 'breast' : /plate/.test(tt) ? 'full' : TT.cloth ? 'pad' : TT.hide ? 'hide' : TT.scales ? 'scale' : ['breast', 'half', 'full'][v];
+    var cshirt = sty === 'cshirt', ringm = sty === 'ringm'; if (cshirt) sty = 'chain';
+    var soft = ringm || sty === 'pad' || sty === 'stud' || sty === 'lea' || sty === 'hide', metalB = !soft;
+    var cu = cshirt ? 'M62,40 Q100,30 138,40 L146,74 Q146,130 142,172 L58,172 Q54,130 54,74 Z' : sty === 'chain' ? 'M60,40 Q100,28 140,40 L148,80 Q150,150 146,206 L54,206 Q50,150 52,80 Z' : soft ? 'M62,40 Q100,30 138,40 L146,80 Q142,150 134,200 H66 Q58,150 54,80 Z' : 'M60,40 Q100,26 140,40 L150,78 Q146,150 132,196 H68 Q54,150 50,78 Z';
     var bodyFill = soft ? (sty === 'pad' ? P.leather[0] : U('L')) : U('m');
     // shoulders first so the body sits over them
-    if (sty === 'chain') g += '<path d="M60,40 Q36,48 26,96 L50,104 L52,80 Z M140,40 Q164,48 174,96 L150,104 L148,80 Z" fill="' + M[1] + '"/><path d="M60,40 Q36,48 26,96 L50,104 L52,80 Z M140,40 Q164,48 174,96 L150,104 L148,80 Z" fill="' + U('cm') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>';
-    else if (soft) g += '<path d="M62,40 Q44,46 38,74 L56,80 L54,72 Z M138,40 Q156,46 162,74 L144,80 L146,72 Z" fill="' + bodyFill + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>';
-    g += '<path d="' + cu + '" fill="' + bodyFill + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="1.2"/>';
+    if (sty === 'chain' && cshirt) g += '<path d="M62,40 Q46,44 40,64 L56,70 L54,62 Z M138,40 Q154,44 160,64 L144,70 L146,62 Z" fill="' + U('cm') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/>';
+    else if (sty === 'chain') g += '<path d="M60,40 Q36,48 26,96 L50,104 L52,80 Z M140,40 Q164,48 174,96 L150,104 L148,80 Z" fill="' + M[1] + '"/><path d="M60,40 Q36,48 26,96 L50,104 L52,80 Z M140,40 Q164,48 174,96 L150,104 L148,80 Z" fill="' + U('cm') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/>';
+    else if (soft) g += '<path d="M62,40 Q44,46 38,74 L56,80 L54,72 Z M138,40 Q156,46 162,74 L144,80 L146,72 Z" fill="' + bodyFill + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/>';
+    g += '<path d="' + cu + '" fill="' + bodyFill + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width="1.2"/>';
     if (sty === 'pad') g += Q.fillIn(cu, 'qt', .9) + Q.stitches(cu, 100, 120, .95);
     else if (sty === 'stud') g += Q.fillIn(cu, 'sd', 1) + Q.stitches(cu, 100, 120, .94);
     else if (sty === 'lea') g += '<path d="M70,60 Q100,74 130,60 M68,112 Q100,124 132,112" fill="none" stroke="' + P.leather[2] + '" stroke-width="1.6" opacity=".6"/>' + Q.stitches(cu, 100, 120, .94);
     else if (sty === 'hide') { g += Q.fillIn(cu, 'fu', .55) + Q.stitches(cu, 100, 120, .94); var fur = 'M58,42'; for (var fz = 0; fz <= 16; fz++) fur += ' L' + F(58 + fz * 5.25) + ',' + F(38 + (fz % 2 ? -7 : 2) + (fz > 4 && fz < 12 ? 6 : 0)); g += '<path d="' + fur + ' L142,50 Q100,58 58,50 Z" fill="#d6cfc2" stroke="#57534e" stroke-width=".6"/><path d="' + fur + '" fill="none" stroke="#fff" stroke-width=".6" opacity=".6"/>'; }
     else if (sty === 'chain') g += Q.fillIn(cu, 'cm', 1);
+    else if (ringm) { g += '<clipPath id="' + P.id + 'rgc"><path d="' + cu + '"/></clipPath><g clip-path="url(#' + P.id + 'rgc)">'; for (var ry2 = 44; ry2 < 204; ry2 += 11) for (var rx3 = 56 + (ry2 % 22 ? 5 : 0); rx3 < 148; rx3 += 10) g += '<circle cx="' + rx3 + '" cy="' + ry2 + '" r="3.8" fill="none" stroke="' + M[1] + '" stroke-width="1.8"/><circle cx="' + rx3 + '" cy="' + (ry2 - .6) + '" r="3.8" fill="none" stroke="' + M[0] + '" stroke-width=".6"/>'; g += '</g>' + Q.stitches(cu, 100, 120, .94); }
     else if (sty === 'scale') g += '<path d="' + cu + '" fill="' + M[1] + '" opacity=".6"/>' + Q.fillIn(cu, 'sm', 1);
     else if (sty === 'splint') { g += '<clipPath id="' + P.id + 'spc"><path d="' + cu + '"/></clipPath><g clip-path="url(#' + P.id + 'spc)">'; for (var sx2 = 50; sx2 < 152; sx2 += 11) g += '<rect x="' + sx2 + '" y="34" width="9" height="170" rx="2" fill="' + U('mL') + '" stroke="#0c0a09" stroke-opacity=".5" stroke-width=".8"/>' + Q.sphere(sx2 + 4.5, 62, 1.4, U('As')) + Q.sphere(sx2 + 4.5, 150, 1.4, U('As')); g += '</g>'; }
     g += '<path d="' + cu + '" fill="url(#' + P.id + 'gl)"/>';
     // marks from the techniques, inside the body
     g += Q.texIn(cu, 'M100,52 L100,158');
-    if (metalB && sty !== 'chain' && sty !== 'scale' && sty !== 'splint') for (var ri = 0; ri < 3; ri++) g += '<path d="M' + (58 + ri * 2) + ',' + (112 + ri * 18) + ' Q100,' + (124 + ri * 18) + ' ' + (142 - ri * 2) + ',' + (112 + ri * 18) + '" fill="none" stroke="#0c0a09" stroke-opacity=".38" stroke-width="1.2" opacity=".55"/><path d="M' + (58 + ri * 2) + ',' + (114 + ri * 18) + ' Q100,' + (126 + ri * 18) + ' ' + (142 - ri * 2) + ',' + (114 + ri * 18) + '" fill="none" stroke="#fff" stroke-width=".8" opacity=".35"/>';
+    if (metalB && sty !== 'chain' && sty !== 'scale' && sty !== 'splint') for (var ri = 0; ri < 3; ri++) g += '<path d="M' + (58 + ri * 2) + ',' + (112 + ri * 18) + ' Q100,' + (124 + ri * 18) + ' ' + (142 - ri * 2) + ',' + (112 + ri * 18) + '" fill="none" stroke="#0c0a09" stroke-opacity=".6" stroke-width="1.2" opacity=".55"/><path d="M' + (58 + ri * 2) + ',' + (114 + ri * 18) + ' Q100,' + (126 + ri * 18) + ' ' + (142 - ri * 2) + ',' + (114 + ri * 18) + '" fill="none" stroke="#fff" stroke-width=".8" opacity=".35"/>';
     if (metalB && sty !== 'chain') g += '<line x1="100" y1="46" x2="100" y2="164" stroke="#fff" opacity=".35" stroke-width="1.6"/>';
     // plate shoulders, a gorget and faulds for the heavier suits
     if (sty === 'half' || sty === 'full' || (sty === 'scale' && v)) {
-      g += '<path d="M60,40 Q34,46 28,82 L52,92 L50,78 Z M140,40 Q166,46 172,82 L148,92 L150,78 Z" fill="' + U('mD') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".9"/><path d="M60,40 Q40,46 34,70 L50,74 Z M140,40 Q160,46 166,70 L150,74 Z" fill="' + M[0] + '" opacity=".35"/>';
-      g += '<path d="M34,72 Q30,86 30,96 L52,102 L52,92 Z M166,72 Q170,86 170,96 L148,102 L148,92 Z" fill="' + U('mD') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>';
+      g += '<path d="M60,40 Q34,46 28,82 L52,92 L50,78 Z M140,40 Q166,46 172,82 L148,92 L150,78 Z" fill="' + U('mD') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".9"/><path d="M60,40 Q40,46 34,70 L50,74 Z M140,40 Q160,46 166,70 L150,74 Z" fill="' + M[0] + '" opacity=".35"/>';
+      g += '<path d="M34,72 Q30,86 30,96 L52,102 L52,92 Z M166,72 Q170,86 170,96 L148,102 L148,92 Z" fill="' + U('mD') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/>';
     }
     if (sty === 'full') { g += '<path d="M76,40 Q100,22 124,40 L120,48 Q100,34 80,48 Z" fill="' + U('mL') + '" stroke="#0c0a09" stroke-opacity=".45" stroke-width=".8"/>'; for (var fa = 0; fa < 3; fa++) g += '<path d="M' + (68 + fa * 2) + ',' + (188 + fa * 10) + ' L' + (132 - fa * 2) + ',' + (188 + fa * 10) + ' L' + (130 - fa * 3) + ',' + (200 + fa * 10) + ' L' + (70 + fa * 3) + ',' + (200 + fa * 10) + ' Z" fill="' + U('mD') + '" stroke="#0c0a09" stroke-opacity=".45" stroke-width=".8"/>' + Q.sphere(73 + fa * 3, 194 + fa * 10, 1.4, U('As')) + Q.sphere(127 - fa * 3, 194 + fa * 10, 1.4, U('As')); }
-    if (sty === 'breast') g += '<path d="M66,40 L60,26 L72,26 L78,38 Z M134,40 L140,26 L128,26 L122,38 Z" fill="' + P.leather[1] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>' + Q.band(62, 26, 12, 3) + Q.band(126, 26, 12, 3);
-    if (metalB && v === 1 && (sty === 'half' || sty === 'full')) g += '<path d="M34,62 L20,38 L42,56 Z M44,52 L40,26 L54,48 Z M166,62 L180,38 L158,56 Z M156,52 L160,26 L146,48 Z" fill="' + M[1] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>';
-    if (v === 2 && sty !== 'chain') g += '<path d="M82,178 L118,178 L114,234 L100,226 L86,234 Z" fill="' + c1 + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/><path d="M82,178 L118,178 L117,186 L83,186 Z" fill="#000" opacity=".25"/>';
-    if (sty === 'chain') { var hem = ''; for (var hz = 0; hz < 15; hz++) hem += Q.sphere(57 + hz * 6.2, 207 + (hz % 2) * 2, 1.6, U('As')); g += hem; }
+    if (sty === 'breast') g += '<path d="M66,40 L60,26 L72,26 L78,38 Z M134,40 L140,26 L128,26 L122,38 Z" fill="' + P.leather[1] + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".6"/>' + Q.band(62, 26, 12, 3) + Q.band(126, 26, 12, 3);
+    if (metalB && v === 1 && (sty === 'half' || sty === 'full')) g += '<path d="M34,62 L20,38 L42,56 Z M44,52 L40,26 L54,48 Z M166,62 L180,38 L158,56 Z M156,52 L160,26 L146,48 Z" fill="' + M[1] + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".6"/>';
+    if (v === 2 && sty !== 'chain') g += '<path d="M82,178 L118,178 L114,234 L100,226 L86,234 Z" fill="' + c1 + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".6"/><path d="M82,178 L118,178 L117,186 L83,186 Z" fill="#000" opacity=".25"/>';
+    if (sty === 'chain') { var hem = '', hy2 = cshirt ? 172 : 207; for (var hz = 0; hz < 15; hz++) hem += Q.sphere(57 + hz * 6.2, hy2 + (hz % 2) * 2, 1.6, U('As')); g += hem; }
     g += '<path d="M84,32 Q100,48 116,32" fill="none" stroke="' + (soft ? P.leather[2] : U('Av')) + '" stroke-width="4"/>';
-    g += '<rect x="62" y="164" width="76" height="12" rx="3" fill="' + P.leather[1] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".7"/>' + Q.band(93, 162, 14, 16);
+    g += '<rect x="62" y="164" width="76" height="12" rx="3" fill="' + P.leather[1] + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".7"/>' + Q.band(93, 162, 14, 16);
     if (metalB) for (var rv = 0; rv < 6; rv++) g += Q.sphere([64, 136, 60, 140, 70, 130][rv], [52, 52, 90, 90, 150, 150][rv], 2.2, U('As'));
     // how it was joined
     if (TT.rivet) g += Q.rivets([[58, 70], [56, 100], [58, 130], [62, 156], [142, 70], [144, 100], [142, 130], [138, 156], [76, 170], [124, 170]], 2.4);
@@ -299,9 +432,9 @@ function iartShape(kind, P) {
     core = [100, 92]; axis = [[56, 46], [100, 34], [144, 46], [138, 190], [62, 190], [56, 46]]; strike = [100, 120]; spots.push([80, 120], [120, 120], [100, 140]);
   } else if (kind === 'orb') {
     v = Math.floor(RS() * 2);
-    if (v === 1) g += '<path d="M64,224 L82,170 M136,224 L118,170 M100,224 L100,172 M60,224 H140" stroke="#0c0a09" stroke-opacity=".38" stroke-width="8" stroke-linecap="round"/><path d="M64,224 L82,170 M136,224 L118,170 M100,224 L100,172 M60,224 H140" stroke="' + U('Av') + '" stroke-width="6" stroke-linecap="round"/><path d="M68,150 Q58,170 82,172 M132,150 Q142,170 118,172" stroke="' + U('Av') + '" stroke-width="5" fill="none" stroke-linecap="round"/>';
-    else g += '<path d="M70,190 Q100,160 130,190 L140,222 H60 Z" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>' + Q.band(62, 216, 76, 6);
-    g += '<circle cx="100" cy="110" r="58" fill="' + U('e') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="1"/><circle cx="100" cy="110" r="58" fill="url(#' + P.id + 'gl)"/>';
+    if (v === 1) g += '<path d="M64,224 L82,170 M136,224 L118,170 M100,224 L100,172 M60,224 H140" stroke="#0c0a09" stroke-opacity=".6" stroke-width="8" stroke-linecap="round"/><path d="M64,224 L82,170 M136,224 L118,170 M100,224 L100,172 M60,224 H140" stroke="' + U('Av') + '" stroke-width="6" stroke-linecap="round"/><path d="M68,150 Q58,170 82,172 M132,150 Q142,170 118,172" stroke="' + U('Av') + '" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    else g += '<path d="M70,190 Q100,160 130,190 L140,222 H60 Z" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/>' + Q.band(62, 216, 76, 6);
+    g += '<circle cx="100" cy="110" r="58" fill="' + U('e') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width="1"/><circle cx="100" cy="110" r="58" fill="url(#' + P.id + 'gl)"/>';
     g += '<path d="M60,110 Q100,70 140,110 Q100,150 60,110" fill="none" stroke="' + P.c2 + '" stroke-width="2" opacity=".7">' + iartSpin(100, 110, 14) + '</path><ellipse cx="78" cy="84" rx="16" ry="9" fill="#fff" opacity=".45" transform="rotate(-35 78 84)"/>';
     var TO = P.T || {};
     if (TO.crystal) for (var fc = 0; fc < 6; fc++) { var fa1 = fc * 1.05 + RS(); g += '<path d="M100,110 L' + F(100 + Math.cos(fa1) * 56) + ',' + F(110 + Math.sin(fa1) * 56) + '" stroke="#fff" stroke-width=".8" opacity=".35"/>'; }
@@ -316,7 +449,7 @@ function iartShape(kind, P) {
     core = [100, 110]; axis = [[50, 110], [100, 54], [150, 110], [100, 166], [50, 110]]; strike = core; spots.push([100, 206]);
   } else if (kind === 'tome') {
     v = Math.floor(RS() * 2);
-    g += '<rect x="46" y="30" width="112" height="170" rx="6" fill="' + P.leather[1] + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="1"/><rect x="46" y="30" width="112" height="170" rx="6" fill="url(#' + P.id + 'gl)"/><rect x="152" y="36" width="14" height="158" fill="#f5f5f4" stroke="#a8a29e" stroke-width=".6"/>';
+    g += '<rect x="46" y="30" width="112" height="170" rx="6" fill="' + P.leather[1] + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width="1"/><rect x="46" y="30" width="112" height="170" rx="6" fill="url(#' + P.id + 'gl)"/><rect x="152" y="36" width="14" height="158" fill="#f5f5f4" stroke="#a8a29e" stroke-width=".6"/>';
     for (var pl = 0; pl < 6; pl++) g += '<line x1="153" y1="' + (40 + pl * 26) + '" x2="165" y2="' + (40 + pl * 26) + '" stroke="#d6d3d1" stroke-width=".6"/>';
     var cov = 'M52,30 H158 V200 H52 Z', TB = P.T || {};
     if (TB.scales) g += Q.fillIn(cov, 'sm', .8); if (TB.bone) g += '<path d="' + cov + '" fill="' + U('bo') + '" opacity=".7"/>' + Q.fillIn(cov, 'bn', .6);
@@ -330,14 +463,14 @@ function iartShape(kind, P) {
     if (TB.wire) g += '<path d="M46,100 Q100,92 166,104" fill="none" stroke="#c27c3e" stroke-width="2"/>';
     if (v === 1) g += '<path d="M72,114 Q102,84 132,114 Q102,144 72,114 Z" fill="#f5f5f4" stroke="' + accent + '" stroke-width="2"/><circle cx="102" cy="114" r="11" fill="' + U('e') + '"><animate attributeName="r" values="11;11;1;11;11" keyTimes="0;.9;.95;.97;1" dur="5s" repeatCount="indefinite"/></circle>';
     else g += '<circle cx="102" cy="114" r="26" fill="none" stroke="' + U('Av') + '" stroke-width="3"/>' + Q.gem(102, 114, 9);
-    for (var cc = 0; cc < 4; cc++) g += '<path d="M' + [46, 158, 46, 158][cc] + ',' + [30, 30, 200, 200][cc] + ' l' + [16, -16, 16, -16][cc] + ',0 l' + [-16, 16, -16, 16][cc] + ',' + [16, 16, -16, -16][cc] + ' Z" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>';
-    g += '<rect x="148" y="102" width="26" height="24" rx="3" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".7"/>' + Q.sphere(161, 114, 3.4, U('As'));
+    for (var cc = 0; cc < 4; cc++) g += '<path d="M' + [46, 158, 46, 158][cc] + ',' + [30, 30, 200, 200][cc] + ' l' + [16, -16, 16, -16][cc] + ',0 l' + [-16, 16, -16, 16][cc] + ',' + [16, 16, -16, -16][cc] + ' Z" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".6"/>';
+    g += '<rect x="148" y="102" width="26" height="24" rx="3" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".7"/>' + Q.sphere(161, 114, 3.4, U('As'));
     core = [102, 114]; axis = [[48, 32], [156, 32], [156, 198], [48, 198], [48, 32]]; strike = core; spots.push([78, 66], [126, 66], [78, 164], [126, 164]);
   } else if (kind === 'ring') {
     v = Math.floor(RS() * 2);
-    g += '<ellipse cx="100" cy="136" rx="62" ry="48" fill="none" stroke="#0c0a09" stroke-opacity=".38" stroke-width="18"/><ellipse cx="100" cy="136" rx="62" ry="48" fill="none" stroke="' + U('Av') + '" stroke-width="15"/><ellipse cx="100" cy="132" rx="62" ry="46" fill="none" stroke="#fff" stroke-width="1.4" opacity=".45"/>';
+    g += '<ellipse cx="100" cy="136" rx="62" ry="48" fill="none" stroke="#0c0a09" stroke-opacity=".6" stroke-width="18"/><ellipse cx="100" cy="136" rx="62" ry="48" fill="none" stroke="' + U('Av') + '" stroke-width="15"/><ellipse cx="100" cy="132" rx="62" ry="46" fill="none" stroke="#fff" stroke-width="1.4" opacity=".45"/>';
     if (v === 1) g += '<path d="M44,124 Q30,100 52,94 Q66,92 70,104" stroke="' + U('Av') + '" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="54" cy="100" r="2" fill="' + c1 + '"/>' + Q.gem(100, 86, 13);
-    else g += '<path d="M76,94 L100,70 L124,94 L100,106 Z" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/>' + Q.gem(100, 82, 14);
+    else g += '<path d="M76,94 L100,70 L124,94 L100,106 Z" fill="' + U('Av') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/>' + Q.gem(100, 82, 14);
     var TR2 = P.T || {};
     if (TR2.engrave || TR2.inlay) for (var re = 0; re < 9; re++) { var ra = Math.PI * (.15 + re * .085); g += '<text x="' + F(100 + Math.cos(ra) * 62) + '" y="' + F(139 + Math.sin(ra) * 48) + '" font-size="8" text-anchor="middle" fill="' + (TR2.inlay ? '#fde68a' : '#1c1917') + '" opacity=".8">' + IART_RUNES[Math.floor(RS() * IART_RUNES.length)] + '</text>'; }
     if (TR2.vine) g += '<path d="M40,140 Q60,190 100,186 Q140,190 160,140" fill="none" stroke="#365314" stroke-width="2.2"/><path d="M70,178 q-6,-8 2,-12 q4,6 -2,12 Z M130,178 q6,-8 -2,-12 q-4,6 2,12 Z" fill="#4d7c0f"/>';
@@ -351,11 +484,11 @@ function iartShape(kind, P) {
     g += Q.cyl(95, t0, 10, 222 - t0, shf) + Q.texIn('M95,' + t0 + ' h10 v' + (222 - t0) + ' h-10 Z', 'M100,' + (t0 + 10) + ' L100,210');
     for (var kn = 0; kn < 3; kn++) g += '<ellipse cx="' + (kn % 2 ? 103 : 97) + '" cy="' + (t0 + 40 + kn * 34) + '" rx="2" ry="3" fill="#3f2a1a"/>';
     g += Q.wrap(94, wand ? 168 : 146, 12, 34, 1) + Q.band(94, t0 + 2, 12, 4) + Q.band(94, 214, 12, 4);
-    if (v === 1) g += '<circle cx="100" cy="' + hy + '" r="' + (wand ? 15 : 26) + '" fill="none" stroke="#0c0a09" stroke-opacity=".38" stroke-width="6"/><circle cx="100" cy="' + hy + '" r="' + (wand ? 15 : 26) + '" fill="none" stroke="' + U('Av') + '" stroke-width="4"/><g>' + iartBob(-4, 2.4) + '<circle cx="100" cy="' + hy + '" r="' + (wand ? 8 : 13) + '" fill="' + U('e') + '"/><ellipse cx="' + (wand ? 97 : 95) + '" cy="' + (hy - (wand ? 3 : 5)) + '" rx="' + (wand ? 3 : 5) + '" ry="' + (wand ? 2 : 3) + '" fill="#fff" opacity=".6"/></g>';
-    else if (v === 2) g += '<path d="M100,' + (t0 + 2) + ' L88,' + (hy + 2) + ' L94,' + (hy - 28) + ' L100,' + (hy - 8) + ' L106,' + (hy - 34) + ' L112,' + (hy + 4) + ' Z" fill="' + U('e') + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".8"/><path d="M94,' + (hy - 28) + ' L100,' + (hy - 8) + ' L100,' + (t0 + 2) + ' L88,' + (hy + 2) + ' Z" fill="#fff" opacity=".25"/><path d="M90,' + (t0 + 2) + ' L80,' + (hy + 10) + ' L92,' + (hy + 6) + ' Z M110,' + (t0 + 2) + ' L120,' + (hy + 10) + ' L108,' + (hy + 6) + ' Z" fill="' + U('e') + '" opacity=".85" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".6"/>';
-    else if (v === 3) g += '<path d="M100,' + (t0 + 2) + ' Q100,' + (hy - 30) + ' 124,' + (hy - 26) + ' Q140,' + (hy - 12) + ' 124,' + (hy + 4) + ' Q112,' + (hy + 8) + ' 114,' + (hy - 6) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M100,' + (t0 + 2) + ' Q100,' + (hy - 30) + ' 124,' + (hy - 26) + ' Q140,' + (hy - 12) + ' 124,' + (hy + 4) + ' Q112,' + (hy + 8) + ' 114,' + (hy - 6) + '" stroke="' + U('w') + '" stroke-width="8" fill="none" stroke-linecap="round"/>' + Q.gem(120, hy - 8, 7);
-    else g += '<path d="M100,' + (t0 + 2) + ' Q74,' + (t0 - 10) + ' 82,' + (t0 - 36) + ' M100,' + (t0 + 2) + ' Q126,' + (t0 - 10) + ' 118,' + (t0 - 36) + '" stroke="#0c0a09" stroke-opacity=".38" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M100,' + (t0 + 2) + ' Q74,' + (t0 - 10) + ' 82,' + (t0 - 36) + ' M100,' + (t0 + 2) + ' Q126,' + (t0 - 10) + ' 118,' + (t0 - 36) + '" stroke="' + U('Av') + '" stroke-width="4" fill="none" stroke-linecap="round"/>' + Q.gem(100, hy, wand ? 10 : 17);
-    if (TW.vine) g += Q.vine(100, t0 + 6, wand ? 160 : 140, 7); else if (RS() > .5) for (var lv = 0; lv < 2; lv++) g += '<path d="M104,' + (t0 + 24 + lv * 22) + ' q10,-6 14,2 q-8,6 -14,-2 Z" fill="' + c1 + '" opacity=".85" stroke="#0c0a09" stroke-opacity=".38" stroke-width=".4"/>';
+    if (v === 1) g += '<circle cx="100" cy="' + hy + '" r="' + (wand ? 15 : 26) + '" fill="none" stroke="#0c0a09" stroke-opacity=".6" stroke-width="6"/><circle cx="100" cy="' + hy + '" r="' + (wand ? 15 : 26) + '" fill="none" stroke="' + U('Av') + '" stroke-width="4"/><g>' + iartBob(-4, 2.4) + '<circle cx="100" cy="' + hy + '" r="' + (wand ? 8 : 13) + '" fill="' + U('e') + '"/><ellipse cx="' + (wand ? 97 : 95) + '" cy="' + (hy - (wand ? 3 : 5)) + '" rx="' + (wand ? 3 : 5) + '" ry="' + (wand ? 2 : 3) + '" fill="#fff" opacity=".6"/></g>';
+    else if (v === 2) g += '<path d="M100,' + (t0 + 2) + ' L88,' + (hy + 2) + ' L94,' + (hy - 28) + ' L100,' + (hy - 8) + ' L106,' + (hy - 34) + ' L112,' + (hy + 4) + ' Z" fill="' + U('e') + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".8"/><path d="M94,' + (hy - 28) + ' L100,' + (hy - 8) + ' L100,' + (t0 + 2) + ' L88,' + (hy + 2) + ' Z" fill="#fff" opacity=".25"/><path d="M90,' + (t0 + 2) + ' L80,' + (hy + 10) + ' L92,' + (hy + 6) + ' Z M110,' + (t0 + 2) + ' L120,' + (hy + 10) + ' L108,' + (hy + 6) + ' Z" fill="' + U('e') + '" opacity=".85" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".6"/>';
+    else if (v === 3) g += '<path d="M100,' + (t0 + 2) + ' Q100,' + (hy - 30) + ' 124,' + (hy - 26) + ' Q140,' + (hy - 12) + ' 124,' + (hy + 4) + ' Q112,' + (hy + 8) + ' 114,' + (hy - 6) + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M100,' + (t0 + 2) + ' Q100,' + (hy - 30) + ' 124,' + (hy - 26) + ' Q140,' + (hy - 12) + ' 124,' + (hy + 4) + ' Q112,' + (hy + 8) + ' 114,' + (hy - 6) + '" stroke="' + U('w') + '" stroke-width="8" fill="none" stroke-linecap="round"/>' + Q.gem(120, hy - 8, 7);
+    else g += '<path d="M100,' + (t0 + 2) + ' Q74,' + (t0 - 10) + ' 82,' + (t0 - 36) + ' M100,' + (t0 + 2) + ' Q126,' + (t0 - 10) + ' 118,' + (t0 - 36) + '" stroke="#0c0a09" stroke-opacity=".6" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M100,' + (t0 + 2) + ' Q74,' + (t0 - 10) + ' 82,' + (t0 - 36) + ' M100,' + (t0 + 2) + ' Q126,' + (t0 - 10) + ' 118,' + (t0 - 36) + '" stroke="' + U('Av') + '" stroke-width="4" fill="none" stroke-linecap="round"/>' + Q.gem(100, hy, wand ? 10 : 17);
+    if (TW.vine) g += Q.vine(100, t0 + 6, wand ? 160 : 140, 7); else if (RS() > .5) for (var lv = 0; lv < 2; lv++) g += '<path d="M104,' + (t0 + 24 + lv * 22) + ' q10,-6 14,2 q-8,6 -14,-2 Z" fill="' + c1 + '" opacity=".85" stroke="#0c0a09" stroke-opacity=".6" stroke-width=".4"/>';
     if (TW.wire) g += Q.wire(95, 10, t0 + 10, t0 + 46);
     if (TW.links) g += Q.chainLine(100, t0 + 8, 100, t0 + 70, 9);
     if (TW.gems) g += Q.gem(100, t0 + 60, 3.4) + Q.gem(100, t0 + 80, 3);
@@ -365,9 +498,11 @@ function iartShape(kind, P) {
     if (TW.heart) g += Q.heartGlow(100, hy, wand ? 5 : 7);
     core = [100, hy]; axis = [[100, hy - 20], [100, 218]]; strike = core; spots.push([100, t0 + 30], [100, t0 + 52], [100, t0 + 74]);
   }
-  return { g: g, spots: spots, axis: axis, core: core, strike: strike || core };
+  strike = strike || core;
+  if (P.sc && P.sc !== 1) { var k2 = P.sc, mp = function (p) { return [F(100 + (p[0] - 100) * k2), F(120 + (p[1] - 120) * k2)]; }; g = '<g transform="translate(100 120) scale(' + k2 + ') translate(-100 -120)">' + g + '</g>'; spots = spots.map(mp); axis = axis.map(mp); core = mp(core); strike = mp(strike); }
+  return { g: g, spots: spots, axis: axis, core: core, strike: strike };
 }
-var IART_TILT = { sword: 30, dagger: 34, axe: 24, hammer: 26, mace: 30, spear: 30, staff: 22, wand: 34, bow: 14, crossbow: 18, shield: 6, plate: 0, orb: 0, tome: -8, ring: -10 };
+var IART_TILT = {};
 
 
 // ---- shared animated effects ----
@@ -573,11 +708,12 @@ function itemArt(o) {
   var kind = iartKind(o.forge, o.text, o.key ? iartHash(o.key + '#k') : 0), M = iartMetal(o.mat || o.text), ess = (o.ess || []).slice(0, 3);
   var cols = (o.cols && o.cols.length ? o.cols : ['#f97316']).slice(0, 3), c1 = cols[0], c2 = cols[1] || c1, c3 = cols[2] || c2, fr = Math.max(0, Math.min(1, +o.frac || 0));
   if (o.shat) M = ['#a8a29e', '#57534e', '#1c1917'];
-  var AC = fr >= .6 ? ['#eadcb0', '#9c7a35', '#3a2a0c'] : fr >= .3 ? ['#d6cdbd', '#8a7d68', '#2e271d'] : ['#a3a3a3', '#525252', '#171717'], accent = AC[1];
-  var LEA = [['#a5463c', '#5e1f1a', '#1f0907'], ['#8f6d50', '#4a3324', '#1a110a'], ['#555', '#222', '#0a0a0a'], ['#66704f', '#2f3a24', '#10140c'], ['#55607a', '#28304a', '#0e1220'], ['#a88a5c', '#6a5132', '#2a1e10']], leather = LEA[iartHash(key + '#l') % LEA.length];
+  var AC = fr >= .6 ? ['#fef3c7', '#fbbf24', '#92400e'] : fr >= .3 ? ['#ffffff', '#d4d4d8', '#52525b'] : ['#d4d4d8', '#8a8a92', '#3f3f46'], accent = AC[1];
+  var LEA = [['#f59e0b', '#b45309', '#451a03'], ['#f87171', '#b91c1c', '#450a0a'], ['#a8a29e', '#57534e', '#1c1917'], ['#86efac', '#15803d', '#052e16'], ['#93c5fd', '#1d4ed8', '#172554'], ['#fcd34d', '#a16207', '#422006']], leather = LEA[iartHash(key + '#l') % LEA.length];
   var T = iartTraits(o.tx, o.mat || o.text);
   if (T.wrap) leather = T.wrap;
-  var S = iartShape(kind, { RS: RS, M: M, accent: accent, leather: leather, c1: c1, c2: c2, fr: fr, id: id, T: T, text: String(o.text || '').toLowerCase() + ' ' + String(o.mat || '').toLowerCase(), ess: ess });
+  var WT = iartWt(o.text), WTI = WT && !/arcane|focus|armor|armour/.test(String(o.forge || '').toLowerCase()) ? IART_WT[WT] : null;
+  var S = iartShape(kind, { wv: WTI ? WTI[1] : null, sc: WTI && WTI[2] || 1, sw: WTI && WTI[3], RS: RS, M: M, accent: accent, leather: leather, c1: c1, c2: c2, fr: fr, id: id, T: T, text: String(o.text || '').toLowerCase() + ' ' + String(o.mat || '').toLowerCase(), ess: ess });
   // tilt long items like a drawing in a sourcebook, and move the effect anchors with them
   var tilt = IART_TILT[kind] || 0, tsc = 1, tca = Math.cos(tilt * Math.PI / 180), tsa = Math.sin(tilt * Math.PI / 180);
   var TP = function (p) { var x = p[0] - 100, y = p[1] - 120; return [100 + tsc * (tca * x - tsa * y), 120 + tsc * (tsa * x + tca * y)]; };
@@ -619,13 +755,7 @@ function itemArt(o) {
     '<linearGradient id="' + id + 'L" x1="0" x2="1"><stop offset="0" stop-color="' + leather[2] + '"/><stop offset=".35" stop-color="' + leather[0] + '"/><stop offset=".6" stop-color="' + leather[1] + '"/><stop offset="1" stop-color="' + leather[2] + '"/></linearGradient>' +
     '<radialGradient id="' + id + 'gl" cx=".3" cy=".2" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>' +
     '<clipPath id="' + id + 'cl"><rect x="0" y="0" width="100" height="240"/></clipPath><clipPath id="' + id + 'ct"><rect x="0" y="0" width="200" height="84"/></clipPath>' +
-    '<filter id="' + id + 'p" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="b"/>' +
-    '<feDiffuseLighting in="b" surfaceScale="3" diffuseConstant="1.15" lighting-color="#fff" result="d"><feDistantLight azimuth="225" elevation="42"/></feDiffuseLighting>' +
-    '<feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1.3" k2="0" k3="0" k4="0" result="lit"/>' +
-    '<feSpecularLighting in="b" surfaceScale="2.4" specularConstant="1.25" specularExponent="38" lighting-color="#fff" result="s"><feDistantLight azimuth="225" elevation="48"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>' +
-    '<feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="' + (iartHash(key) % 97) + '" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0 0 0 -.22" result="n2"/><feComposite in="n2" in2="SourceAlpha" operator="in" result="n3"/>' +
-    '<feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="' + (iartHash(key) % 89 + 3) + '" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 .07 0 0 0 0 .05 0 0 0 0 .04 1.5 0 0 0 -.55" result="m2"/><feComposite in="m2" in2="SourceAlpha" operator="in" result="m3"/>' +
-    '<feDropShadow dx="3" dy="5" stdDeviation="3" flood-color="#000" flood-opacity=".55" in="lit" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="m3"/><feMergeNode in="n3"/><feMergeNode in="s2"/></feMerge></filter>' +
+    '<filter id="' + id + 'p" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="2" dy="4" stdDeviation="2.4" flood-color="#000" flood-opacity=".5"/></filter>' +
     '<radialGradient id="' + id + 'e" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '" stop-opacity=".9"/></radialGradient>' +
     '<radialGradient id="' + id + 'a"><stop offset="0" stop-color="' + c1 + '" stop-opacity=".55"/><stop offset=".6" stop-color="' + c2 + '" stop-opacity=".18"/><stop offset="1" stop-color="' + c2 + '" stop-opacity="0"/></radialGradient>' +
     '<radialGradient id="' + id + 'Q"><stop offset="0" stop-color="#ef4444" stop-opacity=".7"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/></radialGradient><radialGradient id="' + id + 'P"><stop offset="0" stop-color="#a855f7" stop-opacity=".7"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient>' +
