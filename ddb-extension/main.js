@@ -463,5 +463,43 @@
       .catch(function (e) { done(false, String(e && e.message || e), { warn: warn.slice(0, 6), edit: editUrl.replace(O, '') }); });
   }
   window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'homebrew' && e.data.q && typeof e.data.q.name === 'string') makeHomebrew(e.data.q); });
+  // ---- Paying a forge fee from the character's coins ----
+  // Values in copper: gold is taken first; if short, platinum, electrum, silver and copper are broken, with change given back.
+  var COIN_V = { pp: 1000, gp: 100, ep: 50, sp: 10, cp: 1 };
+  function coinsPay(have, gp) {
+    var c = {}; ['pp', 'gp', 'ep', 'sp', 'cp'].forEach(function (k) { c[k] = Math.max(0, +(have && have[k]) || 0); });
+    var need = Math.round(gp * 100), total = c.pp * 1000 + c.gp * 100 + c.ep * 50 + c.sp * 10 + c.cp;
+    if (total < need) return { short: true, total: total };
+    var t = Math.min(c.gp, Math.floor(need / 100)); c.gp -= t; var rem = need - t * 100;
+    ['pp', 'gp', 'ep', 'sp', 'cp'].forEach(function (k) { if (rem <= 0 || !c[k]) return; var n = Math.min(c[k], Math.ceil(rem / COIN_V[k])); c[k] -= n; rem -= n * COIN_V[k]; });
+    if (rem < 0) { var ch = -rem; c.gp += Math.floor(ch / 100); ch %= 100; c.sp += Math.floor(ch / 10); c.cp += ch % 10; }
+    return c;
+  }
+  function coinsText(c) { return ['pp', 'gp', 'ep', 'sp', 'cp'].filter(function (k) { return c[k]; }).map(function (k) { return c[k] + ' ' + k; }).join(', ') || 'no coins'; }
+  // How D&D Beyond's own sheet changes coins (filled in from a report of the sheet doing it).
+  var COIN_WRITE = null;
+  function setCoins(cid, tok, before, after) {
+    if (!COIN_WRITE) return Promise.reject(new Error('the extension does not know yet how D&D Beyond changes coins'));
+    return COIN_WRITE(cid, tok, before, after);
+  }
+  var paying = false;
+  function payGold(gp, why) {
+    var done = function (ok, err, left) { paying = false; hbStep(ok ? 'paid ' + gp + ' gp (' + why + ') · left: ' + left : 'payment FAILED: ' + err); window.postMessage({ __gfddb: 'pay-done', ok: !!ok, gp: gp, err: String(err || ''), left: String(left || '') }, '*'); };
+    if (paying) return; gp = Math.round(+gp || 0); if (!(gp > 0) || gp > 100000) return done(false, 'not a sensible amount');
+    var cm = /\/characters\/(\d+)/.exec(location.pathname); if (!cm) return done(false, 'Open your character sheet first');
+    paying = true; var cid = +cm[1], tok;
+    cobalt().then(function (t) { tok = t; return charJson(cid, tok); }).then(function (C) {
+      var have = C.currencies || {}, after = coinsPay(have, gp);
+      if (after.short) throw new Error('not enough coin: ' + coinsText(have) + ' is worth ' + Math.floor(after.total / 100) + ' gp');
+      hbStep('paying ' + gp + ' gp from ' + coinsText(have) + ' → ' + coinsText(after));
+      return setCoins(cid, tok, have, after).then(function () { return charJson(cid, tok); }).then(function (C2) {
+        var now = C2.currencies || {}, ok = ['pp', 'gp', 'ep', 'sp', 'cp'].every(function (k) { return (+now[k] || 0) === after[k]; });
+        if (!ok) throw new Error('D&D Beyond shows ' + coinsText(now) + ' afterwards, not ' + coinsText(after) + '; check the coins on the sheet');
+        done(true, '', coinsText(now)); try { sheetRefresh('paid ' + gp + ' gp'); } catch (e) {}
+      });
+    }).catch(function (e) { done(false, e.message || String(e)); });
+  }
+  window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'pay') payGold(e.data.gp, String(e.data.why || 'Grand Forge fee').slice(0, 80)); });
+
   window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'debug?') window.postMessage({ __gfddb: 'debug', types: types.slice(), ws: !!WS, socks: socks.map(function (r) { return r.u + ' in:' + r.n + ' (' + r.last + ') out:' + (r.out || 0) + ' (' + (r.lastOut || '') + ')'; }), posts: posts.slice(), workers: workers.slice() }, '*'); });
 })();

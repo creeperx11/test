@@ -2399,6 +2399,11 @@ function plSet(){PL.count=num(document.getElementById('pCount').value,1,10);PL.m
 function plStep(k,d){plSet();if(k==='count')PL.count=clamp(PL.count+d,1,10);else PL.mod=clamp(PL.mod+d,-50,50);document.getElementById('pCount').value=PL.count;document.getElementById('pMod').value=PL.mod;plSet()}
 function plDie(n){PL.die=n;if(n!==20)PL.mode='';plRender()}
 function plMode(m){PL.mode=PL.mode===m?'':m;plRender()}
+// The forge fee for the player's own forging: paid from their D&D Beyond coins through the extension, after they confirm.
+function plFeeBtn(st){try{if(!DDB||!Array.isArray(st.fee)||st.fee[2]||!(num(st.fee[0],0,1e6)>0))return'';var own=Array.isArray(st.bench)&&str(st.bench[2],32).trim().toLowerCase()===String(PL.name||'').trim().toLowerCase();if(!own)return'';
+  return'<div style="margin-top:6px"><button class="nb" '+(PL.ddb.paying?'disabled':'')+' onclick="plPayFee('+num(st.fee[0],0,1e6)+',\''+esc(str(st.fee[1],40)).replace(/'/g,'')+'\')">'+(PL.ddb.paying?'💰 Paying…':'💰 Pay '+num(st.fee[0],0,1e6)+' gp from my D&amp;D Beyond coins')+'</button></div>'}catch(e){return''}}
+function plPayFee(gp,city){if(PL.ddb.paying)return;var go=function(){PL.ddb.paying=1;plRender();try{parent.postMessage({gfddb:'pay',gp:gp,why:'Grand Forge fee'+(city?' in '+city:'')},'*')}catch(e){PL.ddb.paying=0}setTimeout(function(){if(PL.ddb.paying){PL.ddb.paying=0;plRender();toast('The payment did not answer. Check your coins on the sheet before trying again.',true)}},45000)};
+  if(typeof askConfirm==='function')askConfirm('Take '+gp+' gp from this character\'s coins on D&D Beyond for the forge fee'+(city?' in '+city:'')+'?',go);else if(confirm('Take '+gp+' gp from your coins for the forge fee?'))go()}
 function plSend(r){
   r.id=rid();r.ts=Date.now();
   PL.rolls.push(r);PL.rolls=PL.rolls.slice(-6);if(['buy','use','ask','mat','claim','help','chorus','react','guess','legend','ixp','ddbsync'].indexOf(r.kind)<0){PL.last=r;PL.hist.push(r)}
@@ -2579,7 +2584,7 @@ function plRender(){
     var c={},an;ESS_ORDER.forEach(function(e){c[e]=num(st.c&&st.c[e],0,30)});
     var dom=null,mx=0;ESS_ORDER.forEach(function(e){if(c[e]>mx){mx=c[e];dom=e}});
     var om=st.omen!=null&&OMENS[num(st.omen,0,OMENS.length-1)],pt=PATRONS[str(st.patron,10)]||PATRONS.none;
-    ah+='<div class="anv">'+sigil(c,document.body.classList.contains('tv')?260:120)+'<div class="mid"><div class="stg">'+esc(str(st.forge,30))+': '+esc(str(st.stage,30))+'</div><div class="meta">Step '+num(st.step,0,40)+' of '+num(st.steps,0,40)+(st.mat?' · '+esc(str(st.mat,30)):'')+(Array.isArray(st.bench)&&num(st.bench[1],1,20)>1?' · bench '+num(st.bench[0],1,20)+' of '+num(st.bench[1],1,20):'')+(Array.isArray(st.bench)&&str(st.bench[2],32)?' · for '+esc(str(st.bench[2],32)):'')+(Array.isArray(st.fee)?' · 💰 '+num(st.fee[0],0,1e6)+' gp'+(str(st.fee[1],40)?' in '+esc(str(st.fee[1],40)):'')+(st.fee[2]?' (paid)':' (to pay)'):'')+'</div><div class="meta">'+(om?'<span style="color:'+om.c+'">'+om.g+' '+esc(om.n)+'</span> · ':'')+'<span style="color:'+pt.c+'">'+esc(pt.n)+'</span></div>';
+    ah+='<div class="anv">'+sigil(c,document.body.classList.contains('tv')?260:120)+'<div class="mid"><div class="stg">'+esc(str(st.forge,30))+': '+esc(str(st.stage,30))+'</div><div class="meta">Step '+num(st.step,0,40)+' of '+num(st.steps,0,40)+(st.mat?' · '+esc(str(st.mat,30)):'')+(Array.isArray(st.bench)&&num(st.bench[1],1,20)>1?' · bench '+num(st.bench[0],1,20)+' of '+num(st.bench[1],1,20):'')+(Array.isArray(st.bench)&&str(st.bench[2],32)?' · for '+esc(str(st.bench[2],32)):'')+(Array.isArray(st.fee)?' · 💰 '+num(st.fee[0],0,1e6)+' gp'+(str(st.fee[1],40)?' in '+esc(str(st.fee[1],40)):'')+(st.fee[2]?' (paid)':' (to pay)'):'')+'</div>'+plFeeBtn(st)+'<div class="meta">'+(om?'<span style="color:'+om.c+'">'+om.g+' '+esc(om.n)+'</span> · ':'')+'<span style="color:'+pt.c+'">'+esc(pt.n)+'</span></div>';
     var chs=Array.isArray(st.ch)?st.ch.slice(0,30):[];
     var chH=chs.length?'<div class="fl" style="margin-top:10px">Choices at this step</div><div class="chl">'+chs.map(function(n){return'<span>'+esc(str(n,28))+'</span>'}).join('')+'</div>':str(st.pk,28)?'<div class="fl" style="margin-top:10px">Chosen</div><div class="chl"><span class="on">'+esc(str(st.pk,28))+'</span></div>':'';
     ah+='<div style="margin-top:6px">'+ESS_ORDER.filter(function(e){return c[e]}).map(function(e){return chip(e).replace('</span>',' '+c[e]+'</span>')}).join('')+'</div></div></div>';
@@ -2634,6 +2639,7 @@ function gotDdb(m){
   if(m.gfddb==='hitdmg'){try{ddbItemXp(m)}catch(x){}return}
   if(m.gfddb==='step'){PL.ddb.step={t:str(m.t,200),at:Date.now()};var se=document.getElementById('ddbStep');if(se){se.textContent='⚒ '+PL.ddb.step.t;se.style.display=''}else plRender();return}
   if(m.gfddb==='debugstate'){PL.ddb.dbg=!!m.on;plRender();return}
+  if(m.gfddb==='paid'){PL.ddb.paying=0;if(m.ok){plSend({kind:'feepaid',gp:num(m.gp,0,1e6),who:PL.name||''});toast('💰 Paid '+num(m.gp,0,1e6)+' gp from your D&D Beyond coins'+(str(m.left,60)?' · left: '+str(m.left,60):''))}else toast('Could not pay: '+str(m.err,160),true);plRender();return}
   if(m.gfddb!=='roll')return;var die=num(m.die,2,100),nat=num(m.nat,0,100),mod=num(m.mod,-50,50),tot=num(m.total,-50,200);if(!die||!nat)return;
   var r={id:rid(),die:die,nat:nat,mod:mod,total:tot,label:str(m.label,48)||('d'+die),at:Date.now(),unsure:!!m.unsure};PL.ddb.last=r;
   var w=ddbWant(),hm=w&&w.k==='check'&&!PL.hammer[w.id]&&w.q.g;
