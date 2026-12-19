@@ -5,6 +5,6 @@ const o=await p.evaluate(()=>{SND.on=false;RM=true;const r={};
  r.prices={};for(const c of ['sharn','stormhome','arcanix','korundagate','askelios','yrlag','varna','metrol',''])r.prices[c||'road']=['weapon','ranged','armor','arcane'].map(k=>feeFor(k,c).gp);
  REN.crep={sharn:30};r.renowned=feeFor('weapon','sharn').gp;
  feePaid(true);r.paid=!!(S.fee&&S.fee.paid);r.locked=S.fee.gp;REN.city='askelios';render();r.stillLocked=feeNow().gp;r.ts=tableState().fee;
- S=fresh('armor');S.owner='Aria';BENCH.list[BENCH.cur]=BENCH.list[BENCH.cur]||{};render();dmGotRoll({kind:'feepaid',who:'aria',gp:430});r.viaDdb=S.fee&&S.fee.paid&&S.fee.gp===430&&S.fee.ddb===1;dmGotRoll({kind:'feepaid',who:'Bob',gp:999});r.otherIgnored=S.fee.gp===430; openCity();r.cityTable=/Forge prices in/.test(document.body.innerHTML);
+ S=fresh('armor');S.owner='Aria';BENCH.list[BENCH.cur]=BENCH.list[BENCH.cur]||{};render();dmGotRoll({kind:'feepaid',who:'aria',gp:430});r.viaDdb=S.fee&&S.fee.paid&&S.fee.gp===430&&S.fee.ddb===1;dmGotRoll({kind:'feepaid',who:'Bob',gp:999});r.otherIgnored=S.fee.gp===430; S=fresh('ranged');render();dmGotRoll({kind:'feepaid',who:'Cara',gp:200});r.noOwner=S.owner==='Cara'&&S.fee&&S.fee.paid; openCity();r.cityTable=/Forge prices in/.test(document.body.innerHTML);
  openDmTools();r.tools=/Forge fees \(gold\)/.test(document.body.innerHTML);return r});
 console.log(JSON.stringify(o,null,1),'errs',JSON.stringify(errs));await b.close()})();
