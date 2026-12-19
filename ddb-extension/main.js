@@ -506,7 +506,7 @@
       return setCoins(cid, tok, have, after).then(function () { return charJson(cid, tok); }).then(function (C2) {
         var now = C2.currencies || {}, ok = ['pp', 'gp', 'ep', 'sp', 'cp'].every(function (k) { return (+now[k] || 0) === after[k]; });
         if (!ok) throw new Error('D&D Beyond shows ' + coinsText(now) + ' afterwards, not ' + coinsText(after) + '; check the coins on the sheet');
-        done(true, '', coinsText(now)); try { sheetRefresh('paid ' + gp + ' gp'); } catch (e) {}
+        done(true, '', coinsText(now)); setTimeout(function () { try { sheetRefresh('paid ' + gp + ' gp'); } catch (e) {} }, 4000);
       });
     }).catch(function (e) { done(false, e.message || String(e)); });
   }
