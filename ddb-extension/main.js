@@ -325,6 +325,10 @@
     var errText = function (h) { try { var d = new DOMParser().parseFromString(h, 'text/html'), out = [];
         Array.prototype.forEach.call(d.querySelectorAll('.field-validation-error,.validation-summary-errors,.error,.errors,.alert,.notification,[class*="error"],[role="alert"]'), function (el) { var t = (el.textContent || '').replace(/\s+/g, ' ').trim(); if (t && t.length < 200 && out.indexOf(t) < 0) out.push(t); });
         return out.slice(0, 4).join(' / '); } catch (e) { return ''; } };
+    // Looks at the item's edit page for a picture next to the Avatar fields.
+    var picSaved = function () { return getDoc(editUrl).then(function (p) { var d = p.doc, hits = [];
+      ['#field-avatar', '#field-large-avatar'].forEach(function (sel) { var el = d.querySelector(sel); if (!el) return; var box = el.closest('.ddb-homebrew-create-form-fields-item') || el.parentElement; var im = box && box.querySelector('img[src], a[href*="attachments"], a[href*=".png"], a[href*=".jp"]'); if (im) hits.push(sel.slice(7) + ': ' + String(im.getAttribute('src') || im.getAttribute('href')).slice(0, 80)); else if (box) hbStep('around ' + sel.slice(7) + ': ' + box.innerHTML.replace(/\s+/g, ' ').slice(0, 300)); });
+      return hits.join(', '); }).catch(function () { return ''; }); };
     var editFrom = function (r) {
       var m = /magic-items\/(\d+)[^/?#]*\/edit/.exec(r.url); if (m) return Promise.resolve({ id: +m[1], url: r.url });
       return r.text().then(function (t) { var l = /\/homebrew\/creations\/magic-items\/(\d+)[^"'\s<>?#]*\/edit/.exec(t); return l ? { id: +l[1], url: O + l[0] } : { err: errText(t) }; });
@@ -366,7 +370,19 @@
     }).then(function (p) {
       var f = pickForm(p.doc, /\/edit/); if (!f) throw new Error('the item edit page has changed');
       var set = fill(f), nImg = addImage(f, p.doc, set, imgFile(q.img));
-      return post(f, p.url, set).then(function (r) { if (q.img) hbStep(nImg ? 'added the item\'s picture' : 'the edit page has no picture field, so the item has no picture'); return r; });
+      return post(f, p.url, set).then(function (r) { return r.text(); }).then(function (t) {
+        if (!q.img) return;
+        if (!nImg) { hbStep('the edit page has no picture field, so the item has no picture'); return; }
+        var said = errText(t); if (said) hbStep('after the picture, D&D Beyond said: ' + said);
+        // Did the picture stick? If not, try once more with a smaller JPEG.
+        return picSaved().then(function (ok) {
+          if (ok) { hbStep('the item\'s picture is saved (' + ok + ')'); return; }
+          if (!q.imgJ) { hbStep('D&D Beyond did not keep the picture'); return; }
+          hbStep('D&D Beyond did not keep the PNG picture; trying a smaller JPEG');
+          return getDoc(editUrl).then(function (p2) { var f2 = pickForm(p2.doc, /\/edit/); if (!f2) return; var set2 = fill(f2); addImage(f2, p2.doc, set2, imgFile(q.imgJ));
+            return post(f2, p2.url, set2).then(function (r2) { return r2.text(); }).then(function (t2) { var s2 = errText(t2); if (s2) hbStep('after the JPEG, D&D Beyond said: ' + s2); return picSaved(); }).then(function (ok2) { hbStep(ok2 ? 'the item\'s picture is saved (' + ok2 + ')' : 'D&D Beyond did not keep the JPEG picture either'); }); });
+        });
+      });
     }).then(function () {
       // Modifiers, one page each.
       var chain = Promise.resolve();
