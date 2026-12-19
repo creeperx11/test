@@ -48,6 +48,18 @@
     document.body.appendChild(x);
   }
   window.__gfShowBox = showBox;
+  // Everything on the page that looks like it is for a picture: upload fields, picture URL fields, image previews, buttons.
+  function picInfo() {
+    var out = [], seen = [], path = function (el) { var p = [], e = el; for (var i = 0; e && e !== document.body && i < 5; i++, e = e.parentElement) p.push(e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '')); return p.join(' < '); };
+    var add = function (kind, el, extra) { if (seen.indexOf(el) >= 0 || out.length > 30) return; seen.push(el); out.push(kind + ': ' + path(el) + (extra ? ' ' + extra : '')); };
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('input[type=file]'), function (el) { var f = el.form ? Array.prototype.indexOf.call(document.forms, el.form) + 1 : 0; add('upload', el, 'name=' + (el.name || '') + ' accept=' + (el.getAttribute('accept') || '') + ' form=' + f + ' near: "' + ((el.closest('div,section,fieldset') || el).parentElement || el).textContent.replace(/\s+/g, ' ').trim().slice(0, 120) + '"'); });
+      Array.prototype.forEach.call(document.querySelectorAll('input,textarea,select'), function (el) { var n = (el.name || '') + ' ' + (el.id || '') + ' ' + (el.placeholder || ''); if (/avatar|image|img|picture|portrait|art|url|icon|photo/i.test(n) && el.type !== 'file') add('field', el, 'type=' + el.type + ' name=' + (el.name || '') + ' value="' + String(el.value || '').slice(0, 80) + '"'); });
+      Array.prototype.forEach.call(document.querySelectorAll('label,button,a,h1,h2,h3,h4,legend,span,div'), function (el) { if (el.children.length > 3) return; var t = (el.textContent || '').replace(/\s+/g, ' ').trim(); if (t.length < 60 && /avatar|image|picture|portrait|upload|artwork|photo/i.test(t)) add('text', el, '"' + t + '"' + (el.htmlFor ? ' for=' + el.htmlFor : '')); });
+      Array.prototype.forEach.call(document.querySelectorAll('main img, form img, .homebrew img, img[src*="avatar"], img[src*="attachments"]'), function (el) { add('image', el, String(el.getAttribute('src') || '').slice(0, 120)); });
+    } catch (e) { out.push('error: ' + e.message); }
+    return out.join('\n') || 'none';
+  }
   if (!/\/characters\/\d+/.test(location.pathname)) {
     // Other D&D Beyond pages (like Homebrew): only a small report button.
     var rb = document.createElement('button'); rb.textContent = '🐞 Forge report'; rb.title = 'Copy what the Grand Forge extension recorded';
@@ -59,7 +71,7 @@
       Array.prototype.forEach.call(document.scripts, function (sc) { var x = sc.textContent || ''; re.lastIndex = 0; while ((m = re.exec(x))) (out[m[3]] = out[m[3]] || []).push(m[1] + ':' + m[2]); });
       cb(Array.prototype.slice.call(t.options).filter(function (o) { return o.value; }).map(function (o) { var L = out[o.value] || []; return o.value + ' ' + o.textContent.trim() + ' (' + L.length + ') => ' + (L.length > 140 ? L.slice(0, 140).join(', ') + ', …' : L.join(', ')); }).join('\n'));
     }
-    rb.onclick = function () { rb.textContent = '🐞 Working…'; scanModifiers(function (mods) { rb.textContent = '🐞 Forge report'; fullLog(function (L) { showBox(['Grand Forge D&D Beyond report', 'Page: ' + location.pathname, 'Extension ' + chrome.runtime.getManifest().version, '', 'This page\'s forms:', pageForms() || 'none', '', mods ? 'Modifier types and their choices:\n' + mods + '\n' : '', 'Recorded (oldest first):', L || 'nothing yet'].join('\n')); }); }); };
+    rb.onclick = function () { rb.textContent = '🐞 Working…'; scanModifiers(function (mods) { rb.textContent = '🐞 Forge report'; fullLog(function (L) { showBox(['Grand Forge D&D Beyond report', 'Page: ' + location.pathname, 'Extension ' + chrome.runtime.getManifest().version, '', 'This page\'s forms:', pageForms() || 'none', '', 'Picture fields:', picInfo(), '', mods ? 'Modifier types and their choices:\n' + mods + '\n' : '', 'Recorded (oldest first):', L || 'nothing yet'].join('\n')); }); }); };
     try { chrome.storage.local.get('gfDebug', function (o) { if ((!o || !o.gfDebug) && !/\/homebrew\/|\/magic-items\//.test(location.pathname)) return; (document.body ? document.body.appendChild(rb) : addEventListener('DOMContentLoaded', function () { document.body.appendChild(rb); })); }); } catch (e) {}
     return;
   }
