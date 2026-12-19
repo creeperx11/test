@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(require('url').pathToFileURL(require('path').join(__dirname,'..','GrandForge.html')).href);await p.waitForTimeout(800);
+const o=await p.evaluate(()=>{SND.on=false;RM=true;const r={};
+ REN.city='sharn';REN.crep={};S=fresh('weapon');render();r.bar=document.getElementById('feeBar').textContent;
+ r.prices={};for(const c of ['sharn','stormhome','arcanix','korundagate','askelios','yrlag','varna','metrol',''])r.prices[c||'road']=['weapon','ranged','armor','arcane'].map(k=>feeFor(k,c).gp);
+ REN.crep={sharn:30};r.renowned=feeFor('weapon','sharn').gp;
+ feePaid(true);r.paid=!!(S.fee&&S.fee.paid);r.locked=S.fee.gp;REN.city='askelios';render();r.stillLocked=feeNow().gp;r.ts=tableState().fee;
+ openCity();r.cityTable=/Forge prices in/.test(document.body.innerHTML);
+ openDmTools();r.tools=/Forge fees \(gold\)/.test(document.body.innerHTML);return r});
+console.log(JSON.stringify(o,null,1),'errs',JSON.stringify(errs));await b.close()})();
