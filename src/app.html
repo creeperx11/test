@@ -4007,35 +4007,6 @@ function importProgress(file){
   r.readAsText(file);
 }
 
-// ---- Picture library builder (DM): makes one realistic painting per kind of item and material group, once ----
-var PL_LIB={run:false,seeds:{}};
-try{PL_LIB.seeds=JSON.parse(localStorage.getItem('grandforge.libseeds')||'{}')}catch(e){}
-function picLibKeys(){var k=[];IART_KINDS.forEach(function(a){IART_MATG.forEach(function(g){k.push(a[0]+'-'+g[0])})});return k}
-function openPicLib(){
-  var o=document.getElementById('picLibO');if(!o){o=document.createElement('div');o.id='picLibO';o.className='ov vi';o.style.zIndex=9000;document.body.appendChild(o)}else o.classList.add('vi');
-  o.innerHTML='<div class="mo" style="max-width:1100px"><div class="mh"><h3>🖼 Picture library</h3><button class="nb" id="plGo" onclick="picLibRun()">'+(PL_LIB.run?'⏸ Pause':'▶ Build the missing pictures')+'</button><button class="nb" onclick="picLibSave()">⤓ Save the library file</button><label class="nb" style="cursor:pointer">⤒ Load a library file<input type="file" accept=".json" style="display:none" onchange="picLibLoad(this.files[0])"></label><button class="mx" onclick="document.getElementById(\'picLibO\').classList.remove(\'vi\')">Close</button></div><div class="mb"><p class="hint" style="margin:0 0 10px">The forge needs one realistic painting for each kind of item and material: '+picLibKeys().length+' in all. Press Build and leave this window open; it asks a free image AI for one picture at a time, slowly, so it never hits a limit (about half an hour to an hour). Redo any picture you do not like. When it is done, press <b>Save the library file</b> and send the file to Claude, who builds it into the forge so everyone sees the paintings, for ever, with no limits. Until then the pictures show on this browser only.</p><div id="plStat" class="hint" style="margin:0 0 8px"></div><div id="plGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px"></div></div></div>';
-  picLibGrid();
-}
-function picLibGrid(){
-  var g=document.getElementById('plGrid');if(!g)return;var keys=picLibKeys(),have=0,left=keys.length;
-  g.innerHTML=keys.map(function(k){return'<div style="background:#0b0b0d;border:1px solid var(--bdr);border-radius:8px;padding:4px;text-align:center;font-size:.72rem"><div style="aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;color:var(--muted)" id="plc_'+k+'">…</div><div>'+esc(k.replace('-',' · '))+'</div><button class="nb" style="padding:2px 6px;font-size:.7rem" onclick="picLibRedo(\''+k+'\')">↻ Redo</button></div>'}).join('');
-  keys.forEach(function(k){iartLibGet(k,function(d){var c=document.getElementById('plc_'+k);if(d){have++;if(c)c.innerHTML='<img src="'+d+'" style="width:100%;height:100%;object-fit:cover;border-radius:6px">'}else if(c)c.textContent=PL_LIB.cur===k?'painting…':'not made yet';if(!--left){var st=document.getElementById('plStat');if(st)st.textContent=have+' of '+keys.length+' pictures made'+(PL_LIB.run?' · building…':'')}})});
-}
-function picLibOne(k,cb){
-  var p=k.split('-'),seed=PL_LIB.seeds[k]||1,url=iartLibUrl(p[0],p[1],seed),tries=0;PL_LIB.cur=k;var c=document.getElementById('plc_'+k);if(c)c.textContent='painting…';
-  var go=function(){fetch(url,{referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok||!/^image\//.test(r.headers.get('content-type')||''))throw new Error('limit '+r.status);return r.blob()}).then(function(b){return createImageBitmap(b)}).then(function(bm){
-      var cv=document.createElement('canvas');cv.width=384;cv.height=480;var x=cv.getContext('2d'),s=Math.max(384/bm.width,480/bm.height);x.drawImage(bm,(384-bm.width*s)/2,(480-bm.height*s)/2,bm.width*s,bm.height*s);var d=cv.toDataURL('image/webp',.82);if(d.indexOf('image/webp')<0)d=cv.toDataURL('image/jpeg',.85);
-      iartLibPut(k,d,function(){PL_LIB.cur=null;iartLibShow(k,d);picLibGrid();cb(true)})}).catch(function(){tries++;PL_LIB.cur=null;var st=document.getElementById('plStat');if(st)st.textContent='The image AI is busy; waiting a little before trying '+k+' again…';if(tries<5&&PL_LIB.run!==false)setTimeout(go,20000*tries);else{if(c)c.textContent='failed, press Redo';cb(false)}})};
-  go();
-}
-function picLibRun(){
-  PL_LIB.run=!PL_LIB.run;var b=document.getElementById('plGo');if(b)b.textContent=PL_LIB.run?'⏸ Pause':'▶ Build the missing pictures';if(!PL_LIB.run)return;
-  var keys=picLibKeys(),i=0,next=function(){if(!PL_LIB.run)return;if(i>=keys.length){PL_LIB.run=false;if(b)b.textContent='▶ Build the missing pictures';toast('The picture library is complete');picLibGrid();return}var k=keys[i++];iartLibGet(k,function(d){if(d)return next();picLibOne(k,function(){setTimeout(next,7000)})})};next();
-}
-function picLibRedo(k){PL_LIB.seeds[k]=(PL_LIB.seeds[k]||1)+1;try{localStorage.setItem('grandforge.libseeds',JSON.stringify(PL_LIB.seeds))}catch(e){}picLibOne(k,function(){})}
-function picLibSave(){var keys=picLibKeys(),out={},left=keys.length;keys.forEach(function(k){iartLibGet(k,function(d){if(d)out[k]=d;if(!--left){var n=Object.keys(out).length;if(!n){toast('No pictures made yet');return}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download='grandforge-pictures.json';document.body.appendChild(a);a.click();a.remove();toast('Saved '+n+' pictures')}})})}
-function picLibLoad(f){if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result),ks=Object.keys(o).filter(function(k){return /^[a-z]+-[a-z]+$/.test(k)&&/^data:image\//.test(o[k])}),left=ks.length;if(!left)return toast('No pictures in that file');ks.forEach(function(k){iartLibPut(k,o[k],function(){iartLibShow(k,o[k]);if(!--left){toast('Loaded '+ks.length+' pictures');picLibGrid()}})})}catch(e){toast('That is not a picture library file')}};r.readAsText(f)}
-
 // ---- Live picture of the item on the DM forge, animated step by step ----
 var DMA={key:null,prog:null,ro:undefined};
 function dmArtOn(){try{return localStorage.getItem('grandforge.dmart')!=='0'}catch(e){return true}}
@@ -4056,7 +4027,6 @@ function renderDmArt(){
   box.innerHTML='<div class="dmarth"><b>'+esc(step)+'</b><button class="nb dmartb" onclick="dmArtToggle()" title="Hide the live picture">✕</button></div>'+itemPic({tx:st.tx,forge:S.forge,key:iartKey(S.forge,st.wt,st.mat),mat:st.mat,text:[st.wt,st.mat].join(' '),ess:iartEss(st.c),cols:iartCols(st.c),frac:r,seed:7,prog:prog,prev:DMA.prog==null?prog:DMA.prog,fx:S.done?'':fx,res:newRo,reveal:S.done&&DMA.key&&DMA.key.split('|')[8]==='0',over:true})+(newRo&&IART_RES[newRo]?'<div class="dmartr" style="color:'+IART_RES[newRo][1]+';text-shadow:0 0 14px '+IART_RES[newRo][1]+'">'+esc(IART_RES[newRo][0])+'</div>':'');
   DMA.prog=prog;DMA.key=key;
 }
-function aiPaintToggle(){try{localStorage.setItem('grandforge.aipaint',iartPaintOn()?'0':'1')}catch(e){}openArmory()}
 function armView(i){var e=document.getElementById('arm'+i);e.style.display=e.style.display==='none'?'block':'none'}
 function armCopy(i){var t=armMd(armory()[i]);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied')},function(){copyBox('Stat block',t)})}
 function salvageValue(x){return{coin:Math.max(1,Math.round((x.total||0)/4)),shards:(x.total||0)>=40?1:0}}

@@ -1212,23 +1212,47 @@ function itemArt(o) {
   if (o.noItem) { item = ''; veins = ''; shine = ''; back = ''; circle = ''; aura = ''; motes = ''; }
   var p = o.prog == null ? 1 : Math.max(0, Math.min(1, +o.prog)), pp = o.prev == null ? p : Math.max(0, Math.min(1, +o.prev));
   if (o.reveal) {
-    var rays = ''; for (var ri = 0; ri < 18; ri++) rays += '<path d="M' + S.core[0] + ',' + S.core[1] + ' L' + F(S.core[0] + Math.cos(ri * Math.PI / 9 - .05) * 170) + ',' + F(S.core[1] + Math.sin(ri * Math.PI / 9 - .05) * 170) + ' L' + F(S.core[0] + Math.cos(ri * Math.PI / 9 + .05) * 170) + ',' + F(S.core[1] + Math.sin(ri * Math.PI / 9 + .05) * 170) + ' Z" fill="' + [c1, c2, c3][ri % 3] + '"/>';
-    var wipe = '<animate attributeName="y" values="240;0" dur="1.5s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".3 0 .3 1"/>';
-    defs += '<clipPath id="' + id + 'c"><rect x="-40" y="240" width="280" height="320">' + wipe + '</rect></clipPath>';
-    var rc = cols.concat(['#fff', '#fde68a']);
-    out = defs + '</defs>' + iartRuneCircle(R, 100, 224, 86, c1, .3, 18, 0, 'url(#' + id + 'g)') +
-      '<g opacity="0">' + iartAnim('opacity', '0;1;1;.35', 4, 1.4, 0) + iartRays(S.core[0], S.core[1], 20, 200, c1, .28, 30) + '</g>' +
-      '<g opacity="0">' + iartAnim('opacity', '0;1', .8, 1.5, 0) + circle + aura + back + '</g>' +
-      '<g><animateTransform attributeName="transform" type="translate" values="0,0;0,-5;0,0" dur="3.4s" begin="1.6s" repeatCount="indefinite"/><g opacity=".15" style="filter:grayscale(1) brightness(.6)">' + item + '</g><g clip-path="url(#' + id + 'c)">' + item + '<g opacity="0">' + iartAnim('opacity', '0;1', 1.2, 3.4, 0) + veins + '</g></g>' +
-      '<rect x="-40" y="-40" width="280" height="320" fill="#fffbeb" mask="url(#' + id + 'k)" opacity="0"><animate attributeName="fill" values="#fffbeb;#fde047;#f97316;#b91c1c" dur="2.4s" begin="1.3s" fill="freeze"/>' + iartAnim('opacity', '0;.95;.75;.3;0', 2.4, 1.3, 0) + '</rect>' + shine + '</g>' +
-      '<rect x="' + F(S.core[0] - 14) + '" y="-40" width="28" height="300" fill="url(#' + id + 'bm)" opacity="0">' + iartAnim('opacity', '0;.75;0', 1.6, 1.45, 0) + '</rect>' +
-      '<ellipse cx="100" cy="222" rx="0" ry="0" fill="none" stroke="' + c1 + '" stroke-width="2.5" opacity="0" filter="url(#' + id + 'g)">' + iartAnim('rx', '0;120', 1, 1.5, 0) + iartAnim('ry', '0;22', 1, 1.5, 0) + iartAnim('opacity', '0;.9;0', 1, 1.5, 0) + '</ellipse>' +
-      iartBurst(R, S.core[0], S.core[1], 26, ['#fff7d6', '#fde047', '#fb923c', c1], 1.5, 1.6) +
-      iartConverge(R, S.core[0], S.core[1], 30, rc, 1.1, .2, 0, 'url(#' + id + 'g)') +
-      iartRing(S.core[0], S.core[1], 150, c1, 4, 1.2, 1.5, 0, 0, 'url(#' + id + 'g)') + iartRing(S.core[0], S.core[1], 110, '#fff', 2, 1, 1.75) +
-      '<g opacity="0">' + iartAnim('opacity', '0;1', .8, 1.7, 0) + '<g style="mix-blend-mode:screen" opacity=".85" filter="url(#' + id + 'fs)">' + front + '</g>' + motes + '</g>' +
-      '<circle cx="' + S.core[0] + '" cy="' + S.core[1] + '" r="0" fill="#fff" opacity="0" filter="url(#' + id + 'g)">' + iartAnim('r', '0;120', .9, 1.5, 0) + iartAnim('opacity', '0;.9;0', .9, 1.5, 0) + '</circle>' +
-      '<rect x="20" y="240" width="160" height="3" fill="#fb923c" filter="url(#' + id + 'g)">' + wipe + iartAnim('opacity', '1;1;0', 1.6, 0, 0) + '</rect>';
+    // ---- the Awakening: different for every item ----
+    var RV = iartRand(iartHash(key + '#rv' + (o.seed || ''))), cx0 = S.core[0], cy0 = S.core[1], GL = 'url(#' + id + 'g)';
+    var mTh = iartTheme(o.mat || o.text), e0 = ess[0] || (mTh && mTh.e) || 'flame', mc = mTh ? mTh.c : c1;
+    var grp = /flame|doom/.test(e0) ? 'fire' : e0 === 'frost' ? 'ice' : e0 === 'storm' ? 'storm' : /radiant|crown|truth|order|balm/.test(e0) ? 'light' : /shadow|void|spirit|dream|silence|mind/.test(e0) ? 'dark' : /life|rot|venom|beast|stone|tide|sand/.test(e0) ? 'earth' : 'arcane';
+    var ENT = { fire: 'rise', ice: 'form', storm: 'drop', light: 'drop', dark: 'form', earth: 'rise', arcane: 'spin' };
+    var entry = RV() < .3 ? ['rise', 'drop', 'form', 'spin', 'split'][Math.floor(RV() * 5)] : ENT[grp];
+    var T0 = 1.5, big = fr >= .9 ? 3 : fr >= .6 ? 2 : 1, metalish = !/arcane|focus/i.test(String(o.forge || '')) && !T.grain && !T.cloth && !T.hide;
+    var rc = cols.concat(['#fff', mc]);
+    // how the item arrives
+    var clipA = '', ghost = false, wrapO = '', wrapC = '', scan = '';
+    if (entry === 'rise' || entry === 'drop') { ghost = true; var vy = entry === 'rise' ? '240;-40' : '-360;-40', sy = entry === 'rise' ? '240;0' : '-10;230';
+      clipA = '<animate attributeName="y" values="' + vy + '" dur="' + T0 + 's" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".3 0 .3 1"/>';
+      defs += '<clipPath id="' + id + 'c"><rect x="-40" y="' + vy.split(';')[0] + '" width="280" height="320">' + clipA + '</rect></clipPath>';
+      scan = '<rect x="20" y="0" width="160" height="3" fill="' + mc + '" filter="' + GL + '"><animate attributeName="y" values="' + sy + '" dur="' + T0 + 's" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".3 0 .3 1"/>' + iartAnim('opacity', '1;1;0', T0 + .1, 0, 0) + '</rect>';
+      if (entry === 'drop') { wrapO = '<g><animateTransform attributeName="transform" type="translate" values="0,-40;0,0;0,-6;0,0" keyTimes="0;.6;.8;1" dur="' + (T0 + .3) + 's" fill="freeze"/>'; wrapC = '</g>'; } }
+    else if (entry === 'split') { ghost = true; defs += '<clipPath id="' + id + 'c"><rect x="' + F(cx0) + '" y="-40" width="0" height="320"><animate attributeName="x" values="' + F(cx0) + ';-40" dur="' + T0 + 's" fill="freeze"/><animate attributeName="width" values="0;280" dur="' + T0 + 's" fill="freeze"/></rect></clipPath>';
+      scan = [-1, 1].map(function (sg) { return '<rect x="' + F(cx0 - 1) + '" y="-20" width="2.5" height="280" fill="' + mc + '" filter="' + GL + '"><animate attributeName="x" values="' + F(cx0 - 1) + ';' + F(cx0 - 1 + sg * 140) + '" dur="' + T0 + 's" fill="freeze"/>' + iartAnim('opacity', '1;1;0', T0, 0, 0) + '</rect>'; }).join(''); }
+    else if (entry === 'form') { defs += '<clipPath id="' + id + 'c"><rect x="-40" y="-40" width="280" height="320"/></clipPath>'; wrapO = '<g opacity="0"><animate attributeName="opacity" values="0;.25;.1;.6;.3;1" dur="' + T0 + 's" fill="freeze"/>'; wrapC = '</g>'; }
+    else { defs += '<clipPath id="' + id + 'c"><rect x="-40" y="-40" width="280" height="320"/></clipPath>'; var sd = RV() < .5 ? -1 : 1;
+      wrapO = '<g transform="translate(' + F(cx0) + ',' + F(cy0) + ')"><g><animateTransform attributeName="transform" type="scale" values="0;1.12;1" keyTimes="0;.8;1" dur="' + T0 + 's" fill="freeze"/><g><animateTransform attributeName="transform" type="rotate" values="' + (sd * 540) + ';0" dur="' + T0 + 's" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 0 .2 1"/><g transform="translate(' + F(-cx0) + ',' + F(-cy0) + ')">'; wrapC = '</g></g></g></g>'; }
+    // what happens just before it arrives
+    var intro = '';
+    if (grp === 'fire') { for (var fi = 0; fi < 9; fi++) intro += iartAt(28 + fi * 18, 234, '<g>' + iartFlame(14 + RV() * 16, c1, '#fde047', .4 + RV() * .4) + '<animateTransform attributeName="transform" type="scale" values="0;1.6;1;0" keyTimes="0;.4;.8;1" dur="' + (T0 + 1) + 's" fill="freeze"/></g>'); intro += '<rect x="-40" y="140" width="280" height="120" fill="url(#' + id + 'hot)" opacity="0">' + iartAnim('opacity', '0;.8;0', T0 + 1, 0, 0) + '</rect>'; }
+    else if (grp === 'ice') { for (var ci = 0; ci < 9; ci++) { var ix = 24 + ci * 19, ih = 30 + RV() * 60; intro += '<g transform="translate(' + F(ix) + ',236)"><g transform="scale(1,0)"><animateTransform attributeName="transform" type="scale" values="1,0;1,1;1,1" keyTimes="0;.7;1" dur="' + T0 + 's" fill="freeze"/><path d="M-7,0 L' + F((RV() - .5) * 10) + ',' + F(-ih) + ' L7,0 Z" fill="#e0f2fe" stroke="#7dd3fc" stroke-width=".8" opacity=".85">' + iartAnim('opacity', '.85;.85;0', T0 + .2, 0, 0) + '</path></g></g>'; } intro += iartShards(RV, cx0, 200, 16, '#e0f2fe', T0); }
+    else if (grp === 'storm') { intro += '<ellipse cx="' + F(cx0) + '" cy="-14" rx="120" ry="34" fill="#1e293b" opacity="0" filter="url(#' + id + 'd)">' + iartAnim('opacity', '0;.9;.9;0', T0 + 1.2, 0, 0) + '</ellipse>'; for (var bi = 0; bi < 3; bi++) intro += '<polyline points="' + iartBolt([cx0 + (RV() - .5) * 80, -10], bi ? [cx0 + (RV() - .5) * 120, 120 + RV() * 80] : [cx0, cy0], RV) + '" fill="none" stroke="' + (bi ? '#93c5fd' : '#fff') + '" stroke-width="' + (bi ? 1.6 : 3.4) + '" filter="' + GL + '" opacity="0"><animate attributeName="opacity" values="0;1;0;1;0" dur=".5s" begin="' + F(bi ? .5 + bi * .35 : T0 - .15) + 's" fill="freeze"/></polyline>'; intro += '<circle cx="' + F(cx0) + '" cy="' + F(cy0) + '" r="130" fill="url(#' + id + 'hot)" style="mix-blend-mode:screen" opacity="0">' + iartAnim('opacity', '0;.9;0', .5, T0 - .1, 0) + '</circle>'; }
+    else if (grp === 'light') { intro += '<rect x="' + F(cx0 - 30) + '" y="-40" width="60" height="0" fill="url(#' + id + 'bm)" opacity=".9"><animate attributeName="height" values="0;300;300" keyTimes="0;.6;1" dur="' + T0 + 's" fill="freeze"/>' + iartAnim('opacity', '.9;.9;0', T0 + 1.2, 0, 0) + '</rect>'; for (var li = 0; li < 14; li++) { var lx = cx0 + (RV() - .5) * 60, ld = .8 + RV() * .8; intro += '<circle cx="' + F(lx) + '" cy="-10" r="' + F(1 + RV() * 1.5) + '" fill="#fffbeb" opacity="0"><animate attributeName="cy" values="-10;' + F(cy0) + '" dur="' + F(ld) + 's" begin="' + F(RV() * .8) + 's" fill="freeze"/><animate attributeName="opacity" values="0;1;0" dur="' + F(ld) + 's" begin="' + F(RV() * .8) + 's" fill="freeze"/></circle>'; } }
+    else if (grp === 'dark') { intro += '<ellipse cx="' + F(cx0) + '" cy="' + F(cy0) + '" rx="0" ry="0" fill="#05010a" stroke="' + c1 + '" stroke-width="2.5" filter="' + GL + '"><animate attributeName="rx" values="0;70;80;0" keyTimes="0;.5;.8;1" dur="' + (T0 + .6) + 's" fill="freeze"/><animate attributeName="ry" values="0;100;110;0" keyTimes="0;.5;.8;1" dur="' + (T0 + .6) + 's" fill="freeze"/></ellipse>'; for (var di = 0; di < 3; di++) intro += '<g opacity="0">' + iartAnim('opacity', '0;.8;0', T0 + .6, 0, 0) + '<path d="M' + F(cx0) + ',' + F(cy0) + ' q' + (30 + di * 15) + ',-10 ' + (45 + di * 18) + ',' + (30 + di * 8) + '" stroke="' + c1 + '" stroke-width="' + (4 - di) + '" fill="none">' + iartSpin(cx0, cy0, 1.2 + di * .4, di % 2) + '</path></g>'; }
+    else { var ef = iartEssFx(e0, 1, { R: RV, id: id, core: S.core, axis: S.axis, strike: S.strike, cols: cols, col: c1 }); intro += '<g opacity="0">' + iartAnim('opacity', '0;1;1;0', T0 + .8, 0, 0) + ef[0] + ef[1] + '</g>'; if (grp === 'earth') intro += iartBurst(RV, cx0, 232, 18, ['#a8a29e', c1, '#78716c'], T0 - .2, 1.2); }
+    // the circle beneath it
+    var cs = Math.floor(RV() * 3), circ0 = cs === 0 ? iartRuneCircle(RV, 100, 224, 86, mc, .3, (RV() < .5 ? 1 : -1) * (14 + RV() * 10), 0, GL) : cs === 1 ? '<g opacity="0">' + iartAnim('opacity', '0;.8;.8;.25', 4, .2, 0) + iartRuneCircle(RV, cx0, cy0, 98, c1, 1, (RV() < .5 ? 1 : -1) * 30, .2, GL) + '</g>' : iartRuneCircle(RV, 100, 224, 70, mc, .3, 18, 0, GL) + iartRuneCircle(RV, 100, 224, 46, c2, .3, -12, .3);
+    // the heat leaving it (metal) or its magic settling (everything else)
+    var settle = metalish ? '<rect x="-40" y="-40" width="280" height="320" fill="#fffbeb" mask="url(#' + id + 'k)" opacity="0"><animate attributeName="fill" values="#fffbeb;#fde047;#f97316;#b91c1c" dur="2.4s" begin="' + (T0 - .2) + 's" fill="freeze"/>' + iartAnim('opacity', '0;.95;.75;.3;0', 2.4, T0 - .2, 0) + '</rect>' : '<rect x="-40" y="-40" width="280" height="320" fill="' + c1 + '" mask="url(#' + id + 'k)" opacity="0">' + iartAnim('opacity', '0;.9;.5;0', 2, T0 - .2, 0) + '</rect>';
+    var rings = ''; for (var gi = 0; gi < big; gi++) rings += iartRing(cx0, cy0, 120 + gi * 35, gi ? c2 : c1, 4 - gi, 1.1 + gi * .2, T0 + gi * .22, 0, 0, GL);
+    out = defs + '</defs>' + circ0 + intro +
+      (fr >= .45 ? '<g opacity="0">' + iartAnim('opacity', '0;1;1;.35', 4, T0 - .1, 0) + iartRays(cx0, cy0, 12 + Math.floor(RV() * 4) * 4, 190, c1, .28, (RV() < .5 ? 1 : -1) * (20 + RV() * 20)) + '</g>' : '') +
+      '<g opacity="0">' + iartAnim('opacity', '0;1', .8, T0, 0) + circle + aura + back + '</g>' +
+      '<g><animateTransform attributeName="transform" type="translate" values="0,0;0,-5;0,0" dur="' + F(3 + RV()) + 's" begin="' + (T0 + .1) + 's" repeatCount="indefinite"/>' + (ghost ? '<g opacity=".15" style="filter:grayscale(1) brightness(.6)">' + item + '</g>' : '') + wrapO + '<g clip-path="url(#' + id + 'c)">' + item + '<g opacity="0">' + iartAnim('opacity', '0;1', 1.2, T0 + 1.9, 0) + veins + '</g></g>' + settle + shine + wrapC + '</g>' +
+      rings + iartBurst(RV, cx0, cy0, 14 + Math.round(fr * 24), ['#fff7d6', c1, c2, mc], T0, 1.6) +
+      iartConverge(RV, cx0, cy0, 18 + big * 8, rc, 1.1, .2, 0, GL) +
+      '<g opacity="0">' + iartAnim('opacity', '0;1', .8, T0 + .2, 0) + '<g style="mix-blend-mode:screen" opacity=".85" filter="url(#' + id + 'fs)">' + front + '</g>' + motes + '</g>' +
+      '<circle cx="' + F(cx0) + '" cy="' + F(cy0) + '" r="0" fill="#fff" opacity="0" filter="' + GL + '">' + iartAnim('r', '0;' + (90 + big * 20), .9, T0, 0) + iartAnim('opacity', '0;.9;0', .9, T0, 0) + '</circle>' + scan;
   } else if (p >= 1 && pp >= 1) out = defs + '</defs>' + circle + aura + back + SF.b + '<g>' + SF.rs + '<g>' + SF.shake + item + veins + shine + glint + SF.f + '</g></g>' + '<g style="mix-blend-mode:screen" opacity=".85" filter="url(#' + id + 'fs)">' + front + '</g>' + motes;
   else {
     var y1 = F(240 - 240 * p), y0 = F(240 - 240 * pp);
@@ -1246,121 +1270,9 @@ function iartCols(c) { return iartEss(c).map(function (e) { return ESS[e].c; });
 // the same key everywhere, so an item looks the same while forged and once done
 function iartKey(forge, wt, mat) { return [forge || '', wt || '', mat || ''].join('|'); }
 
-// ---- Painted pictures from an online image AI ----
-// The drawing above is shown at once; a painting is asked for with a description of the item (never names of players)
-// and fades in over it when it arrives. If the painting cannot load (offline, blocked), the drawing stays.
-function iartPaintOn() { return false; } // paintings retired: the forge draws every item itself
-function iartPaintUrl(o) {
-  var kind = iartKind(o.forge, o.text || '', iartHash(o.key || ''));
-  var clean = function (t) { return String(t || '').replace(/[^A-Za-z' -]/g, ' ').replace(/\s+/g, ' ').trim(); };
-  var mat = clean(o.mat), what = clean(o.text);
-  if (mat && what.indexOf(mat) >= 0) what = what.replace(mat, '').trim();
-  what = what || kind;
-  var m = mat.toLowerCase();
-  var glow = /obsidian|onyx|void|shadow|night/.test(m) ? 'violet' : /dragon|blood|ruby|infernal|flame/.test(m) ? 'crimson' : /crystal|glass|ice|frost|diamond/.test(m) ? 'icy blue' : /star|meteor|sky|astral/.test(m) ? 'pale silver-violet' : /jade|verdant|emerald|wood|oak|root/.test(m) ? 'emerald green' : /gold|sun|aurum/.test(m) ? 'warm golden' : /bone|ivory|grave/.test(m) ? 'sickly green' : 'faint blue';
-  // only the type and material go in, so the item gets the same painting while forging, at the reveal and in the armory
-  var p = 'hyperrealistic fantasy weapon concept art, dungeons and dragons magic item, a single ' + (what.toLowerCase().indexOf(kind) >= 0 ? what : what + ' ' + kind) + (mat ? ' forged from ' + mat : '') +
-    ', realistic forged steel and worn leather, scratches, patina, ornate details, ' + glow + ' glowing runes engraved in the metal, subtle magical glow, cinematic lighting, highly detailed, sharp focus, the whole item visible, centered, isolated on a plain dark stone background, no text, no people, no hands';
-  return 'https://image.pollinations.ai/prompt/' + encodeURIComponent(p) + '?width=512&height=640&nologo=true&referrer=grandforge&seed=' + (iartHash(o.key || p) % 100000);
-}
-function itemPic(o) {
-  var svg = itemArt(o);
-  if (!iartPaintOn()) return svg;
-  iartPaintWatch();
-  var cl = function (v) { return Math.max(0, Math.min(1, +v)); }, p = o.prog == null ? 1 : cl(o.prog), pp = o.prev == null ? p : cl(o.prev);
-  var ins = function (v) { return 'inset(' + ((1 - v) * 100).toFixed(1) + '% 0 0 0)'; };
-  // the step, roll and reveal effects play over the painting
-  var fx = o.fx || o.res || o.reveal ? '<div style="position:absolute;inset:0;pointer-events:none">' + itemArt(Object.assign({}, o, { noItem: true })) + '</div>' : '';
-  var img = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;opacity:0;transition:opacity .5s,clip-path 1.4s ease-out;';
-  var on = "this.style.opacity=1;var d=this.parentNode.querySelector('.iartdraw');if(d)d.style.visibility='hidden';var c=this.getAttribute('data-c');if(c){var t=this;requestAnimationFrame(function(){t.style.clipPath=c})}";
-  return '<div class="iartpic" style="position:relative;width:' + (o.w || '100%') + ';max-width:100%;margin:0 auto;aspect-ratio:4/5">' +
-    '<div class="iartdraw" style="position:absolute;inset:0">' + svg + '</div>' +
-    (p < 1 ? '<img alt="" aria-hidden="true" data-lib="' + iartLibKey(o) + '" style="' + img + 'filter:grayscale(1) brightness(.45)" onload="this.style.opacity=.35" onerror="this.remove()">' : '') +
-    '<img alt="Painting of the item" data-lib="' + iartLibKey(o) + '" data-c="' + (p < 1 ? ins(p) : '') + '" style="' + img + (p < 1 ? 'clip-path:' + ins(pp) + ';' : '') + (o.reveal ? 'animation:iartWipe 1.6s .1s ease-out both;' : '') + 'box-shadow:0 10px 30px rgba(0,0,0,.6)" onload="' + on + '" onerror="this.remove()">' +
-    fx + (o.reveal ? '<style>@keyframes iartWipe{from{clip-path:inset(100% 0 0 0);filter:brightness(2.4)}70%{filter:brightness(1.6)}to{clip-path:inset(0 0 0 0);filter:none}}</style>' : '') + '</div>';
-}
-
-// Paintings are asked for one at a time, with a pause between them, because the free service only allows a few per person
-// in a short time. Each finished painting is kept on this device (IndexedDB) so an item is only ever asked for once.
-var IART_P = { mem: {}, q: [], busy: false, wait: 0, fails: {}, db: null, watching: false };
-function iartPaintDb(cb) {
-  if (IART_P.db !== null) return cb(IART_P.db);
-  try { var r = indexedDB.open('grandforge-paintings', 1); r.onupgradeneeded = function () { r.result.createObjectStore('p'); }; r.onsuccess = function () { IART_P.db = r.result; cb(IART_P.db); }; r.onerror = function () { IART_P.db = false; cb(false); }; } catch (e) { IART_P.db = false; cb(false); }
-}
-function iartPaintSet(url, src) {
-  IART_P.mem[url] = src;
-  var all = document.querySelectorAll('img[data-psrc]');
-  for (var i = 0; i < all.length; i++) if (all[i].getAttribute('data-psrc') === url && all[i].getAttribute('src') !== src) all[i].setAttribute('src', src);
-}
-function iartPaintWant(url) {
-  if (IART_P.mem[url]) return iartPaintSet(url, IART_P.mem[url]);
-  if (IART_P.q.indexOf(url) >= 0 || IART_P.fails[url] >= 4) return;
-  iartPaintDb(function (db) {
-    var queue = function () { if (IART_P.q.indexOf(url) < 0) { IART_P.q.push(url); iartPaintNext(); } };
-    if (!db) return queue();
-    try { var g = db.transaction('p').objectStore('p').get(url); g.onsuccess = function () { if (g.result) iartPaintSet(url, URL.createObjectURL(g.result)); else queue(); }; g.onerror = queue; } catch (e) { queue(); }
-  });
-}
-function iartPaintNext() {
-  if (IART_P.busy || !IART_P.q.length) return;
-  IART_P.busy = true;
-  var url = IART_P.q[0], done = function (pause) { IART_P.q.shift(); IART_P.busy = false; setTimeout(iartPaintNext, pause); };
-  var retry = function () { IART_P.fails[url] = (IART_P.fails[url] || 0) + 1; IART_P.q.shift(); if (IART_P.fails[url] < 4) IART_P.q.push(url); IART_P.busy = false; setTimeout(iartPaintNext, 20000 * IART_P.fails[url]); };
-  fetch(url, { referrerPolicy: 'no-referrer' }).then(function (r) {
-    if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) return retry();
-    return r.blob().then(function (b) {
-      iartPaintSet(url, URL.createObjectURL(b));
-      iartPaintDb(function (db) { if (db) try { db.transaction('p', 'readwrite').objectStore('p').put(b, url); } catch (e) {} });
-      done(6000);
-    });
-  }).catch(function () { iartPaintSet(url, url); done(15000); }); // the page cannot read the answer: let the picture load it directly, slowly
-}
-function iartPaintScan(root) {
-  var libs = document.querySelectorAll('img[data-lib]:not([src])'), seen = {};
-  for (var j = 0; j < libs.length; j++) (function (key) { if (seen[key]) return; seen[key] = 1;
-    if (IART_P.mem['lib:' + key]) return iartLibShow(key, IART_P.mem['lib:' + key]);
-    iartLibGet(key, function (d) { var src = d || 'assets/paintings/' + key + '.webp'; IART_P.mem['lib:' + key] = src; iartLibShow(key, src); });
-  })(libs[j].getAttribute('data-lib'));
-  var all = (root || document).querySelectorAll ? (root || document).querySelectorAll('img[data-psrc]:not([src])') : [];
-  for (var i = 0; i < all.length; i++) iartPaintWant(all[i].getAttribute('data-psrc'));
-}
-function iartPaintWatch() {
-  if (IART_P.watching || typeof MutationObserver === 'undefined' || typeof document === 'undefined') return;
-  IART_P.watching = true;
-  new MutationObserver(function () { clearTimeout(IART_P.t); IART_P.t = setTimeout(iartPaintScan, 50); }).observe(document.documentElement, { childList: true, subtree: true });
-  setTimeout(iartPaintScan, 50);
-}
-
-// ---- The picture library ----
-// One realistic painting per kind of item and material group, made once with the DM page's "Picture library" tool and
-// then shipped with the forge (assets/paintings/<kind>-<group>.webp). No limits, works offline.
-var IART_KINDS = [['sword', 'longsword'], ['dagger', 'dagger'], ['axe', 'battle axe'], ['hammer', 'warhammer'], ['mace', 'spiked mace'], ['spear', 'spear'], ['bow', 'longbow'], ['crossbow', 'crossbow'], ['shield', 'shield'], ['plate', 'suit of plate armor displayed on an armor stand'], ['staff', 'wizard staff'], ['wand', 'magic wand'], ['orb', 'crystal orb arcane focus in an ornate metal holder'], ['tome', 'leather-bound spellbook tome with metal corners'], ['ring', 'magic ring, close-up']];
-var IART_MATG = [
-  ['gold', /gold|aurum|sun/, 'gold and gilded steel', 'warm golden'],
-  ['adamant', /adamant/, 'dark adamantine with a purple-black sheen', 'pale violet'],
-  ['silver', /mithral|mithril|silver|moon/, 'bright mithral silver', 'cold moonlight blue'],
-  ['bone', /bone|ivory|tooth|horn|grave/, 'carved bone and ivory', 'sickly green'],
-  ['crystal', /crystal|glass|ice|frost|diamond/, 'translucent blue ice crystal', 'icy blue'],
-  ['obsidian', /obsidian|onyx|shadow|night|black|void/, 'black obsidian and dark steel', 'violet'],
-  ['bronze', /copper|bronze|brass/, 'bronze and copper', 'amber'],
-  ['dragon', /dragon|scale|blood|ruby|infernal|flame/, 'blood-red steel and dragon scales', 'crimson'],
-  ['wood', /wood|oak|yew|ash|root|bark|branch/, 'living wood and twisted roots', 'emerald green'],
-  ['jade', /jade|verdant|emerald/, 'jade stone and green steel', 'green'],
-  ['star', /star|meteor|sky|astral/, 'dark meteoric star metal with silver flecks', 'pale silver-violet'],
-  ['iron', /.*/, 'dark forged iron and steel', 'faint blue']];
-function iartMatGroup(t) { t = String(t || '').toLowerCase(); for (var i = 0; i < IART_MATG.length; i++) if (IART_MATG[i][1].test(t)) return IART_MATG[i][0]; return 'iron'; }
-function iartLibKey(o) { return iartKind(o.forge, o.text || '', iartHash(o.key || '')) + '-' + iartMatGroup(o.mat || o.text); }
-function iartLibUrl(kind, group, seed) {
-  var k = IART_KINDS.filter(function (x) { return x[0] === kind; })[0] || [kind, kind], g = IART_MATG.filter(function (x) { return x[0] === group; })[0] || IART_MATG[IART_MATG.length - 1];
-  var p = 'hyperrealistic fantasy concept art of a single ' + k[1] + ', dungeons and dragons magic item, made of ' + g[2] + ', worn leather, scratches and patina, ornate details, ' + g[3] + ' glowing runes engraved in it, subtle magical glow, cinematic lighting, highly detailed, sharp focus, the whole item visible and centered, plain dark stone background, no text, no people, no hands';
-  return 'https://image.pollinations.ai/prompt/' + encodeURIComponent(p) + '?width=512&height=640&nologo=true&referrer=grandforge&seed=' + (seed || 1);
-}
-function iartLibGet(key, cb) { iartPaintDb(function (db) { if (!db) return cb(null); try { var g = db.transaction('p').objectStore('p').get('lib:' + key); g.onsuccess = function () { cb(g.result || null); }; g.onerror = function () { cb(null); }; } catch (e) { cb(null); } }); }
-function iartLibPut(key, data, cb) { iartPaintDb(function (db) { if (!db) return cb && cb(); try { var t = db.transaction('p', 'readwrite'); t.objectStore('p').put(data, 'lib:' + key); t.oncomplete = function () { IART_P.mem['lib:' + key] = data; cb && cb(); }; } catch (e) { cb && cb(); } }); }
-function iartLibShow(key, src) {
-  var all = document.querySelectorAll('img[data-lib]');
-  for (var i = 0; i < all.length; i++) if (all[i].getAttribute('data-lib') === key && all[i].getAttribute('src') !== src) all[i].setAttribute('src', src);
-}
+// Every picture is drawn by the forge itself. Clear out anything an older version saved from an online image service.
+function itemPic(o) { return itemArt(o); }
+(function () { try { localStorage.removeItem('grandforge.aipaint'); localStorage.removeItem('grandforge.libseeds'); if (window.indexedDB && indexedDB.deleteDatabase) indexedDB.deleteDatabase('grandforge-paintings'); } catch (e) {} })();
 
 // What went into the item shows on it: technique names (stage + method, with the roll result) and the material
 function iartTraits(tx, mat) {
