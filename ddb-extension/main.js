@@ -477,7 +477,18 @@
   }
   function coinsText(c) { return ['pp', 'gp', 'ep', 'sp', 'cp'].filter(function (k) { return c[k]; }).map(function (k) { return c[k] + ' ' + k; }).join(', ') || 'no coins'; }
   // How D&D Beyond's own sheet changes coins (filled in from a report of the sheet doing it).
-  var COIN_WRITE = null;
+  // The sheet sends one change per coin type, as an amount to add or take away:
+  // PUT character/v5/inventory/currency/transaction {characterId, gp: -1, destinationEntityId: characterId, destinationEntityTypeId: 1581111423}.
+  var CHAR_TYPE = 1581111423;
+  var COIN_WRITE = function (cid, tok, before, after) {
+    var ch = ['pp', 'gp', 'ep', 'sp', 'cp'].map(function (k) { return [k, after[k] - (Math.max(0, +before[k] || 0))]; }).filter(function (x) { return x[1]; });
+    ch.sort(function (a, b) { return a[1] - b[1]; }); // take coins first, give change after
+    var chain = Promise.resolve();
+    ch.forEach(function (x) { chain = chain.then(function () { var body = { characterId: cid, destinationEntityId: cid, destinationEntityTypeId: CHAR_TYPE }; body[x[0]] = x[1];
+      return (F || fetch).call(window, 'https://character-service.dndbeyond.com/character/v5/inventory/currency/transaction', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }, body: JSON.stringify(body) })
+        .then(function (r) { if (!r.ok) throw new Error('D&D Beyond refused the coin change (' + r.status + ')'); }); }); });
+    return chain;
+  };
   function setCoins(cid, tok, before, after) {
     if (!COIN_WRITE) return Promise.reject(new Error('the extension does not know yet how D&D Beyond changes coins'));
     return COIN_WRITE(cid, tok, before, after);
