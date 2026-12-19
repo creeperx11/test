@@ -265,6 +265,8 @@
 
   var warn = [], moves = [];
   var making = 0;
+  // Leaving the page mid-way leaves a half-made item, so the browser asks first while one is being made.
+  window.addEventListener('beforeunload', function (e) { if (making && window === window.top) { hbStep('the page tried to reload while the item was still being made'); e.preventDefault(); e.returnValue = 'Grand Forge is still adding the item. Leave anyway?'; return e.returnValue; } });
   // A reforged, levelled-up or Echo-awakened item is made again: the new copy takes the old one's place on the sheet
   // (same equipped and attuned state, its actions swapped), and the old copy is deleted from the homebrew list.
   function replaceOld(cid, oldEntity, newEntity, q) {
