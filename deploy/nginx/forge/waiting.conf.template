@@ -1,0 +1,9 @@
+# Server mode before the first certificate exists: answer Let's Encrypt, nothing else.
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location = /healthz { access_log off; default_type text/plain; return 200 "ok\n"; }
+    location / { default_type text/plain; return 503 "The forge is getting its HTTPS certificate. Try again in a minute.\n"; }
+}

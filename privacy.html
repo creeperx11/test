@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grand Forge link for D&amp;D Beyond: privacy policy</title>
+<style>body{font:16px/1.6 Georgia,serif;max-width:760px;margin:40px auto;padding:0 20px;background:#1c1816;color:#eee}h1,h2{color:#f3d27a}a{color:#f3d27a}</style></head>
+<body>
+<h1>Privacy policy</h1>
+<p><b>Grand Forge link for D&amp;D Beyond</b> (the "extension") is an unofficial, free companion to the Grand Forge item-forging tool. It is not made by, endorsed by or connected with D&amp;D Beyond or Wizards of the Coast. Last updated: 18 December 2026.</p>
+<h2>What it reads</h2>
+<p>Only on www.dndbeyond.com pages, the extension reads your open character sheet: the character's name and id, skill and save bonuses, and the dice rolls you make there.</p>
+<h2>Where that goes</h2>
+<ul>
+<li><b>To your Grand Forge table only.</b> When you join a table, your rolls and character name are sent directly to that table's forge (the Dungeon Master's page) over a peer-to-peer connection. The public PeerJS server is used only to put the two browsers in touch. If your network blocks direct connections, the messages go through a public relay server instead (HiveMQ, EMQX or Mosquitto), encrypted (AES-GCM) with a key only your table has, so the relay cannot read them.</li>
+<li><b>To D&amp;D Beyond, only when you ask.</b> When you press "Add to D&amp;D Beyond", the extension uses your own signed-in D&amp;D Beyond session to create the homebrew item, add it to your character, and add or remove its actions when you equip or unequip it. It does the same things the sheet's own buttons do.</li>
+</ul>
+<p>Nothing is sent to the extension's author or to anyone else. There are no analytics, no advertising, no tracking, and no data is sold or shared.</p>
+<h2>What it stores</h2>
+<p>Settings (such as the table you joined and whether to use your rolls automatically) and a list of the items it made for you are kept in your own browser. A short diagnostic log of the site's requests (with passwords, tokens and keys hidden) is also kept in your browser; it is shown only if you press "Report" and is never sent anywhere by the extension. Removing the extension deletes all of it.</p>
+<h2>Permissions</h2>
+<p><b>Access to www.dndbeyond.com</b>: to read your sheet's rolls and add forged items. <b>Storage</b>: to remember your settings in your browser.</p>
+<h2>Contact</h2>
+<p>Questions: open an issue at <a href="https://github.com/creeperx11/dnd-forge/issues">github.com/creeperx11/dnd-forge/issues</a>.</p>
+</body></html>

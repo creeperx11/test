@@ -1,0 +1,12 @@
+# Only what the Dockerfile copies goes to Docker.
+*
+!index.html
+!GrandForge.html
+!Player.html
+!extension.html
+!privacy.html
+!GrandForge-DDB.zip
+!assets/
+!ddb-extension/icons/
+!deploy/Dockerfile
+!deploy/nginx/

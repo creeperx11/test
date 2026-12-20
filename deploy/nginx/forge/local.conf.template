@@ -1,0 +1,7 @@
+# Local mode (no DOMAIN set): plain HTTP, for Docker Desktop on your own computer.
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    include /etc/nginx/forge/site.inc;
+}

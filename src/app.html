@@ -7016,7 +7016,7 @@ function kNext(){if(!S||S.done)return;var s=cur();if((s.kind==='method'||s.kind=
 function openKeys(){ebShow('⌨ Keyboard shortcuts','<table style="width:100%">'+KEYS.map(function(k){return'<tr><td style="width:60px"><kbd style="border:1px solid #555;border-radius:4px;padding:1px 6px">'+k[0]+'</kbd></td><td>'+k[1]+'</td></tr>'}).join('')+'</table><p class="hint">Ctrl+Z still undoes. Shortcuts are ignored while you type in a box.</p>')}
 document.addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;if(document.getElementById('mgO')&&document.getElementById('mgO').classList.contains('vi'))return;
   if(e.key==='Escape'){var o=document.querySelectorAll('.ov.vi');if(o.length){o[o.length-1].classList.remove('vi');e.preventDefault()}var eb=document.getElementById('ebO');if(eb&&eb.classList.contains('vi'))ebClose();return}
-  var k=e.key.length===1?e.key.toUpperCase():'';var K=KEYS.find(function(x){return x[0]===k&&x[2]});if(!K)return;e.preventDefault();try{(new Function(K[2]))()}catch(err){}});
+  var k=e.key.length===1?e.key.toUpperCase():'';var K=KEYS.find(function(x){return x[0]===k&&x[2]});if(!K)return;e.preventDefault();try{var fn=window[K[2].replace(/\(\)$/,'')];if(typeof fn==='function')fn()}catch(err){}});
 // 4. Player reactions, floating on this page and the TV display.
 var RX=[];
 function floatEmoji(em){var d=document.createElement('div');d.className='flt';d.textContent=em;d.style.left=(10+Math.random()*80)+'vw';document.body.appendChild(d);setTimeout(function(){d.remove()},3100)}

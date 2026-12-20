@@ -1,0 +1,34 @@
+# Server mode: HTTP only redirects to HTTPS (and answers Let's Encrypt renewals).
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location = /healthz { access_log off; default_type text/plain; return 200 "ok\n"; }
+    location / { return 301 https://${DOMAIN}$request_uri; }
+}
+
+# Any other name pointed at this server over HTTPS: close the connection.
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+    include /etc/nginx/forge/tls.inc;
+    return 444;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+    include /etc/nginx/forge/tls.inc;
+
+    # Browsers only use HTTPS for this site for the next 2 years.
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+    include /etc/nginx/forge/site.inc;
+}
