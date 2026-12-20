@@ -36,7 +36,7 @@ Play the Grand Forge, a D&D magic item forging game, straight from your D&D Beyo
 
 This is a fan-made tool. It is not made by, endorsed by or connected with D&D Beyond or Wizards of the Coast.
 
-Privacy policy: https://creeperx11.github.io/dnd-forge/privacy.html
+Privacy policy: https://grandforge.grandforge-dndforge.workers.dev/privacy.html
 
 ## Images
 
@@ -57,7 +57,7 @@ Privacy policy: https://creeperx11.github.io/dnd-forge/privacy.html
 - *storage*: remembers the player's settings (forge table, automatic rolls) and a short diagnostic log, only in their browser.
 - *Host access to www.dndbeyond.com* (content scripts): reads the open character sheet's rolls and name, shows the Forge panel, and, when the player chooses, adds forged items to their character using their own signed-in session.
 
-**Remote code:** No. The extension runs only the code in its package. The Forge panel shows the Grand Forge web page (creeperx11.github.io) in a frame, as a web page, not as extension code.
+**Remote code:** No. The extension runs only the code in its package. The Forge panel shows the Grand Forge web page (grandforge.grandforge-dndforge.workers.dev) in a frame, as a web page, not as extension code.
 
 **Data use (Chrome's checkboxes):**
 - Personally identifiable information: No

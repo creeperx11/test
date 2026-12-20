@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Grand Forge link for D&D Beyond",
-  "version": "1.18.1",
+  "version": "1.18.2",
   "description": "Unofficial Grand Forge companion: join your forge table from a D&D Beyond sheet, send rolls, add forged items.",
   "content_scripts": [
     {
@@ -48,5 +48,5 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "homepage_url": "https://creeperx11.github.io/dnd-forge/extension.html"
+  "homepage_url": "https://grandforge.grandforge-dndforge.workers.dev/extension.html"
 }

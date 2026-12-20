@@ -82,7 +82,7 @@ short report you can send so the extension can be fixed. That also shows the
 🐞 report buttons (at the top of the panel and on homebrew pages) until you
 click "hide report buttons".
 
-The panel uses the forge on creeperx11.github.io. To use another copy of the
+The panel uses the forge on grandforge.grandforge-dndforge.workers.dev. To use another copy of the
 forge, click "Forge address" at the bottom of the panel.
 
 Forge fees (1.18): when the DM's forge shows a fee for your item, the forge panel on your character sheet shows a Pay button. After you confirm, the gold is taken from your character's coins (with change if needed) and the forge marks the fee paid.
