@@ -1,0 +1,21 @@
+const {chromium}=require('playwright');const fs=require('fs');const T=process.env.FORGE_ROOT||'/home/user/test/';const O=require('os').tmpdir()+'/';
+const html=fs.readFileSync(T+'GrandForge.html','utf8'),mock=fs.readFileSync('/home/user/test/tests/mockroom.js','utf8');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1280,height:900}});
+await ctx.route('http://forge.test/**',r=>r.fulfill({body:html,contentType:'text/html'}));await ctx.addInitScript(mock);
+const errs=[];const dm=await ctx.newPage();dm.on('pageerror',e=>errs.push(e.message));dm.on('console',m=>{if(m.type()==='error'&&!/peerjs|net::|Failed to load/.test(m.text()))errs.push('console: '+m.text())});
+await dm.goto('http://forge.test/');await dm.waitForTimeout(1500);
+const before=await dm.evaluate(()=>JSON.stringify({f:S.forge,fp:S.fp,h:S.hist.length}));
+await dm.click('text=😈 Villains',{force:true}).catch(()=>dm.evaluate(()=>openVillains()));await dm.waitForTimeout(300);
+await dm.fill('#vNew','The Ash Queen');await dm.click('text=＋ Add villain');await dm.waitForTimeout(200);
+const res=await dm.evaluate(()=>{const out=[];Object.keys(DATA).forEach(fk=>{vfTiers(fk).forEach(t=>{VF.fk=fk;VF.ti=t.i;VF.wt='';const x=vfForge();if(!x){out.push('FAIL '+fk+' '+t.n);return}
+ if(x.tier!==t.n)out.push('FAIL tier '+fk+' '+x.tier+' vs '+t.n);const s=statOf(x);if(WTYPES[fk]&&!(s&&s.w))out.push('FAIL stat '+fk);if(!x.md||!x.md.includes('## '))out.push('FAIL md '+fk)})});return out});
+await dm.evaluate(()=>{VF.fk='weapon';VF.ti=DATA.weapon.awaken.length-1;VF.wt='greatsword'});await dm.click('text=😈 Forge it');await dm.waitForTimeout(400);
+const it=await dm.evaluate(()=>{const v=villains();return v[0].items[0]});
+const dark=await dm.evaluate(()=>{let d=0,n=0;VF.dark=true;VF.ti=-1;for(let i=0;i<30;i++){const x=vfForge();n++;if(VILL_DARK.indexOf(x.dom)>=0)d++}return d+'/'+n});
+await dm.screenshot({path:O+'villain.png'});
+await dm.fill('#vlw0_0','Kara');await dm.check('#vlc0_0');await dm.click('text=🗡 Give to the Armory');await dm.waitForTimeout(300);
+const arm=await dm.evaluate(()=>{const a=armory()[0];return{n:a.name,o:a.owner,c:!!a.curse,w:a.wielders,v:a.vil}});
+const after=await dm.evaluate(()=>JSON.stringify({f:S.forge,fp:S.fp,h:S.hist.length}));
+console.log('forged',it.name,'|',it.tier,'|',it.total,'| powers',(it.pw||[]).length,'| wt',it.wt);console.log('dark dominant',dark);console.log('looted',JSON.stringify(arm));
+console.log('bench untouched',before===after,before,after);console.log(res.join('\n')||'all forges and tiers ok');
+console.log('errs',errs);await b.close()})();
