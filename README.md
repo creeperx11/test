@@ -757,6 +757,21 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **📜 Item lore**: every item writes its own chronicle as it is used: fights, level-ups, deeds, paths and enchantments, with the place and season. It shows in the item's Story, on the player's page and in the booklet.
 - **📊 Stats** (Items menu): most used materials, items per forge, rarity and player, the strongest essences, and each player's d20 record (rolls, average, 20s, 1s, best total) with the luckiest player.
 
+## Several parties in one forge
+
+DM page → 👥 Parties (in 🎲 Table, or the coloured party button at the top once you have two).
+Each party is its own save: players, items, renown, coin, the table code players join with,
+cloud save and the **Discord webhook**, so each group posts to its own server. Display and sound
+settings are shared. Switching saves the open party and reloads the forge with the other one.
+"Copy this party" duplicates items and setup with a new table code and no Discord or cloud save.
+Backups and cloud saves hold only the open party; each party card has its own ⬇ Backup.
+
+## The DM header
+
+Everyday buttons stay on the bar (Undo, New forging, Armory, Players, the Forge Spirit, DM PC).
+Everything else sits in 🛠 Forge, 🎒 Items, 🎲 Table, 🌍 World, Eberron, ⚙ Settings and 📖 Help,
+in labelled sections with a one-line description. 🔎 Find (Ctrl+K) searches every tool by name.
+
 ## Running it more easily
 
 - **◐ Simple / ◑ Full** (top bar, or DM tools): Simple mode hides the Eberron menu and the advanced World tools (Landmarks, Bounties, Rival shops, Quick roll, Legends) and the Villain forge.
