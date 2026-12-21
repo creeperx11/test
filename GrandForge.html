@@ -2932,7 +2932,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "b0efc10f02dc", api: null };
+  var S = { build: "cca8dd6ae125", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -4162,6 +4162,96 @@ var KW_GLOSS = [
     ['The Void Looks Back', '', 'Disadvantage on saving throws for 1 hour.']
   ]]
 ];
+
+// ---- Second pass: every remaining keyword found in the forge's item text ----
+function kwAdd(group, entries) {
+  var g = KW_GLOSS.filter(function (x) { return x[0] === group; })[0];
+  if (!g) { g = [group, []]; KW_GLOSS.push(g); }
+  entries.forEach(function (e) { g[1].push(e); });
+}
+kwAdd('How to read item text', [
+  ['More short forms', 'Psy|Lgt|Psn|Ele|SA|Spd|Lvl|Atks|Imm|Imm Force|Imm Fire|Imm Necro|Darkvis|See Inv|Tele|Prot Evil|Prof|No Prof', 'Psy = psychic, Lgt = lightning, Psn = poison, Ele = elemental, SA = Sneak Attack damage, Spd = speed, Lvl = level, Atks = attacks, Imm = immune to, Darkvis = darkvision, See Inv = see invisible creatures, Tele = teleport, Prot Evil = Protection from Evil and Good, Prof = proficiency. "No Prof": you do not add your proficiency bonus with it.'],
+  ['Rarity words', 'Common|Uncommon|Rare|Very Rare|Legendary|Artifact|Mythic|Masterwork|Enchanted|Standard|Mundane|Non-magical', 'The item\'s tier. Common to Artifact follow D&D rarity. Masterwork is a fine non-magical item (+1 to hit). Standard, Mundane and Non-magical mean no magic at all. "Artifact. +3 AC": the item counts as an artifact (it cannot be destroyed by normal means) and gives the bonus shown.'],
+  ['Spells on an item', 'Cast|Spell Slot|No Slot|Cantrip|Random Cantrip|Recharge|without a slot|at will', 'A spell name with a use count ("Misty Step 1/d") casts that spell from the item with no spell slot, using your spell save DC and attack bonus (DC 15 and +7 if you have none). "At will" = no limit. "Random Cantrip": each dawn, roll a random cantrip the item knows that day. "Recharge" = regain the use on a d6 roll of 5-6 at the start of your turn.'],
+  ['Spells cast this way', 'Concentration', 'Spells from an item still need concentration if the spell normally does. "+1 Concentration": +1 to Constitution saves to keep concentrating. "Adv Concentration": advantage on them.'],
+  ['Seasons and places', 'Spring|Summer|Autumn|Winter|The Ashen Peaks|The Drowned Library|The Frozen Wastes', 'Region and season names are where a material came from or when a bonus is active. They are not powers.']
+]);
+kwAdd('Critical hits and killing blows', [
+  ['Max Dmg', 'Max Dmg 1/turn|Perfect Form', 'Once per turn, when you hit, don\'t roll this weapon\'s damage dice: they count as their highest number.'],
+  ['Min 2 Dmg dice', 'Min|Damage dice roll at least', 'Any damage die that rolls below the number shown counts as that number ("Min 2": a 1 counts as 2).'],
+  ['Sneak (+1d6 Sneak, SA)', 'Sneak|SA|Silent Kill', 'Extra damage when you have advantage on the attack or an ally is next to the target (the Sneak Attack rule, once per turn). Silent Kill: the extra damage applies only while you are hidden.'],
+  ['Ignore Res', 'Ignore Res/Imm|Ignores|Ignore cover/AC|Ignore immunity', 'The damage ignores resistance (and immunity, if shown). "Ignores +1 AC from shields": the target\'s shield bonus does not count. "Ignore cover": half and three-quarters cover give the target no bonus.'],
+  ['Ignite', 'Ignite on crit', 'The target catches fire: 1d6 fire at the start of each of its turns until it or an ally uses an action to put it out.'],
+  ['Hellfire', 'Hellfire Burn', 'The extra damage shown is half fire and half necrotic, so fire resistance only halves part of it.'],
+  ['Garg Slayer', '', '+2d6 damage against giants and gargantuan creatures, and your shots ignore their resistance to non-magical damage.'],
+  ['World Breaker', '', 'Double damage to objects and structures, and your critical hits against them destroy a 10-ft section outright.'],
+  ['Heal on hit', 'Heal 1 HP on crit|Heal 1 on hit|Regain', 'You regain the HP shown when the condition happens (on a hit, a crit, a kill, below half HP, on a short rest).']
+]);
+kwAdd('Slowing, holding and moving enemies', [
+  ['Shove / Pull', 'Shove|Pull|Shove 5ft|Pull 10ft', 'On a hit, move the target the distance shown away from you (Shove) or toward you (Pull). Huge and bigger creatures can make a Strength save (DC 15) to resist.'],
+  ['Trample', 'Trample (Prone)|Trample Shot', 'On a hit, a creature your size or smaller is knocked prone.'],
+  ['Black Hole / Gravity Well', 'Black Hole|Gravity Well', 'Creatures within 15 ft of the point are pulled 15 ft toward it, and have disadvantage on checks to escape a grapple or restraint while there. Gravity Well (arrow): the same around where the arrow lands, once per day.'],
+  ['Target -1 AC / -1 save', 'Target -|Attackers -1|Attackers below', 'The creature you hit gets the penalty shown until the start of your next turn (or on its next save).'],
+  ['Cold Aura', 'Cold Aura (Slow)', 'Enemies that start their turn within 10 ft of you are slowed (see Slowed) and take 1d6 cold.']
+]);
+kwAdd('Boons and powers', [
+  ['Silent / Unheard', 'Silent|Unheard|Whisper Arrow|Silent footfalls', 'The item makes no sound. Silent: advantage on Stealth while it is sheathed. Unheard / Whisper Arrow: attacking with it does not reveal your position if you were hidden.'],
+  ['No Stealth Disadv', 'No Disadv Stealth|No Disadv|No AC Disadv', 'Armour that normally gives disadvantage on Stealth (or another penalty shown) no longer does.'],
+  ['Translucent', '', 'Half-see-through: +2 AC (as shown) and advantage on Stealth in dim light.'],
+  ['Rainbow', 'Rainbow (All 5 Resist)|Rainbow light', 'Resist acid, cold, fire, lightning and thunder. "Rainbow light": sheds coloured light 10 ft and gives advantage against illusions.'],
+  ['Reflect', 'Reflect 1d8|Reflect 2d6', 'When a spell or magical attack damages you, the caster takes the damage shown (once per turn).'],
+  ['Unbreakable / Indestructible', 'Unbreakable|Indestructible|Never rusts|No Disarm|Cannot be disarmed', 'The item cannot be broken, bent or rusted by normal means. No Disarm: nobody can make you drop it against your will.'],
+  ['Damage Threshold', 'Damage Threshold 3', 'Ignore any single hit that deals less damage than the number shown; a hit that meets it deals full damage.'],
+  ['Rekindles / Rebirth', 'Rekindles|Rebirth|Eternal Flame', 'When you drop to 0 HP, you instead regain hit points (Rekindles: half your max HP; Rebirth: all of them) and burst in flame (Rebirth adds a Fireball centred on you). Uses as shown.'],
+  ['Regrows / Regrowth', 'Regrows|Regrowth|Regrows nicks|Regenerate', 'The item repairs its own damage overnight. "Repair 1/d": once a day it can undo a Brittle, Cracked or broken result.'],
+  ['Ghost Touch', 'Hits Ethereal', 'The weapon hits incorporeal and ethereal creatures normally and ignores their resistance.'],
+  ['Spirit Sight', 'See 30ft into the Ethereal|Sense Life|Beast Sense', 'See ghosts, spirits and the Ethereal Plane within 30 ft (Sense Life: sense living creatures within 30 ft through walls).'],
+  ['Glide', 'Glide 30ft|Flight|Fly', 'Glide: when you fall, you drift 30 ft sideways for every 5 ft down and take no falling damage. Fly / Flight: a flying speed (the number shown, or equal to your speed).'],
+  ['Lava Walk', '', 'You can walk on lava and burning ground without harm.'],
+  ['Disengage Bonus', '', 'You can take the Disengage action as a bonus action.'],
+  ['Parry Reaction', 'Parry', 'When a melee attack would hit you, use your reaction to add +3 to AC against it.'],
+  ['Load Free / Load BA', 'Load Free|Load BA|Reload', 'Load Free: the weapon ignores the Loading property. Load BA: reloading it takes a bonus action.'],
+  ['Seeker / Seeking Arrow', 'Seeker|Seeking Arrow|True Line|True Flight|Long Shot', 'Shots curve to their target: no disadvantage at long range, and they ignore half and three-quarters cover. Long Shot: long range doubles.'],
+  ['Fear Aura / Dread Aura / Dragon Fear', 'Fear Aura|Dread Aura|Dragon Fear|Frightful Presence', 'Enemies within 30 ft who can see you make a Wisdom save (DC 15) or are frightened of you for 1 minute, repeating the save at the end of each turn. A creature that succeeds is immune for 24 hours.'],
+  ['Silence Aura', 'Silence Aura 5ft|Silence Aura (10ft)', 'No sound in the radius around you: nobody in it can cast spells that need speech, and everyone in it is deafened.'],
+  ['Poison Aura', 'Plague Aura', 'Enemies that start their turn within 10 ft of you take 1d6 poison (Con save DC 15 or also poisoned for the turn).'],
+  ['Spend HP for slots', 'Spend HP|Blood Focus|Crimson Focus', 'Instead of a spell slot, lose 5 HP per spell level (1d8 back on a kill, as shown).'],
+  ['Recall', '', 'Once per day, regain one expended 1st-level spell slot.'],
+  ['Know Lies', 'Know if a target is lying|Know|Detect Lies', 'Once per day, ask a creature one question: you know whether its answer was a deliberate lie.'],
+  ['Alpha / Pack', 'Alpha|Summon Dire Wolf', 'Beasts are friendly to you unless attacked. Alpha Soul summons a dire wolf ally once per day for 1 hour.'],
+  ['Abyssal Rage', '', 'Once per day, as a bonus action, rage for 1 minute: +2 damage on melee hits and resistance to bludgeoning, piercing and slashing.'],
+  ['Winter\'s Bite', '', 'Your hits deal +1d6 cold, and a creature that takes this cold damage cannot take reactions until its next turn.'],
+  ['Wail', 'Wail Arrow', 'Once per day, a ghostly scream: creatures within 30 ft (or around the arrow) make a Wisdom save (DC 15) or take 3d6 psychic and are frightened until the end of their next turn.'],
+  ['Laser Beam / Lightning Loop', 'Laser Beam|Lightning Loop', 'Laser Beam: once per day, a 60-ft line of light, 4d8 radiant (Dex save half). Lightning Loop: cast Shocking Grasp (or the lightning spell shown) for free once per turn.'],
+  ['Inferno', 'Inferno: 2d6 Fire/t', 'Your hits set the target burning: 2d6 fire at the start of each of its turns until it uses an action to put it out.'],
+  ['Storm Sphere / Earth Tremor / Tidal Wave', 'Storm Sphere|Earth Tremor|Tidal Wave|Tsunami|Sandstorm', 'These are D&D spells (Xanathar\'s Guide to Everything). Cast as shown with no slot. Sandstorm: a 20-ft-radius cloud for 1 minute; creatures in it are blinded and take 1d4 slashing at the start of their turns.'],
+  ['Psychic Shot / Thoughtseeker', 'Psychic Shot|Thoughtseeker', 'Your shots deal psychic damage instead (Thoughtseeker: and ignore cover against creatures you can sense with telepathy).'],
+  ['More named arrows', 'Sleep Arrow|Stun Arrow|Toxic Arrow|Burning Arrow|Fire Arrow|Lightning Arrow|Blinding Shot|Scatter Shot|Ghostflight|Explosion', 'Sleep: Wisdom save DC 15 or fall asleep for 1 minute (wakes if damaged). Stun: Con save DC 15 or stunned until the end of its next turn. Toxic: +2d6 poison and poisoned 1 minute (Con save ends). Burning / Fire: +2d6 fire and Ignite. Lightning: as the Lightning Arrow spell. Blinding: Con save DC 15 or blinded 1 round. Scatter: one attack roll against up to three creatures within 10 ft of each other. Ghostflight: the shot passes through walls up to 5 ft thick. Explosion: 3d6 fire in a 10-ft radius around the target (Dex save half).'],
+  ['Armour powers', 'Mindshield|Spirit Ward|Ghost Ward|Dream Ward|Witness Ward|Winter Ward|Thunder Ward|Spellward|Bastion|Bulwark|Immovable|Mountain\'s Mantle|Shade Mantle|Shroud|Shroudmail|Hushmail|Whisper Mail|Tempest Mail|Furnace Plate|Rimeguard|Rime Shell|Wave Shell|Mercy Shell|Charmed Shell|Barkskin Heart|Chrono Heart|Throne Heart|Bound Heart|Adaptation|Psychic Reprisal', 'Mindshield: immune to charm and mind-reading. Spirit / Ghost Ward: resist necrotic, and undead attacks against you have disadvantage. Dream Ward: immune to sleep and nightmares, advantage on Wisdom saves. Witness Ward: you see through illusions within 10 ft. Winter Ward: immune to cold. Thunder Ward: resist thunder and lightning; melee attackers take 1d6 thunder. Spellward: advantage on saves against spells. Bastion / Bulwark: +1 AC, and you cannot be pushed or knocked prone. Immovable / Mountain\'s Mantle: you cannot be moved against your will and have advantage on Strength saves. Shade Mantle / Shroud / Shroudmail: advantage on Stealth, and once per day become invisible in dim light or darkness until you attack. Hushmail / Whisper Mail: no noise; cast Silence 3/d and you are invisible while you don\'t move (Hushmail). Tempest Mail: resist lightning; attackers that hit you in melee take 1d8 lightning. Furnace Plate: resist fire and cold; melee attackers take 1d6 fire. Rimeguard / Rime Shell: resist cold; melee attackers take 1d6 cold and lose 10 ft speed. Wave Shell: swim speed, breathe water, resist acid. Mercy Shell: cast Greater Restoration 1/d. Charmed Shell: once per day, make an attack that hits you miss. Barkskin Heart: your AC can\'t be lower than 16. Chrono Heart: cast Haste on yourself 1/d. Throne Heart: advantage on Persuasion and Intimidation; allies within 10 ft can\'t be frightened. Bound Heart: you know where your bonded ally is. Adaptation: you can breathe in any environment and ignore extreme heat and cold. Psychic Reprisal: a creature that hits you takes 1d8 psychic.']
+]);
+kwAdd('Flaws on the item', [
+  ['Soft, Muted, Quenched, Chilled', 'Soft|Too Soft|Muted|Quenched|Chilled|Rusted|Rusting|Bleaches|Dries Out|Meltwater|Unravels|Bound|Withered|Weak|Flaking|Erodes|Ages|Yellows|Dented', 'The magic went in weaker than planned: -1 damage (or -1 AC on armour, or the number shown). "Weak: Vuln Acid": the item is easily eaten by acid.'],
+  ['Recoils, Flickers, Sour Note, Spalls', 'Recoils|Flickers|Sour Note|Spalls|Sweats|Profaned|Torn|Tangled|Clumsy|Shakes|Splinters|Dead Wood|Muddled', 'The item fights your aim: -1 to attack rolls (or the number shown). Dead Wood (No Magic): plain wood, no magic.'],
+  ['Rejects You', 'Angry Spirit|Rejects Bonds', 'Rejects You: disadvantage on attack rolls with it until it accepts you (the DM decides, usually after a deed it approves of). Angry Spirit: on a natural 1 the item\'s spirit attacks you instead (take the weapon\'s damage). Rejects Bonds: it cannot form item bonds or kindred resonance.'],
+  ['Cursed', 'Cursed (Disadv Saves)|Cursed Gold|Jinx', 'Disadvantage on saving throws (or on your first save each day, for Jinx) while you are attuned. You cannot end the attunement until the curse is removed (Remove Curse).'],
+  ['Corrupted', 'Corrupted (Necrotic only)', 'The item\'s extra damage all turns necrotic, or -1 AC on armour, as shown.'],
+  ['Flammable', 'Flammable (Vuln Fire)|Smoldering', 'The item can catch fire: you are vulnerable to fire while you hold or wear it.'],
+  ['Weeps, Creaks, Revealed, Bald', 'Weeps|Creaks|Revealed|Bald|Musky|Rust', 'It gives you away: disadvantage on Stealth (Bald: no Stealth bonus, or -30 range on a bow, as shown). Rust: -1 AC (or disadvantage, as shown).'],
+  ['Restless / Numb', 'Restless|Numb|Nightmares', '-1 initiative, or disadvantage on Wisdom, as shown. Nightmares: you get no benefit from a long rest\'s dreams; disadvantage on Wisdom checks and saves.'],
+  ['Dulls, Snuffed, Solidifies, Shorted', 'Dulls|Snuffed|Solidifies|Fades|Shorted|Dried|Melt|Evaporated|Banished|Lifeless|Smudged|Blank', 'One of the item\'s powers is switched off, named in the bracket: Dulls = no light, Snuffed = no resistance, Solidifies = no bonus, Fades = no reroll, Shorted = no magic, Dried = all material properties lost, Melt = no cold, and so on. With no bracket, the item gives nothing from that step.'],
+  ['Jammed / Drop', 'Jammed|Drop|Drop weapon|Drop on 1|Breaks|Breaks Crit|Broken|Broken Scrap|Molten Slag', 'Jammed: disadvantage on your first attack each fight (or on reloading). Drop: on a natural 1 you drop it. Breaks (Cosmetic): looks broken but works. Breaks Crit: your critical hits count as normal hits. Broken Scrap / Molten Slag: the forging failed completely; the item is useless.'],
+  ['Pretender / Haughty / Greedy', 'Pretender|Haughty|Greedy|Stern|Dour|Distant|Hungry|Madness', 'Personality quirks of the item. Pretender: disadvantage on Persuasion. Madness: the DM can impose one short-term madness when it awakens. The rest are roleplay only, with no rule effect.'],
+  ['Overgrowth', 'Overgrowth: -5ft Speed', 'Plants grow on it: -5 ft speed.'],
+  ['Consumed', 'Consumed. 1d4 Necro/t|Consumed (Necro Dmg)', 'The item eats at you: 1d4 necrotic at the start of each of your turns while attuned.']
+]);
+kwAdd('Backlash on the wielder', [
+  ['Sandblind / Seized / Undertow', 'Sandblind|Seized|Undertow|Tangled: Restrained|Discord', 'Sandblind: blinded 1 round. Seized / Tangled: restrained 1 round. Undertow: knocked prone (and takes the damage shown). Discord: deafened 1 round.'],
+  ['Torn / Bruised', 'Torn: 1d6 to you|Bruised: 1d6 to you|Lose 1d4 HP/t|Lose 1d4 Int', 'You take the damage shown once, or each turn if it says /t. "Lose 1d4 Int": your Intelligence drops by 1d4 until a long rest.'],
+  ['Brain Damage', '', 'You lose 1d4 Intelligence permanently (Greater Restoration restores it).'],
+  ['Black String', '', 'One level of Exhaustion that does not go away with a long rest until the string is cut (Remove Curse).'],
+  ['No Heal / Withered', 'No Heal|Withered|No healing', 'You cannot regain hit points while attuned (Withered: also your max HP drops by 10 until the curse ends).'],
+  ['Rand Tele / Tele Miss', 'Rand Tele|Tele Miss', 'Rand Tele: on a natural 1 you teleport 1d6 x 10 ft in a random direction. Tele Miss: when you miss, you teleport 5 ft in a random direction.']
+]);
 
 function kwFlat() {
   var a = [];
