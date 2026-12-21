@@ -1,4 +1,4 @@
-const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
 const {chromium}=require('playwright');const fs=require('fs');const D=OUT;
 const html=fs.readFileSync(ROOT+'GrandForge.html','utf8'),phtml=fs.readFileSync(ROOT+'Player.html','utf8');const mock=fs.readFileSync(__P.join(__dirname,'mockroom.js'),'utf8');
 (async()=>{const b=await chromium.launch();const errs=[];

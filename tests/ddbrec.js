@@ -1,5 +1,5 @@
 // The D&D Beyond extension's recorder on homebrew pages: forms are recorded across page loads, secrets are hidden.
-const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const fs=require('fs');
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');const fs=require('fs');
 const {chromium}=require('playwright');(async()=>{
 const ext=ROOT+'ddb-extension';const ud=fs.mkdtempSync(require('os').tmpdir()+'/ddbr');
 const ctx=await chromium.launchPersistentContext(ud,{channel:'chromium',headless:true,args:['--disable-extensions-except='+ext,'--load-extension='+ext]});

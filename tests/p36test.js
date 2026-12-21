@@ -1,4 +1,4 @@
-const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
 const http=require('http'),fs=require('fs');
 const srv=http.createServer((q,r)=>{const f=ROOT+decodeURIComponent(q.url.split('?')[0]).replace(/^\//,'');fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(d)})});
 const {chromium}=require('playwright');(async()=>{await new Promise(r=>srv.listen(0,r));const port=srv.address().port;const b=await chromium.launch();const errs=[];

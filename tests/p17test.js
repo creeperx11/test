@@ -1,4 +1,4 @@
-const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:850}});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+ROOT+'GrandForge.html');
 const r=await p.evaluate(()=>{SND.on=false;RM=true;REN.trophies={};REN.expDeb=[];REN.coin=20;REN.shards=3;const out={};
   // every roll on a new region

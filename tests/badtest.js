@@ -1,4 +1,4 @@
-const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:850}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+ROOT+'GrandForge.html');
 console.log(await p.evaluate(()=>{SND.on=false;return [1,2,3,4,5].map(i=>CAMPAIGN[i].n+': '+scaleBad('Clunky. -1 Hit. Burn 1d6. Crit 19-20. -5ft Speed. DC 12. +1 AC',i)).join('\n')}));

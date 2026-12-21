@@ -1,4 +1,4 @@
-const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+ROOT+'GrandForge.html');await p.waitForTimeout(700);
 await p.click('text=🎒 Items ▾');await p.click('.mdrop >> text=🎁 Hand out');const r={};r.cards=await p.evaluate(()=>document.querySelectorAll('#hoB .mkt>div').length);r.cat=await p.evaluate(()=>{const c={};hoCatalog().forEach(t=>c[t.g]=(c[t.g]||0)+1);return c});

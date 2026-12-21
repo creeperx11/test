@@ -1,0 +1,11 @@
+// The sellable (core) edition: a second Worker serving the core/ folder that tools/build.js makes.
+// Deploy with:  npx wrangler deploy --config wrangler.core.jsonc
+{
+  "name": "grandforge-core",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-06-01",
+  "assets": { "directory": "core", "binding": "ASSETS", "run_worker_first": ["/api/*", "/mqtt/*", "/GrandForge*", "/grandforge*"] },
+  "durable_objects": { "bindings": [{ "name": "RELAY", "class_name": "Relay" }, { "name": "VAULT", "class_name": "Vault" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Relay", "Vault"] }],
+  "observability": { "enabled": true }
+}

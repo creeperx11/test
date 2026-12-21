@@ -1,4 +1,4 @@
-const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');
 const {chromium}=require('playwright');(async()=>{require('fs').mkdirSync(__P.join(__dirname,'out'),{recursive:true});require('fs').copyFileSync(__P.join(__dirname,'mapt.png'),__P.join(__dirname,'out','mapt.png'));const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+ROOT+'GrandForge.html');await p.waitForTimeout(1500);
 await p.evaluate(()=>openCity());await p.waitForTimeout(300);

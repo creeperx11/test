@@ -1,5 +1,5 @@
 // Loads the D&D Beyond extension in Chromium against a mock character sheet and checks rolls reach the forge's player page.
-const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.join(__dirname,'out')+'/';const fs=require('fs');fs.mkdirSync(OUT,{recursive:true});
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');const OUT=__P.join(__dirname,'out')+'/';const fs=require('fs');fs.mkdirSync(OUT,{recursive:true});
 const {chromium}=require('playwright');(async()=>{
 const ext=ROOT+'ddb-extension';const ud=fs.mkdtempSync(require('os').tmpdir()+'/ddbx');
 const ctx=await chromium.launchPersistentContext(ud,{channel:'chromium',headless:true,args:['--disable-extensions-except='+ext,'--load-extension='+ext],viewport:{width:1400,height:900}});

@@ -1,4 +1,4 @@
-const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];
 const dm=await b.newPage();dm.on('pageerror',e=>errs.push(e.message));await dm.goto('file://'+ROOT+'GrandForge.html');await dm.waitForTimeout(800);
 const req=await dm.evaluate(()=>{window.players=()=>[{presence:{name:'Aria',role:'player'}},{presence:{name:'Bram',role:'player'}}];

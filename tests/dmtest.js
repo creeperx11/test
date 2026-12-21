@@ -1,4 +1,4 @@
-const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
 // The DM code is not stored in the repository: run with DM_CODE=<your code> node dmtest.js
 const CODE=process.env.DM_CODE;if(!CODE){console.log('skipped: set DM_CODE to run this test');console.log('errs []');process.exit(0)}
 const {chromium}=require('playwright');const fs=require('fs');const D=OUT;

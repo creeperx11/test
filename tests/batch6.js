@@ -1,5 +1,5 @@
 // Moods, city patrons, apprentices, item quests, shard box, DM screen, QR cards, table feats and themes, weekly challenge, Hall of Legends.
-const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+ROOT+'GrandForge.html');await p.waitForTimeout(1500);
 const o=await p.evaluate(()=>{const out={};const a=armory();

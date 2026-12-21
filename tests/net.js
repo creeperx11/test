@@ -1,4 +1,4 @@
-const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');const OUT=__P.join(__dirname,'out')+'/';require('fs').mkdirSync(OUT,{recursive:true});
 // Test-only: two pages (DM + player) share a mock room via BroadcastChannel,
 // standing in for the hosted room capability. Pages are served via route interception.
 const {chromium}=require('playwright');const fs=require('fs');const D=OUT;

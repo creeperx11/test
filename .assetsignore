@@ -24,3 +24,5 @@ ddb-extension/*.html
 ddb-extension/*.txt
 .dev.vars
 .wrangler
+core
+wrangler.core.jsonc

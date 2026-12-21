@@ -1,5 +1,5 @@
 // A player's attack roll with a forged weapon on D&D Beyond gives the item 1 xp on the DM forge, once per fight.
-const __P=require('path');const ROOT=__P.join(__dirname,'..')+'/';
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+ROOT+'GrandForge.html');await p.waitForTimeout(1500);
 const o=await p.evaluate(()=>{const a=armory();a.push({date:1234567890123,name:'Test Blade, the Edge',owner:'Thalia',dom:'iron',xp:4,pw:[],tier:'Rare',forge:'Weapon'});localStorage.setItem(AK,JSON.stringify(a));

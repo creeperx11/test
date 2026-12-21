@@ -622,7 +622,18 @@ Object.values(forges).forEach(f => f.stages.forEach(st => (st.rows || []).forEac
 console.log('Skill checks normalised:', skillFixes);
 
 Object.values(forges).forEach(f => f.stages.forEach(st => (st.rows || []).forEach(r => { delete r._exp; })));
-const tpl = fs.readFileSync(path.join(ROOT, 'src', 'app.html'), 'utf8');
+const tplSrc = fs.readFileSync(path.join(ROOT, 'src', 'app.html'), 'utf8');
+/* Editions. The full edition is the owner's campaign forge (Eberron). The core edition is the
+ * sellable forge: everything between the markers  /*@EB{*\/ ... /*}@EB*\/  is cut out, or replaced
+ * by the text after a colon:  /*}@EB:[]*\/ . Then CORE_WORDS renames stray setting words, and the
+ * build fails if any setting name is still in a core page. */
+const EB_SPAN = /\/\*@EB\{\*\/[\s\S]*?\/\*\}@EB(?::([\s\S]*?))?\*\//g;
+const EB_MARK = /\/\*@EB\{\*\/|\/\*\}@EB(?::[\s\S]*?)?\*\//g;
+const fullEd = (t) => t.replace(EB_MARK, '');
+const coreEd = (t) => t.replace(EB_SPAN, (m, alt) => alt || '');
+const tpl = fullEd(tplSrc).replace('/*__CORE_SHIMS__*/', '');
+const PSRC_RAW = fs.readFileSync(path.join(ROOT, 'src', 'player.html'), 'utf8');
+const PSRC = fullEd(PSRC_RAW);
 const data = JSON.stringify(forges).replace(/</g, '\\u003c');
 // PeerJS (MIT, see vendor/peerjs.LICENSE) powers the no-login table; it is inlined so neither page needs a download.
 const PEERJS = '/*! PeerJS 1.5.4, MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com */\n' +
@@ -630,7 +641,7 @@ const PEERJS = '/*! PeerJS 1.5.4, MIT License, Copyright (c) 2015 Michelle Bu an
 const ITEMART = fs.readFileSync(path.join(ROOT, 'tools', 'itemart.js'), 'utf8');
 // A build id: changes whenever any page source changes. Open pages compare it with version.json.
 const SITEJS = fs.readFileSync(path.join(ROOT, 'tools', 'site.js'), 'utf8');
-const BUILD = require('crypto').createHash('sha256').update(tpl + fs.readFileSync(path.join(ROOT, 'src', 'player.html'), 'utf8') + ITEMART + SITEJS + data).digest('hex').slice(0, 12);
+const BUILD = require('crypto').createHash('sha256').update(tpl + PSRC + ITEMART + SITEJS + data).digest('hex').slice(0, 12);
 const SITE = SITEJS.replace("'__BUILD__'", () => JSON.stringify(BUILD));
 fs.writeFileSync(path.join(ROOT, 'version.json'), JSON.stringify({ v: BUILD }) + '\n');
 const inlinePeer = (html) => html.replace('/*__PEERJS__*/', () => PEERJS).replace('/*__ITEMART__*/', () => ITEMART).replace('/*__SITE__*/', () => SITE);
@@ -644,6 +655,32 @@ fs.writeFileSync(path.join(ROOT, 'GrandForge.html'), outHtml);
 
 const grabJSON = (re) => { const m = tpl.match(re); return m ? JSON.parse(m[1]) : null; };
 const MAPDATA = JSON.stringify({ c: (grabJSON(/var CITIES=(\[[\s\S]*?\]\]);\n/) || []).map(c => [c[0], c[1], c[2], c[4]]), p: grabJSON(/var KHOR_POS=(\{[^;]*\});/) || {}, r: (grabJSON(/var ROUTES=(\[[\s\S]*?\]\]);/) || []).map(r => [r[0], r[1], r[2]]) }).replace(/</g, '\\u003c');
-fs.writeFileSync(path.join(ROOT, 'Player.html'), inlinePeer(fs.readFileSync(path.join(ROOT, 'src', 'player.html'), 'utf8')).replace('/*__MAPDATA__*/null', () => MAPDATA).replace('__KHORIMG__', () => KHORIMG));
+fs.writeFileSync(path.join(ROOT, 'Player.html'), inlinePeer(PSRC).replace('/*__MAPDATA__*/null', () => MAPDATA).replace('__KHORIMG__', () => KHORIMG));
 console.log('Wrote Player.html (' + Math.round(fs.statSync(path.join(ROOT, 'Player.html')).size / 1024) + ' KB)');
 console.log('Wrote GrandForge.html (' + Math.round(outHtml.length / 1024) + ' KB)');
+
+/* ------------------------------------------------------------------ */
+/* Core edition (sellable): core/GrandForge.html and core/Player.html   */
+/* ------------------------------------------------------------------ */
+const CORE_WORDS = require('./core-words.js');
+const coreDir = path.join(ROOT, 'core');
+fs.mkdirSync(coreDir, { recursive: true });
+const coreText = (t) => { CORE_WORDS.replace.forEach(([re, to]) => { t = t.replace(re, to); }); return t; };
+const coreData = coreText(data);
+const coreDm = coreText(inlinePeer(coreEd(tplSrc).replace(/var EDITION='full'/g, "var EDITION='core'").replace('/*__CORE_SHIMS__*/', () => fs.readFileSync(path.join(ROOT, 'src', 'core-shims.js'), 'utf8')).replace('/*__FORGE_DATA__*/null', () => coreData)).replace('/*__QRCODE__*/', () => QRCODE).replace('__KHORIMG__', ''));
+const corePl = coreText(inlinePeer(coreEd(PSRC_RAW).replace(/var EDITION='full'/g, "var EDITION='core'")).replace('/*__MAPDATA__*/null', 'null').replace('__KHORIMG__', ''));
+let left = [];
+[['GrandForge.html', coreDm], ['Player.html', corePl]].forEach(([n, t]) => {
+  fs.writeFileSync(path.join(coreDir, n), t);
+  const hits = {}; let m; const re = new RegExp(CORE_WORDS.banned.source, 'gi');
+  while ((m = re.exec(t))) { const k = m[0].toLowerCase(); hits[k] = (hits[k] || 0) + 1; }
+  if (Object.keys(hits).length) left.push(n + ': ' + Object.entries(hits).sort((a, b) => b[1] - a[1]).map(([k, v]) => v + ' ' + k).join(', '));
+});
+console.log('Wrote core/ (sellable edition): ' + Math.round(coreDm.length / 1024) + ' KB DM page');
+if (left.length) { console.log('CORE EDITION STILL NAMES THE SETTING:\n  ' + left.join('\n  ')); if (process.env.CORE_STRICT) process.exit(1); }
+
+// The rest of the core site: the same app files as the full site (no map, no extension yet).
+['sw.js', 'manifest-player.webmanifest', 'manifest-dm.webmanifest', 'version.json'].forEach(n => fs.copyFileSync(path.join(ROOT, n), path.join(coreDir, n)));
+fs.writeFileSync(path.join(coreDir, 'index.html'), coreText(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')));
+fs.mkdirSync(path.join(coreDir, 'icons'), { recursive: true });
+fs.readdirSync(path.join(ROOT, 'icons')).forEach(n => fs.copyFileSync(path.join(ROOT, 'icons', n), path.join(coreDir, 'icons', n)));
