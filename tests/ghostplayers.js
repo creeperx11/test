@@ -1,0 +1,21 @@
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');
+const {chromium}=require('playwright');const fs=require('fs');
+const html=fs.readFileSync(ROOT+'GrandForge.html','utf8'),phtml=fs.readFileSync(ROOT+'Player.html','utf8');const mock=fs.readFileSync(__P.join(__dirname,'mockroom.js'),'utf8');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext();
+await ctx.route('http://forge.test/**',r=>r.fulfill({body:r.request().url().includes('Player.html')?phtml:html,contentType:'text/html'}));await ctx.addInitScript(mock);
+const errs=[];const dm=await ctx.newPage();dm.on('pageerror',e=>errs.push(e.message));
+// old data with ghosts from before the fix, plus real players that must stay
+await dm.goto('http://forge.test/');await dm.waitForTimeout(1200);
+await dm.evaluate(()=>{REN.wallet={b:{name:'B',coin:0,inv:{}},br:{name:'Br',coin:0,inv:{}},bra:{name:'Bra',coin:0,inv:{}},bram:{name:'Bram',coin:0,inv:{}},al:{name:'Al',coin:3,inv:{}},alice:{name:'Alice',coin:0,inv:{}},k:{name:'K',coin:0,inv:{},man:1},kara:{name:'Kara',coin:0,inv:{}},m:{name:'M',coin:0,inv:{}},mo:{name:'Mo',coin:0,inv:{}},mor:{name:'Mor',coin:0,inv:{},tro:{x:1}},morg:{name:'Morg',coin:0,inv:{}}};saveRen()});
+await dm.reload();await dm.waitForTimeout(1500);const r={};
+r.oldCleaned=await dm.evaluate(()=>Object.keys(REN.wallet).sort().join());
+const pl=await ctx.newPage();pl.on('pageerror',e=>errs.push(e.message));await pl.goto('http://forge.test/Player.html');await dm.waitForTimeout(1500);
+await pl.click('#pName');await pl.keyboard.type('Thorin',{delay:150});await dm.waitForTimeout(3000);
+r.fastTyping=await dm.evaluate(()=>Object.keys(REN.wallet).filter(k=>/^t/.test(k)).join());
+const pl2=await ctx.newPage();pl2.on('pageerror',e=>errs.push(e.message));await pl2.goto('http://forge.test/Player.html');await dm.waitForTimeout(1500);
+await pl2.click('#pName');await pl2.keyboard.press('Control+a');await pl2.keyboard.press('Delete');await pl2.keyboard.type('Sel',{delay:100});await pl2.waitForTimeout(1800);await pl2.keyboard.type('ena',{delay:100});await pl2.keyboard.press('Enter');await dm.waitForTimeout(2500);
+await dm.evaluate(()=>walletPush());await dm.waitForTimeout(500);
+r.slowTyping=await dm.evaluate(()=>Object.keys(REN.wallet).filter(k=>/^(s|thorins)/.test(k)).join());
+r.manualAdd=await dm.evaluate(()=>{openDmTools&&0;var i=document.createElement('input');i.id='dm_addP';i.value='Gimli';document.body.appendChild(i);dmAddPlayer();i.remove();walletGhosts();return !!REN.wallet.gimli&&!!REN.wallet.gimli.man});
+const ok=r.oldCleaned==='al,alice,bram,k,kara,mor,morg'&&r.fastTyping==='thorin'&&r.slowTyping==='selena'&&r.manualAdd;
+console.log(JSON.stringify(r));console.log(ok?'all good':'FAIL');console.log('errs',errs);await b.close()})();

@@ -479,7 +479,7 @@ body.cb-mono{--ok:#ffffff;--bad:#9a9a9a}body.cb-mono .cn,body.cb-mono .cf{color:
 #lpJump{display:none;position:fixed;right:14px;bottom:40px;z-index:80;border-radius:999px;padding:10px 14px;background:#1c1917;border:1px solid var(--gold);color:var(--gold);font-weight:800;box-shadow:0 8px 24px #000;cursor:pointer}
 .rpls{border-left:3px solid #3f3f46;padding:6px 10px;margin:4px 0;background:#111114;border-radius:6px;animation:cr .5s ease}
 #dmpcP{position:fixed;top:0;right:0;bottom:0;width:440px;z-index:90;background:#0b0b10;border-left:2px solid #22d3ee;display:none;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.5)}body.dmpcOn #dmpcP{display:flex}body.dmpcOn{padding-right:440px}body.dmpcOn.dmpcW #dmpcP{width:min(760px,60vw)}body.dmpcOn.dmpcW{padding-right:min(760px,60vw)}#dmpcP .ph{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid #1f2937;flex-wrap:wrap}#dmpcP .ph b{color:#67e8f9;margin-right:auto}#dmpcP .ph .b{width:auto;flex:0 0 auto;margin:0}#dmpcP iframe{flex:1;border:0;width:100%;background:#0b0b10}@media(max-width:900px){body.dmpcOn{padding-right:0}body.dmpcOn #dmpcP,body.dmpcOn.dmpcW #dmpcP{width:100vw}}
-.dmart{float:right;width:170px;margin:4px 10px 6px 8px;position:relative}.dmart:empty{display:none}.dmarth{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:#fbbf24;gap:4px}.dmartb{padding:1px 7px!important;font-size:.75rem}.dmartr{text-align:center;font-weight:900;font-size:1.05rem;animation:dmResPop 2.6s ease-out forwards}@keyframes dmResPop{0%{transform:scale(.4);opacity:0}12%{transform:scale(1.25);opacity:1}25%{transform:scale(1)}80%{opacity:1}100%{opacity:.4}}@media(max-width:700px){.dmart{width:120px}}.mkt{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:6px 0 10px}
+.rp{flex-direction:row}.dmart{flex:0 0 auto;width:190px;padding:12px 14px 12px 4px;position:relative;z-index:2;overflow:auto}.dmart:empty{display:none}.dmart.off{width:auto}@media(max-width:900px){.rp{flex-direction:column}.dmart{order:-1;width:auto;max-width:140px;align-self:flex-end;padding:6px 10px 0}}.dmarth{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:#fbbf24;gap:4px}.dmartb{padding:1px 7px!important;font-size:.75rem}.dmartr{text-align:center;font-weight:900;font-size:1.05rem;animation:dmResPop 2.6s ease-out forwards}@keyframes dmResPop{0%{transform:scale(.4);opacity:0}12%{transform:scale(1.25);opacity:1}25%{transform:scale(1)}80%{opacity:1}100%{opacity:.4}}@media(max-width:700px){.dmart{width:120px}}.mkt{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:6px 0 10px}
 .mkt>div{border:1px solid #2a2a33;border-radius:10px;padding:9px 10px;background:#0d0d10;display:flex;flex-direction:column;gap:5px;font-size:.84rem}
 .mkt b{color:#fde68a}
 .mkt small{color:#a1a1aa;line-height:1.4;flex:1}
@@ -522,7 +522,6 @@ body.simple .mcol:not(:has(>.nb:not(.adv))){display:none}
     <div id="bkN" style="display:none;padding:10px 12px 0"></div>
     <div id="benchB"></div>
     <div class="track" id="track"></div>
-    <div id="dmArt" class="dmart"></div>
     <div class="lps">
       <div class="cd">
         <div class="meters">
@@ -545,7 +544,7 @@ body.simple .mcol:not(:has(>.nb:not(.adv))){display:none}
       <div class="cd" id="logC"><div class="ch">Forge Log</div><div class="lc" id="log"></div></div>
     </div>
   </div>
-  <div class="rp"><canvas id="amb"></canvas><div class="ts" id="tbl"></div></div>
+  <div class="rp"><canvas id="amb"></canvas><div class="ts" id="tbl"></div><div id="dmArt" class="dmart"></div></div>
 </main>
 
 <div class="ov" id="xrO"><div class="xr" id="xrB"></div></div>
@@ -2274,7 +2273,7 @@ function openDmTools(){
     h+='<div class="fl">The forge</div><table><tbody>'+
       [['xp','Renown',REN.xp,RANKS[k][2]+' '+RANKS[k][1]],['coin','Coin',REN.coin||0,'spent in the Workshop'],['shards','Star Shards',REN.shards||0,'spent at the material step']].map(function(r){return'<tr><td class="nm">'+r[1]+'</td><td style="color:var(--muted)">'+esc(String(r[3]))+'</td><td style="width:240px"><div class="row" style="margin:0"><input type="number" id="dm_'+r[0]+'" min="0" value="'+r[2]+'" style="font-size:.9rem;padding:6px"><button class="b sm" style="flex:0 0 70px" onclick="dmSet(\''+r[0]+'\')">Set</button></div></td></tr>'}).join('')+'</tbody></table>';
     h+='<p class="hint" style="margin-top:6px">Ranks: '+RANKS.map(function(r){return r[1]+' '+r[0]}).join(' · ')+'.</p>';
-    REN.wallet=REN.wallet||{};players().forEach(function(p){var n=str(p.presence.name,32);if(n){var w=walletOf(n);if(!w.name)w.name=n}});
+    REN.wallet=REN.wallet||{};walletGhosts();players().forEach(function(p){var n=str(p.presence.name,32);if(n){var w=walletOf(n);if(!w.name)w.name=n}});
     var keys=Object.keys(REN.wallet);
     h+='<div class="fl" style="margin-top:14px">Players\' purses</div>';
     h+=keys.length?'<table><tbody>'+keys.map(function(k2){var w=REN.wallet[k2];return'<tr><td class="nm">'+esc(w.name||k2)+'</td><td class="fmv" style="color:#fbbf24">'+(+w.coin||0)+'¢ <span style="color:#c4b5fd">'+(+w.shards||0)+'✧</span> <span style="color:#fde68a" title="'+esc(PRANKS[prankOf(+w.ren||0)][1])+'">'+PRANKS[prankOf(+w.ren||0)][2]+' '+(+w.ren||0)+'</span></td><td style="width:400px"><div class="row" style="margin:0"><input type="number" id="pv_'+esc(k2)+'" value="5" style="font-size:.9rem;padding:6px;min-width:64px"><button class="b sm" style="flex:0 0 70px" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'add\')">Add</button><button class="b sm" style="flex:0 0 70px" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'set\')">Set to</button><button class="b sm" style="flex:0 0 74px;border-color:#a78bfa;color:#ddd6fe" title="Add this many Star Shards" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'shards\')">+ ✧</button><button class="b sm" style="flex:0 0 70px" title="Add renown" onclick="dmPurse(\''+esc(k2).replace(/'/g,'')+'\',\'ren\')">+ ren</button></div></td></tr>'}).join('')+'</tbody></table><p class="hint">Add takes a negative number to take coin back.</p>':'<div class="empty">No purses yet.</div>';
@@ -3375,7 +3374,7 @@ function dmRenamePlayer(k){var w=REN.wallet&&REN.wallet[k];if(!w)return;var old=
   cmList().forEach(function(c){if(c.by&&pkey(c.by)===k)c.by=nn});BENCH.list.forEach(function(b){if(b&&b.owner&&pkey(b.owner)===k)b.owner=nn});if(S.owner&&pkey(S.owner)===k)S.owner=nn;
   saveRen();lg('Player renamed: '+old+' → '+nn+(ch?' ('+ch+' item'+(ch>1?'s':'')+')':''),'au');walletPush();itemsPush();render();openDmTools()}
 function dmRemovePlayer(k){var w=REN.wallet&&REN.wallet[k];if(!w)return;var n=w.name||k;askConfirm('Remove '+n+' from your players? Their purse ('+(+w.coin||0)+' coin), renown and recipe book are deleted. Their items stay in the Armory.',function(){delete REN.wallet[k];if(REN.pbook)delete REN.pbook[k];saveRen();lg('Player removed: '+n,'au');openDmTools()})}
-function dmAddPlayer(){var el=document.getElementById('dm_addP'),n=str(el&&el.value||'',32).trim();if(!n){toast('Type a character name',true);return}var w=walletOf(n);if(w.name){toast(n+' is already a player',true);return}w.name=n;saveRen();lg('Player added: '+n,'au');walletPush();openDmTools()}
+function dmAddPlayer(){var el=document.getElementById('dm_addP'),n=str(el&&el.value||'',32).trim();if(!n){toast('Type a character name',true);return}var w=walletOf(n);if(w.name&&!w.auto){toast(n+' is already a player',true);return}w.name=n;w.man=1;delete w.auto;saveRen();lg('Player added: '+n,'au');walletPush();openDmTools()}
 function rosterHtml(){var keys=Object.keys(REN.wallet||{});
   return'<div class="fl" style="margin-top:14px">Your players</div><p class="hint" style="margin:0 0 6px">Players are added when they connect. Rename one here if they changed their character name (their items, purse and recipe book move with them), or remove players who left.</p>'+
     (keys.length?'<table><tbody>'+keys.map(function(k){var w=REN.wallet[k],on=players().some(function(p){return pkey(p.presence.name)===k});return'<tr><td class="nm">'+esc(w.name||k)+(on?' <span style="color:#34d399;font-size:.72rem">● connected</span>':'')+'</td><td style="text-align:right;white-space:nowrap"><button class="nb" onclick="dmRenamePlayer(\''+esc(k).replace(/\\/g,'')+'\')">Rename</button><button class="nb" onclick="dmRemovePlayer(\''+esc(k).replace(/\\/g,'')+'\')">Remove</button></td></tr>'}).join('')+'</tbody></table>':'<div class="hint">No players yet.</div>')+
@@ -3813,7 +3812,7 @@ function walletOf(n){REN.wallet=REN.wallet||{};var k=pkey(n);if(!k)return null;v
 function spend(n,sku){var w=walletOf(n);if(w&&(w.inv[sku]||0)>0){w.inv[sku]--;saveRen();return true}return false}
 function walletPush(){
   if(!NET.room||!NET.room.emit||!isDM())return;
-  players().forEach(function(p){var n=str(p.presence.name,32);if(!n)return;var w=walletOf(n);NET.room.emit('wallet',{to:n,gt:gathState(n),gr:((gathCfg().res||{})[pkey(n)]||''),coin:w.coin,shards:w.shards||0,ren:+w.ren||0,inv:w.inv,bk:pbookFor(n),jn:journalFor(n),ach:Object.keys(w.ach||{}),cons:(w.cons||[]).slice(-20).map(function(c){return[c.id,c.q,c.n]}),sty:(function(){var s=styleOf(n);return s?[s.name,s.lv,s.c,s.next,ESS[s.e].n]:null})(),tro:(function(){var T=w.tro||{},AT=allFinds();return Object.keys(T).filter(function(id){return T[id]>0}).slice(0,24).map(function(id){var t=AT.find(function(x){return x.id===id});return t?[t.n,T[id],t.myth?1:0,t.ess.map(function(e){return ESS[e]?ESS[e].n:e}).join(', '),t.src]:null}).filter(Boolean)})(),stash:stashSummary(),troIds:(function(){var T=w.tro||{},AT=allFinds();return Object.keys(T).filter(function(id){return T[id]>0}).slice(0,24).filter(function(id){return AT.some(function(t){return t.id===id})})})(),sp:w.sp||0,perks:Object.keys(w.perks||{}),ps:partySyn().map(function(p){return p.n+': '+p.eff}).slice(0,4),wish:wishes().filter(function(x){return pkey(x.who)===pkey(n)}).slice(-5).map(function(x){return[DATA[x.f].title,x.note,x.st||'']}),mm:(function(){var M=mmState();return M.o.map(function(o){var t=EXMATS.find(function(x){return x.id===o[0]});return t?[o[0],t.n,o[1],t.ess.map(function(e){return ESS[e]?ESS[e].n:e}).join(', ')]:null}).filter(Boolean)})(),ms:Object.keys(w.tro||{}).filter(function(id){return w.tro[id]>0}).slice(0,24).map(function(id){return[id,mmSellPrice(id)]}),cd:cityDisc(),deb:(w.deb||[]).map(function(k){var D=EXP_DEBUFFS.find(function(x){return x.k===k});return D?D.n+': '+D.d:''}).filter(Boolean).slice(0,6),v:Date.now()}).catch(function(){})});
+  walletGhosts();players().forEach(function(p){var n=str(p.presence.name,32);if(!n)return;var nk=pkey(n),isNew=!(REN.wallet&&REN.wallet[nk]);var w=walletOf(n);if(isNew){w.auto=Date.now();if(!w.name)w.name=n}NET.room.emit('wallet',{to:n,gt:gathState(n),gr:((gathCfg().res||{})[pkey(n)]||''),coin:w.coin,shards:w.shards||0,ren:+w.ren||0,inv:w.inv,bk:pbookFor(n),jn:journalFor(n),ach:Object.keys(w.ach||{}),cons:(w.cons||[]).slice(-20).map(function(c){return[c.id,c.q,c.n]}),sty:(function(){var s=styleOf(n);return s?[s.name,s.lv,s.c,s.next,ESS[s.e].n]:null})(),tro:(function(){var T=w.tro||{},AT=allFinds();return Object.keys(T).filter(function(id){return T[id]>0}).slice(0,24).map(function(id){var t=AT.find(function(x){return x.id===id});return t?[t.n,T[id],t.myth?1:0,t.ess.map(function(e){return ESS[e]?ESS[e].n:e}).join(', '),t.src]:null}).filter(Boolean)})(),stash:stashSummary(),troIds:(function(){var T=w.tro||{},AT=allFinds();return Object.keys(T).filter(function(id){return T[id]>0}).slice(0,24).filter(function(id){return AT.some(function(t){return t.id===id})})})(),sp:w.sp||0,perks:Object.keys(w.perks||{}),ps:partySyn().map(function(p){return p.n+': '+p.eff}).slice(0,4),wish:wishes().filter(function(x){return pkey(x.who)===pkey(n)}).slice(-5).map(function(x){return[DATA[x.f].title,x.note,x.st||'']}),mm:(function(){var M=mmState();return M.o.map(function(o){var t=EXMATS.find(function(x){return x.id===o[0]});return t?[o[0],t.n,o[1],t.ess.map(function(e){return ESS[e]?ESS[e].n:e}).join(', ')]:null}).filter(Boolean)})(),ms:Object.keys(w.tro||{}).filter(function(id){return w.tro[id]>0}).slice(0,24).map(function(id){return[id,mmSellPrice(id)]}),cd:cityDisc(),deb:(w.deb||[]).map(function(k){var D=EXP_DEBUFFS.find(function(x){return x.k===k});return D?D.n+': '+D.d:''}).filter(Boolean).slice(0,6),v:Date.now()}).catch(function(){})});
 }
 function prk(n){var w=n&&walletOf(n);return w?prankOf(+w.ren||0):0}
 function addPRen(n,amt,why){
@@ -4048,7 +4047,7 @@ function renderDmArt(){
   var box=document.getElementById('dmArt');if(!box||!S)return;
   var st=tableState();
   if(!st.mat&&!S.done){box.innerHTML='';DMA.key=null;DMA.prog=null;return}
-  if(!dmArtOn()){if(DMA.key!=='off'){box.innerHTML='<button class="nb dmartb" onclick="dmArtToggle()" title="Show the live picture of the item">🗡 Show item</button>';DMA.key='off'}return}
+  if(!dmArtOn()){if(DMA.key!=='off'){box.innerHTML='<button class="nb dmartb" onclick="dmArtToggle()" title="Show the live picture of the item">🗡</button>';box.classList.add('off');DMA.key='off'}return}box.classList.remove('off');
   var roU=st.ro&&st.ro[1]||'',newRo=roU&&roU!==DMA.ro?st.ro[0]:null;
   var prog=S.done?1:Math.min(.95,Math.max(.08,(st.step-1)/Math.max(1,st.steps-1)));
   var fx=(st.kind==='event'&&!/event/i.test(st.stage||'')?'event ':'')+(st.stage||'');
@@ -5665,7 +5664,7 @@ function joinCode(){var c='';try{c=localStorage.getItem('grandforge.join')||''}c
 setInterval(function(){if(NET.on&&!document.hidden){itemsPush();walletPush()}},30000);
 function wireRoom(room){
   room.onConnection(function(c){NET.conn=c;renderNet()},function(){NET.conn=false;renderNet()});
-  room.onPeers(function(ch){NET.peers=ch.peers;netPeers(ch)},function(){NET.conn=false;renderNet()});
+  room.onPeers(function(ch){NET.peers=ch.peers;netPeers(ch);try{if(isDM()&&walletGhosts()){try{renderNet()}catch(e){}}}catch(e){}},function(){NET.conn=false;renderNet()});
   if(SOLO)soloPresence();else netPush(true);
 }
 function startP2P(){
@@ -7541,6 +7540,12 @@ function partyChip(){var p=partyCur(),n=document.getElementById('partyN'),b=docu
 function momShow(){var on=momOn();if(!on&&S&&S.mom)S.mom=0;var t=document.getElementById('momS');var tile=t&&t.closest('.mt');if(tile)tile.style.display=on?'':'none';var c=document.getElementById('momChk');if(c)c.checked=on}
 function momSet(on){try{if(on)localStorage.removeItem('grandforge.momentum');else localStorage.setItem('grandforge.momentum','off')}catch(e){}if(!on&&S)S.mom=0;try{render()}catch(e){}momShow();try{netPush(true)}catch(e){}toast(on?'Momentum on: success streaks give bonuses':'Momentum off: every roll stands alone')}
 (function(){try{momShow()}catch(e){}})();
+
+// ---- Ghost players: half-typed names a player sent while typing ----
+function walletUsed(k,w,owners){if(!w)return false;if(w.man||+w.coin||+w.shards||+w.ren)return true;if(owners[k])return true;var inv=w.inv||{};if(Object.keys(inv).some(function(x){return+inv[x]>0}))return true;return Object.keys(w).some(function(x){if(['name','coin','inv','auto','shards','ren'].indexOf(x)>=0)return false;var v=w[x];return v&&(typeof v!=='object'||Object.keys(v).length)})}
+function walletGhosts(){var W=REN.wallet;if(!W)return 0;var owners={};try{armory().forEach(function(x){if(x.owner)owners[pkey(x.owner)]=1})}catch(e){}var on={};try{players().forEach(function(p){var n=pkey(p.presence.name||'');if(n)on[n]=1})}catch(e){}
+  var ks=Object.keys(W),gone=0,now=Date.now();ks.forEach(function(k){if(on[k]||walletUsed(k,W[k],owners))return;var prefix=ks.some(function(o){return o!==k&&o.indexOf(k)===0&&W[o]});var fresh=W[k].auto&&now-W[k].auto<15*60*1000;if(prefix||fresh){delete W[k];gone++}});if(gone)saveRen();return gone}
+(function(){try{if(walletGhosts())lg('Tidied player list: removed names left over from typing','au')}catch(e){}})();
 // ---- Keep what people type: panels redraw often; text typed into a field is
 // remembered (by the field's id) and put back after any redraw, with the cursor.
 (function(){
