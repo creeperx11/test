@@ -8,7 +8,7 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/mqtt/*", "/GrandForge*", "/grandforge*"]
+    "run_worker_first": ["/api/*", "/mqtt/*", "/GrandForge*", "/grandforge*", "/google5438a2f6a18b5e85.html"]
   },
   "durable_objects": {
     "bindings": [

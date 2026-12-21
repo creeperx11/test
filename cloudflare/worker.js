@@ -95,7 +95,12 @@ export default {
       return out;
     }
 
-    if (p.startsWith('/api/')) return json({ error: 'not found' }, 404);
+/*@EB{*/    // Google Search Console ownership check for this site (served as-is, no .html redirect).
+    if (p === '/google5438a2f6a18b5e85.html') {
+      return new Response('google-site-verification: google5438a2f6a18b5e85.html', { headers: { 'Content-Type': 'text/html; charset=utf-8', ...SEC_HEADERS } });
+    }
+
+/*}@EB*/    if (p.startsWith('/api/')) return json({ error: 'not found' }, 404);
     return env.ASSETS.fetch(request);
   }
 };
