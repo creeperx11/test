@@ -557,7 +557,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "1a423c64a149", api: null };
+  var S = { build: "18ce21625fcf", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -3834,7 +3834,7 @@ function plRender(){
     var chs=Array.isArray(st.ch)?st.ch.slice(0,30):[];
     var chH=chs.length?'<div class="fl" style="margin-top:10px">Choices at this step</div><div class="chl">'+chs.map(function(n){return'<span>'+esc(str(n,28))+'</span>'}).join('')+'</div>':str(st.pk,28)?'<div class="fl" style="margin-top:10px">Chosen</div><div class="chl"><span class="on">'+esc(str(st.pk,28))+'</span></div>':'';
     ah+='<div style="margin-top:6px">'+ESS_ORDER.filter(function(e){return c[e]}).map(function(e){return chip(e).replace('</span>',' '+c[e]+'</span>')}).join('')+'</div></div></div>';
-    ah+='<div class="mini"><div><span>Points</span><b>'+num(st.fp,-99,999)+'</b></div><div><span>Instability</span><b style="color:'+stateFor(num(st.inst,0,99)).c+'">'+num(st.inst,0,99)+'</b></div><div><span>Momentum</span><b>'+['Cold','Warm','Hot','Zone'][num(st.mom,0,3)]+'</b></div></div>';
+    ah+='<div class="mini"><div><span>Points</span><b>'+num(st.fp,-99,999)+'</b></div><div><span>Instability</span><b style="color:'+stateFor(num(st.inst,0,99)).c+'">'+num(st.inst,0,99)+'</b></div>'+(st.mof?'':'<div><span>Momentum</span><b>'+['Cold','Warm','Hot','Zone'][num(st.mom,0,3)]+'</b></div>')+'</div>';
     ah+=chH;if(Array.isArray(st.sw))ah+='<div class="hint" style="margin:6px 0 0">'+esc(str(st.sw[0],30))+' · '+esc(str(st.sw[1],30))+'</div>';if(Array.isArray(st.lgd))ah+='<div class="fl" style="margin-top:8px;color:#fde68a">'+esc(str(st.lgd[0],4))+' '+esc(str(st.lgd[1],40))+'</div><div class="hint" style="margin:0">A legendary event is upon this forging.</div>';
     if(num(st.q,0,1))ah+='<div class="hint" style="color:#fde68a">⚡ Quick Forge: the events and crossroads are skipped.</div>';
     var cho=Array.isArray(st.cho)?st.cho.slice(0,8):null;if(cho){if(cho[0]&&cho[0][0]==='=')ah+='<div class="fl" style="margin-top:10px;color:#f0abfc">🎶 The Awakening Chorus</div><div style="color:#f5d0fe">The table sang: +'+num(cho[0][1],0,3)+' to the Awakening'+(num(cho[0][2],0,1)?', and Harmony: one more Echo!':'')+'</div>';else ah+='<div class="fl" style="margin-top:10px;color:#f0abfc">🎶 The Awakening Chorus is singing</div><div class="chl">'+(cho.length?cho.map(function(x){x=Array.isArray(x)?x:[];return'<span style="color:#f5d0fe;border-color:#f0abfc66">'+esc(str(x[0],20))+' +'+num(x[1],0,2)+'</span>'}).join(''):'<span>Waiting for the first voice…</span>')+'</div>'}

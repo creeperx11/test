@@ -771,6 +771,8 @@ Backups and cloud saves hold only the open party; each party card has its own �
 Everyday buttons stay on the bar (Undo, New forging, Armory, Players, the Forge Spirit, DM PC).
 Everything else sits in 🛠 Forge, 🎒 Items, 🎲 Table, 🌍 World, Eberron, ⚙ Settings and 📖 Help,
 in labelled sections with a one-line description. 🔎 Find (Ctrl+K) searches every tool by name.
+⚙ Settings → This table has a **Momentum** switch: off means no streak bonus, no tier upgrade at 3,
+and the Momentum box disappears from the forge and the players' pages. It is saved per party.
 
 ## Running it more easily
 
