@@ -748,6 +748,15 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **👥 Co-DM** (Forge menu): make a 6-letter code. A second DM opens the player page, joins with their name, presses *Aa Display → 👥 I am a co-DM* and types the code. They see every item, the bench, the log, requests and wishes, and can give coin, give item xp and send you notes. Only you forge and approve.
 - **📘 Learn the forge** (Forge menu): a five-chapter tutorial for a new DM. Steps tick themselves off as you do them, and ▶ opens the right window.
 
+## Gathering, monster parts, haggling, party titles, item lore and the stats page
+
+- **⛏ Gathering**: once a day each player can go gathering from their phone (Market tab): a mine, forest, shore or ruins. They strike three times when a moving marker crosses a bright vein; good aim brings home one or two materials of that place (rarely a mythic one). The DM can turn it off in 🦴 Monster parts.
+- **🦴 Monster part market** (Items menu): harvested parts sell for more the tougher the monster and the better the part (common, fine, prime), and each market day buyers want a few monsters at double price. Players see these prices when they sell from their phone.
+- **🤝 Haggling**: when a forge fee is due on a player's own item, they can haggle on their phone: each push is a d20 plus their bonus against a rising DC. Win for 10% off (up to 40%); lose and the smith is offended, the price goes up and the haggling ends. Once per forging.
+- **🏅 Party titles** (Items menu): twelve titles the whole table earns together (The Ten Hammers, Dragon-Touched, The Curse-Breakers…). Each pays every player coin once; the title you wear shows on players' pages and the TV.
+- **📜 Item lore**: every item writes its own chronicle as it is used: fights, level-ups, deeds, paths and enchantments, with the place and season. It shows in the item's Story, on the player's page and in the booklet.
+- **📊 Stats** (Items menu): most used materials, items per forge, rarity and player, the strongest essences, and each player's d20 record (rolls, average, 20s, 1s, best total) with the luckiest player.
+
 ## Running it more easily
 
 - **◐ Simple / ◑ Full** (top bar, or DM tools): Simple mode hides the Eberron menu and the advanced World tools (Landmarks, Bounties, Rival shops, Quick roll, Legends) and the Villain forge.
