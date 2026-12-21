@@ -507,7 +507,7 @@ body.cb-mono{--ok:#ffffff;--bad:#9a9a9a}body.cb-mono .cn,body.cb-mono .cf{color:
     <div>
       <div class="pcard tvfeed" id="pInit" style="display:none"></div>
       <div class="ptabs" id="pTabs"></div>
-      <div style="text-align:right;margin:0 0 6px"><button class="nb" onclick="openRules()" style="font-size:.8rem">📖 Rules</button> <button class="nb" onclick="openPMap()" style="font-size:.8rem">🗺 Map</button> <button class="nb" onclick="openPY()" style="font-size:.8rem">◎ Practice Yard</button> <button class="nb" onclick="openMkt()" style="font-size:.8rem">🛒 Market</button> <button class="nb" id="dispBtnP" onclick="openDisplay()" style="font-size:.8rem">Aa Display</button></div>
+      <div style="text-align:right;margin:0 0 6px"><button class="nb" onclick="openRules()" style="font-size:.8rem">📖 Rules</button> <button class="nb" onclick="openKw()" style="font-size:.8rem">📚 Keywords</button> <button class="nb" onclick="openPMap()" style="font-size:.8rem">🗺 Map</button> <button class="nb" onclick="openPY()" style="font-size:.8rem">◎ Practice Yard</button> <button class="nb" onclick="openMkt()" style="font-size:.8rem">🛒 Market</button> <button class="nb" id="dispBtnP" onclick="openDisplay()" style="font-size:.8rem">Aa Display</button></div>
       <div class="pcard" id="pDuel" style="display:none;border-color:rgba(251,191,36,.5)"></div>
       <div class="pcard" id="pItems"></div>
       <div class="pcard" id="pRen" style="border-color:rgba(251,191,36,.35)"></div>
@@ -2437,7 +2437,8 @@ var GUIDE_DM=[
 function guideHtml(list,q,id){q=(q||'').trim().toLowerCase();var L=list.filter(function(g){return!q||(g[0]+' '+g[1]).toLowerCase().indexOf(q)>=0});return'<input id="'+id+'" placeholder="Search the guide" value="'+esc(q)+'" oninput="'+(id==='gdQ'?'GDQ':'GPQ')+'=this.value;'+(id==='gdQ'?'openGuide()':'openRules()')+';var e=document.getElementById(\''+id+'\');e.focus();e.setSelectionRange(e.value.length,e.value.length)" style="margin-bottom:10px">'+(L.length?L.map(function(g){return'<details class="myi" style="margin:6px 0"'+(q?' open':'')+'><summary><b>'+esc(g[0])+'</b></summary><div style="margin-top:6px;line-height:1.5">'+esc(g[1])+'</div></details>'}).join(''):'<div class="hint">Nothing matches.</div>')}
 
 var GPQ='';
-function openRules(){document.getElementById('rulesB').innerHTML='<p class="hint" style="margin-top:0">How the forge works, for players. Search, or open any topic.</p>'+guideHtml(GUIDE_P,GPQ,'gpQ');document.getElementById('rulesO').classList.add('vi')}
+function openKw(){try{document.querySelector('#rulesO h3').textContent='📚 Keyword codex'}catch(e){}document.getElementById('rulesB').innerHTML=kwCodexHtml('kwQp','kwLp');document.getElementById('rulesO').classList.add('vi');try{document.getElementById('kwQp').focus()}catch(e){}}
+function openRules(){try{document.querySelector('#rulesO h3').textContent='📖 Rules of the forge'}catch(e){}document.getElementById('rulesB').innerHTML='<p class="hint" style="margin-top:0">How the forge works, for players. Search, or open any topic.</p>'+guideHtml(GUIDE_P,GPQ,'gpQ');document.getElementById('rulesO').classList.add('vi')}
 // ---- Player cloud save (Claude page, Contributor access) ----
 var PCL={db:null,uid:null,ready:false,last:+(localStorage.getItem('grandforge.pcloudAt')||0)};
 (function(){if(!(window.claude&&typeof claude.use==='function'))return;try{Promise.all([claude.use('db'),claude.use('user')]).then(function(r){PCL.db=r[0];if(!PCL.db||!r[1])return;return r[1].id().then(function(id){PCL.uid=id;PCL.ready=!!id;plRender()})}).catch(function(){})}catch(e){}})();

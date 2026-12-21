@@ -638,7 +638,7 @@ const data = JSON.stringify(forges).replace(/</g, '\\u003c');
 // PeerJS (MIT, see vendor/peerjs.LICENSE) powers the no-login table; it is inlined so neither page needs a download.
 const PEERJS = '/*! PeerJS 1.5.4, MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com */\n' +
   fs.readFileSync(path.join(ROOT, 'vendor', 'peerjs.min.js'), 'utf8').replace(/\/\/# sourceMappingURL=\S+\s*$/, '');
-const ITEMART = fs.readFileSync(path.join(ROOT, 'tools', 'itemart.js'), 'utf8');
+const ITEMART = fs.readFileSync(path.join(ROOT, 'tools', 'itemart.js'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'tools', 'keywords.js'), 'utf8');
 // A build id: changes whenever any page source changes. Open pages compare it with version.json.
 const SITEJS = fs.readFileSync(path.join(ROOT, 'tools', 'site.js'), 'utf8');
 const BUILD = require('crypto').createHash('sha256').update(tpl + PSRC + ITEMART + SITEJS + data).digest('hex').slice(0, 12);

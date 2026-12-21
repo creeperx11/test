@@ -4082,8 +4082,9 @@ function copyBox(h,t){document.getElementById('cpH').textContent=h;var a=documen
 var CX='rules',CXF=null;
 function openCodex(tab){if(tab)CX=tab;renderCodex();document.getElementById('cdxO').classList.add('vi')}
 function renderCodex(){
-  var tabs=[['rules','How it works'],['ess','Essences'],['fus','Fusions & Paradoxes'],['sig','Signatures'],['living','Patrons & Omens'],['xr','Crossroads & Commissions'],['trophy','Trophies & Rivals'],['npc','Forge Hands'],['dcs','DC lists'],['echo','Echoes'],['bonds','Bonds'],['tables','Tables'],['tiers','Awakening'],['recipes','📖 Recipe book']];
+  var tabs=[['rules','How it works'],['ess','Essences'],['fus','Fusions & Paradoxes'],['sig','Signatures'],['living','Patrons & Omens'],['xr','Crossroads & Commissions'],['trophy','Trophies & Rivals'],['npc','Forge Hands'],['dcs','DC lists'],['echo','Echoes'],['bonds','Bonds'],['tables','Tables'],['tiers','Awakening'],['kw','📚 Keywords'],['recipes','📖 Recipe book']];
   var h='<div class="ctabs">'+tabs.map(function(t){return'<button class="tab'+(CX===t[0]?' on':'')+'" onclick="CX=\''+t[0]+'\';renderCodex()">'+t[1]+'</button>'}).join('')+'</div>';
+  if(CX==='kw'){h+=kwCodexHtml('kwQd','kwLd');document.getElementById('cdxB').innerHTML=h;return}
   if(CX==='recipes'){
     var R=REN.recipes||{},ks=Object.keys(R),nF=Object.keys(FUSION).length,nP=Object.keys(PARADOX).length;
     h+='<h4>The recipe book</h4><p>Every Fusion and Paradox your table forges is written down here, with who found it. '+ks.filter(function(k){return R[k].kind==='fus'}).length+' of '+nF+' Fusions and '+ks.filter(function(k){return R[k].kind==='par'}).length+' of '+nP+' Paradoxes discovered.</p>';

@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');const fs=require('fs');const T=process.env.FORGE_ROOT||'/home/user/test/';const O=require('os').tmpdir()+'/';
+const html=fs.readFileSync(T+'GrandForge.html','utf8'),phtml=fs.readFileSync(T+'Player.html','utf8'),mock=fs.readFileSync('/home/user/test/tests/mockroom.js','utf8');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1280,height:900}});
+await ctx.route('http://forge.test/**',r=>r.fulfill({body:r.request().url().includes('Player.html')?phtml:html,contentType:'text/html'}));await ctx.addInitScript(mock);
+const errs=[];const dm=await ctx.newPage(),pl=await ctx.newPage();for(const p of [dm,pl])p.on('pageerror',e=>errs.push(e.message));
+await dm.goto('http://forge.test/');await dm.waitForTimeout(1500);
+await dm.evaluate(()=>{openCodex('kw')});await dm.waitForTimeout(300);
+const n=await dm.$$eval('#cdxB .kwe',e=>e.length);
+await dm.fill('#kwQd','vorpal');await dm.waitForTimeout(200);const v=await dm.$$eval('#cdxB .kwe b',e=>e.map(x=>x.textContent));
+await dm.fill('#kwQd','slow');await dm.waitForTimeout(200);const sl=await dm.$$eval('#cdxB .kwe b',e=>e.map(x=>x.textContent));
+await dm.screenshot({path:O+'kwdm.png'});
+await pl.goto('http://forge.test/Player.html');await pl.waitForTimeout(800);await pl.click('text=📚 Keywords');await pl.waitForTimeout(300);
+await pl.fill('#kwQp','keen');await pl.waitForTimeout(200);const k=await pl.$$eval('#rulesB .kwe b',e=>e.map(x=>x.textContent));const ttl=await pl.$eval('#rulesO h3',e=>e.textContent);
+await pl.screenshot({path:O+'kwpl.png'});
+console.log('total',n,'vorpal',v,'slow',sl,'keen',k,ttl);console.log('errs',errs);await b.close()})();
