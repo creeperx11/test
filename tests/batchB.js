@@ -34,7 +34,7 @@ r.plWish=await pl.evaluate(()=>JSON.stringify(WAL.wish));
 // fulfilment through armRecord wrapper: simulate
 r.fulfil=await dm.evaluate(()=>{var n0=wishes().length;S.forge='weapon';var W=wishes(),k=W.findIndex(w=>w.who==='Aria');return {before:n0,found:k>=0}});
 // 9 rep map (full edition only)
-r.rep=await dm.evaluate(()=>{if(typeof REP_COL==='undefined')return 'core';try{REN.crep={};REN.crep[CITIES[0][0]]=16;MAPX.lay=MAPX.lay||{};MAPX.lay.rep=1;openCity();return {ring:/rep<\/text>/.test(document.body.innerHTML),ctl:/⭐ Reputation/.test(document.body.innerHTML)}}catch(e){return e.message}});
+r.rep=await dm.evaluate(()=>{if(typeof REP_COL==='undefined')return 'core';try{REN.crep={};var c0=CITIES.find(function(){return true});REN.crep[c0[0]]=16;MAPX.lay=MAPX.lay||{};MAPX.lay.rep=1;openCity();return {ring:/rep<\/text>/.test(document.body.innerHTML),ctl:/⭐ Reputation/.test(document.body.innerHTML)}}catch(e){return e.message}});
 // player voice toggle + speak button
 r.plVoice=await pl.evaluate(()=>({fn:typeof SITE.speak,on:SITE.voiceOn()}));
 console.log(JSON.stringify(r,null,1));console.log('errs',errs.filter(e=>!/peerjs/.test(e)));await b.close()})();

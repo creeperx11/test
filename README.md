@@ -739,6 +739,15 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **📣 Discord** (Forge menu): paste a channel webhook link once. Then post the session log (a summary plus the full log as a file), post any item from the Armory with its picture, or let every finished item post itself.
 - **📝 Wishlists**: players' requests now show who wants what; the DM can mark one 📌 *planned* (the player sees it), and forging a matching item for that player fulfils the request by itself.
 
+## Loot, item paths, seasonal materials, a co-DM, the tutorial and enchantment slots
+
+- **🎲 Loot** (Items menu): pick the party level and the kind of place (monster lair, treasure hoard, bandit cache, ancient ruin, wild place) and roll: gold, materials from the forge, gems, sometimes a legendary trophy or a rival smith's work. Hand it to the vault or a player, or copy it as text.
+- **⑂ Item paths**: at levels 3 and 5 every item chooses one of two paths for good (a weapon: the Edge or the Guard, then the Executioner or the Champion; each forge has its own). The DM picks in the Armory, or the player asks from their phone and the DM approves.
+- **✦ Enchantment slots**: an item opens a slot at level 2 and another at level 4 (a third at level 5 for legendary items). Sixteen enchantments (Keen, Returning, Warning, Lucky…). Players choose one on their phone and pay with their coin when the DM approves; the DM can also add one for free.
+- **Seasonal materials** (in the 🌱 Seasons window): four materials each season, gathered once per season into the vault or straight to a player. When the season turns, four new ones come.
+- **👥 Co-DM** (Forge menu): make a 6-letter code. A second DM opens the player page, joins with their name, presses *Aa Display → 👥 I am a co-DM* and types the code. They see every item, the bench, the log, requests and wishes, and can give coin, give item xp and send you notes. Only you forge and approve.
+- **📘 Learn the forge** (Forge menu): a five-chapter tutorial for a new DM. Steps tick themselves off as you do them, and ▶ opens the right window.
+
 ## Running it more easily
 
 - **◐ Simple / ◑ Full** (top bar, or DM tools): Simple mode hides the Eberron menu and the advanced World tools (Landmarks, Bounties, Rival shops, Quick roll, Legends) and the Villain forge.

@@ -179,6 +179,24 @@ var SITE = (function () {
       speechSynthesis.cancel(); speechSynthesis.speak(u); return true;
     } catch (e) { return false; }
   };
+  // Enchantments for item slots (both pages use this one list; a player's request names one by its place in it)
+  S.ENCH = [
+ {id:'keen',n:'Keen',i:'🗡',c:6,e:'Critical hits on a 19 or 20.',f:['weapon']},
+ {id:'return',n:'Returning',i:'↩',c:4,e:'When thrown, it flies back to your hand.',f:['weapon','ranged']},
+ {id:'warn',n:'Warning',i:'⚠',c:5,e:'You cannot be surprised while you carry it, and you add +1 to initiative.'},
+ {id:'light',n:'Glowing',i:'💡',c:2,e:'On a word it sheds bright light for 20 ft and dim light for 20 more.'},
+ {id:'bane',n:'Bane-touched',i:'☠',c:5,e:'Pick a creature type when the slot is filled: +1d6 damage against it.',f:['weapon','ranged']},
+ {id:'swift',n:'Swift',i:'💨',c:4,e:'+5 ft speed, and Disengage as a bonus action once per short rest.'},
+ {id:'ward',n:'Warding',i:'🛡',c:5,e:'Once per short rest, +2 AC against one attack (reaction).',f:['armor','arcane']},
+ {id:'sure',n:'Sure-footed',i:'🦶',c:3,e:'Advantage on saves against being knocked prone or pushed.',f:['armor']},
+ {id:'cold',n:'Weather-proof',i:'🧥',c:2,e:'You ignore extreme heat and cold.',f:['armor']},
+ {id:'echo',n:'Echoing',i:'🔁',c:6,e:'Once per long rest, a cantrip you cast through it happens twice.',f:['arcane']},
+ {id:'mind',n:'Clear-minded',i:'🧠',c:4,e:'Advantage on Concentration saves.',f:['arcane','armor']},
+ {id:'bind',n:'Bound',i:'🔗',c:3,e:'You can call it to your hand as a bonus action from 30 ft.'},
+ {id:'hidden',n:'Hidden',i:'👁',c:3,e:'It looks like a plain, worthless item until you speak its name.'},
+ {id:'mend',n:'Self-mending',i:'🩹',c:2,e:'It repairs itself at dawn and cannot rust or rot.'},
+ {id:'heal',n:'Life-drinking',i:'🩸',c:7,e:'Once per turn, when you drop a creature to 0 hit points with it, regain 1d6 hit points.',f:['weapon','ranged']},
+ {id:'lucky',n:'Lucky',i:'🍀',c:7,e:'Once per long rest, reroll one d20 you just rolled.'}];
   S.installApp(/grandforge/i.test(location.pathname) ? 'manifest-dm.webmanifest' : 'manifest-player.webmanifest');
   return S;
 })();

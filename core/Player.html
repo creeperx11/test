@@ -557,7 +557,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "e0f42b3be97b", api: null };
+  var S = { build: "2db1c07fcb6a", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -726,6 +726,24 @@ var SITE = (function () {
       speechSynthesis.cancel(); speechSynthesis.speak(u); return true;
     } catch (e) { return false; }
   };
+  // Enchantments for item slots (both pages use this one list; a player's request names one by its place in it)
+  S.ENCH = [
+ {id:'keen',n:'Keen',i:'🗡',c:6,e:'Critical hits on a 19 or 20.',f:['weapon']},
+ {id:'return',n:'Returning',i:'↩',c:4,e:'When thrown, it flies back to your hand.',f:['weapon','ranged']},
+ {id:'warn',n:'Warning',i:'⚠',c:5,e:'You cannot be surprised while you carry it, and you add +1 to initiative.'},
+ {id:'light',n:'Glowing',i:'💡',c:2,e:'On a word it sheds bright light for 20 ft and dim light for 20 more.'},
+ {id:'bane',n:'Bane-touched',i:'☠',c:5,e:'Pick a creature type when the slot is filled: +1d6 damage against it.',f:['weapon','ranged']},
+ {id:'swift',n:'Swift',i:'💨',c:4,e:'+5 ft speed, and Disengage as a bonus action once per short rest.'},
+ {id:'ward',n:'Warding',i:'🛡',c:5,e:'Once per short rest, +2 AC against one attack (reaction).',f:['armor','arcane']},
+ {id:'sure',n:'Sure-footed',i:'🦶',c:3,e:'Advantage on saves against being knocked prone or pushed.',f:['armor']},
+ {id:'cold',n:'Weather-proof',i:'🧥',c:2,e:'You ignore extreme heat and cold.',f:['armor']},
+ {id:'echo',n:'Echoing',i:'🔁',c:6,e:'Once per long rest, a cantrip you cast through it happens twice.',f:['arcane']},
+ {id:'mind',n:'Clear-minded',i:'🧠',c:4,e:'Advantage on Concentration saves.',f:['arcane','armor']},
+ {id:'bind',n:'Bound',i:'🔗',c:3,e:'You can call it to your hand as a bonus action from 30 ft.'},
+ {id:'hidden',n:'Hidden',i:'👁',c:3,e:'It looks like a plain, worthless item until you speak its name.'},
+ {id:'mend',n:'Self-mending',i:'🩹',c:2,e:'It repairs itself at dawn and cannot rust or rot.'},
+ {id:'heal',n:'Life-drinking',i:'🩸',c:7,e:'Once per turn, when you drop a creature to 0 hit points with it, regain 1d6 hit points.',f:['weapon','ranged']},
+ {id:'lucky',n:'Lucky',i:'🍀',c:7,e:'Once per long rest, reroll one d20 you just rolled.'}];
   S.installApp(/grandforge/i.test(location.pathname) ? 'manifest-dm.webmanifest' : 'manifest-player.webmanifest');
   return S;
 })();
@@ -3303,6 +3321,42 @@ function tvDice(st){var ro=Array.isArray(st.ro)?st.ro:null;if(!ro)return;var k=s
   function f(now){var e=Math.min(1,(now-t0)/(dur||1));if(e<1){S2.style.transform='rotate('+(1-Math.pow(1-e,3))*1080+'deg) scale('+(0.6+0.4*e)+')';if(Math.random()<.5)N.textContent=1+Math.floor(Math.random()*20);requestAnimationFrame(f)}
     else{S2.style.transform='scale(1.1)';N.textContent=nat;N.setAttribute('fill',col);T.innerHTML=(nat===20?'Natural 20! ':nat===1?'Natural 1… ':'')+'Total '+tot+(out?' · '+esc({nat1:'Natural 1',fail:'Failure',basic:'Basic Success',great:'Great Success',legendary:'Legendary',nat20:'Natural 20'}[out]||out):'');T.style.opacity=1;try{sfx(nat===20?'myth':nat===1?'fail':'chime')}catch(x){}}}
   requestAnimationFrame(f);clearTimeout(TVD.t);TVD.t=setTimeout(function(){o.style.display='none'},dur+2600)}
+// ======== Batch C (player): item paths, enchantment slots, co-DM view ========
+ASKS.path={n:'Choose a path',i:'⑂',d:'Pick one of the two paths the item can grow into.'};ASKS.enc={n:'Add an enchantment',i:'✦',d:'Pay coin to fill a free enchantment slot.'};
+(function(){var pi=parseItem;parseItem=function(o,id){var it=pi.apply(this,arguments);try{
+  it.pth=Array.isArray(o.pth)?o.pth.slice(0,2).map(function(p){return[num(p&&p[0],3,5),str(p&&p[1],60),str(p&&p[2],200),str(p&&p[3],60),str(p&&p[4],200)]}).filter(function(p){return p[0]===3||p[0]===5}):[];
+  it.ens=num(o.ens,0,3);it.enh=Array.isArray(o.enh)?o.enh.slice(0,3).map(function(x){return str(x,20)}):[];it.enf=str(o.enf,20)}catch(e){}return it}})();
+function plPath(id,L,k){var it=MYI[id];if(!it||!dmPeer())return;var P=(it.pth||[]).find(function(p){return p[0]===L});if(!P)return;plSend({kind:'ask',sku:'path',item:id,sc:(L===5?2:0)+k,label:'Path: '+(k?P[3]:P[1]),die:2,res:[],nat:0,mod:0,total:0});PL.asked=PL.asked||{};PL.asked[id+':path'+L]=1;toast('Asked the DM: '+(k?P[3]:P[1]));plRender()}
+function plEnc(id){var it=MYI[id],sel=document.getElementById('pe_'+id);if(!it||!sel||!dmPeer())return;var k=+sel.value,E=SITE.ENCH[k];if(!E)return;if((WAL.coin||0)<E.c){toast('You need '+E.c+' coin',true);return}
+  plSend({kind:'ask',sku:'enc',item:id,sc:k,label:'Enchant: '+E.n,die:2,res:[],nat:0,mod:0,total:0});PL.asked=PL.asked||{};PL.asked[id+':enc']=1;toast('Asked the DM: '+E.n+' ('+E.c+' coin)');plRender()}
+(function(){var ar=askRow;askRow=function(id,it){var h=ar.apply(this,arguments),x='',asked=PL.asked||{},live=!!dmPeer();
+  (it.pth||[]).forEach(function(P){var done=asked[id+':path'+P[0]];x+='<div class="fl">⑂ Level '+P[0]+': choose its path</div><div class="mkt">'+[0,1].map(function(k){return'<div><b>'+esc(k?P[3]:P[1])+'</b><small>'+esc(k?P[4]:P[2])+'</small><button class="b sm" '+(live&&!done?'':'disabled')+' onclick="plPath(\''+id+'\','+P[0]+','+k+')">'+(done?'Asked ✓':'Take this path')+'</button></div>'}).join('')+'</div>'});
+  if(it.ens>(it.enh||[]).length){var L=SITE.ENCH.map(function(E,k){return[E,k]}).filter(function(q){return(!q[0].f||q[0].f.indexOf(it.enf)>=0)&&(it.enh||[]).indexOf(q[0].id)<0});
+    x+='<div class="fl">✦ Enchantment slot free ('+(it.enh||[]).length+'/'+it.ens+')</div><div class="callrow" style="margin:0 0 6px"><select id="pe_'+id+'" style="flex:1">'+L.map(function(q){return'<option value="'+q[1]+'">'+q[0].i+' '+esc(q[0].n)+' · '+q[0].c+' coin: '+esc(q[0].e)+'</option>'}).join('')+'</select><button class="b sm" '+(live&&!asked[id+':enc']?'':'disabled')+' onclick="plEnc(\''+id+'\')">'+(asked[id+':enc']?'Asked ✓':'Ask the DM')+'</button></div><div class="hint" style="margin:0 0 6px">You pay from your coin ('+(WAL.coin||0)+') when the DM adds it.</div>'}
+  return x+h}})();
+
+// Co-DM: a second DM types the DM's co-DM code here and follows the forge
+var CODM={code:(function(){try{return localStorage.getItem('grandforge.codm')||''}catch(e){return''}})(),d:null};
+function codmSend(sku,extra){if(!CODM.code)return;var r={kind:'codm',sku:sku,g:CODM.code,die:2,res:[],nat:0,mod:0,total:0};for(var k in extra)r[k]=extra[k];plSend(r)}
+function codmJoin(){var v=str((document.getElementById('cdCode')||{}).value,10).toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length!==6){toast('The code has 6 letters and numbers',true);return}if(!PL.name){toast('Type your name first',true);return}
+  CODM.code=v;try{localStorage.setItem('grandforge.codm',v)}catch(e){}codmSend('hello',{});toast('Asking the forge…');setTimeout(openCodmP,1500)}
+function codmLeave(){CODM.code='';CODM.d=null;try{localStorage.removeItem('grandforge.codm')}catch(e){}openCodmP()}
+setInterval(function(){if(CODM.code&&!document.body.classList.contains('tv')&&(!CODM.d||Date.now()-CODM.at>20000))try{codmSend('hello',{})}catch(e){}},15000);
+function gotCodm(msg){var o=msg&&msg.data;if(!o||!sameName(o.to,PL.name)||!CODM.code)return;CODM.d=o;CODM.at=Date.now();var v=document.getElementById('codmO');if(v&&v.classList.contains('vi'))openCodmP()}
+(function(){var w=wireRoom;wireRoom=function(room){w.apply(this,arguments);try{if(room.on)room.on('codm',gotCodm)}catch(e){}}})();
+function openCodmP(){var o=document.getElementById('codmO');if(!o){o=document.createElement('div');o.className='ov';o.id='codmO';o.innerHTML='<div class="mo" style="max-width:900px"><div class="mh"><h3>👥 Co-DM</h3><button class="mx" onclick="closeO(\'codmO\')">Close</button></div><div class="mb" id="codmB"></div></div>';document.body.appendChild(o)}
+  var d=CODM.d,h='';
+  if(!CODM.code||!d){h='<p class="hint" style="margin-top:0">For a second DM. Ask the DM for the co-DM code (Forge → 👥 Co-DM on their page) and type it here. You will see every item, the bench, the log and the requests, and can give coin, give item xp and post notes.</p><div class="callrow"><input id="cdCode" maxlength="8" placeholder="ABC123" style="flex:1;text-transform:uppercase;letter-spacing:.2em" value="'+esc(CODM.code)+'"><button class="b sm" onclick="codmJoin()">Join as co-DM</button></div>'+(CODM.code?'<div class="hint">Waiting for the forge… (is the DM page open, and co-DM turned on?) <a href="#" onclick="codmLeave();return false">Stop</a></div>':'')}
+  else{var e=esc;h+='<div class="hint" style="margin:0 0 8px">Signed in as co-DM · updated '+new Date(d.v).toLocaleTimeString()+' · <a href="#" onclick="codmLeave();return false">Sign out</a></div>';
+    if(d.bench)h+='<div class="inc"><b>⚒ Bench:</b> '+e(str(d.bench[0],30))+(d.bench[1]?' for '+e(str(d.bench[1],32)):'')+' · step '+num(d.bench[2],0,20)+' · Instability '+num(d.bench[3],0,99)+(d.bench[4]?' · <b>'+e(str(d.bench[4],80))+'</b>':'')+'</div>';
+    var W=Array.isArray(d.wallets)?d.wallets.slice(0,20):[];h+='<div class="fl">Players</div><div class="mkt">'+W.map(function(w){var n=str(w[0],32);return'<div><b>'+e(n)+'</b><small>'+num(w[1],0,1e6)+' coin</small><div class="row" style="gap:4px;margin:0">'+[1,5].map(function(a){return'<button class="nb" onclick="codmSend(\'coin\',{label:'+e(JSON.stringify(n)).replace(/"/g,'&quot;')+',nat:'+a+'});toast(\'Sent\')">+'+a+' coin</button>'}).join('')+'</div></div>'}).join('')+'</div>';
+    var I=Array.isArray(d.items)?d.items.slice(-80):[];h+='<div class="fl">Items</div><div style="max-height:260px;overflow:auto">'+I.slice().reverse().map(function(x){return'<div class="inc" style="margin:4px 0;display:flex;gap:6px;align-items:center"><span style="flex:1"><b>'+e(str(x[0],50))+'</b> <small>'+e(str(x[1],20))+' · level '+num(x[3],1,5)+(x[2]?' · '+e(str(x[2],32)):'')+(x[5]?' · ☠ cursed':'')+'</small></span><button class="nb" onclick="codmSend(\'ixp\',{item:'+e(JSON.stringify(str(x[4],40))).replace(/"/g,'&quot;')+',nat:1});toast(\'Sent\')">+1 xp</button></div>'}).join('')+'</div>';
+    var A=Array.isArray(d.asks)?d.asks:[];if(A.length)h+='<div class="fl">Waiting requests</div>'+A.map(function(t){return'<div class="hint" style="margin:2px 0">• '+e(str(t,90))+'</div>'}).join('');
+    var Wi=Array.isArray(d.wishes)?d.wishes:[];if(Wi.length)h+='<div class="fl">Wishes</div>'+Wi.map(function(w){return'<div class="hint" style="margin:2px 0">📝 '+e(str(w[0],32))+': “'+e(str(w[1],48))+'”</div>'}).join('');
+    h+='<div class="fl">Note to the DM</div><div class="callrow"><input id="cdNote" maxlength="48" placeholder="e.g. Bram\'s blade should glow here" style="flex:1"><button class="b sm" onclick="var v=document.getElementById(\'cdNote\').value.trim();if(v){codmSend(\'note\',{label:v});document.getElementById(\'cdNote\').value=\'\';toast(\'Sent\')}">Send</button></div>';
+    var L=Array.isArray(d.log)?d.log:[];h+='<div class="fl">Forge log</div><div style="max-height:200px;overflow:auto;font-family:ui-monospace,monospace;font-size:.78rem">'+L.map(function(t){return'<div>'+e(str(t,140))+'</div>'}).join('')+'</div>'}
+  document.getElementById('codmB').innerHTML=h;o.classList.add('vi')}
+(function(){var dh=dispHtml;dispHtml=function(){return dh.apply(this,arguments)+'<div class="fl">Co-DM</div><button class="b sm" style="width:auto" onclick="closeO(\'dispO\');openCodmP()">👥 I am a co-DM</button>'}})();
 function RMv(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
 function plShare(id){var it=MYI[id];if(it)SITE.share(it,toast)}
 async function shareView(){var m=/[#&]see=z([A-Za-z0-9_-]+)/.exec(location.hash||'');if(!m)return;var it;
@@ -3563,7 +3617,7 @@ function plPayFee(gp,city){if(PL.ddb.paying||plFeeDone([gp,city,0]))return;PL.dd
   if(typeof askConfirm==='function')askConfirm('Take '+gp+' gp from this character\'s coins on D&D Beyond for the forge fee'+(city?' in '+city:'')+'?',go);else if(confirm('Take '+gp+' gp from your coins for the forge fee?'))go()}
 function plSend(r){
   r.id=rid();r.ts=Date.now();
-  PL.rolls.push(r);PL.rolls=PL.rolls.slice(-6);if(['buy','use','ask','mat','claim','help','chorus','react','guess','legend','ixp','ddbsync','feepaid'].indexOf(r.kind)<0){PL.last=r;PL.hist.push(r)}
+  PL.rolls.push(r);PL.rolls=PL.rolls.slice(-6);if(['buy','use','ask','mat','claim','help','chorus','react','guess','legend','ixp','ddbsync','feepaid','codm'].indexOf(r.kind)<0){PL.last=r;PL.hist.push(r)}
   plPresence();
   if(!NET.room){var x=cleanRoll(r);x.who=PL.name||'You';x.mine=true;x.got=Date.now();NET.feed.unshift(x);NET.feed=NET.feed.slice(0,40)}
   plRender();
