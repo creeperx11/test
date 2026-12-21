@@ -730,6 +730,15 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **Growing curses**: a curse that is not lifted gets worse every two long rests, up to stage 3.
 - **TV dice**: on the TV display every roll at the forge tumbles a big d20 with the result and its colour.
 
+## Rivals with grudges, the reputation map, item voices, the booklet, Discord and wishlists
+
+- **⚒ Rival smiths** (Items menu): each rival's record against you. Beat one and they practise: +1 to their rolls per net win, up to +3. When they win, what they made goes out into the world (an enemy's blade, a merchant's prize) and is listed there for you to use.
+- **⭐ Reputation map**: on the city map, Layers → *Reputation* rings every town by how well the forge is known there.
+- **🔊 Item voices**: sentient items speak their lines aloud with the browser's own voice, each essence with its own pitch and pace. The DM presses 🔊 Speak on an item in the Armory; players press 🔊 next to their item's line, and can let items speak by themselves at natural 20s and 1s.
+- **📖 Item booklet** (Items menu, and in the Recap): every item, or one player's, as a printed book: a cover, contents, then a page per item with its drawing and powers. Choose *Save as PDF* in the print window.
+- **📣 Discord** (Forge menu): paste a channel webhook link once. Then post the session log (a summary plus the full log as a file), post any item from the Armory with its picture, or let every finished item post itself.
+- **📝 Wishlists**: players' requests now show who wants what; the DM can mark one 📌 *planned* (the player sees it), and forging a matching item for that player fulfils the request by itself.
+
 ## Running it more easily
 
 - **◐ Simple / ◑ Full** (top bar, or DM tools): Simple mode hides the Eberron menu and the advanced World tools (Landmarks, Bounties, Rival shops, Quick roll, Legends) and the Villain forge.

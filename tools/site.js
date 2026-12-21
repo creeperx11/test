@@ -159,6 +159,26 @@ var SITE = (function () {
       return navigator.clipboard.writeText(u).then(function () { toast('🔗 Link copied: anyone can open it to see this item'); });
     }).catch(function () { toast('Could not make a link', true); });
   };
+  // ---- Item voices: read a line aloud with the browser's own speech (no server) ----
+  // Each essence gives a voice its own pitch and pace; the item's name picks one of the installed voices.
+  var VOICE_ESS = { flame: [0.95, 1.12], shadow: [0.55, 0.82], radiant: [1.3, 1.0], storm: [1.05, 1.25], tide: [0.9, 0.9], stone: [0.5, 0.78],
+    iron: [0.7, 0.9], life: [1.15, 1.0], doom: [0.45, 0.75], luck: [1.25, 1.18], dream: [1.2, 0.85], void: [0.4, 0.7], time: [0.75, 0.8],
+    spirit: [1.1, 0.88], crown: [0.8, 0.92], chaos: [1.4, 1.3], truth: [0.95, 0.9], rot: [0.6, 0.85], frost: [1.0, 0.95], song: [1.35, 1.05] };
+  function hs(t) { var h = 7; t = String(t || ''); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; }
+  S.voiceOn = function () { try { return localStorage.getItem('grandforge.voice') !== 'off'; } catch (e) { return true; } };
+  S.voiceSet = function (v) { try { localStorage.setItem('grandforge.voice', v ? 'on' : 'off'); } catch (e) {} if (!v) try { speechSynthesis.cancel(); } catch (e) {} };
+  S.speak = function (text, ess, who, force) {
+    if (!force && !S.voiceOn()) return false;
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
+    try {
+      var t = String(text || '').replace(/[*_>#`]/g, '').trim(); if (!t) return false;
+      var u = new SpeechSynthesisUtterance(t.slice(0, 300)), P = VOICE_ESS[ess] || [0.6 + (hs(ess) % 80) / 100, 0.8 + (hs(ess + 'r') % 40) / 100];
+      var V = (speechSynthesis.getVoices() || []).filter(function (v) { return /^en/i.test(v.lang); });
+      if (V.length) u.voice = V[hs(who || t) % V.length];
+      u.pitch = P[0]; u.rate = P[1]; u.volume = 1;
+      speechSynthesis.cancel(); speechSynthesis.speak(u); return true;
+    } catch (e) { return false; }
+  };
   S.installApp(/grandforge/i.test(location.pathname) ? 'manifest-dm.webmanifest' : 'manifest-player.webmanifest');
   return S;
 })();
