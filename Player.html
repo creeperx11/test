@@ -557,7 +557,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "717f45694d40", api: null };
+  var S = { build: "996932d592e9", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -3279,8 +3279,8 @@ function plAsk(id,sku){var it=MYI[id],ak=ASKS[sku];if(!it||!ak||!dmPeer())return
 function askRow(id,it){
   var live=!!dmPeer(),asked=PL.asked||{},ks=['reforge','temper','salvage'];if(!it.au)ks.push('sell');if(it.evr)ks.unshift('evolve');if(it.ech.some(function(e){return!e[3]}))ks.push('echo');if(it.curse&&!it.curse[3])ks.push('lift');
   var tr=it.ech.map(function(e,k){return e[3]?'':'<div><b>✓ '+esc(e[0])+'</b><small>Trial: '+esc(e[2])+'</small><button class="b sm" '+(live&&!asked[id+':trial'+k]?'':'disabled')+' onclick="plTrial(\''+id+'\','+k+')">'+(asked[id+':trial'+k]?'Reported ✓':'I met this trial')+'</button></div>'}).join('');
-  var tr='<div class="fl">Give it to another player</div><div class="callrow" style="margin:0 0 6px"><input type="text" id="to_'+id+'" maxlength="32" placeholder="Their character name" style="flex:1;text-align:left"><button class="b sm" '+(live?'':'disabled')+' onclick="plOffer(\''+id+'\')">Offer it</button></div><div class="hint" style="margin:0 0 6px">They accept on their page, then the DM approves.</div>';
-  var dd=tr+'<div class="fl">Report a deed</div><div class="callrow" style="margin:0 0 6px"><input type="text" id="dd_'+id+'" maxlength="70" placeholder="What did it do? e.g. Slew the troll king" style="flex:1;text-align:left"><button class="b sm" '+(live?'':'disabled')+' onclick="plDeed(\''+id+'\')">Tell the DM</button></div><div class="hint" style="margin:0 0 6px">3 deeds earn it a title, 6 wake an Echo, 9 make it a Legend.</div>';
+  var gv='<div class="fl">Give it to another player</div><div class="callrow" style="margin:0 0 6px"><input type="text" id="to_'+id+'" maxlength="32" placeholder="Their character name" style="flex:1;text-align:left"><button class="b sm" '+(live?'':'disabled')+' onclick="plOffer(\''+id+'\')">Offer it</button></div><div class="hint" style="margin:0 0 6px">They accept on their page, then the DM approves.</div>';
+  var dd=gv+'<div class="fl">Report a deed</div><div class="callrow" style="margin:0 0 6px"><input type="text" id="dd_'+id+'" maxlength="70" placeholder="What did it do? e.g. Slew the troll king" style="flex:1;text-align:left"><button class="b sm" '+(live?'':'disabled')+' onclick="plDeed(\''+id+'\')">Tell the DM</button></div><div class="hint" style="margin:0 0 6px">3 deeds earn it a title, 6 wake an Echo, 9 make it a Legend.</div>';
   return dd+(tr?'<div class="fl">Echo trials</div><div class="mkt">'+tr+'</div>':'')+'<div class="fl">Ask the forge</div><div class="mkt">'+ks.map(function(k){var ak=ASKS[k],done=asked[id+':'+k];return'<div><b>'+ak.i+' '+ak.n+'</b><small>'+esc(ak.d)+'</small><button class="b sm" '+(live&&!done?'':'disabled')+' onclick="plAsk(\''+id+'\',\''+k+'\')">'+(done?'Asked ✓':'Ask the DM')+'</button></div>'}).join('')+'</div>'+(live?'':'<div class="hint">Connect to the forge to send a request.</div>');
 }
 function plClaim(id){var it=OFFERS[id];if(!it||!dmPeer())return;if(!PL.name){toast('Type your character name first',true);return}plSend({kind:'claim',item:id,label:'keeps '+it.name.split(',')[0],die:2,res:[],nat:0,mod:0,total:0});PL.claimed=PL.claimed||{};PL.claimed[id]=1;toast('Asked to keep '+it.name.split(',')[0]+'…');plRender()}
