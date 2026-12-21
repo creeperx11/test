@@ -33,3 +33,15 @@ npx wrangler deploy --config wrangler.core.jsonc
 ```
 
 Before selling it, keep its code in a **private** repository. Anyone can copy a public one.
+
+## The product repository
+
+The sellable edition lives in the private repository `grand-forge-core`. Don't edit it by hand: build features here, then export.
+
+```
+node tools/build.js
+node tools/export-core.js /path/to/grand-forge-core
+cd /path/to/grand-forge-core && node tools/build.js && git add -A && git commit -m "..." && git push
+```
+
+The export writes the sources with the setting cut out and the stand-ins inlined, plus the build, the tests that don't use the setting, the Worker and the site files. It refuses to write anything if any file still holds a setting name or the owner's own address or account names.
