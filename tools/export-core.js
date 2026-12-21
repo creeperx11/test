@@ -32,7 +32,7 @@ let build = text('tools/build.js');
 const cut = build.indexOf('/* ------------------------------------------------------------------ */\n/* Core edition');
 build = build.slice(0, cut).replace(/\/\* Editions\.[\s\S]*?\*\/\n/, '').replace("const KHORIMG = 'assets/khorvaire.webp';", "const KHORIMG = '';").replace(/^const MAPDATA = .*$/m, "const MAPDATA = 'null'; // no built-in world map: each DM uploads their own");
 put('tools/build.js', core(build));
-['tools/itemart.js', 'tools/site.js', 'tools/expansion.js', 'tools/expansion2.js', 'tools/expansion3.js'].forEach(f => put(f, core(text(f))));
+['tools/itemart.js', 'tools/site.js', 'tools/keywords.js', 'tools/expansion.js', 'tools/expansion2.js', 'tools/expansion3.js'].forEach(f => put(f, core(text(f))));
 // Server, site files and deploy
 ['cloudflare/worker.js', 'sw.js', 'manifest-player.webmanifest', 'manifest-dm.webmanifest', 'index.html', '_headers', 'deploy/ci/smoke.js', 'deploy/ci/check-and-go-live.yml'].forEach(f => put(f, core(text(f))));
 put('wrangler.jsonc', text('wrangler.core.jsonc').replace(/^\/\/.*\n/gm, '').replace('"directory": "core"', '"directory": "."'));
