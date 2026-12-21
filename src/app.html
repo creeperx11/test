@@ -1478,6 +1478,8 @@ function instFor(outcome,row,approach){
   return v;
 }
 function momOn(){try{return localStorage.getItem('grandforge.momentum')!=='off'}catch(e){return true}}
+function momItem(m){return!!m&&(m.fx==='mom'||m.id==='drum')}
+function mktOk(m){return momOn()||!momItem(m)}
 function momBonus(){return momOn()&&S.mom>=2&&!scar('chill')?1:0}
 function eventPenalty(){return Math.floor(S.inst/4)}
 function stateFor(inst){var o=omen(),P=S&&PATRONS[S.patron];if(inst<=(o&&o.sereneMax||4)+(S&&S.sereneUp||0)+(P&&P.serene||0))return STATES[0];for(var i=1;i<STATES.length;i++)if(inst<=STATES[i].max)return STATES[i];return STATES[3]}
@@ -1771,6 +1773,7 @@ function setHeir(i){
   sfx('chime');render();
 }
 function rollOmen(n){
+  if(!momOn()){for(var g=0;g<OMENS.length&&OMENS[n-1]&&OMENS[n-1].mom2;g++)n=n%OMENS.length+1}
   var o=OMENS[n-1];S.omen=n-1;
   if(o.startInst)addInst(o.startInst);
   if(o.extraCat)S.cat+=o.extraCat;
@@ -2287,7 +2290,7 @@ function openWorkshop(){
   UPGRADES.forEach(function(u){var own=hasUp(u.id);h+='<div class="'+(own?'own':'')+'"><b>'+esc(u.n)+'</b>'+esc(u.d)+'<br>'+(own?'<span style="color:#34d399;font-weight:800">Built</span>':'<button class="b sm" style="width:auto;margin-top:6px" '+((REN.coin||0)<u.cost?'disabled':'')+' onclick="buyUp(\''+u.id+'\')">Build · '+u.cost+' coin</button>')+'</div>'});
   h+='</div>'+roomsHtml()+'<h4 style="margin:16px 0 6px;color:#c4b5fd">✧ The Star Altar <span style="font-size:.8rem;color:var(--muted)">('+(REN.shards||0)+' shards)</span></h4><p class="hint">The altar has its own window now: the ✧ Star Altar button in the top bar.</p><button class="b sm" style="width:auto;border-color:#a78bfa;color:#ddd6fe" onclick="closeO(\'wsO\');openAltar()">Open the Star Altar</button><div class="ws" style="display:none">';
   REN.dmInv=REN.dmInv||{};var inv=REN.dmInv;
-  h+='</div><h4 style="margin:16px 0 6px;color:var(--gold)">The Market: forging supplies</h4><p class="hint">Single-use supplies for your own forging. Players buy the same ones in their own Workshop with the coin you give them.</p>'+['check','any','now'].map(function(w){return'<div class="fl" style="margin:10px 0 4px;color:#a5f3fc">'+WHEN_LABEL[w]+'</div><div class="ws">'+MARKET.filter(function(m){return m.when===w}).map(function(m){var n=inv[m.id]||0;return'<div><b>'+m.i+' '+esc(m.n)+'</b>'+esc(m.d)+'<br><button class="b sm" style="width:auto;margin-top:6px" '+((REN.coin||0)<m.p?'disabled':'')+' onclick="dmBuy(\''+m.id+'\')">Buy · '+m.p+' coin</button>'+(n?' <button class="b sm" style="width:auto;margin-top:6px;border-color:#a78bfa;color:#ddd6fe" onclick="dmUse(\''+m.id+'\')">Use ('+n+')</button>':'')+(n&&m.id==='vial'?'<select id="dmVial" style="margin-top:6px;width:100%">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'</div>'}).join('')+'</div>'}).join('');
+  h+='</div><h4 style="margin:16px 0 6px;color:var(--gold)">The Market: forging supplies</h4><p class="hint">Single-use supplies for your own forging. Players buy the same ones in their own Workshop with the coin you give them.</p>'+['check','any','now'].map(function(w){return'<div class="fl" style="margin:10px 0 4px;color:#a5f3fc">'+WHEN_LABEL[w]+'</div><div class="ws">'+MARKET.filter(function(m){return m.when===w&&mktOk(m)}).map(function(m){var n=inv[m.id]||0;return'<div><b>'+m.i+' '+esc(m.n)+'</b>'+esc(m.d)+'<br><button class="b sm" style="width:auto;margin-top:6px" '+((REN.coin||0)<m.p?'disabled':'')+' onclick="dmBuy(\''+m.id+'\')">Buy · '+m.p+' coin</button>'+(n?' <button class="b sm" style="width:auto;margin-top:6px;border-color:#a78bfa;color:#ddd6fe" onclick="dmUse(\''+m.id+'\')">Use ('+n+')</button>':'')+(n&&m.id==='vial'?'<select id="dmVial" style="margin-top:6px;width:100%">'+ESS_ORDER.map(function(e){return'<option value="'+e+'">'+ESS[e].n+'</option>'}).join('')+'</select>':'')+'</div>'}).join('')+'</div>'}).join('');
   if(S.insightTxt&&S.insight&&!S.done)h+='<div class="cmn on" style="margin-top:12px"><b>✦ Insight for '+esc(S.insightTxt.stage)+'</b>'+S.insightTxt.top.map(function(x){return'<small><b style="color:#ddd6fe">'+esc(x.name)+':</b> '+esc(x.why)+'</small>'}).join('')+'</div>';
   document.getElementById('wsB').innerHTML=h;document.getElementById('wsO').classList.add('vi');
 }
@@ -2780,7 +2783,7 @@ function renderAct(){
     if(S.si===0)h+=wtHtml();
     if(S.si===0)h+='<label class="tg" style="margin:8px 0;color:#fde68a"><input type="checkbox" '+(S.quick?'checked':'')+' onchange="setQuick(this.checked)"> ⚡ Quick Forge: skip the events, the Chaos roll and crossroads (about half the steps). +'+quickCount()+' at the Awakening makes up for them.</label>';
     if(S.si===0)h+='<label class="tg" style="margin:0 0 8px;color:#a5f3fc"><input type="checkbox" '+(S.group?'checked':'')+' onchange="setGroup(this.checked)"> 👥 Group forging: every connected player works one step in turn, and the item becomes a party relic with a power for each of them.'+(S.group?' <b>'+esc(S.group.join(', '))+'</b>':'')+'</label>';
-    h+='<div class="fl">Pledge to a patron</div><div class="pgrid">'+PATRON_ORDER.map(function(k){var x=PATRONS[k];return'<button class="'+(S.patron===k?'on':'')+'" style="'+(S.patron===k?'color:'+x.c+';border-color:'+x.c:'')+'" onclick="setPatron(\''+k+'\')" title="'+esc(x.p)+'"><b>'+x.g+'</b>'+esc(x.n.split(',')[0])+'</button>'}).join('')+'</div>';
+    h+='<div class="fl">Pledge to a patron</div><div class="pgrid">'+PATRON_ORDER.filter(function(k){return momOn()||!(PATRONS[k]||{}).momKeep||S.patron===k}).map(function(k){var x=PATRONS[k];return'<button class="'+(S.patron===k?'on':'')+'" style="'+(S.patron===k?'color:'+x.c+';border-color:'+x.c:'')+'" onclick="setPatron(\''+k+'\')" title="'+esc(x.p)+'"><b>'+x.g+'</b>'+esc(x.n.split(',')[0])+'</button>'}).join('')+'</div>';
     var PP=PATRONS[S.patron];
     h+='<div class="pdesc"><b style="color:'+PP.c+'">'+esc(PP.n)+'.</b> '+esc(PP.p)+(PP.b?'<br><b>Boon, '+esc(PP.b)+':</b> '+esc(PP.bd):'')+'</div>';
     var arm=armory().filter(function(x){return x.c});
@@ -2863,7 +2866,7 @@ function boonBar(k){
   var P=PATRONS[k],ka=P.as||k,st=cur(),bt='<div class="boon" style="border-color:'+P.c+'66"><div class="bt" style="color:'+P.c+'">'+P.g+' Boon of '+esc(P.n.split(',')[0])+': '+esc(P.b)+'</div>'+esc(P.bd);
   if(ka==='choir'||ka==='kethra'){var ce=essenceCounts();return bt+'<div class="wh">'+ESS_ORDER.filter(function(e){return ka==='choir'||ce[e]>0}).map(function(e){return'<button style="color:'+ESS[e].c+'" onclick="useBoon(\''+k+'\',\''+e+'\')">'+ESS[e].g+' '+ESS[e].n+(ka==='kethra'?' '+ce[e]:'')+'</button>'}).join('')+'</div></div>'}
   if(k==='rust'&&S.prophecy)return'';
-  if(ka==='hollis'&&S.mom>=3)return'';
+  if(ka==='hollis'&&(S.mom>=3||!momOn()))return'';
   if(ka==='ysolde'&&S.inst<2)return'';
   if(ka==='rust'&&S.prophecy)return'';
   if(ka==='thessaly'&&!analyzeBonds().live.some(function(L){return L.s.st==='fractured'||L.s.st==='catastrophic'}))return'';

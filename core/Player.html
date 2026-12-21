@@ -557,7 +557,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "18ce21625fcf", api: null };
+  var S = { build: "183f298fc89c", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -3258,7 +3258,7 @@ function handsHtml(st){var hr=st&&Array.isArray(st.hr)?st.hr:null,open=hr&&hr[0]
 function plHire(id){if(!dmPeer())return;var c=handCost(id);if(WAL.coin<c){toast('Not enough coin',true);return}plSend({kind:'hire',sku:id,label:'hires a forge hand',die:2,res:[],nat:0,mod:0,total:0});toast('Hiring…')}
 
 function myForge(){var dm=dmPeer(),st=dm&&dm.presence.st;if(!st)return false;var bo=Array.isArray(st.bench)?str(st.bench[2],32):'';return!st.lk||!bo||sameName(bo,PL.name)}
-function invHtml(){var live=!!dmPeer(),cons=WAL.cons||[],own=MARKET.filter(function(m){return WAL.inv[m.id]>0}),h='<h3>🎒 Inventory</h3>';
+function invHtml(){var live=!!dmPeer(),cons=WAL.cons||[],own=MARKET.filter(function(m){return WAL.inv[m.id]>0&&plMktOk(m)}),h='<h3>🎒 Inventory</h3>';
   var tro=WAL.tro||[],deb=WAL.deb||[];if(tro.length)h+='<div class="fl">🏆 Your finds (only you can forge with these)</div><div class="mkt">'+tro.map(function(t){return'<div><b>'+(t[2]?'✦ ':'★ ')+esc(t[0])+(t[1]>1?' ×'+t[1]:'')+'</b><small>'+esc(t[3])+(t[4]?'<br>From '+esc(t[4]):'')+'</small></div>'}).join('')+'</div><div class="hint" style="margin:0 0 8px">They show up at the material step of a forging made for you.</div>';
   if(deb.length)h+='<div class="inc" style="border-color:#f87171;margin-bottom:8px">⚠ Waiting for your next forging: '+deb.map(esc).join('; ')+'</div>';
   if(!own.length&&!cons.length)return h+'<div class="hint">Empty. Supplies you buy in the Workshop and potions and arrows you brew show up here.</div>'+stashPHtml();
@@ -3624,11 +3624,11 @@ function renHtml(){
 function shopHtml(){
   var live=!!dmPeer(),h='<h3 style="display:flex;justify-content:space-between;align-items:center">Workshop <span style="font-family:ui-monospace,monospace;color:#fbbf24;font-size:1rem">'+WAL.coin+' coin</span></h3>';
   h+='<div class="hint">Buy supplies for the forge with coin the DM gives you. Check supplies are offered when the forge calls on you; the others you use here.'+(live?'':' Connect to the forge to buy or use them.')+'</div>';
-  var own=MARKET.filter(function(m){return WAL.inv[m.id]>0});
+  var own=MARKET.filter(function(m){return WAL.inv[m.id]>0&&plMktOk(m)});
   if(own.length)h+='<div class="inc" style="margin:8px 0">🎒 You have '+own.reduce(function(a,m){return a+WAL.inv[m.id]},0)+' supplies: they are in your <b>Inventory</b>'+(window.innerWidth<=900?' tab':' card')+'.</div>';
   if(INS)h+='<div class="fl" style="color:#c4b5fd">✦ Insight: '+esc(INS.stage)+'</div><ul class="myl">'+INS.list.map(function(x){return'<li><b>'+esc(x[0])+'.</b> '+esc(x[1])+'</li>'}).join('')+'</ul>';
   h+='<div class="hint" style="color:#c4b5fd">✧ Your Star Shards are used at the Star Altar card.</div>';
-  h+='<details'+(own.length?'':' open')+'><summary class="fl" style="cursor:pointer">The market ('+MARKET.length+' supplies)</summary>'+['check','any','now'].map(function(w){return'<div class="fl" style="margin-top:8px;color:#a5f3fc">'+WHEN_LABEL[w]+'</div><div class="mkt">'+MARKET.filter(function(m){return m.when===w}).map(function(m){return'<div><b>'+m.i+' '+esc(m.n)+'</b><small>'+esc(m.d)+'</small><button class="b sm" '+(live&&WAL.coin>=pPrice(m,prankOf(WAL.ren||0))?'':'disabled')+' onclick="plBuy(\''+m.id+'\')">Buy · '+(pPrice(m,prankOf(WAL.ren||0))<m.p?'<s style="opacity:.6">'+m.p+'</s> ':'')+pPrice(m,prankOf(WAL.ren||0))+' coin</button></div>'}).join('')+'</div>'}).join('')+'</details>';
+  h+='<details'+(own.length?'':' open')+'><summary class="fl" style="cursor:pointer">The market ('+MARKET.length+' supplies)</summary>'+['check','any','now'].map(function(w){return'<div class="fl" style="margin-top:8px;color:#a5f3fc">'+WHEN_LABEL[w]+'</div><div class="mkt">'+MARKET.filter(function(m){return m.when===w&&plMktOk(m)}).map(function(m){return'<div><b>'+m.i+' '+esc(m.n)+'</b><small>'+esc(m.d)+'</small><button class="b sm" '+(live&&WAL.coin>=pPrice(m,prankOf(WAL.ren||0))?'':'disabled')+' onclick="plBuy(\''+m.id+'\')">Buy · '+(pPrice(m,prankOf(WAL.ren||0))<m.p?'<s style="opacity:.6">'+m.p+'</s> ':'')+pPrice(m,prankOf(WAL.ren||0))+' coin</button></div>'}).join('')+'</div>'}).join('')+'</details>';
   return h;
 }
 function plPresence(){if(document.body.classList.contains('tv'))return;if(NET.room)NET.room.presence({role:'player',pid:myPid(),name:PL.name||'',att:typeof attCount==='function'?attCount():0,rolls:PL.rolls.slice(-6)}).catch(function(){})}
@@ -3729,6 +3729,7 @@ function plAnswer(){
     plSend({kind:kind,label:label,die:die,res:res,nat:nat,mod:mod,total:nat+mod+(hm?hm.b:0)+apm+(cs.qs?3:0)+(uses.indexOf('whet')>=0?2:0),mode:adv?'adv':'',reqId:id,use:uses,ap:cs.ap,qs:!!cs.qs,ch:cs.ch||'',rb:hm?hm.b:0,hits:hm?hm.hits:[],g:hm?hm.g:'',sc:hm?hm.sc:0,fl:hm?!!hm.fl:false});
   });
 }
+function plMktOk(m){try{var d=dmPeer(),st=d&&d.presence&&d.presence.st;if(st&&st.mof&&(m.fx==='mom'||m.id==='drum'))return false}catch(e){}return true}
 function plRender(){
   if(VIEW!=='player')return;
   var dot=document.getElementById('pDot'),cn=document.getElementById('pConn');

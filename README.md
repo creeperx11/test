@@ -773,6 +773,8 @@ Everything else sits in 🛠 Forge, 🎒 Items, 🎲 Table, 🌍 World, Eberron,
 in labelled sections with a one-line description. 🔎 Find (Ctrl+K) searches every tool by name.
 ⚙ Settings → This table has a **Momentum** switch: off means no streak bonus, no tier upgrade at 3,
 and the Momentum box disappears from the forge and the players' pages. It is saved per party.
+While it is off, Jar of Sparks and Tempo Drum leave the shop, Old Tom leaves the patron list,
+Brother Hollis keeps his minigame bonus but loses his Great Bell boon, and the Hanged Smith omen is never rolled.
 
 ## Running it more easily
 

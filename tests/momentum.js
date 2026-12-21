@@ -14,6 +14,12 @@ r.off=await dm.evaluate(()=>{momSet(false);S.mom=3;var b=momBonus();render();ret
 await dm.evaluate(()=>netPush(true));await dm.waitForTimeout(1500);
 r.playerOff=await pl.evaluate(()=>{try{plRender()}catch(e){}return !/Momentum/.test((document.getElementById('pAnvil')||document.body).textContent)});
 r.reload=await (async()=>{await dm.reload();await dm.waitForTimeout(1500);return dm.evaluate(()=>({chk:document.getElementById('momChk').checked,tile:document.getElementById('momS').closest('.mt').style.display==='none'}))})();
+r.hidden=await dm.evaluate(()=>{momSet(false);var o={};o.mkt=MARKET.filter(m=>m.when==='any'&&mktOk(m)).map(m=>m.id);o.noJar=o.mkt.indexOf('sparkjar')<0&&o.mkt.indexOf('drum')<0;
+ var bad=OMENS.findIndex(x=>x.mom2)+1,seen=[];for(var i=0;i<6;i++){S=fresh('weapon');rollOmen(bad);seen.push(OMENS[S.omen].mom2?1:0)}o.noHanged=seen.every(x=>!x);
+ S=fresh('weapon');S.patron='hollis';S.boonUsed=false;o.noHollisBoon=boonBar('hollis')==='';
+ S=fresh('weapon');renderAct();o.noTom=!/Old Tom/.test((document.querySelector('.pgrid')||{}).innerHTML||'');return o});
+await dm.waitForTimeout(1500);r.playerHidden=await pl.evaluate(()=>{try{plRender()}catch(e){}var t=[...document.querySelectorAll('.mkt')].map(e=>e.textContent).join(' ');return !/Jar of Sparks/.test(t)&&!/Tempo Drum/.test(t)&&plMktOk({id:'drum'})===false});
+r.shown=await dm.evaluate(()=>{momSet(true);var o={};o.mkt=MARKET.filter(m=>m.when==='any'&&mktOk(m)).map(m=>m.id);S=fresh('weapon');renderAct();o.tom=/Old Tom/.test((document.querySelector('.pgrid')||{}).innerHTML||'');rollOmen(OMENS.findIndex(x=>x.mom2)+1);o.hanged=!!OMENS[S.omen].mom2;return {jar:o.mkt.indexOf('sparkjar')>=0&&o.mkt.indexOf('drum')>=0,tom:o.tom,hanged:o.hanged}});
 r.back=await dm.evaluate(()=>{momSet(true);S.mom=2;render();return {bonus:momBonus(),tile:document.getElementById('momS').closest('.mt').style.display!=='none',saved:localStorage.getItem('grandforge.momentum')}});
-const ok=r.on.bonus===1&&r.on.tile&&r.on.chk&&r.on.mof===0&&r.playerOn&&r.off.bonus===0&&r.off.after===0&&r.off.tile&&!r.off.chk&&r.off.mof===1&&r.off.mom===0&&r.off.saved==='off'&&r.playerOff&&!r.reload.chk&&r.reload.tile&&r.back.bonus===1&&r.back.tile&&r.back.saved===null;
+const ok=r.on.bonus===1&&r.on.tile&&r.on.chk&&r.on.mof===0&&r.playerOn&&r.off.bonus===0&&r.off.after===0&&r.off.tile&&!r.off.chk&&r.off.mof===1&&r.off.mom===0&&r.off.saved==='off'&&r.playerOff&&!r.reload.chk&&r.reload.tile&&r.back.bonus===1&&r.back.tile&&r.back.saved===null&&r.hidden.noJar&&r.hidden.noHanged&&r.hidden.noHollisBoon&&r.hidden.noTom&&r.playerHidden&&r.shown.jar&&r.shown.tom&&r.shown.hanged;
 console.log(JSON.stringify(r));console.log(ok?'all good':'FAIL');console.log('errs',errs);await b.close()})();
