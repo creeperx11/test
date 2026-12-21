@@ -721,6 +721,15 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
 - **📋 Session prep:** one checklist of unspent coin, waiting requests, undelivered items, open bounties and the last backup.
 - **🏪 Rival shops:** rival smiths sell three materials in the city they're in, changing each session. Each 3 purchases make that rival 1 skill stronger (up to +3).
 
+## At the table: combat, music, the stash, finishing times and growing curses
+
+- **Combat details**: under the initiative list the DM sets each fighter's max hit points, deals damage and healing, and adds conditions (Prone, Stunned, Concentrating…). Players and the TV see the conditions and whether a monster is bloodied or down (never its exact hit points). Click a hero's item to read its powers mid-fight.
+- **Forge music**: Sound settings → *Forge music*. A quiet tune for each forge plays while you forge, faster as the item gets unstable.
+- **Items in the party stash**: players can put a forged item into the party stash from their phone, and anyone can take it out.
+- **Finishing times** (Forge menu → ⏳ Finishing times): when on, a new item needs game days before its powers wake (Common 1 day up to Legendary 30). Days pass with the calendar and travel, or with the +1 day / +1 week buttons; the DM can finish one early.
+- **Growing curses**: a curse that is not lifted gets worse every two long rests, up to stage 3.
+- **TV dice**: on the TV display every roll at the forge tumbles a big d20 with the result and its colour.
+
 ## Running it more easily
 
 - **◐ Simple / ◑ Full** (top bar, or DM tools): Simple mode hides the Eberron menu and the advanced World tools (Landmarks, Bounties, Rival shops, Quick roll, Legends) and the Villain forge.
