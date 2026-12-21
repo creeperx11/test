@@ -12,7 +12,7 @@ const r={};
 r.setup=await dm.evaluate(()=>{SND.on=false;var a=armory();var mk=(n,t,o)=>({name:n+', a test blade',date:String(Date.now()+Math.floor(Math.random()*1e6)),tier:t,owner:o,forge:'weapon',wt:'Longsword',mt:'Steel',c:{flame:3,storm:2},dom:'flame',sent:1});
   a.push(mk('Grimfang','Rare','Aria'),mk('Dawnspark','Uncommon','Bram'));localStorage.setItem(AK,JSON.stringify(a));return armory().length});
 // 8 rivals
-r.rivals=await dm.evaluate(()=>{REN.rivals={corvin:{w:3,l:1}};openRivals();return {g:rivGrudge('corvin'),ui:/Grudge \+2/.test(document.body.innerHTML)}});
+r.rivals=await dm.evaluate(()=>{REN.rivals={corvin:{w:3,l:1}};openRivalSmiths();return {g:rivGrudge('corvin'),ui:/Grudge \+2/.test(document.body.innerHTML)}});
 // 10 voice
 r.voice=await dm.evaluate(()=>{var said=[];window.speechSynthesis.speak=u=>said.push([u.text,u.pitch,u.rate]);armSpeak(0);return said});
 // armory buttons
