@@ -5,6 +5,18 @@ Two pages:
 - **`GrandForge.html`** is the DM's forge, running all four crafting forges: **Weapon, Ranged, Armor and Arcane Focus**. It works offline in any browser and needs no install.
 - **`Player.html`** is the players' page: dice tray, saved rolls, the forge's calls, initiative, and a live view of the anvil. Hosted together with the forge, it sends every roll to the DM's screen.
 
+## Online at Cloudflare (free)
+
+The forge runs at **https://grandforge.grandforge-dndforge.workers.dev** as a Cloudflare Worker (`wrangler.jsonc`, `cloudflare/worker.js`). Every push to the site repo deploys it. Alongside the pages it gives you:
+
+- **The forge's own connection server.** DM, players and TV link through `/mqtt/…` on the same site first, and the public relays are kept as backups. Messages stay sealed with the table code, so the server can't read them.
+- **Cloud saves.** Click ☁ on the DM page (or the cloud button on the player page), then *Create a cloud code* (for example `FORGE-7KQ2-M9XP-4TCW-H3RV`). Type the same code on another device to restore. Everything is encrypted in the browser with that code before upload, so keep the code safe: lose it, and the save is gone. The DM can turn on auto-save every 15 minutes.
+- **DM page password.** In Cloudflare go to Workers & Pages → grandforge → Settings → Variables and secrets → Add, choose type **Secret**, name it `DM_PASSWORD` and give it a password. From then on, GrandForge.html asks for it (user name `dm`, or set a `DM_USER` variable). Player.html and the TV stay open.
+- **Installable app.** On a phone, use *Add to Home Screen*; on a computer, use the install icon in the address bar. The forge then opens like an app and still loads without internet (connecting to the table still needs internet).
+- **"New version" banner.** When a new version goes live, open pages offer a Reload button.
+- **Item share links.** Click 🔗 Share on an item (in the Armory or in a player's items) to copy a link. Anyone who opens it sees the item's picture and powers, with no table needed. The whole item is stored in the link itself.
+- **Checked deploys (optional).** `deploy/ci/check-and-go-live.yml` loads every page in a real browser on each push to main, and copies main to a `live` branch only if all pages pass. To use it, put the file in `.github/workflows/`, then in Cloudflare open grandforge → Settings → Build → Branch control and set the production branch to `live`.
+
 ## What's new compared with the separate forges
 
 | | Old forges | Grand Forge |

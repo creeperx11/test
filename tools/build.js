@@ -628,7 +628,12 @@ const data = JSON.stringify(forges).replace(/</g, '\\u003c');
 const PEERJS = '/*! PeerJS 1.5.4, MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com */\n' +
   fs.readFileSync(path.join(ROOT, 'vendor', 'peerjs.min.js'), 'utf8').replace(/\/\/# sourceMappingURL=\S+\s*$/, '');
 const ITEMART = fs.readFileSync(path.join(ROOT, 'tools', 'itemart.js'), 'utf8');
-const inlinePeer = (html) => html.replace('/*__PEERJS__*/', () => PEERJS).replace('/*__ITEMART__*/', () => ITEMART);
+// A build id: changes whenever any page source changes. Open pages compare it with version.json.
+const SITEJS = fs.readFileSync(path.join(ROOT, 'tools', 'site.js'), 'utf8');
+const BUILD = require('crypto').createHash('sha256').update(tpl + fs.readFileSync(path.join(ROOT, 'src', 'player.html'), 'utf8') + ITEMART + SITEJS + data).digest('hex').slice(0, 12);
+const SITE = SITEJS.replace("'__BUILD__'", () => JSON.stringify(BUILD));
+fs.writeFileSync(path.join(ROOT, 'version.json'), JSON.stringify({ v: BUILD }) + '\n');
+const inlinePeer = (html) => html.replace('/*__PEERJS__*/', () => PEERJS).replace('/*__ITEMART__*/', () => ITEMART).replace('/*__SITE__*/', () => SITE);
 // qrcode-generator (MIT, Kazuhiko Arase) draws the invite QR code on the DM's page.
 const QRCODE = fs.readFileSync(path.join(ROOT, 'vendor', 'qrcode.js'), 'utf8');
 // The Khorvaire map is its own file next to the pages (assets/), loaded only when a map is opened.

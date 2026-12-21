@@ -12,7 +12,8 @@ COPY deploy/nginx/forge/ /etc/nginx/forge/
 COPY deploy/nginx/50-forge.sh /docker-entrypoint.d/50-forge.sh
 
 # Only the public site files go into the image (no source, tests or tools).
-COPY index.html GrandForge.html Player.html extension.html privacy.html GrandForge-DDB.zip /usr/share/nginx/html/
+COPY index.html GrandForge.html Player.html extension.html privacy.html GrandForge-DDB.zip version.json sw.js manifest-player.webmanifest manifest-dm.webmanifest /usr/share/nginx/html/
+COPY icons/ /usr/share/nginx/html/icons/
 COPY assets/ /usr/share/nginx/html/assets/
 COPY ddb-extension/icons/ /usr/share/nginx/html/ddb-extension/icons/
 

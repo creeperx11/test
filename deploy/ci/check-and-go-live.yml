@@ -1,0 +1,29 @@
+# Copy to .github/workflows/ in the site repo. Every push to main is checked in a
+# real browser; only if every page loads is it copied to the "live" branch, which
+# Cloudflare deploys.
+name: Check and go live
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install a browser
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Load every page
+        run: |
+          python3 -m http.server 8000 >/dev/null 2>&1 &
+          sleep 2
+          node deploy/ci/smoke.js
+      - name: Go live
+        run: git push --force origin HEAD:refs/heads/live

@@ -1,0 +1,26 @@
+# Files that are part of the project but must never be served on the website.
+.git
+.github
+.gitignore
+.dockerignore
+.assetsignore
+.env
+wrangler.jsonc
+node_modules
+cloudflare
+deploy
+src
+original
+tests
+tools
+vendor
+store
+*.md
+*.ps1
+dnd-forge-site.zip
+ddb-extension/*.js
+ddb-extension/*.json
+ddb-extension/*.html
+ddb-extension/*.txt
+.dev.vars
+.wrangler
