@@ -197,6 +197,45 @@ With the extension (1.19.0 or later) the forge panel on a character sheet reads 
 
 The sellable edition carries a store page at **/shop/** with screenshots, features, how a forging goes and a FAQ. Its buy button reads "Coming soon" until the product link is set: in `shop/index.html`, set `BUY_URL` to the Gumroad or Lemon Squeezy product link and `PRICE` to the price.
 
+## Forging extras: techniques, quality, heat and many hands
+
+- **Material quality.** Every material you pick is rolled as Poor (−1 at the Awakening), Fine or Flawless (+2, and "Flawless" goes in the item's name). It shows under the meters.
+- **🔥 Forge heat.** Hot essences (Flame, Storm, Radiant, Chaos, Song, Crown) heat the forge and cold ones (Frost, Tide, Void, Silence, Shadow, Balm) cool it. Just right gives +1 at the Awakening; cold or too hot cost 1-2. Stoke 🔥 or quench ❄ by hand.
+- **📜 Master techniques** (This forging menu): eight secret techniques the party finds in the world. Teach one when they earn it, then use one per forging for +1 at the Awakening and a signature power.
+- **Many hands.** When two or more players make rolls on one item, it gets the Many Hands power and lists every smith.
+
+## Items in the world: wear, downtime, heirlooms, rumors, thieves and dreams
+
+- **🔨 Wear and downtime** (Finished items): add notches for natural 1s and crushing blows. 3 is worn (−1), 5 is broken (powers fail). Repair costs about 10 gp per notch per level. **Downtime work** rolls d20 + the owner's craft bonus against DC 11 + item level; success adds a new property, and the item is repaired either way.
+- **Heirlooms.** An item passed on through two or more bearers gains a bonus per generation.
+- **🗣 Rumors.** Famous items (level 3, three deeds, or legendary) are talked about in a city, with a hook: a collector, a cult, a rival.
+- **🦹 Thieves** (DM only): a thief targets a famous item with a plan and a Perception DC; mark it foiled, stolen or recovered. After each long rest a famous item has a 1 in 10 chance of being targeted.
+- **💭 Dreams.** Items on a legendary quest send their owner a dream after each long rest, pointing at the next step.
+
+## DM tools: encounters, smiths, timeline, balance, prices, hoards and city events
+
+- **⚔ Encounter builder**: reads the damage types the party's items rely on and suggests creatures that resist them.
+- **🧑‍🔧 Smith generator**: three NPC smiths per click, with personality, price level and a secret. Keep the ones you use.
+- **🗓 Timeline**: the chronicle as one column per session.
+- **⚖ Gear balance**: a score per player, flagged when someone is far ahead or behind.
+- **🧾 Price list**: forging fees, hired smiths and services for the current city, printable for the DM screen.
+- **💰 Hoard**: gold, materials, a trophy and one or two forged items for a challenge rating; the items go into the Armory unclaimed.
+- **🏙 City events**: each city has its own d20 table of forge events. Roll once per forging day.
+
+## Players and the TV: smithies, titles, awards, weather and dice
+
+- **🏠 Personal smithies**: each player builds an anvil, fletching jig, enchanting table, bellows or tool rack with forge coin, from the DM menu or their phone (⚒ My crafts). Each gives +1 or +2 on items they own.
+- **Apprentices** from level 3 sometimes make a small item for their master on a long rest.
+- **📜 Contract of the day**: posts a random commission; every phone buzzes when a new contract appears.
+- **Titles** ("the Ascended", "Master Weaponsmith", "Hero of the Table") show along the bottom of the TV and in Discord item posts.
+- **📚 Collection**: each player's phone shows the percentage of fusions and paradoxes they have found.
+- **🎵 Forge themes**: a player picks their own music; the TV plays it while their item is on the anvil.
+- **TV camera**: the scene zooms on each roll, shakes on a natural 1 and slows into a golden zoom on a natural 20.
+- **Crowd reactions**: four new emoji; four reactions within a few seconds makes the TV cheer "The crowd goes wild!"
+- **🏅 Awards**: open voting at the end of the session; players vote on their phones and the winners fill the TV. Three awards earn "Hero of the Table". You can post the results to Discord.
+- **🌦 TV weather**: dawn, day, dusk or night, with clear sky, rain, snow, storm, fog or ash over the TV scene.
+- **🎲 Dice skins**: Ember, Frost, Arcane, Void and Dragon Gold unlock as a player owns more (or legendary) items, and colour their rolls on the TV.
+
 ## Hired smiths
 
 DM menu, Forge, **🧑‍🏭 Hired smiths**: eight NPC smiths (Journeyman, Master, Grandmaster) forge an item for a player while the party adventures. Type who it is for, pick the forge and press Hire; the party pays the smith's gold price. After the given number of long rests (taken from ⚔ Game night) the item is forged by itself at the smith's level and lands in the Armory and on the player's page. **Finish now** delivers at once.
