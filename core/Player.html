@@ -558,7 +558,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "1c6aa9d23892", api: null };
+  var S = { build: "f677a45b536a", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -5118,7 +5118,7 @@ function holdCancel(){if(!HOLD.r)return;clearInterval(HOLD.tm);HOLD.r=null;holdB
 (function(){var ps=plSend;plSend=function(r){if(r&&r.kind==='free'&&!r._now&&holdOn()){if(HOLD.r)holdSend();HOLD.r=r;HOLD.t=Date.now()+5000;holdBar();HOLD.tm=setInterval(function(){if(!HOLD.r){clearInterval(HOLD.tm);return}if(Date.now()>=HOLD.t)holdSend();else holdBar()},250);return}if(r)delete r._now;return ps.apply(this,arguments)}})();
 (function(){var dh=dispHtml;dispHtml=function(){return dh.apply(this,arguments)+'<div class="fl">Rolls</div><label class="tg"><input type="checkbox" style="width:auto" '+(holdOn()?'checked':'')+' onchange="localStorage.setItem(\'grandforge.rollhold\',this.checked?\'on\':\'off\')"> Wait 5 seconds before sending a roll, so I can take it back</label>'}})();
 // ======== M1.8 What's new (players) ========
-var PWHATSNEW=[[14,['↶ Rolled by mistake? You have 5 seconds to take a roll back (turn it off in Display).','🔊 Separate volume for music, effects and voices (Display).']],[13,['📍 A bar at the bottom shows what to do next.','🌌 The skill tree is now a sky of constellations.']]];
+var PWHATSNEW=[[14,['↶ Rolled by mistake? You have 5 seconds to take a roll back (turn it off in Display).','🔊 Separate volume for music, effects and voices (Display).','📖 Your items show their D&D rarity and attunement under the 2024 rules.','♿ Clearer text, and every button works with the keyboard and screen readers.']],[13,['📍 A bar at the bottom shows what to do next.','🌌 The skill tree is now a sky of constellations.']]];
 function plWhatsNew(){var seen=+localStorage.getItem('grandforge.pwnSeen')||0,L=PWHATSNEW.filter(function(w){return w[0]>seen});if(!L.length)return;localStorage.setItem('grandforge.pwnSeen',String(PWHATSNEW[0][0]));var t=[].concat.apply([],L.map(function(w){return w[1]}));var o=document.createElement('div');o.id='pwnO';o.setAttribute('role','dialog');o.setAttribute('aria-label','What\'s new');o.style.cssText='position:fixed;inset:auto 8px 70px 8px;z-index:9650;background:#1c1917;border:1px solid #a16207;border-radius:12px;padding:12px;color:#fafaf9;box-shadow:0 6px 24px #000c';o.innerHTML='<b>✨ New on the forge</b><ul style="margin:6px 0;padding-left:20px">'+t.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul><button class="nb" onclick="this.parentNode.remove()">Got it</button>';document.body.appendChild(o)}
 setTimeout(function(){try{if(/[?&]tv\b/.test(location.search)||navigator.webdriver)return;if(!localStorage.getItem('grandforge.pname')){localStorage.setItem('grandforge.pwnSeen',String(PWHATSNEW[0][0]));return}plWhatsNew()}catch(e){}},3000);
 // ======== M2.12 Sound channels: effects, music and soundscape, voices ========

@@ -1,0 +1,54 @@
+# Every night: build both editions, start the forge's own server code locally, run every
+# browser test (a failing test gets one retry) and the real network test. If anything still
+# fails, an issue labelled "nightly" is opened (or the open one gets a comment).
+name: Nightly tests
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: nightly-tests
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install test tools
+        run: |
+          cd tests && npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Build
+        run: node tools/build.js
+      - name: Start the forge server
+        run: |
+          (bash tests/realnet-server.sh /tmp/forge-site > /tmp/forge-server.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8787/api/health && break; sleep 2; done
+      - name: Run every test
+        id: tests
+        env:
+          RETRY: '1'
+          FORGE_URL: http://127.0.0.1:8787
+        run: |
+          set -o pipefail
+          node tests/run.js 2>&1 | tee /tmp/test-output.txt
+      - name: Report a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api repos/${{ github.repository }}/labels -f name=nightly -f color=b45309 >/dev/null 2>&1 || true
+          FAILS=$(grep -E '^FAIL ' /tmp/test-output.txt | head -30 || true)
+          [ -z "$FAILS" ] && FAILS="(no test output: the build or server step failed)"
+          BODY=$(printf 'The nightly test run failed.\n\nFailing tests:\n```\n%s\n```\n\nFull log: %s\n' "$FAILS" "$RUN_URL")
+          OPEN=$(gh api "repos/${{ github.repository }}/issues?labels=nightly&state=open&per_page=1" --jq '.[0].number // empty')
+          if [ -n "$OPEN" ]; then gh api repos/${{ github.repository }}/issues/$OPEN/comments -f body="$BODY" >/dev/null
+          else gh api repos/${{ github.repository }}/issues -f title="Nightly tests failed ($(date -u +%Y-%m-%d))" -f body="$BODY" -f 'labels[]=nightly' >/dev/null; fi

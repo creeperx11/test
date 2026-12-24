@@ -1155,3 +1155,34 @@ The `deploy/` folder runs the forge in a hardened nginx container: on your own c
 **On the phone**
 - **Next step bar.** A bar at the bottom shows what the player should do now: answer a roll call, join a group roll, vote in the finale, open card packs or spend skill points.
 
+
+## Sturdier, clearer, closer to the rules (batch M)
+
+**Saves**
+- **Save versions.** Every save is stamped with its version; older saves are brought up to date when the forge opens, and a save made by a newer forge shows a warning instead of being damaged. Real saves from three older builds are kept in `tests/fixtures` and loaded by the tests.
+- **Check and repair.** On opening, the forge checks every part of the save; a damaged part is kept aside (as `gfbroken.<name>`) and restored from the newest safety snapshot. 🩺 *Check the save* (Saving) runs it by hand and the health panel shows the last result.
+- **🗑 Forget a player** (The party) removes everything about one player (renown, wallet, skills, records) and either deletes their items or leaves them unowned. A snapshot is taken first.
+
+**At the table**
+- **Take back a roll.** A free roll on a phone waits 5 seconds before it is sent, with a *Take back* button. Turn it off in the phone's Display panel.
+- **✨ What's new** (Learn), and on the phone, after an update.
+- **Accessibility.** Higher-contrast text, labels on every control, dialogs that screen readers announce, Escape closes the top panel, keyboard focus stays inside an open panel and returns when it closes, and every clickable item works with Enter and Space.
+- **Sound settings.** Separate volumes for effects, music and soundscapes, and spoken voices, in 🔊 Sound on the DM page and in Display on the phone.
+
+**Balance and rules**
+- **Balance simulation.** `node tools/balance-sim.js [forgings] [page] [stages]` forges items at every campaign stage for a new, a typical and a veteran smith and prints success rates, item strength against the stage's target, shatters, Instability and how often items exceed the D&D rarity guidance. Its findings led to these changes:
+  - one result upgrade per check: perks no longer chain a natural 1 into a Great Success;
+  - the DC rise by stage is now +2, +2, +3, +4, +5, +5, +7, +8, +9, +10 (late-game checks had become almost automatic);
+  - a smith new to a campaign forges at least at the campaign stage (stage 6 means at least +5), so late joiners are not hopeless.
+- **D&D rarity.** Each tier's rarity and attunement now come from its real bonus (+1 Uncommon, +2 Rare, +3 Very Rare, more for extra dice, spells or sentience), never drop as tiers rise, and appear in every stat block, export and D&D Beyond item. The magic bonus in the stat block is the tier's own bonus.
+- **📖 D&D rarity limits** (Forge rules, off by default): keeps finished items within the 2024 *Dungeon Master's Guide* guidance for the party's level (Uncommon to level 4, Rare to 10, Very Rare to 16, then Legendary). The Balance report shows the Armory's rarities next to the guidance.
+- **2024 wording.** The build spells out shorthand in item text (*Disadv on Atk* becomes *Disadvantage on attack rolls*, *+2 Atk/Dmg* becomes *+2 to attack and damage rolls*, *Str save* becomes *Strength saving throw*) and capitalizes rules terms the 2024 way (Advantage, Bonus Action, Short Rest, Frightened…).
+- **Proofreading.** Every text was spell-checked; the forge now uses American spelling throughout, as the D&D books do (armor, favor, color). Saved data keeps working.
+
+**Sharing**
+- **📤 Export** (each Armory item, and *Export all items* in Sharing): D&D Beyond homebrew text (name, type, rarity, attunement, description, ready to paste into *Create Magic Item*), a Foundry VTT item file or a one-click Foundry macro that adds every item to a dnd5e world, a Roll20 handout (copied as formatted text, or saved as a page), and LootStash.
+- **📄 Player handout** (Learn): a one-page printable guide to the forge for players, with the join code.
+
+**Testing**
+- **Real network test.** `bash tests/realnet-server.sh` runs the site's own server code (`cloudflare/worker.js`) locally with Cloudflare's runtime; then `FORGE_URL=http://127.0.0.1:8787 node tests/realnet.js` connects the DM, six phones and the TV in separate browsers through the forge's own relay over real WebSockets: joining, items reaching each phone, rolls reaching the DM, the TV, and a phone dropping out and coming back. Without a server the test is skipped.
+- **Nightly tests.** `.github/workflows/nightly-tests.yml` builds the forge every night, starts the server, runs every test (a failing test gets one retry) and the real network test, and opens an issue labelled *nightly* when something still fails. Run it by hand from the Actions tab.
