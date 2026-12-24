@@ -337,6 +337,31 @@ The DM's ⚖ Balance tool (Forge rules menu) keeps forged items in line with the
 - **🧪 Design a material** (phone, Items tab): players invent a material; if the DM approves it in ✅ Approvals, it joins that forge's material table.
 - **🏴 Guild wars** (Out in the world): guild members' items earn points for their guild each month. On the 1st, the leader wins the city's favour: +1 at the Awakening for its members all month.
 
+## Forging skill, ten stages and renown to rank 25
+
+**Forging skill.** Every player has a Forging skill that grows as they forge (+1 XP per technique check, +2 on a Great or better, +5 per finished item) and is added to every forge check automatically, from +0 (Untrained) to +10 (Grandmaster). To balance it, check DCs rise by stage: +2 at Novice up to +6 at Mythic. Each rank gives a perk: Steady Hands, Quick Study, Cool Head, Hot Iron, Master's Recovery and Grandmaster's Touch. Turn it off or set a player's skill under **Forge ▾ → Smiths → ⚒ Forging skill**.
+
+**Renown.** There are now 25 ranks, up to *The Anvil Eternal* at 100,000 renown, each with a perk (from extra Forge Points and Awakening bonuses to a free Star Shard each long rest and double coin rewards). To keep the pace, every renown gain is 50% larger, and players also earn it for showing up each session, beating ghost smiths, helping save the forge from disasters and making the Anvil Gazette's front page. Each new rank pays coin, and a Star Shard from Master upwards.
+
+## Owner's marks, mythic moments, ghosts, disasters and the draft
+
+- **Owner's mark.** Players choose a sigil and colour on their phone (Renown tab); it is stamped on every item drawing they carry.
+- **Mythic moments.** When an item reaches its highest level, the city reacts: a world event and three NPCs, shown big on the TV. The bearer gains 50 renown. History is under **Items ▾ → 🌟 Mythic moments**.
+- **Ghost smiths.** Where a Legendary-or-better item was forged, later forgings have a 1 in 4 chance of meeting its smith's ghost for a duel of skill: win for +3 Forge Points and an essence, lose for +2 Instability.
+- **Forge disasters.** About 1 technique check in 40 sets off a fire, collapse, flood, arcane surge or swarm. Every phone gets 30 seconds to roll (12+ with Forging skill); if half the table succeeds the forge is saved (+2 Forge Points), otherwise +3 Instability and 10% of the party stash is lost. Trigger or turn them off under **🚨 Disasters**.
+- **Material draft.** Players take turns, in snake order, picking market materials from a shared pool on their phones (**Table ▾ → 📜 Material draft**).
+
+## Skill tree, Anvil Gazette, rival party and night market
+
+- **Skill tree.** One skill point per renown rank plus one per two Forging skill ranks, spent on the phone in three branches: Hammer (check bonuses), Flame (Awakening and Forge Points) and Trade (market discounts, coin and renown).
+- **The Anvil Gazette.** A weekly newspaper written from the week's items, moments, guild war, rival party and market, published to phones and the TV or saved as a page.
+- **Rival party.** Another adventuring party buys up market materials and claims bounties on market days. Challenge them with your best item.
+- **Night market.** When the DM opens it, players can strike dark bargains on their phones: Blood Iron, a Whispered Technique, Stolen Shards, the Devil's Ledger and Soul Coal, each with a price.
+
+## Menus
+
+The DM menus are regrouped so no column is crowded: **Forge** (this forging, smiths, forge rules), **Items** (finished items, item life, between items, give and trade), **Table** (before the night, during play, encounters, sharing, after the night, the party), **World** (where you are, markets, adventure), **Settings** (this table, saving, tools, comfort) and **Help**. The campaign timeline and mythic moments are now in every edition.
+
 ## Hired smiths
 
 DM menu, Forge, **🧑‍🏭 Hired smiths**: eight NPC smiths (Journeyman, Master, Grandmaster) forge an item for a player while the party adventures. Type who it is for, pick the forge and press Hire; the party pays the smith's gold price. After the given number of long rests (taken from ⚔ Game night) the item is forged by itself at the smith's level and lands in the Armory and on the player's page. **Finish now** delivers at once.
@@ -471,7 +496,7 @@ The **⚿ DM tools** button in the forge's top bar opens a panel locked by the D
   | The Cartographer | You may skip any event | **Redraw the Sky:** read a new omen |
   | Mother Moss | Dormant synergies still wake as Kindled | **Overgrowth:** every essence you have grows by 1 |
 
-- **Campaign stages with their own DC lists.** There are six stages: Novice (levels 1–2), Apprentice (3–4), Journeyman (5–8), Veteran (9–12), Master (13–16) and Mythic (17–20).
+- **Campaign stages with their own DC lists.** There are ten stages, two character levels each: Novice (levels 1–2), Apprentice (3–4), Journeyman (5–6), Adept (7–8), Veteran (9–10), Expert (11–12), Master (13–14), Grandmaster (15–16), Legend (17–18) and Mythic (19–20). Saved forges from the old six stages move over by themselves.
   - DCs are built from a technique's first printed DC (DC I). Each forge's DC I values are centred so they average 15, then each campaign stage adds 1: averages 15, 16, 17, 18, 19 and 20 from Novice to Mythic.
   - They rise more slowly than characters improve, so smiths get better at the forge as they level. With a typical bonus, an average technique fails about a third of the time for a new character and about a fifth at Mythic.
   - A **Checks** setting in the top bar (Gentle −2, Standard, Tough +2) tunes every check for your table.
