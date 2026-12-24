@@ -10,5 +10,5 @@ const o=await p.evaluate(()=>{SND.on=false;RM=true;const r={};
  return r});
 console.log(JSON.stringify(o,null,1));
 await p.evaluate(()=>{S=fresh('weapon');render();matFilter('spirit')});await p.screenshot({path:D+'p5mat.png'});
-await p.evaluate(()=>{UI.mf='';S=fresh('weapon');render()});await p.click('#act button:has-text("Roll d100")');await p.waitForFunction(()=>S.picks.material!=null,null,{timeout:8000});console.log('rolled material:',await p.evaluate(()=>stages()[0].rows[S.picks.material].roll+' '+stages()[0].rows[S.picks.material].name));
+await p.evaluate(()=>{UI.mf='';S=fresh('weapon');render();['stormO','cutO'].forEach(function(id){var o=document.getElementById(id);if(o){o.classList.remove('vi');o.style.display='none'}})});await p.click('#act button:has-text("Roll d100")');await p.waitForFunction(()=>S.picks.material!=null,null,{timeout:8000});console.log('rolled material:',await p.evaluate(()=>stages()[0].rows[S.picks.material].roll+' '+stages()[0].rows[S.picks.material].name));
 console.log('errs',errs);await b.close()})();
