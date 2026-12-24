@@ -34,6 +34,6 @@ await dm.evaluate(()=>{vcNew('Lord Grim','weapon','flame',400);closeO('ebO')});a
 r.vcPh=await pa.evaluate(()=>{plRender();const n=document.getElementById('k1N');return n?/400 gp/.test(n.textContent):false});
 r.vc=await dm.evaluate(()=>{const s0=stash().coin||0;const n=armory().length;vcEnd('sabotage',0);return[stash().coin-s0,armory().length===n-1,REN.vcmLog[0].st]});
 // tree
-r.tree=await dm.evaluate(()=>{const w=walletOf('Aria');w.ren=100000;REN.stree={aria:['w1','w2','w3','w4','w5','w6','w7','w8','c1','c2','c3']};S=fresh('weapon');S.owner='Aria';let g=0;while(cur().kind!=='method'&&g++<10){const s=cur();if(s.kind==='material'){S.picks[s.id]=0;confirmMaterial()}else S.si++}S.picks[cur().id]=0;strike(15);const i0=S.inst;addInst(1);addInst(1);addInst(1);const i1=S.inst-i0;return[STREE.length,STREE.every(b=>b[2].length===8),i1,stBuy('Aria','c4')]});
-r.phTree=await pa.evaluate(()=>[PSTREE.length,/Leadership/.test(renHtml())]);
+r.tree=await dm.evaluate(()=>{const w=walletOf('Aria');w.ren=100000;REN.stree={aria:['w1','w2','w3','w4','w5','w6','w7','w8','c1','c2','c3']};S=fresh('weapon');S.owner='Aria';let g=0;while(cur().kind!=='method'&&g++<10){const s=cur();if(s.kind==='material'){S.picks[s.id]=0;confirmMaterial()}else S.si++}S.picks[cur().id]=0;strike(15);const i0=S.inst;addInst(1);addInst(1);addInst(1);const i1=S.inst-i0;return[STREE.length,STREE.every(b=>b[2].length===10),i1,stBuy('Aria','c5')]});
+r.phTree=await pa.evaluate(()=>[PSTREE.length,/The Guild/.test(renHtml())]);
 for(const k in r)console.log(k,JSON.stringify(r[k]));console.log('errs',errs);await b.close()})();
