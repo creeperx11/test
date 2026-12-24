@@ -1,0 +1,14 @@
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');
+const {chromium}=require('playwright');const fs=require('fs');
+const html=fs.readFileSync(ROOT+'GrandForge.html','utf8');const mock=fs.readFileSync(__P.join(__dirname,'mockroom.js'),'utf8');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1280,height:800}});
+await ctx.route('http://forge.test/**',r=>r.fulfill({body:html,contentType:'text/html'}));await ctx.addInitScript(mock);
+const errs=[];const dm=await ctx.newPage();dm.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' | ')));
+await dm.goto('http://forge.test/');await dm.waitForTimeout(1500);const r={};
+r.gear=await dm.evaluate(()=>{SND.on=false;S=fresh('weapon');S.owner='Aria';REN.psm={aria:{anvil:2}};S.mtech='rune';REN.prophBoost=1;const P=awakenPreview();return{gear:P.gear,cut:P.gearCut||0,psm:P.psm}});
+r.clamp=await dm.evaluate(()=>{S.tier=0;const A=DATA.weapon.awaken;const t=stageClamp(70,A);return{t,top:A[stageMax(A)].tier,sealed:S.sealed&&S.sealed.tier}});
+r.odds=await dm.evaluate(()=>/Highest tier/.test(awOdds()));
+r.seal=await dm.evaluate(()=>{const a=armory();a.push({name:'Test',date:'17',tier:DATA.weapon.awaken[4].tier,sealed:DATA.weapon.awaken[6].tier,owner:'Aria',forge:DATA.weapon.title,c:{},xp:0,md:'',pw:[{t:'🔒 Sealed potential',e:'x'}]});armSave(a);sealRise('17');const x1=armory().find(y=>y.date==='17');const s1=[x1.tier,!!x1.sealed];sealRise('17');const x2=armory().find(y=>y.date==='17');return[s1,[x2.tier,!!x2.sealed,x2.pw.length]]});
+r.off=await dm.evaluate(()=>{balSet('on',0);const A=DATA.weapon.awaken;S.tier=0;const t=stageClamp(70,A);balSet('on',1);return t});
+r.panel=await dm.evaluate(()=>{openBal();return document.getElementById('ebO').classList.contains('vi')});
+for(const k in r)console.log(k,JSON.stringify(r[k]));console.log('errs',errs);await b.close()})();

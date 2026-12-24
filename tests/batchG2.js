@@ -1,0 +1,42 @@
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');
+const {chromium}=require('playwright');const fs=require('fs');
+const html=fs.readFileSync(ROOT+'GrandForge.html','utf8'),phtml=fs.readFileSync(ROOT+'Player.html','utf8');const mock=fs.readFileSync(__P.join(__dirname,'mockroom.js'),'utf8');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1280,height:800}});
+await ctx.route('http://forge.test/**',r=>r.fulfill({body:r.request().url().includes('Player.html')?phtml:html,contentType:'text/html'}));await ctx.addInitScript(mock);
+const errs=[];const dm=await ctx.newPage(),pa=await ctx.newPage(),tv=await ctx.newPage();
+const ph=await ctx.newPage();await ph.setViewportSize({width:390,height:800});
+for(const p of [dm,pa,tv,ph])p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' | ')));
+await dm.goto('http://forge.test/');await dm.waitForTimeout(1500);await pa.goto('http://forge.test/Player.html');await tv.goto('http://forge.test/Player.html?tv');await ph.goto('http://forge.test/Player.html');await dm.waitForTimeout(1200);
+await pa.fill('#pName','Aria');await ph.fill('#pName','Pip');await dm.waitForTimeout(1500);
+const W=ms=>dm.waitForTimeout(ms);const r={};
+await dm.evaluate(()=>{SND.on=false;var a=armory();a.push({name:'Sunfang',date:'1700000000001',tier:'Legendary',owner:'Aria',forge:DATA.weapon.title,c:{flame:3},dom:'flame',xp:60,md:'## S',pw:[['Blaze','Deals fire damage.']]});localStorage.setItem(AK,JSON.stringify(a));itemsPush();netPush(true)});await W(1500);
+// G2: DM tools
+r.panels=await dm.evaluate(()=>['openTonight','openFind','openHide','openKeys','openQuick','openHealth','openHl'].map(f=>{try{window[f]();return document.getElementById('ebO').classList.contains('vi')?1:0}catch(e){return f+':'+e.message}}));
+r.find=await dm.evaluate(()=>{fsIndex&&fsIndex();return FSI.length});
+r.undo=await dm.evaluate(()=>{var a=armory(),n=a.length;a.pop();armSave(a);var m=armory().length;armUndo();return[n,m,armory().length]});
+r.hide=await dm.evaluate(()=>{fsIndex();var k=FSI[3].t;hidSet(k,0);var hid=[...document.querySelectorAll('.mdrop button')].filter(b=>b.style.display==='none').length;hidSet(k,1);hidAll(false);var all=[...document.querySelectorAll('.mdrop button')].filter(b=>b.style.display==='none').length;hidAll(true);closeO('ebO');return[hid,all>50]});
+await W(1500);
+r.health=await dm.evaluate(()=>healthReport().slice(0,200));
+// G3: phone
+r.tapPop=await pa.evaluate(()=>{const e=kwFlat()[5];kwPop(e,100,100);const p=document.getElementById('kwPop');return p&&p.style.display==='block'});
+r.kwFind=await pa.evaluate(()=>{const w=kwFlat()[20].n;const e=kwAt(-1,-1,{textContent:'This item has '+w+' and more'});return e?e.n:null});
+r.cards=await pa.evaluate(()=>{plRender();openCards();const o=document.getElementById('cwO');const n=o?o.querySelectorAll('.cwc').length:0;if(o)o.remove();return n});
+r.simple=await ph.evaluate(()=>{simpleSet('auto');localStorage.removeItem('grandforge.simple');g3Set('simple','auto');simpleApply();const hidden=[...document.querySelectorAll('#pTabs button')].filter(b=>b.style.display==='none').length;return[simpleOn(),hidden,!!document.getElementById('simpleBar')]});
+r.theme=await ph.evaluate(()=>{dispSet('th','lt');const a=document.body.classList.contains('lt');dispSet('th','');return a});
+r.disp=await ph.evaluate(()=>{openDisplay();const t=document.getElementById('dispO').textContent;closeO('dispO');return['Theme','Simple mode','Alerts on this phone','Sound volume'].map(k=>t.indexOf(k)>=0)});
+// G4 and the Your turn screen: walk a forging to the Awakening
+await dm.evaluate(()=>{S=fresh('weapon');S.owner='Pip';let g=0;while(!S.done&&g++<90){const s=cur();if(s.kind==='awaken')break;if(s.kind==='material'){if(S.picks[s.id]==null)S.picks[s.id]=1;next()}else if(s.kind==='method'){if(S.picks[s.id]==null)S.picks[s.id]=1;if(!S.res[s.id])strike(15);else next()}else if(s.kind==='event'){S.si++}else next()}render();netPush(true)});await W(1800);
+r.aod=await dm.evaluate(()=>{const o=tableState();return[Array.isArray(o.aod)?o.aod.length:0,o.bn?o.bn[0]:null]});
+r.awkPhone=await ph.evaluate(()=>{plRender();const a=document.getElementById('awkB');return a?a.textContent.slice(0,40):'none'});
+r.awkTv=await tv.evaluate(()=>{plRender();const a=document.getElementById('awkB');return a?a.textContent.slice(0,40):'none'});
+await dm.evaluate(()=>{S.phoenix=1;awaken(12);render();netPush(true)});await W(2000);
+r.reveal=await ph.evaluate(()=>{plRender();const o=document.getElementById('revO');return o?o.textContent.slice(0,60):'none'});
+r.revealOther=await pa.evaluate(()=>!!document.getElementById('revO'));
+await dm.evaluate(()=>{hlShow()});await W(1800);
+r.hlPhone=await ph.evaluate(()=>{plRender();const c=document.getElementById('hlC');return c?c.textContent.slice(0,80):'none'});
+r.hlTv=await tv.evaluate(()=>{plRender();const c=document.getElementById('hlR');return c?c.textContent.slice(0,80):'none'});
+r.vol=await ph.evaluate(()=>{volSet(0.3);return PL.vol});
+r.err=await ph.evaluate(()=>{PERR.push('test problem');plPresence();return 1});await W(1500);
+r.errDm=await dm.evaluate(()=>players().map(p=>p.presence.er).filter(Boolean).length);
+await dm.evaluate(()=>{hlClear()});
+for(const k in r)console.log(k,JSON.stringify(r[k]));console.log('errs',errs);await b.close()})();

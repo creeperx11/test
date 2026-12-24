@@ -9,7 +9,8 @@ await ctx.route('https://www.dndbeyond.com/**',r=>r.fulfill({status:200,contentT
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
 // Report buttons stay hidden until the player turns them on ("Report a problem" in the panel).
 await p.goto('https://www.dndbeyond.com/homebrew/creations/create-magic-item');await p.waitForTimeout(2500);
-const hiddenFirst=await p.$('button:has-text("Forge report")');if(hiddenFirst)console.log('FAIL report button shown without the switch');
+// Homebrew and magic-item pages always show the report button (the recorder is the reason to be there).
+const shownHere=await p.$('button:has-text("Forge report")');if(!shownHere)console.log('FAIL report button missing on a homebrew page');
 await p.goto('https://www.dndbeyond.com/characters/1');await p.waitForSelector('#gfPanel iframe',{state:'attached',timeout:15000});
 const extId=/chrome-extension:\/\/([a-z]+)\//.exec(await p.$eval('#gfPanel iframe',f=>f.src))[1];
 const ep=await ctx.newPage();await ep.goto('chrome-extension://'+extId+'/panel.html');await ep.evaluate(()=>new Promise(r=>chrome.storage.local.set({gfDebug:true},r)));await ep.close();

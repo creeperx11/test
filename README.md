@@ -236,6 +236,41 @@ The sellable edition carries a store page at **/shop/** with screenshots, featur
 - **🌦 TV weather**: dawn, day, dusk or night, with clear sky, rain, snow, storm, fog or ash over the TV scene.
 - **🎲 Dice skins**: Ember, Frost, Arcane, Void and Dragon Gold unlock as a player owns more (or legendary) items, and colour their rolls on the TV.
 
+### Balance and power caps
+
+The DM's ⚖ Balance tool (Forge rules menu) keeps forged items in line with the campaign:
+
+- **Gear bonus cap.** Smithies, craft mastery, material quality, heat and master techniques together add at most +4 to the Awakening (the DM can change this).
+- **Highest tier per campaign stage.** Each stage, from Novice to Mythic, has a top tier, so a Novice party can't roll a world-breaking weapon. With the default settings, weapons top out at Enchanted (Novice), Veteran's (Apprentice), Legendary (Journeyman), Soulbound (Veteran), World Breaker (Master) and Omniscient (Mythic).
+- **Sealed potential.** A roll above the ceiling isn't lost. The item keeps its true tier sealed and rises one tier each time the campaign stage goes up, until it reaches it.
+- The DM can turn this off or change each stage's percentage in the Balance panel.
+
+### DM tools for game night
+
+- **🌙 Tonight** (Alt+T) shows everything that needs you in one place: waiting rolls, unpaid fees, open contracts, players, and backups.
+- **🎬 Quick start** (Alt+Q) sets up the party, city, time, weather and music, and opens the TV. It also takes a snapshot and makes a cloud backup.
+- **🔎 Find a tool** (Ctrl+K) searches every button in every menu.
+- **👁 Show or hide tools** hides the tools you never use.
+- **⌨ Shortcuts** (?) lists every keyboard shortcut. Ctrl+Shift+Z undoes the last armory change.
+- **🩺 Health check** (Alt+H) shows the connection, saves, Discord, storage and recent problems, including problems from players' phones. It can copy a problem report and restore an earlier snapshot.
+
+### Phones
+
+- **Tap and hold** any game word, such as Vorpal or Resonance, to see what it means.
+- **Simple mode** (on until a player has 3 items) starts with only Items and Bag. Renown, the Shop, the Altar and Brew open as the player collects items, with a "New for you" note.
+- **Roll calls fill the screen** with one big roll button, and the phone buzzes.
+- **Offline-safe.** If the connection drops, rolls are kept and sent once the phone reconnects.
+- **Bigger buttons** on phones, **tab icons**, and a **🃏 card view** of your items (swipe through them, tap to flip for the powers).
+- **Display settings** now include a light theme, the simple-mode choice, sound volume, and which alerts make the phone buzz.
+
+### Excitement
+
+- **The Awakening build-up.** Phones and the TV show the odds of each tier filling up with a drumroll, plus the named boons ("The forge smiles +5: Serene forge +2 …").
+- **Choice previews.** Tap a choice on the phone to see what it leans toward, its DC, and any fusion it would unlock.
+- **Private reveal.** The item's owner gets a full-screen reveal on their own phone.
+- **📽 Highlights** (Game night menu) shows each player's best moment of the night on the TV as a reel and on their phone.
+- New sounds for coin, unlocks, wins and the drumroll.
+
 ## Hired smiths
 
 DM menu, Forge, **🧑‍🏭 Hired smiths**: eight NPC smiths (Journeyman, Master, Grandmaster) forge an item for a player while the party adventures. Type who it is for, pick the forge and press Hire; the party pays the smith's gold price. After the given number of long rests (taken from ⚔ Game night) the item is forged by itself at the smith's level and lands in the Armory and on the player's page. **Finish now** delivers at once.
