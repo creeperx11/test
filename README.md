@@ -301,6 +301,42 @@ The DM's ⚖ Balance tool (Forge rules menu) keeps forged items in line with the
 - **Picture cards**: a player's 🖼 Card picture now includes the item's drawing. On phones, **📤 Share card** sends it straight to Discord, WhatsApp and other apps.
 - **Spoken reveals**: when an item is finished, the TV reads its name, tier and first power aloud. Turn it off under Comfort (🔊 TV reads reveals).
 
+## Mood, races, votes and second chances
+
+- **🌈 Mood lighting** (Comfort menu): the DM screen, phones and TV glow with the colour of the main essence of the item being forged.
+- **Rival race on the TV**: when a rival smith forges alongside, the TV and phones show a live score bar (your Forge Points against theirs).
+- **🗳 Table names it** (This forging): after a forging, players vote on their phones between three names. The most votes wins and the item is renamed.
+- **✦ Second chance**: when a technique roll fails, a button offers to spend one Star Shard to undo it and roll again. Once per item.
+- **⚡ Masterstroke**: three Great results in a row gives the item a Masterstroke power (reroll one attack, check or save per long rest).
+- **Forge weather**: the campaign weather now changes the first technique roll of each forging: +1 or +2 when it suits the work's essences, −1 in a storm, eclipse or heatwave when it does not.
+
+## Phones: inspect, smith record, alerts and trade talk
+
+- **🔍 Inspect**: an item's drawing full-screen; tilt the phone or drag to turn it.
+- **⚒ My smith record** (Renown tab): items forged, natural 20s and 1s, shattered items, best item and favourite essence.
+- **🛒 Wishlist alerts**: when the market has a material with an essence on your wishlist, your phone buzzes.
+- **💬 Trade talk**: both players in a trade can send short messages before it is accepted.
+- **More reaction stickers**: 👑 🐉 💎 🤯 🙏 🍀.
+- **📥 Save my items for offline**: one file with all your items and their drawings that opens without internet.
+
+## TV: Hall of Fame, 3D dice, recap and countdown
+
+- **🏆 Hall of Fame** (Game night): the ten greatest items, ranked by tier, level and deeds, as a wall of drawings on the TV.
+- **3D dice**: the TV die now tumbles and bounces in 3D before landing.
+- **📽 Session recap** (Game night): a slideshow of tonight (every item, each player's best moment, big events). Play it on the TV, or save it as a file and copy the text for Discord.
+- **⏳ Next session** (Game night): a countdown with a teaser line on the TV and every phone.
+
+## Smiths, sandbox, timeline, loot, seasons and guild wars
+
+- **🧑‍🏭 Smith roster** (Smiths): every hired and rival smith with a personality. Gifts of 20 gp from the party stash raise trust; at 3 stars they are a friend, who can be called on once a session for +2 to a check. Friendly rivals stop competing.
+- **🧪 Sandbox** (This forging): forge in secret. Players and the TV see nothing, and ending the sandbox puts the forge back exactly as it was.
+- **⏳ Campaign timeline** (History): everything in order (items, deeds, retirements, big moments), filterable by player, and saveable as a page.
+- **💰 Encounter loot** (Out in the world): pick the monster the party beat; one tap rolls its parts, gold for the party stash, materials and a chance of a magic item or blueprint.
+- **🏛 Retirement ceremony**: retiring an item to the Hall of Legends plays a ceremony on the TV with its deeds and its tale, read aloud.
+- **🎟 Season pass** (Game night): a 3-month season with three theme essences. Items earn points for their smith (more for higher tiers and theme essences); every 60 points is a level, with gold, Star Shards, a blueprint and titles. At the end, hold the finale contest.
+- **🧪 Design a material** (phone, Items tab): players invent a material; if the DM approves it in ✅ Approvals, it joins that forge's material table.
+- **🏴 Guild wars** (Out in the world): guild members' items earn points for their guild each month. On the 1st, the leader wins the city's favour: +1 at the Awakening for its members all month.
+
 ## Hired smiths
 
 DM menu, Forge, **🧑‍🏭 Hired smiths**: eight NPC smiths (Journeyman, Master, Grandmaster) forge an item for a player while the party adventures. Type who it is for, pick the forge and press Hire; the party pays the smith's gold price. After the given number of long rests (taken from ⚔ Game night) the item is forged by itself at the smith's level and lands in the Armory and on the player's page. **Finish now** delivers at once.

@@ -1,0 +1,28 @@
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');
+const {chromium}=require('playwright');const fs=require('fs');
+const html=fs.readFileSync(ROOT+'GrandForge.html','utf8'),phtml=fs.readFileSync(ROOT+'Player.html','utf8');const mock=fs.readFileSync(__P.join(__dirname,'mockroom.js'),'utf8');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1280,height:800},acceptDownloads:true});
+await ctx.route('http://forge.test/**',r=>r.fulfill({body:r.request().url().includes('Player.html')?phtml:html,contentType:'text/html'}));await ctx.addInitScript(mock);
+const errs=[];const dm=await ctx.newPage(),pa=await ctx.newPage(),tv=await ctx.newPage();
+for(const p of [dm,pa,tv])p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' | ')));
+await dm.goto('http://forge.test/');await dm.waitForTimeout(1500);await pa.goto('http://forge.test/Player.html');await tv.goto('http://forge.test/Player.html?tv');await dm.waitForTimeout(1200);
+await pa.fill('#pName','Aria');await dm.waitForTimeout(1500);const W=ms=>dm.waitForTimeout(ms);const r={};
+await dm.evaluate(()=>{SND.on=false});
+r.forge=await dm.evaluate(()=>{for(let n=0;n<4;n++){S=fresh(['weapon','armor','arcane','weapon'][n]);S.owner='Aria';let g=0;while(!S.done&&g++<60){const s=cur();if(s.kind==='material'){S.picks[s.id]=n%2;confirmMaterial()}else if(s.kind==='method'){if(S.picks[s.id]==null)S.picks[s.id]=0;if(!S.res[s.id])strike(10+n*3);else next()}else if(s.kind==='event'){if(!S.res[s.id])applyEvent(5);else next()}else awaken(10+n*3)}try{saveArmory()}catch(e){}}return[armory().length,SESS.forged.length]});
+r.hofDm=await dm.evaluate(()=>{openHof();const t=document.getElementById('ebO').innerHTML;closeO('ebO');hofTv(true);return[/🥇/.test(t),!/undefined/.test(t),hofTop().length]});await W(1800);
+r.hofTv=await tv.evaluate(()=>{plRender();const H=document.getElementById('hofW');return H?[H.querySelectorAll('svg').length>0,H.textContent.includes('Hall of Fame')]:'none'});
+await dm.evaluate(()=>hofTv(false));await W(1500);
+r.hofOff=await tv.evaluate(()=>{plRender();return !document.getElementById('hofW')});
+r.slides=await dm.evaluate(()=>rcpSlides().length);
+await dm.evaluate(()=>{rcpTv()});await W(1800);
+r.rcpTv=await tv.evaluate(()=>{plRender();const O=document.getElementById('rcpO');return O?O.textContent.slice(0,50):'none'});
+const [dl]=await Promise.all([dm.waitForEvent('download',{timeout:5000}).catch(()=>null),dm.evaluate(()=>rcpFile())]);
+r.rcpFile=dl?fs.readFileSync(await dl.path(),'utf8').includes('<section'):'no file';
+await dm.evaluate(()=>{openNxs();document.getElementById('nxsD').value=new Date(Date.now()+3*864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);document.getElementById('nxsT').value='The foundry stirs';nxsSet();closeO('ebO');REN.rcp=null;netPush(true)});await W(1800);
+r.nxsTv=await tv.evaluate(()=>{plRender();const n=document.getElementById('nxsB');return n?n.textContent:'none'});
+r.nxsPh=await pa.evaluate(()=>{plRender();const n=document.getElementById('nxsB');return n?n.textContent.slice(0,40):'none'});
+// 3D dice
+await dm.evaluate(()=>{S=fresh('weapon');let g=0;while(cur().kind!=='method'&&g++<10){const s=cur();if(s.kind==='material'){S.picks[s.id]=0;confirmMaterial()}else S.si++}S.picks[cur().id]=0;strike(17);netPush(true)});await W(700);
+r.dice=await tv.evaluate(()=>{const s=document.getElementById('tvdS');return s?s.style.transform.slice(0,60):'none'});await W(1500);
+r.diceEnd=await tv.evaluate(()=>{const n=document.getElementById('tvdN');return n?n.textContent:'none'});
+for(const k in r)console.log(k,JSON.stringify(r[k]));console.log('errs',errs);await b.close()})();
