@@ -15,6 +15,8 @@ The forge runs at **https://grandforge.grandforge-dndforge.workers.dev** as a Cl
 - **Installable app.** On a phone, use *Add to Home Screen*; on a computer, use the install icon in the address bar. The forge then opens like an app and still loads without internet (connecting to the table still needs internet).
 - **"New version" banner.** When a new version goes live, open pages offer a Reload button.
 - **Item share links.** Click 🔗 Share on an item (in the Armory or in a player's items) to copy a link. Anyone who opens it sees the item's picture and powers, with no table needed. The whole item is stored in the link itself.
+- **Error reports (optional).** A crash notice gets a *Send report* button, and the DM page gets 🐞 Report a problem (Tools). Each report becomes an issue in a private GitHub repository. A report holds only the error, the page, the build and the browser, plus anything the DM types: never the campaign. Reports are limited to 5 per visitor per hour, and the same error counts once every 6 hours. To switch them on, make a private repository for reports, then a fine-grained GitHub token that can only write *Issues* in that one repository. In Cloudflare add a **Secret** `GH_REPORT_TOKEN` with the token and a **Text** variable `REPORT_REPO` with `owner/name`.
+- **License keys (sellable edition, optional).** Set `LICENSE_PROVIDER` to `gumroad` or `lemonsqueezy` and `LICENSE_PRODUCT` to the store's product id. The DM page then asks for the key from the purchase email, checks it with the store and remembers it on that device; it checks again every 30 days, with two weeks of grace if the store can't be reached. Player pages and the TV never ask. With no `LICENSE_PROVIDER` set, nothing is asked.
 - **Checked deploys (optional).** `deploy/ci/check-and-go-live.yml` loads every page in a real browser on each push to main, and copies main to a `live` branch only if all pages pass. To use it, put the file in `.github/workflows/`, then in Cloudflare open grandforge → Settings → Build → Branch control and set the production branch to `live`.
 
 ## What's new compared with the separate forges
@@ -1124,3 +1126,32 @@ The `deploy/` folder runs the forge in a hardened nginx container: on your own c
 - **Trade caravans.** Players fund a caravan; it returns days later with double or more, breaks even, or is raided.
 - **Dragon hoard heist.** A three-stage group-roll heist over as many sessions as you like; three alarms wake the dragon.
 - **Lost forges.** Ancient forge sites that teach a unique technique each. The full edition adds Khorvaire sites (Xen'drik, Cannith, Dhakaan, the Mournland, Thelanis).
+
+## Easier to start, safer to run, fairer to play (batch L)
+
+**Getting started**
+- **Beginner view.** A new forge shows the basic menus first and opens more as you forge items and play sessions. Turn it off in ⚙ All settings or the 🌱 chip.
+- **🧭 Setup wizard** (Learn). Name the table, choose the campaign stage and difficulty, add your world's towns (sellable edition), choose beginner view and invite players. The sellable edition opens it on first run.
+- **🧪 Demo campaign** (Learn). A campaign a few sessions in: four players, eight items, renown and a chronicle. It runs in the sandbox, so your real forge is untouched; end the sandbox to go back.
+- **Tabbed groups.** Related panels share one menu button with tabs: Rivals, Markets, Legends, Recaps, Bounties, Loot, Balance, Prep and Smiths. Every panel is still found by 🔎 Find a tool.
+- **🌙 Tonight** lists everything that needs attention: director cues, festivals, caravans, the heist, rivalries, divine trials, the secret commission, the night market, combat surges and the finale.
+- **⚙ All settings** (This table): every on/off switch in one place.
+
+**Safer**
+- **↶ Undo DM actions** (Saving): the last 15 changes to the forge's save, each named, can be undone.
+- **Save health.** Old logs are trimmed automatically, a warning shows before the browser's storage fills, and the health panel lists the largest parts of the save.
+- **Session backups.** With a cloud code, starting a new session saves a backup of last night; *Restore last night* in ☁ brings it back.
+- **Drop-outs.** The DM sees when a phone loses connection and when it comes back; phones keep their last 30 rolls while offline.
+- **Faster opening.** The DM page reads its data faster, and installed or revisited pages open at once from the saved copy (the new-version banner offers the update).
+- **Error reports**: see *Online at Cloudflare*.
+
+**Fairer**
+- **📊 Balance report** (Forge rules, and the first tab of ⚖ Balance): success rates, items by tier, Awakening strength by campaign stage, power warnings, the most learned skills and the most used techniques.
+- **Difficulty presets.** 🌿 Relaxed (checks 2 easier, 25% less Instability, 25% more renown and coin), ⚖ Standard, 💀 Brutal (checks 2 harder, 25% more Instability, 15% less renown and coin).
+- **Power check.** When a new item is more than one tier stronger than its campaign stage usually allows, the DM gets a warning, and it is kept in the report.
+- **Skill review.** Skill-tree and other bonuses on top of the Forging skill are capped at +6 on a single check, so a full tree helps a lot without making every roll automatic.
+- **Less streaky luck.** The same omen rarely comes twice in a row, the market changes at least half its stock each day, and a forge disaster can't strike again within three items.
+
+**On the phone**
+- **Next step bar.** A bar at the bottom shows what the player should do now: answer a roll call, join a group roll, vote in the finale, open card packs or spend skill points.
+

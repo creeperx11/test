@@ -11,6 +11,12 @@
  *   /api/cloud/<s>/<d>   cloud saves: encrypted pieces stored per "space". The space id
  *                        and the key both come from the player's private cloud code in
  *                        the browser; the server never sees the code or the contents.
+ *   /api/report          error reports: POST from the "Send report" button; filed as an issue in a
+ *                        private GitHub repo. Off until REPORT_REPO (owner/name) and the secret
+ *                        GH_REPORT_TOKEN are set on this Worker.
+ *   /api/license         license keys for the sellable edition: POST {key} is checked with the store
+ *                        (LICENSE_PROVIDER = gumroad or lemonsqueezy, LICENSE_PRODUCT = the store's
+ *                        product id). Off until LICENSE_PROVIDER is set.
  *   /GrandForge.html     optional DM password: set a secret DM_PASSWORD (and optionally
  *                        a variable DM_USER, default "dm") on this Worker in Cloudflare.
  */
@@ -65,7 +71,7 @@ export default {
     const p = url.pathname;
 
     if (p === '/api/health') {
-      return json({ forge: 1, relay: 1, cloud: 1, dmLock: !!env.DM_PASSWORD });
+      return json({ forge: 1, relay: 1, cloud: 1, dmLock: !!env.DM_PASSWORD, report: !!(env.REPORT_REPO && env.GH_REPORT_TOKEN), license: !!env.LICENSE_PROVIDER });
     }
 
     let m = p.match(/^\/mqtt\/([^/]+)$/);
@@ -100,10 +106,66 @@ export default {
       return new Response('google-site-verification: google5438a2f6a18b5e85.html', { headers: { 'Content-Type': 'text/html; charset=utf-8', ...SEC_HEADERS } });
     }
 
-/*}@EB*/    if (p.startsWith('/api/')) return json({ error: 'not found' }, 404);
+/*}@EB*/    if (p === '/api/report') return handleReport(request, env, url);
+    if (p === '/api/license') return handleLicense(request, env, url);
+
+    if (p.startsWith('/api/')) return json({ error: 'not found' }, 404);
     return env.ASSETS.fetch(request);
   }
 };
+
+/* ------------------------------------------------------------------ */
+/* Error reports -> GitHub issues                                      */
+/* Only what the page sends: the error text, the page, the version and */
+/* the browser. Never the campaign. Throttled per visitor and deduped. */
+/* ------------------------------------------------------------------ */
+const REP = { seen: new Map(), ip: new Map() };
+function sameSite(request, url) { const o = request.headers.get('Origin'); return !o || o === url.origin; }
+async function handleReport(request, env, url) {
+  if (request.method === 'GET') return json({ on: !!(env.REPORT_REPO && env.GH_REPORT_TOKEN) });
+  if (request.method !== 'POST') return json({ error: 'method' }, 405, { Allow: 'GET, POST' });
+  if (!env.REPORT_REPO || !env.GH_REPORT_TOKEN) return json({ ok: false, off: true });
+  if (!sameSite(request, url)) return json({ error: 'origin' }, 403);
+  let b; try { b = await request.json(); } catch (e) { return json({ error: 'bad body' }, 400); }
+  const clip = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').slice(0, n);
+  const msg = clip(b.m, 600), page = clip(b.page, 40), ver = clip(b.v, 24), ua = clip(b.ua, 160), ed = clip(b.ed, 10), note = clip(b.note, 400);
+  if (!msg) return json({ error: 'empty' }, 400);
+  const now = Date.now(), ip = request.headers.get('CF-Connecting-IP') || 'x';
+  const ipl = (REP.ip.get(ip) || []).filter(t => now - t < 3600e3); if (ipl.length >= 5) return json({ ok: false, limited: true }, 429);
+  const key = page + '|' + msg.slice(0, 160); const last = REP.seen.get(key); if (last && now - last < 6 * 3600e3) return json({ ok: true, dup: true });
+  ipl.push(now); REP.ip.set(ip, ipl); REP.seen.set(key, now); if (REP.seen.size > 500) REP.seen.clear();
+  const body = '**Page:** ' + page + ' (' + (ed || 'full') + ' edition, build ' + ver + ')\n**Browser:** ' + ua + '\n\n```\n' + msg + '\n```\n' + (note ? '\n**What they were doing:** ' + note + '\n' : '') + '\n_Sent from the forge\'s "Send report" button._';
+  const r = await fetch('https://api.github.com/repos/' + env.REPORT_REPO + '/issues', { method: 'POST', headers: { Authorization: 'Bearer ' + env.GH_REPORT_TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': 'grand-forge-worker', 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Forge error: ' + msg.slice(0, 80), body, labels: ['forge-error'] }) });
+  return json({ ok: r.ok }, r.ok ? 200 : 502);
+}
+
+/* ------------------------------------------------------------------ */
+/* License keys for the sellable edition                               */
+/* ------------------------------------------------------------------ */
+async function handleLicense(request, env, url) {
+  const prov = (env.LICENSE_PROVIDER || '').toLowerCase();
+  if (request.method === 'GET') return json({ on: !!prov });
+  if (request.method !== 'POST') return json({ error: 'method' }, 405, { Allow: 'GET, POST' });
+  if (!prov) return json({ ok: true, off: true });
+  if (!sameSite(request, url)) return json({ error: 'origin' }, 403);
+  let b; try { b = await request.json(); } catch (e) { return json({ error: 'bad body' }, 400); }
+  const key = String(b.key || '').trim().slice(0, 100);
+  if (!/^[A-Za-z0-9-]{8,100}$/.test(key)) return json({ ok: false, why: 'That does not look like a license key.' });
+  let ok = false, why = 'The store does not know this key.';
+  try {
+    if (prov === 'gumroad') {
+      const f = new URLSearchParams({ product_id: env.LICENSE_PRODUCT || '', license_key: key, increment_uses_count: 'false' });
+      const r = await fetch('https://api.gumroad.com/v2/licenses/verify', { method: 'POST', body: f });
+      const d = await r.json(); const pu = d.purchase || {};
+      ok = !!d.success && !pu.refunded && !pu.chargebacked && !pu.disputed; if (d.success && !ok) why = 'This purchase was refunded or disputed.';
+    } else if (prov === 'lemonsqueezy') {
+      const r = await fetch('https://api.lemonsqueezy.com/v1/licenses/validate', { method: 'POST', headers: { Accept: 'application/json' }, body: new URLSearchParams({ license_key: key }) });
+      const d = await r.json(); const pid = d.meta && String(d.meta.product_id || '');
+      ok = !!d.valid && (!env.LICENSE_PRODUCT || pid === String(env.LICENSE_PRODUCT)); if (d.valid && !ok) why = 'This key is for a different product.';
+    } else why = 'Licensing is set to an unknown store.';
+  } catch (e) { return json({ ok: false, retry: true, why: 'The store could not be reached. Try again in a minute.' }, 502); }
+  return json(ok ? { ok: true, exp: Date.now() + 30 * 864e5 } : { ok: false, why });
+}
 
 /* ------------------------------------------------------------------ */
 /* Relay: a minimal MQTT 3.1.1 broker for one table (QoS 0, retained   */

@@ -19,6 +19,20 @@ var SITE = (function () {
     .then(function (j) { S.api = j && j.forge ? j : null; return S.api; })
     .catch(function () { return null; });
 
+  /* ---- Error reports (filed privately by the site; off unless set up) ---- */
+  S.report = function (msg, note) {
+    if (!S.api || !S.api.report) return Promise.resolve({ ok: false, off: true });
+    var page = /Player/i.test(location.pathname) ? (/[?&]tv\b/.test(location.search) ? 'TV' : 'Player') : 'DM';
+    return fetch(base + 'api/report', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ m: String(msg).slice(0, 600), note: String(note || '').slice(0, 400), page: page, v: S.build, ed: window.EDITION || '', ua: navigator.userAgent.slice(0, 160) }) })
+      .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); }).catch(function () { return { ok: false }; });
+  };
+  /* ---- License keys (sellable edition; off unless the site sets a store) ---- */
+  S.license = function (key) {
+    return fetch(base + 'api/license', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: String(key || '') }) })
+      .then(function (r) { return r.json(); }).catch(function () { return { ok: false, retry: true, why: 'The site could not be reached.' }; });
+  };
+
   /* ---- Own relay -------------------------------------------------- */
   S.relayUrl = function (topic) {
     if (!S.api || !S.api.relay) return '';

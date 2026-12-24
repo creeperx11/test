@@ -660,7 +660,9 @@ const inlinePeer = (html) => html.replace('/*__PEERJS__*/', () => PEERJS).replac
 const QRCODE = fs.readFileSync(path.join(ROOT, 'vendor', 'qrcode.js'), 'utf8');
 // The Khorvaire map is its own file next to the pages (assets/), loaded only when a map is opened.
 const KHORIMG = 'assets/khorvaire.webp';
-const outHtml = inlinePeer(tpl.replace('/*__FORGE_DATA__*/null', () => data)).replace('/*__QRCODE__*/', () => QRCODE).replace('__KHORIMG__', () => KHORIMG);
+/* The forge data goes in as JSON.parse('...'): browsers read a JSON string much faster than the same object written as code. */
+const asParse = (t) => 'JSON.parse(' + JSON.stringify(t) + ')';
+const outHtml = inlinePeer(tpl.replace('/*__FORGE_DATA__*/null', () => asParse(data))).replace('/*__QRCODE__*/', () => QRCODE).replace('__KHORIMG__', () => KHORIMG);
 fs.writeFileSync(path.join(ROOT, 'GrandForge.html'), outHtml);
 // The player page needs no forge tables: it hears the forge live.
 
@@ -678,7 +680,7 @@ const coreDir = path.join(ROOT, 'core');
 fs.mkdirSync(coreDir, { recursive: true });
 const coreText = (t) => { CORE_WORDS.replace.forEach(([re, to]) => { t = t.replace(re, to); }); return t; };
 const coreData = coreText(data);
-const coreDm = coreText(inlinePeer(coreEd(tplSrc).replace(/var EDITION='full'/g, "var EDITION='core'").replace('/*__CORE_SHIMS__*/', () => fs.readFileSync(path.join(ROOT, 'src', 'core-shims.js'), 'utf8')).replace('/*__FORGE_DATA__*/null', () => coreData)).replace('/*__QRCODE__*/', () => QRCODE).replace('__KHORIMG__', ''));
+const coreDm = coreText(inlinePeer(coreEd(tplSrc).replace(/var EDITION='full'/g, "var EDITION='core'").replace('/*__CORE_SHIMS__*/', () => fs.readFileSync(path.join(ROOT, 'src', 'core-shims.js'), 'utf8')).replace('/*__FORGE_DATA__*/null', () => asParse(coreData))).replace('/*__QRCODE__*/', () => QRCODE).replace('__KHORIMG__', ''));
 const corePl = coreText(inlinePeer(coreEd(PSRC_RAW).replace(/var EDITION='full'/g, "var EDITION='core'")).replace('/*__MAPDATA__*/null', 'null').replace('__KHORIMG__', ''));
 let left = [];
 [['GrandForge.html', coreDm], ['Player.html', corePl]].forEach(([n, t]) => {

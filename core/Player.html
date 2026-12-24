@@ -542,7 +542,7 @@ body.cb-mono{--ok:#ffffff;--bad:#9a9a9a}body.cb-mono .cn,body.cb-mono .cf{color:
 </script>
 <script>
 // If anything on this page crashes, say so on screen instead of leaving it blank or frozen.
-(function(){var shown=0;function show(m){if(shown++>2)return;try{var d=document.getElementById('gfErr');if(!d){d=document.createElement('div');d.id='gfErr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#7f1d1d;color:#fff;font:13px/1.4 system-ui,sans-serif;padding:10px 12px;border-radius:8px;box-shadow:0 4px 20px #000a';(document.body||document.documentElement).appendChild(d)}d.innerHTML='<b>Something went wrong on this page.</b> Press Ctrl+F5 to reload. If it keeps happening, send this to whoever runs the forge: <code style="user-select:all;background:#0005;padding:1px 4px;border-radius:4px">'+String(m).replace(/[<&]/g,'')+'</code> <button onclick="this.parentNode.remove()" style="float:right;background:#fff2;color:#fff;border:0;border-radius:4px;padding:2px 8px;cursor:pointer">Close</button>'}catch(e){}}
+(function(){var shown=0;function show(m){if(shown++>2)return;try{var d=document.getElementById('gfErr');if(!d){d=document.createElement('div');d.id='gfErr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#7f1d1d;color:#fff;font:13px/1.4 system-ui,sans-serif;padding:10px 12px;border-radius:8px;box-shadow:0 4px 20px #000a';(document.body||document.documentElement).appendChild(d)}d.innerHTML='<b>Something went wrong on this page.</b> Press Ctrl+F5 to reload. If it keeps happening, send this to whoever runs the forge: <code style="user-select:all;background:#0005;padding:1px 4px;border-radius:4px">'+String(m).replace(/[<&]/g,'')+'</code> <button onclick="this.parentNode.remove()" style="float:right;background:#fff2;color:#fff;border:0;border-radius:4px;padding:2px 8px;cursor:pointer">Close</button>'+(window.SITE&&SITE.api&&SITE.api.report?' <button id="gfRep" style="float:right;margin-right:6px;background:#fbbf24;color:#000;border:0;border-radius:4px;padding:2px 8px;cursor:pointer">Send report</button>':'');var rb=document.getElementById('gfRep');if(rb)rb.onclick=function(){rb.disabled=true;rb.textContent='Sending…';SITE.report(m,'').then(function(r){rb.textContent=r&&r.ok?'Sent, thank you':'Could not send'})};window.__gfLastErr=String(m)}catch(e){}}
 window.addEventListener('error',function(e){if(!e||e.target&&e.target!==window)return;show((e.message||'Error')+' @'+(e.lineno||'?')+':'+(e.colno||'?'))});
 window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&&/peer|network|fetch|Failed to fetch|Lost connection/i.test(String(r.message||r)))return;})})();
 </script>
@@ -558,7 +558,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "db0057f6b339", api: null };
+  var S = { build: "424f7e861bd0", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -566,6 +566,20 @@ var SITE = (function () {
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (j) { S.api = j && j.forge ? j : null; return S.api; })
     .catch(function () { return null; });
+
+  /* ---- Error reports (filed privately by the site; off unless set up) ---- */
+  S.report = function (msg, note) {
+    if (!S.api || !S.api.report) return Promise.resolve({ ok: false, off: true });
+    var page = /Player/i.test(location.pathname) ? (/[?&]tv\b/.test(location.search) ? 'TV' : 'Player') : 'DM';
+    return fetch(base + 'api/report', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ m: String(msg).slice(0, 600), note: String(note || '').slice(0, 400), page: page, v: S.build, ed: window.EDITION || '', ua: navigator.userAgent.slice(0, 160) }) })
+      .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); }).catch(function () { return { ok: false }; });
+  };
+  /* ---- License keys (sellable edition; off unless the site sets a store) ---- */
+  S.license = function (key) {
+    return fetch(base + 'api/license', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: String(key || '') }) })
+      .then(function (r) { return r.json(); }).catch(function () { return { ok: false, retry: true, why: 'The site could not be reached.' }; });
+  };
 
   /* ---- Own relay -------------------------------------------------- */
   S.relayUrl = function (topic) {
