@@ -1,0 +1,17 @@
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');
+const {chromium}=require('playwright');const fs=require('fs');
+const html=fs.readFileSync(ROOT+'GrandForge.html','utf8'),phtml=fs.readFileSync(ROOT+'Player.html','utf8');const mock=fs.readFileSync(__P.join(__dirname,'mockroom.js'),'utf8');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1366,height:820}});
+await ctx.route('http://forge.test/**',r=>r.fulfill({body:r.request().url().includes('Player.html')?phtml:html,contentType:'text/html'}));await ctx.addInitScript(mock);
+const errs=[];const dm=await ctx.newPage();dm.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' | ')));
+await dm.goto('http://forge.test/');await dm.waitForTimeout(2500);const r={};
+await dm.evaluate(()=>{SND.on=false;try{closeO('ebO')}catch(e){}});
+const full=`{S=fresh('weapon');S.owner='Aria';let g=0;while(!S.done&&g++<60){const s=cur();if(s.kind==='material'){S.picks[s.id]=0;confirmMaterial()}else if(s.kind==='method'){if(S.picks[s.id]==null)S.picks[s.id]=0;if(!S.res[s.id])strike(20);else next()}else if(s.kind==='event'){if(!S.res[s.id])applyEvent(5);else next()}else awaken(20)}try{saveArmory()}catch(e){}}`;
+for(let i=0;i<3;i++)await dm.evaluate(new Function(full));
+r.outc=await dm.evaluate(()=>(REN.outc||[]).length);
+r.report=await dm.evaluate(()=>{hubOpen('bal',0);const t=document.getElementById('ebB').textContent;return[/Success rate/.test(t),/Items by tier/.test(t),!!document.getElementById('hubBar')]});
+r.preset=await dm.evaluate(()=>{diffSet('brutal');const c=CHK;S=fresh('weapon');const i0=S.inst;let tot=0;for(let k=0;k<200;k++){const b=S.inst;addInst(4);tot+=S.inst-b}diffSet('relaxed');const c2=CHK;addPRen('Aria',100,'test');const ren=walletOf('Aria').ren;diffSet('standard');return[c,Math.round(tot/200*10)/10,c2,ren]});
+r.cap=await dm.evaluate(()=>{const w=walletOf('Aria');w.ren=100000;REN.stree={aria:['h1','h2','h3','h9','h4','h5','h7','h10','h6','h8','a1','a3','a9','a2','a4','a5','a10','a7','a6','a8','c1','c2','c9','c3','c5','c10','c6','c11','c8','c12']};S=fresh('weapon');S.owner='Aria';let g=0;while(cur().kind!=='method'&&g++<10){const s=cur();if(s.kind==='material'){S.picks[s.id]=0;confirmMaterial()}else S.si++}S.picks[cur().id]=0;return[fskNow()-fskB('Aria')]});
+r.market=await dm.evaluate(()=>{mmNewDay();const a=REN.mm.o.map(o=>o[0]);mmNewDay();const b2=REN.mm.o.map(o=>o[0]);return[a.length,a.filter(x=>b2.indexOf(x)>=0).length]});
+r.pwr=await dm.evaluate(()=>typeof pwrExpect(0)==='number');
+for(const k in r)console.log(k,JSON.stringify(r[k]));console.log('errs',errs);await b.close()})();
