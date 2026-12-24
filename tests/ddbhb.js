@@ -40,7 +40,7 @@ await ctx.route(/https:\/\/www\.dndbeyond\.com\/(homebrew|modifier)\/.*/,async r
  const m=/magic-items\/(\d+)/.exec(u.pathname);if(m)return r.fulfill({status:200,contentType:'text/html',body:EDIT(m[1])});
  return r.fulfill({status:200,contentType:'text/html',body:MOD})});
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push('page: '+e.message));
-await p.goto('https://www.dndbeyond.com/characters/12345');await p.waitForSelector('#gfTab',{timeout:15000});await p.click('#gfTab');await p.waitForTimeout(2500);
+await p.goto('https://www.dndbeyond.com/characters/12345');await p.waitForSelector('#gfTab',{timeout:15000});await p.click('#gfTab');await p.waitForFunction(()=>[...document.querySelectorAll('iframe')].some(f=>/Player\.html/.test(f.src)),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(2500);
 const pf=p.frames().find(f=>/Player\.html/.test(f.url()));const o={};
 await pf.evaluate(()=>{const base={tier:'Rare',lv:1,gr:[],ech:[],curse:null,att:true,rar:'rare'};
  MYI.w={...base,id:'w',name:'Ember Brand',forge:'Weapon',work:'Longsword',pw:[['Burning edge','+1d6 fire damage. 3/long rest: flare',0],['Storm Edge','On a hit, the blade deals an extra 2d6 lightning damage. 1/short rest.',0],['Loyal','When thrown, it returns to your hand and strikes for +1d4 force damage.',0],['Storm Edge II','+1d8 Lgt. Chain.',0],['Artifact','+1d10.',0],['Thunderclap','As an action, each creature within 10 feet makes a Con saving throw or takes 3d8 thunder damage. 1/long rest.',0]],sb:['Longsword (martial melee weapon)','Attack: +2 + your Str modifier + proficiency','Damage: 1d8 + 1 slashing + your Str modifier','Extra damage from its powers: 1d6 fire','Properties: Versatile · Mastery: Sap']};
@@ -60,12 +60,13 @@ o.acts=sentItems.filter(x=>/custom\/action/.test(x.url)).map(x=>[x.body.id||'new
 o.picture=posts.filter(x=>/edit/.test(x.path)).map(x=>x.fd.__files.join(',')).filter(Boolean);o.actsAtCreate=o.acts.length;o.descTag=posts.some(x=>/<!--gfacts:/.test(x.fd['item-description']||''));
 await p.evaluate(()=>{window.__gfNoReload=true;localStorage.removeItem('gfddb.hb')});
 const fEnt=o.inv[3],fInv=5000+fEnt,putEq=(kind,v)=>p.evaluate(([k,id,v])=>fetch('https://character-service.dndbeyond.com/character/v5/inventory/item/'+k,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({characterId:12345,id:id,value:v})}),[kind,fInv,v]);
+const settle=async(min)=>{let last=-1,still=0;const t0=Date.now();while(Date.now()-t0<12000){const n=sentItems.length+posts.length;if(n===last)still++;else{still=0;last=n}if(Date.now()-t0>=min&&still>=4)return;await p.waitForTimeout(250)}};
 const actPosts=()=>sentItems.filter(x=>/custom\/action/.test(x.url)&&x.method==='POST').length,actDels=()=>sentItems.filter(x=>/custom\/action/.test(x.url)&&x.method==='DELETE');
-await putEq('equipped',true);await p.waitForTimeout(1200);o.afterEquip=actPosts();
-await putEq('attuned',true);await p.waitForTimeout(1500);o.afterAttune=actPosts();
-await putEq('equipped',false);await p.waitForTimeout(1500);o.dels=actDels().map(x=>x.body.id);
-await putEq('equipped',true);await p.waitForTimeout(1500);o.afterReEquip=actPosts();
-await putEq('equipped',true);await p.waitForTimeout(1200);o.afterDouble=actPosts();o.live=Object.values(ACTS).map(a=>a.name);o.reloads=await p.evaluate(()=>window.__gfReloads||0);
+await putEq('equipped',true);await settle(1200);o.afterEquip=actPosts();
+await putEq('attuned',true);await settle(1500);o.afterAttune=actPosts();
+await putEq('equipped',false);await settle(1500);o.dels=actDels().map(x=>x.body.id);
+await putEq('equipped',true);await settle(1500);o.afterReEquip=actPosts();
+await putEq('equipped',true);await settle(1200);o.afterDouble=actPosts();o.live=Object.values(ACTS).map(a=>a.name);o.reloads=await p.evaluate(()=>window.__gfReloads||0);
 o.acts=sentItems.filter(x=>/custom\/action/.test(x.url)&&x.method!=='DELETE').map(x=>[x.body.id||'new',x.body.name,x.body.diceCount,x.body.diceType,x.body.damageTypeId,x.body.activationType]);
 o.log=await p.evaluate(()=>new Promise(res=>{const a=[];const h=e=>{if(e.data&&e.data.__gfddb==='net'&&/Grand Forge/.test(e.data.rec.to))a.push(e.data.rec.to)};window.addEventListener('message',h);window.postMessage({__gfddb:'net?'},'*');setTimeout(()=>res(a.slice(-8)),300)}));
 {const b4=posts.filter(x=>/create-magic-item\/create/.test(x.path)).length;
