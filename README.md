@@ -764,6 +764,19 @@ At the Awakening step, the DM can **call the Awakening Chorus**: every connected
   - **⚔ Last War archive:** 12 famous broken weapons (mythic materials). Forging with one restores it and keeps its power.
   - **🏺 Ancient techniques and materials:** 12 very strong techniques (3 per forge, used like lost techniques) and 20 mythic ancient materials, found on high expedition rolls or handed out.
 
+### Khyber symbionts and the Draconic Prophecy
+
+- **🦠 Symbionts** (🐉 Eberron menu, Khorvaire): graft one of eight living Daelkyr symbionts (Watcher Eye, Lash Spine, Shroud Mantle, Truthtongue, Clutching Grip, Second Heart, Hive Thought, Hungering Maw) onto an item. Each gives a strong power, a hunger, and a new whisper from Khyber after every long rest.
+  - Hunger rises by 1 each long rest. Press **🍖 Fed** when the bearer satisfies it; 3 and 6 feedings deepen the bond (+1 to attacks and saves, then the power works twice).
+  - At hunger 3 it starves and turns on its bearer: disadvantage on attacks with the item until it is fed.
+  - **✂ Tear it out**: a Constitution save or heavy psychic damage.
+- **🐲 Prophecy**: each item that reaches legendary rarity, level 5 or the end of its legendary quest reveals one of 12 lines of the Draconic Prophecy, in three verses.
+  - The Shattered Crown: every party item can reroll one d20 per long rest.
+  - The Bleeding Sky: +1 to saves against fiends and aberrations.
+  - The Last Forge: the next forging gets +3 at the Awakening.
+  - When all 12 lines are revealed, the Prophecy names the party, and the Chamber and the Lords of Dust take notice.
+  - You can also reveal a line through any item by hand, or reset the Prophecy.
+
 ### Eberron forging, part 2
 - **91 towns:** every city and town printed on the Khorvaire map, placed on its own dot. New towns get their nation's essences and roads to their nearest neighbours.
 - **Real travel times:** every route's days come from the map's scale (lightning rail ~400 miles a day, airship ~480, ship ~120, road ~30). **🧭 Route planner** (World menu) finds the fastest way between two towns, a way without rail or airship, and the time on foot.

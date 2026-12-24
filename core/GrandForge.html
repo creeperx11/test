@@ -2933,7 +2933,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "fd2b7d4d7c5e", api: null };
+  var S = { build: "6a280903cb84", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -11502,6 +11502,7 @@ function openTvwx(){var W=REN.tvwx||{t:'day',w:'clear'};ebShow('🌦 TV weather 
 function cmDaily(){cmRandom();toast('📜 A new contract is on every phone');lg('📜 A new contract is posted','au')}
 // ---- What the table sees ----
 (function(){var ts=tableState;tableState=function(){var o=ts.apply(this,arguments);try{var ttl={},psm={},cb={};players().forEach(function(p){var n=str(p.presence.name,32);if(!n)return;var t=titleFor(n);if(t)ttl[n]=t;var m=psmOf(n);if(Object.keys(m).length)psm[pkey(n)]=PSM.map(function(P){return m[P[0]]||0});cb[pkey(n)]=collOf(n)});o.ptl=ttl;o.psm=psm;o.cb=cb;o.aw=awState();var W=REN.tvwx;o.wx=W?[W.t,W.w]:null}catch(e){}return o}})();
+
 
 function openLoot(){var ps={};players().forEach(function(p){var n=str(p.presence.name,32);if(n)ps[pkey(n)]=n});Object.keys(REN.wallet||{}).forEach(function(k){var w=REN.wallet[k];if(w&&w.name&&!ps[k])ps[k]=w.name});
   var h='<p class="hint" style="margin-top:0">Treasure for the party, built from the forge\'s own materials: gold, rare materials they can forge with, gems for sockets, sometimes a legendary trophy. The kind of place decides which essences turn up.</p>';

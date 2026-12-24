@@ -1,0 +1,18 @@
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');
+const {chromium}=require('playwright');const fs=require('fs');
+const html=fs.readFileSync(ROOT+'GrandForge.html','utf8'),phtml=fs.readFileSync(ROOT+'Player.html','utf8');const mock=fs.readFileSync(__P.join(__dirname,'mockroom.js'),'utf8');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1280,height:800}});
+await ctx.route('http://forge.test/**',r=>r.fulfill({body:r.request().url().includes('Player.html')?phtml:html,contentType:'text/html'}));await ctx.addInitScript(mock);
+const errs=[];const dm=await ctx.newPage(),pa=await ctx.newPage();for(const p of [dm,pa])p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' | ')));
+await dm.goto('http://forge.test/');await dm.waitForTimeout(1500);await pa.goto('http://forge.test/Player.html');await pa.fill('#pName','Aria');await dm.waitForTimeout(1500);const r={};
+await dm.evaluate(()=>{SND.on=false;var a=armory();
+ a.push({name:'Sunfang',date:'1700000000001',tier:'Legendary',owner:'Aria',forge:DATA.weapon.title,c:{flame:3},dom:'flame',xp:0,md:'## S',pw:[]});
+ a.push({name:'Plain Mail',date:'1700000000002',tier:DATA.armor.awaken[1].tier,owner:'Aria',forge:DATA.armor.title,c:{frost:1},dom:'frost',xp:0,md:'## M',pw:[]});
+ localStorage.setItem(AK,JSON.stringify(a));itemsPush()});
+r.sym=await dm.evaluate(()=>{try{symGraft('1700000000002','maw');doRest('long');doRest('long');doRest('long');const x=armory().find(y=>y.date==='1700000000002');const o=itemPayload(x);const st=o.pw.filter(p=>/Hunger|hunger/.test(p[0])).map(p=>p[0]);for(let i=0;i<3;i++)symFeed('1700000000002');const x2=armory().find(y=>y.date==='1700000000002');return{hun:x.sym.hun,starving:st,lv:x2.sym.lv,hunAfter:x2.sym.hun}}catch(e){return e.stack.split('\n').slice(0,4).join(' / ')}});
+r.proph=await dm.evaluate(()=>{const n=prophCheck();const x=armory().find(y=>y.date==='1700000000001');return{n,pf:x.pf,count:(REN.proph||[]).length}});
+r.verse=await dm.evaluate(()=>{const a=armory();for(let i=0;i<12;i++){const d='17000000001'+String(i).padStart(2,'0');a.push({name:'Relic '+i,date:d,tier:DATA.weapon.awaken[DATA.weapon.awaken.length-1].tier,owner:'Aria',forge:DATA.weapon.title,c:{},xp:0,md:'',pw:[]})}armSave(a);prophCheck();return{count:(REN.proph||[]).length,verses:prophVerses(),done:!!REN.prophDone,boost:REN.prophBoost}});
+r.boost=await dm.evaluate(()=>{S=fresh('weapon');const P=awakenPreview();return{proph:P.proph,boostNow:REN.prophBoost}});
+await dm.waitForTimeout(1500);r.player=await pa.evaluate(()=>{const it=MYI['1700000000002'];return(it.pw||[]).map(p=>p[0]).slice(0,6).join(' | ')});
+r.menus=await dm.evaluate(()=>['openSymb','openProph'].map(f=>{window[f]();return document.getElementById('ebO').classList.contains('vi')}).every(Boolean));
+for(const k in r)console.log(k,JSON.stringify(r[k]));console.log('errs',errs);await b.close()})();
