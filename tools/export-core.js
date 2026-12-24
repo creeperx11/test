@@ -41,7 +41,7 @@ put('.assetsignore', text('.assetsignore').split('\n').filter(l => l && !/^core$
 put('shop/index.html', core(text('shop/index.html')));
 put('.gitignore', 'node_modules/\n.wrangler/\n.dev.vars\ntests/out/\n');
 // Tests that do not depend on the campaign setting
-fs.readdirSync(path.join(ROOT, 'tests')).filter(f => /\.js$/.test(f)).forEach(f => {
+fs.readdirSync(path.join(ROOT, 'tests')).filter(f => /\.js$/.test(f) && !/^eb/.test(f)).forEach(f => {
   const t = text('tests/' + f); const re = new RegExp(W.banned.source, 'i');
   if (!re.test(t) && !PRIVATE.some(p => p.test(t)) && !/CITIES\[0\]/.test(t)) put('tests/' + f, t);
 });
