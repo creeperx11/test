@@ -167,6 +167,8 @@ Star Shards are the rare currency. Players now have their own, and both sides sp
 
 DM menu, **😈 Villains**. Add a villain, then pick the forge (weapon, ranged, armour, arcane focus), the weapon or armour type (or any), and the strength: any Awakening tier from the third up to the top one. **😈 Forge it** builds a complete item in one click with the same material, methods, essences, fusions, paradoxes, echoes and D&D stat block a player's item gets. With **Dark essences** ticked, the forge leans toward Shadow, Doom, Venom, Chaos, Void, Rot and the like. Each villain keeps notes and their own armoury, with a printable card for the DM screen. When the party wins, **🗡 Give to the Armory** hands the item to a player (or the party vault), optionally with a random curse, and records the villain as its previous wielder. Your own forging bench is not touched.
 
+**By challenge rating.** Pick a CR (0 to 30) instead of a strength, and choose either a villain or "⚔ Any foe of a challenge rating". The CR sets the Awakening tier (higher CR, stronger item; CR 22 and up gets the top tier) and the scaling (CR 0-2 Novice, 3-4 Apprentice, 5-8 Journeyman, 9-12 Veteran, 13-16 Master, 17+ Mythic). Items for any foe go into a stockpile per CR ("Any CR 5 foe"), ready to drop into an encounter, print or loot like any villain's.
+
 ## DM tools
 
 The **⚿ DM tools** button in the forge's top bar opens a panel locked by the DM's code. The pages keep only a SHA-256 fingerprint of the code, never the code itself. Once unlocked for the browser session, it lets the DM:

@@ -12,10 +12,14 @@ const res=await dm.evaluate(()=>{const out=[];Object.keys(DATA).forEach(fk=>{vfT
 await dm.evaluate(()=>{VF.fk='weapon';VF.ti=DATA.weapon.awaken.length-1;VF.wt='greatsword'});await dm.click('text=😈 Forge it');await dm.waitForTimeout(400);
 const it=await dm.evaluate(()=>{const v=villains();return v[0].items[0]});
 const dark=await dm.evaluate(()=>{let d=0,n=0;VF.dark=true;VF.ti=-1;for(let i=0;i<30;i++){const x=vfForge();n++;if(VILL_DARK.indexOf(x.dom)>=0)d++}return d+'/'+n});
+const cr=await dm.evaluate(()=>{const o=[];VF.fk='armor';VF.wt='';[0,.25,3,8,13,20,30].forEach(c=>{VF.cr=c;const x=vfForge();o.push('CR'+crLbl(c)+'='+x.tier+'/'+x.st+(x.cr===c?'':' BADCR'))});VF.cr=-1;return o.join(' ')});
+await dm.evaluate(()=>{VF.vi=-1;VF.cr=5;VF.fk='weapon';openVillains()});await dm.click('text=😈 Forge it');await dm.waitForTimeout(300);
+const pool=await dm.evaluate(()=>{const p=villains().find(v=>v.pool);return p?p.n+' items '+p.items.length+' cr '+p.items[0].cr:'none'});
+await dm.evaluate(()=>{VF.cr=-1;VF.vi=0;openVillains()});
 await dm.screenshot({path:O+'villain.png'});
 await dm.fill('#vlw0_0','Kara');await dm.check('#vlc0_0');await dm.click('text=🗡 Give to the Armory');await dm.waitForTimeout(300);
 const arm=await dm.evaluate(()=>{const a=armory()[0];return{n:a.name,o:a.owner,c:!!a.curse,w:a.wielders,v:a.vil}});
 const after=await dm.evaluate(()=>JSON.stringify({f:S.forge,fp:S.fp,h:S.hist.length}));
 console.log('forged',it.name,'|',it.tier,'|',it.total,'| powers',(it.pw||[]).length,'| wt',it.wt);console.log('dark dominant',dark);console.log('looted',JSON.stringify(arm));
 console.log('bench untouched',before===after,before,after);console.log(res.join('\n')||'all forges and tiers ok');
-console.log('errs',errs);await b.close()})();
+console.log('cr',cr);console.log('pool',pool);console.log('errs',errs);await b.close()})();

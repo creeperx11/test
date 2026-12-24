@@ -7286,7 +7286,11 @@ function lootGive(who){var L=LOOT.res;if(!L)return;var all=L.mats.concat(L.tro?[
    ===================================================================== */
 var VK='grandforge.villains.v1';
 var VILL_DARK=['shadow','doom','venom','chaos','void','rot','flesh','chain','silence','crown','frost','dream'];
-var VF={fk:'weapon',wt:'',ti:-1,dark:true,vi:0,last:null};
+var VF={fk:'weapon',wt:'',ti:-1,dark:true,vi:0,last:null,cr:-1};
+var VCRS=[0,.125,.25,.5].concat(Array.from({length:30},function(_,i){return i+1}));
+function crLbl(c){return c===.125?'1/8':c===.25?'1/4':c===.5?'1/2':String(c)}
+function crStage(c){return c<=2?0:c<=4?1:c<=8?2:c<=12?3:c<=16?4:5}
+function crTier(c,n){var x=2+(n-3)*Math.min(1,c/22);return Math.max(2,Math.min(n-1,Math.random()<x-Math.floor(x)?Math.ceil(x):Math.floor(x)))}
 function villains(){try{var v=JSON.parse(localStorage.getItem(VK)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
 function villSave(v){try{localStorage.setItem(VK,JSON.stringify(v));return true}catch(e){toast('Could not save (storage blocked)',true);return false}}
 function vfPick(rows,dark,maxFrac){
@@ -7305,9 +7309,9 @@ function vfTiers(fk){var A=DATA[fk].awaken;return A.map(function(t,i){return{i:i
 function vfForge(){
   var keep=S,rec=null,fk=DATA[VF.fk]?VF.fk:'weapon';
   try{
-    S=fresh(fk);S.tier=okTier(keep?keep.tier:1);S.quick=true;S.patron='none';S.owner='';
+    S=fresh(fk);S.tier=VF.cr>=0?okTier(crStage(VF.cr)):okTier(keep?keep.tier:1);S.quick=true;S.patron='none';S.owner='';
     if(WTYPES[fk]){var L=WTYPES[fk];S.wtype=VF.wt&&wtOf(fk,VF.wt)?VF.wt:L[Math.floor(Math.random()*L.length)][0]}
-    var f=F(),A=f.awaken,tIdx=VF.ti>=2&&VF.ti<A.length?VF.ti:2+Math.floor(Math.random()*(A.length-2)),fr=tIdx/(A.length-1);
+    var f=F(),A=f.awaken,tIdx=VF.cr>=0?crTier(VF.cr,A.length):VF.ti>=2&&VF.ti<A.length?VF.ti:2+Math.floor(Math.random()*(A.length-2)),fr=tIdx/(A.length-1);
     stages().forEach(function(st){
       if(st.kind==='material'){var i=vfPick(st.rows,VF.dark,fr);S.picks[st.id]=i;S.hist.push({s:st.name,r:st.rows[i].name,t:'m'});return}
       if(st.kind!=='method')return;
@@ -7328,15 +7332,17 @@ function vfForge(){
     for(var k=0;k<ne*2&&echoes.length<ne;k++){var e=srcs[k%srcs.length],EL=ECHOES[e];if(!EL)continue;var v=EL[(Math.floor(Math.random()*EL.length)+k)%EL.length];if(echoes.some(function(x){return x.n===v[1]}))continue;echoes.push({e:e,t:v[0],n:v[1],r:v[2],done:false,st:S.tier})}
     S.done={nat:nat,total:total,tier:tier,tIdx:tIdx,tFrac:fr,name:pre+matShort+' '+noun+suf,an:an,bo:bo,instFinal:fi,state:st.n,party:null,lgd:null,alloy:null,mythm:null,curse:null,credits:null,hired:[],gifts:[],scars:[],stage:S.tier,awb:0,wish:0,legend:false,
       mood:sentient&&an.dom?ESS[an.dom.e].mood:null,voice:sentient&&an.dom?VOICE[an.dom.e][Math.floor(Math.random()*3)]:null,echoes:echoes,gen:1,heir:null,patron:'none',omen:null,date:new Date().toISOString()};
-    rec=armRecord0();rec.vil=1;rec.mark='';
+    rec=armRecord0();rec.vil=1;rec.mark='';if(VF.cr>=0){rec.cr=VF.cr;rec.md+='\n\n*Made for a challenge rating '+crLbl(VF.cr)+' foe ('+CAMPAIGN[S.tier].n+' scaling).*'}
   }catch(err){console.error(err);toast('The villain forge failed: '+err.message,true)}
   finally{S=keep}
   return rec;
 }
 function vfRun(){
-  var v=villains();if(!v.length){toast('Add a villain first',true);return}
-  var x=vfForge();if(!x)return;var V=v[Math.min(VF.vi,v.length-1)];V.items=V.items||[];x.md+='\n\n*Villain forge: carried by '+V.n+'.*';V.items.unshift(x);
-  if(villSave(v)){VF.last=x.date;sfx('awaken',.8);toast(V.n+' now carries '+x.name.split(',')[0]);openVillains()}
+  var v=villains(),V;
+  if(VF.vi<0){if(VF.cr<0){toast('Pick a challenge rating',true);return}V=v.find(function(z){return z.pool&&z.cr===VF.cr});if(!V){V={n:'Any CR '+crLbl(VF.cr)+' foe',notes:'Items ready for any challenge rating '+crLbl(VF.cr)+' enemy.',items:[],pool:1,cr:VF.cr,t:Date.now()};v.push(V)}}
+  else{if(!v.length){toast('Add a villain, or forge for a challenge rating',true);return}V=v[Math.min(VF.vi,v.length-1)]}
+  var x=vfForge();if(!x)return;V.items=V.items||[];x.md+='\n\n*Villain forge: carried by '+V.n+'.*';V.items.unshift(x);
+  if(villSave(v)){VF.last=x.date;if(VF.vi<0)VF.openN=V.n;sfx('awaken',.8);toast(V.n+' now carries '+x.name.split(',')[0]);openVillains()}
 }
 function villAdd(){var n=str((document.getElementById('vNew')||{}).value||'',40).trim();if(!n){toast('Type a villain name',true);return}var v=villains();v.push({n:n,notes:'',items:[],t:Date.now()});if(villSave(v)){VF.vi=v.length-1;openVillains()}}
 function villNotes(i,t){var v=villains();if(!v[i])return;v[i].notes=str(t,2000);villSave(v)}
@@ -7363,20 +7369,22 @@ function villCard(i){
 }
 function villText(i){var V=villains()[i];if(!V)return'';return['# '+V.n,V.notes||''].concat((V.items||[]).map(function(x){return armMd(x)})).join('\n\n')}
 function openVillains(){
-  var v=villains(),fk=DATA[VF.fk]?VF.fk:'weapon';VF.vi=Math.max(0,Math.min(VF.vi,v.length-1));
+  var v=villains(),fk=DATA[VF.fk]?VF.fk:'weapon';if(VF.vi>=v.length)VF.vi=v.length?v.length-1:-1;if(!v.length&&VF.vi>=0)VF.vi=-1;
   var h='<p class="hint" style="margin-top:0">Forge strong items for your villains in one click. They use the same materials, methods, essences and Awakening tiers as your players\' items. Pick the villain, the forge and how strong the item should be. Each villain keeps their own armoury, and when the party wins you can hand an item to a player (cursed if you like).</p>';
   h+='<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><input id="vNew" maxlength="40" placeholder="New villain name" style="width:200px;text-align:left"><button class="nb" onclick="villAdd()">＋ Add villain</button></div>';
-  if(v.length){
-    h+='<div class="inc"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span>Forge for</span><select onchange="VF.vi=+this.value">'+v.map(function(V,i){return'<option value="'+i+'"'+(i===VF.vi?' selected':'')+'>'+esc(V.n)+'</option>'}).join('')+'</select>'+
+  {
+    h+='<div class="inc"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span>Forge for</span><select onchange="VF.vi=+this.value">'+v.map(function(V,i){return V.pool?'':'<option value="'+i+'"'+(i===VF.vi?' selected':'')+'>'+esc(V.n)+'</option>'}).join('')+'<option value="-1"'+(VF.vi<0?' selected':'')+'>⚔ Any foe of a challenge rating</option></select>'+
+      '<select title="Challenge rating: sets the strength and the scaling" onchange="VF.cr=+this.value;openVillains()"><option value="-1">CR: pick strength instead</option>'+VCRS.map(function(c){return'<option value="'+c+'"'+(VF.cr===c?' selected':'')+'>CR '+crLbl(c)+'</option>'}).join('')+'</select>'+
       '<select onchange="VF.fk=this.value;VF.wt=\'\';VF.ti=-1;openVillains()">'+Object.keys(DATA).map(function(k){return'<option value="'+k+'"'+(k===fk?' selected':'')+'>'+esc(DATA[k].title)+'</option>'}).join('')+'</select>'+
       (WTYPES[fk]?'<select onchange="VF.wt=this.value"><option value="">Any type</option>'+WTYPES[fk].map(function(w){return'<option value="'+w[0]+'"'+(VF.wt===w[0]?' selected':'')+'>'+esc(w[1])+'</option>'}).join('')+'</select>':'')+
-      '<select onchange="VF.ti=+this.value"><option value="-1">Any strength</option>'+vfTiers(fk).map(function(t){return'<option value="'+t.i+'"'+(VF.ti===t.i?' selected':'')+'>'+esc(t.n)+'</option>'}).join('')+'</select>'+
+      (VF.cr>=0?'<span class="hint" style="margin:0">Strength set by CR '+crLbl(VF.cr)+': about '+esc(DATA[fk].awaken[Math.round(2+(DATA[fk].awaken.length-3)*Math.min(1,VF.cr/22))].tier)+', '+CAMPAIGN[crStage(VF.cr)].n+' scaling</span>':'<select onchange="VF.ti=+this.value"><option value="-1">Any strength</option>'+vfTiers(fk).map(function(t){return'<option value="'+t.i+'"'+(VF.ti===t.i?' selected':'')+'>'+esc(t.n)+'</option>'}).join('')+'</select>')+
       '<label style="display:flex;gap:4px;align-items:center"><input type="checkbox"'+(VF.dark?' checked':'')+' onchange="VF.dark=this.checked"> Dark essences</label>'+
       '<button class="b pr" style="width:auto" onclick="vfRun()">😈 Forge it</button></div></div>';
-  }else h+='<div class="empty">No villains yet. Add one above.</div>';
+  }
+  if(!v.length)h+='<div class="empty">No villains yet. Add one above, or forge for any foe of a challenge rating.</div>';
   v.forEach(function(V,i){
-    h+='<details'+(i===VF.vi?' open':'')+' style="margin-top:10px;border:1px solid rgba(239,68,68,.35);border-radius:10px;padding:8px 10px"><summary style="cursor:pointer;font-weight:700;color:#fca5a5">😈 '+esc(V.n)+' <small style="color:var(--muted);font-weight:400">· '+(V.items||[]).length+' item'+((V.items||[]).length===1?'':'s')+'</small></summary>'+
-      '<textarea rows="2" maxlength="2000" placeholder="Notes: who they are, where they lair, what they want" style="width:100%;box-sizing:border-box;margin:8px 0" onchange="villNotes('+i+',this.value)">'+esc(V.notes||'')+'</textarea>'+
+    h+='<details'+(i===VF.vi||VF.openN===V.n?' open':'')+' style="margin-top:10px;border:1px solid rgba(239,68,68,.35);border-radius:10px;padding:8px 10px"><summary style="cursor:pointer;font-weight:700;color:#fca5a5">😈 '+esc(V.n)+' <small style="color:var(--muted);font-weight:400">· '+(V.items||[]).length+' item'+((V.items||[]).length===1?'':'s')+'</small></summary>'+
+      (V.pool?'<div class="hint" style="margin:6px 0 0">⚔ Stockpile for any CR '+crLbl(V.cr)+' enemy</div>':'')+'<textarea rows="2" maxlength="2000" placeholder="Notes: who they are, where they lair, what they want" style="width:100%;box-sizing:border-box;margin:8px 0" onchange="villNotes('+i+',this.value)">'+esc(V.notes||'')+'</textarea>'+
       '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="nb" onclick="villCard('+i+')">🖨 Print card</button><button class="nb" onclick="copyText(villText('+i+'),\'Villain\')">Copy as text</button><button class="nb" onclick="villDel('+i+')">Delete villain</button></div>'+
       (V.items||[]).map(function(x,k){var s=statOf(x),nw=VF.last===x.date;return'<div class="ae"'+(nw?' style="box-shadow:0 0 0 2px #ef4444"':'')+'><div class="at"><div style="display:flex;gap:10px;align-items:center">'+(x.c?sigil(x.c,40):'')+'<div><b>'+esc(x.name)+'</b>'+(s&&s.w?' <span style="color:var(--muted);font-size:.8rem">· '+esc(s.w[1])+(s.dmg?' '+esc(s.dmg):s.ac?' AC '+esc(s.ac):'')+'</span>':'')+'<div style="font-size:.74rem;color:var(--muted)">'+esc(x.forge)+' · '+esc(x.tier)+' · score '+x.total+(x.looted?' · <span style="color:#fde68a">taken by '+esc(x.looted)+'</span>':'')+'</div></div></div>'+
         '<div class="arb"><button class="nb" onclick="var e=document.getElementById(\'vb'+i+'_'+k+'\');e.style.display=e.style.display===\'none\'?\'block\':\'none\'">View</button><button class="nb" onclick="villItemDel('+i+','+k+')">Destroy</button></div></div>'+
