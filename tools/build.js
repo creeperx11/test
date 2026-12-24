@@ -428,7 +428,7 @@ const RANGED_SKILL = {
   'Wooden Nock': 'Wis (Nat)', 'Gem Nock': 'Int (Inv)', 'Spirit String': 'Wis (Relig)', 'Demon Gut': 'Cha (Intim)', 'Angel Feather': 'Wis (Relig)',
   'Giant Knuckle': 'Str (Athl)', 'Clockwork': 'Int (Tink)', 'Essence Bind': 'Int (Arc)', 'Crystal Heart': 'Int (Inv)', 'Fey Strand': 'Cha (Persu)'
 };
-const ABILITY_SKILL = { Str: 'Str (Athl)', Dex: 'Dex (Sleight)', Con: 'Con (Surv)', Int: 'Int (Arc)', Wis: 'Wis (Perc)', Cha: 'Cha (Persu)', Tinker: 'Int (Tink)' };
+const ABILITY_SKILL = { Str: 'Str (Athl)', Dex: 'Dex (Sleight)', Con: 'Con (Surv)', Int: 'Int (Arc)', Wis: 'Wis (Perc)', Cha: 'Cha (Persu)', Tinker: 'Int (Investigation)' };
 function tune(f) {
   const methods = f.stages.filter(s => s.kind === 'method');
   methods.forEach(st => st.rows.forEach(r => {
@@ -610,7 +610,7 @@ if (report) {
 /* 3c2. Every skill uses its own ability (D&D 2024).                      */
 /* Religion, Nature, History, Arcana and Investigation are Intelligence;  */
 /* Medicine, Insight, Perception, Survival and Animal Handling are        */
-/* Wisdom; and so on. Tools keep the ability they were given.             */
+/* Wisdom; and so on. Tool checks are turned into skills below.             */
 const SKILL_ABIL = [[/^(relig|religion|rel)$/i,'Int','Religion'],[/^(nat|nature)$/i,'Int','Nature'],[/^(hist|history)$/i,'Int','History'],[/^(arc|arcana)$/i,'Int','Arcana'],[/^(inv|invest|investigation)$/i,'Int','Investigation'],
   [/^(med|medicine)$/i,'Wis','Medicine'],[/^(ins|insight)$/i,'Wis','Insight'],[/^(perc|perception)$/i,'Wis','Perception'],[/^(surv|survival)$/i,'Wis','Survival'],[/^(ani|animal|animal handling)$/i,'Wis','Animal Handling'],
   [/^(pers|persu|persuasion)$/i,'Cha','Persuasion'],[/^(decep|deception)$/i,'Cha','Deception'],[/^(intim|intimidation)$/i,'Cha','Intimidation'],[/^(perf|performance)$/i,'Cha','Performance'],
@@ -622,6 +622,15 @@ Object.values(forges).forEach(f => f.stages.forEach(st => (st.rows || []).forEac
   const nc = sk[1] + ' (' + sk[2] + ')'; if (nc !== r.check) { r.check = nc; skillFixes++; }
 })));
 console.log('Skill checks normalised:', skillFixes);
+/* Only real skills are rolled: a tool check becomes the skill that fits the work.
+ * Mechanisms (Tinker's Tools) need Investigation; hand work with leather, gems or other tools is Sleight of Hand. */
+const TOOL_SKILL = [[/^(tink|tinker|tinkers|tinker's tools)$/i, 'Int (Investigation)'], [/^(tools|leath|leather|jewel|jeweler|smith|smiths)$/i, 'Dex (Sleight of Hand)']];
+let toolFixes = 0;
+Object.values(forges).forEach(f => f.stages.forEach(st => (st.rows || []).forEach(r => {
+  const m = typeof r.check === 'string' && r.check.match(/^(\w+)\s*\(([^)]+)\)$/); if (!m) return;
+  const t = TOOL_SKILL.find(x => x[0].test(m[2].trim())); if (t) { r.check = t[1]; toolFixes++; }
+})));
+console.log('Tool checks turned into skills:', toolFixes);
 
 Object.values(forges).forEach(f => f.stages.forEach(st => (st.rows || []).forEach(r => { delete r._exp; })));
 const tplSrc = fs.readFileSync(path.join(ROOT, 'src', 'app.html'), 'utf8').replace('/*__NEWFX__*/{}', () => JSON.stringify(require('./newforges.js').FX));
