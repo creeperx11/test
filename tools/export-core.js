@@ -37,6 +37,8 @@ put('tools/build.js', core(build));
 ['cloudflare/worker.js', 'sw.js', 'manifest-player.webmanifest', 'manifest-dm.webmanifest', 'index.html', '_headers', 'deploy/ci/smoke.js', 'deploy/ci/check-and-go-live.yml'].forEach(f => put(f, core(text(f))));
 put('wrangler.jsonc', text('wrangler.core.jsonc').replace(/^\/\/.*\n/gm, '').replace('"directory": "core"', '"directory": "."'));
 put('.assetsignore', text('.assetsignore').split('\n').filter(l => l && !/^core$|wrangler\.core/.test(l)).join('\n') + '\n');
+// Store page for the sellable edition (served at /shop/)
+put('shop/index.html', core(text('shop/index.html')));
 put('.gitignore', 'node_modules/\n.wrangler/\n.dev.vars\ntests/out/\n');
 // Tests that do not depend on the campaign setting
 fs.readdirSync(path.join(ROOT, 'tests')).filter(f => /\.js$/.test(f)).forEach(f => {
@@ -49,5 +51,5 @@ if (bad.length) { console.error('Not exported, setting or private names found:\n
 Object.keys(files).forEach(rel => { const p = path.join(OUT, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, files[rel]); });
 // Binary and third-party files copied as they are
 const copyDir = (d) => fs.readdirSync(path.join(ROOT, d)).forEach(n => { const s = path.join(ROOT, d, n); if (fs.statSync(s).isDirectory()) return copyDir(path.join(d, n)); fs.mkdirSync(path.join(OUT, d), { recursive: true }); fs.copyFileSync(s, path.join(OUT, d, n)); });
-['icons', 'vendor', 'original'].forEach(copyDir);
+['icons', 'vendor', 'original', 'shop'].forEach(copyDir);
 console.log('Exported ' + Object.keys(files).length + ' text files plus icons, vendor and original to ' + OUT);

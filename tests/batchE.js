@@ -1,0 +1,35 @@
+const __P=require('path');const ROOT=process.env.FORGE_ROOT||(__P.join(__dirname,'..')+'/');
+const {chromium}=require('playwright');const fs=require('fs');
+const html=fs.readFileSync(ROOT+'GrandForge.html','utf8'),phtml=fs.readFileSync(ROOT+'Player.html','utf8');const mock=fs.readFileSync(__P.join(__dirname,'mockroom.js'),'utf8');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1280,height:800}});
+await ctx.route('http://forge.test/**',r=>r.fulfill({body:r.request().url().includes('Player.html')?phtml:html,contentType:'text/html'}));await ctx.addInitScript(mock);
+const errs=[];const dm=await ctx.newPage(),pa=await ctx.newPage(),pb=await ctx.newPage(),tv=await ctx.newPage();
+for(const p of [dm,pa,pb,tv])p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' | ')));
+await dm.goto('http://forge.test/');await dm.waitForTimeout(1500);await pa.goto('http://forge.test/Player.html');await pb.goto('http://forge.test/Player.html');await tv.goto('http://forge.test/Player.html?tv');await dm.waitForTimeout(1200);
+await pa.fill('#pName','Aria');await pb.fill('#pName','Bren');await dm.waitForTimeout(1500);
+const r={};
+await dm.evaluate(()=>{SND.on=false;var a=armory();a.push({name:'Grimfang, a test blade',date:'1700000000001',tier:'Legendary',owner:'Aria',forge:'weapon',wt:'longsword',c:{flame:3},dom:'flame',xp:4,md:'## Grimfang',pw:[]});localStorage.setItem(AK,JSON.stringify(a));walletOf('Aria').name='Aria';walletOf('Bren').name='Bren';walletOf('Bren').coin=40;saveRen();itemsPush();walletPush()});
+await dm.waitForTimeout(2000);
+r.itemOnA=await pa.evaluate(()=>Object.keys(MYI).length);
+r.aucRow=await pa.evaluate(()=>/Auction this item/.test(itemsHtml()));
+await pa.evaluate(()=>aucStart('1700000000001'));await dm.waitForTimeout(2000);
+r.dmAuc=await dm.evaluate(()=>aucs().map(a=>a.n+' from '+a.m+' by '+a.s).join(';'));
+r.bShows=await pb.evaluate(()=>/🏛 Auctions/.test(itemsHtml())+' coin '+WAL.coin);
+await pb.evaluate(()=>aucBid('1700000000001',12));await dm.waitForTimeout(2000);
+r.bid=await dm.evaluate(()=>{const a=aucs()[0];return a.b+' by '+a.w});
+r.selfBid=await dm.evaluate(()=>{gotAuc({kind:'auc',sku:'bid',item:'1700000000001',gp:20,who:'Aria'});return aucs()[0].w});
+r.tooPoor=await dm.evaluate(()=>{gotAuc({kind:'auc',sku:'bid',item:'1700000000001',gp:999,who:'Bren'});return aucs()[0].b});
+await dm.evaluate(()=>{const L=aucs();L[0].e=Date.now()-1;aucSave(L);aucTick()});await dm.waitForTimeout(2500);
+r.sold=await dm.evaluate(()=>({owner:armory().find(x=>x.date==='1700000000001').owner,bren:walletOf('Bren').coin,aria:walletOf('Aria').coin}));
+r.bHas=await pb.evaluate(()=>Object.keys(MYI).length);r.aHas=await pa.evaluate(()=>Object.keys(MYI).length);
+// character link (simulated message from the extension)
+await pa.evaluate(()=>{gotChar({name:'Aria Vell',lvl:7,cls:'Wizard 7',ab:{str:8,dex:14,con:12,int:18,wis:10,cha:11},sk:{arcana:2,history:1},prof:3})});
+r.mods=await pa.evaluate(()=>[charMod('Int','Arcana'),charMod('Int','History'),charMod('Str','Athletics'),charMod('Dex','Tools')].join(','));
+r.auto=await pa.evaluate(()=>{charAuto({id:'x1',sk:'Int (Arcana)',label:'Rune: Int (Arcana) check'});return PL.mod+' '+document.getElementById('charLine').textContent.slice(0,60)});
+await dm.evaluate(()=>{S.owner='Aria';netPush(true)});await dm.waitForTimeout(2000);
+r.stage=await dm.evaluate(()=>S.tier+' '+CAMPAIGN[S.tier].n);
+// TV music
+r.mus=await tv.evaluate(()=>{MUS.on=true;musTick({mus:'forge',kind:'check'});const a=MUS.pack+' '+!!MUS.iv;musTick({mus:'',kind:'check'});return a+' -> '+(MUS.pack||'off')});
+await dm.evaluate(()=>{localStorage.setItem('grandforge.mus','fey');netPush(true)});await dm.waitForTimeout(1500);
+r.musDm=await tv.evaluate(()=>MUS.pack);
+for(const k in r)console.log(k,JSON.stringify(r[k]));console.log('errs',errs);await b.close()})();

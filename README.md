@@ -181,6 +181,22 @@ DM menu, **😈 Villains**. Add a villain, then pick the forge (weapon, ranged, 
 
 **🃏 Power cards.** Any Armory item (🃏 Cards) or villain item prints a sheet of playing-card-sized cards, one per power, echo and curse, each with the codex rules for the keywords it uses.
 
+## Player auctions
+
+On their page, under any item they own, a player opens **🏛 Auction this item**, sets a starting price in forge coin and a length (2, 5 or 10 minutes). Every player sees the auction live under **🏛 Auctions** with quick bid buttons (only bids they can afford). A bid in the last 30 seconds adds 30 seconds. When time runs out the DM page takes the coin from the winner, pays the seller and moves the item to the winner. The DM sees running auctions under **🏛 Player auctions** and can call one off.
+
+## TV music packs
+
+DM menu, **🔊 Sound**, **TV music pack**: Forge, Dungeon, Feywild, Infernal, Sea or Royal court. The TV display (Player.html?tv) generates the music itself and it swells at the Awakening. Browsers block sound until someone taps the page, so press **🎵 Tap for music** on the TV once.
+
+## D&D Beyond character link
+
+With the extension (1.19.0 or later) the forge panel on a character sheet reads the character's level, class, ability scores and skill proficiencies (and expertise). The player page shows them under the dice tray. When the DM calls a check such as "Int (Arcana)", the player's modifier fills in by itself (ability modifier plus proficiency, doubled for expertise); **Auto modifiers** turns that off. The character's name fills in if the player has not typed one. On the DM side, a linked player's level sets the campaign stage (Novice to Mythic DCs) of their bench before the forging starts.
+
+## Store page (sellable edition)
+
+The sellable edition carries a store page at **/shop/** with screenshots, features, how a forging goes and a FAQ. Its buy button reads "Coming soon" until the product link is set: in `shop/index.html`, set `BUY_URL` to the Gumroad or Lemon Squeezy product link and `PRICE` to the price.
+
 ## DM tools
 
 The **⚿ DM tools** button in the forge's top bar opens a panel locked by the DM's code. The pages keep only a SHA-256 fingerprint of the code, never the code itself. Once unlocked for the browser session, it lets the DM:

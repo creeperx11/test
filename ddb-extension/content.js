@@ -124,6 +124,7 @@
     if (m.gfddb === 'log' && typeof m.t === 'string') logAdd({ at: Date.now(), page: location.pathname, kind: 'net', to: 'Forge panel: ' + m.t.slice(0, 220), fields: [] });
     if (m.gfddb === 'linked') { tab.classList.toggle('on', !!m.on); }
     if (m.gfddb === 'homebrew' && m.q && typeof m.q.name === 'string') { window.postMessage({ __gfddb: 'homebrew', q: m.q }, '*'); }
+    if (m.gfddb === 'charinfo?') { window.postMessage({ __gfddb: 'charinfo?' }, '*'); }
     if (m.gfddb === 'pay' && +m.gp > 0) { window.postMessage({ __gfddb: 'pay', gp: Math.round(+m.gp), why: String(m.why || '').slice(0, 80) }, '*'); }
     if (m.gfddb === 'additem' && typeof m.name === 'string') { window.postMessage({ __gfddb: 'additem', id: String(m.id || ''), name: m.name.slice(0, 60), description: String(m.description || '').slice(0, 6000), notes: String(m.notes || '').slice(0, 200) }, '*'); }
   });
@@ -155,6 +156,7 @@
     if (e.data.__gfddb === 'roll') { lastMsg.push(e.data.t + ' via ' + e.data.from); if (lastMsg.length > 10) lastMsg.shift(); fromLog(e.data.data, e.data.t); }
     if (e.data.__gfddb === 'debug') { debugOut(e.data); }
     if (e.data.__gfddb === 'homebrew-done') { send({ gfddb: 'added', id: e.data.id, ok: !!e.data.ok, err: String(e.data.err || ''), warn: e.data.warn || [], edit: String(e.data.edit || ''), hb: 1 }); }
+    if (e.data.__gfddb === 'charinfo' && e.data.c) { var c = e.data.c; send({ gfddb: 'charinfo', name: String(c.name || '').slice(0, 32), lvl: +c.lvl || 1, cls: String(c.cls || '').slice(0, 80), ab: c.ab || {}, sk: c.sk || {}, prof: +c.prof || 2 }); }
     if (e.data.__gfddb === 'pay-done') { send({ gfddb: 'paid', ok: !!e.data.ok, gp: e.data.gp, err: String(e.data.err || ''), left: String(e.data.left || '') }); }
     if (e.data.__gfddb === 'additem-done') { send({ gfddb: 'added', id: e.data.id, ok: !!e.data.ok, err: String(e.data.err || '') }); }
   });

@@ -510,6 +510,26 @@
       });
     }).catch(function (e) { done(false, e.message || String(e)); });
   }
+  // Character link: level, class, ability scores and skill proficiencies for the forge's rolls.
+  var SKILLS = ['acrobatics','animal-handling','arcana','athletics','deception','history','insight','intimidation','investigation','medicine','nature','perception','performance','persuasion','religion','sleight-of-hand','stealth','survival'];
+  function charInfo() {
+    var cm = /\/characters\/(\d+)/.exec(location.pathname); if (!cm) return; var cid = +cm[1];
+    cobalt().then(function (tok) { return charJson(cid, tok); }).then(function (c) {
+      var ids = ['str','dex','con','int','wis','cha'], full = ['strength','dexterity','constitution','intelligence','wisdom','charisma'], mods = [], ab = {}, sk = {};
+      Object.keys(c.modifiers || {}).forEach(function (k) { (c.modifiers[k] || []).forEach(function (m) { if (m) mods.push(m); }); });
+      ids.forEach(function (id, i) {
+        var g = function (L) { var x = (L || []).find(function (y) { return y && y.id === i + 1; }); return x && x.value != null ? +x.value : null; };
+        var base = g(c.stats) || 10, bon = g(c.bonusStats) || 0, ov = g(c.overrideStats), add = 0, set = 0;
+        mods.forEach(function (m) { if (m.subType === full[i] + '-score') { if (m.type === 'bonus') add += (+m.value || 0); if (m.type === 'set') set = Math.max(set, +m.value || 0); } });
+        ab[id] = ov != null ? ov : Math.max(base + bon + add, set);
+      });
+      mods.forEach(function (m) { if (SKILLS.indexOf(m.subType) < 0) return; if (m.type === 'expertise') sk[m.subType] = 2; else if (m.type === 'proficiency' && !sk[m.subType]) sk[m.subType] = 1; });
+      var lvl = (c.classes || []).reduce(function (a, k) { return a + (+k.level || 0); }, 0) || 1;
+      var cls = (c.classes || []).map(function (k) { return ((k.definition && k.definition.name) || '') + ' ' + k.level; }).join(' / ');
+      window.postMessage({ __gfddb: 'charinfo', c: { name: c.name || '', lvl: lvl, cls: cls, ab: ab, sk: sk, prof: 2 + Math.floor((lvl - 1) / 4) } }, '*');
+    }).catch(function () {});
+  }
+  window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'charinfo?') charInfo(); });
   window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'pay') payGold(e.data.gp, String(e.data.why || 'Grand Forge fee').slice(0, 80)); });
 
   window.addEventListener('message', function (e) { if (e.source === window && e.data && e.data.__gfddb === 'debug?') window.postMessage({ __gfddb: 'debug', types: types.slice(), ws: !!WS, socks: socks.map(function (r) { return r.u + ' in:' + r.n + ' (' + r.last + ') out:' + (r.out || 0) + ' (' + (r.lastOut || '') + ')'; }), posts: posts.slice(), workers: workers.slice() }, '*'); });

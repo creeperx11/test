@@ -674,6 +674,7 @@ let left = [];
   fs.writeFileSync(path.join(coreDir, n), t);
   const hits = {}; let m; const re = new RegExp(CORE_WORDS.banned.source, 'gi');
   while ((m = re.exec(t))) { const k = m[0].toLowerCase(); hits[k] = (hits[k] || 0) + 1; }
+  if (/@EB/.test(t)) left.push(n + ': leftover edition marker (nested /*@EB{*/ spans?)');
   if (Object.keys(hits).length) left.push(n + ': ' + Object.entries(hits).sort((a, b) => b[1] - a[1]).map(([k, v]) => v + ' ' + k).join(', '));
 });
 console.log('Wrote core/ (sellable edition): ' + Math.round(coreDm.length / 1024) + ' KB DM page');
