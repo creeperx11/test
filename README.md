@@ -341,7 +341,7 @@ The DM's ⚖ Balance tool (Forge rules menu) keeps forged items in line with the
 
 **Forging skill.** Every player has a Forging skill that grows as they forge (+1 XP per technique check, +2 on a Great or better, +5 per finished item) and is added to every forge check automatically, from +0 (Untrained) to +10 (Grandmaster). To balance it, check DCs rise by stage: +2 at Novice up to +6 at Mythic. Each rank gives a perk: Steady Hands, Quick Study, Cool Head, Hot Iron, Master's Recovery and Grandmaster's Touch. Turn it off or set a player's skill under **Forge ▾ → Smiths → ⚒ Forging skill**.
 
-**Renown.** There are now 25 ranks, up to *The Anvil Eternal* at 100,000 renown, each with a perk (from extra Forge Points and Awakening bonuses to a free Star Shard each long rest and double coin rewards). To keep the pace, every renown gain is 50% larger, and players also earn it for showing up each session, beating ghost smiths, helping save the forge from disasters and making the Anvil Gazette's front page. Each new rank pays coin, and a Star Shard from Master upwards.
+**Renown.** The DM's renown panel shows every player's rank, progress and perks, with the same rank and earning lists players see on their phones; the forge's own reputation follows below it. There are now 25 ranks, up to *The Anvil Eternal* at 100,000 renown, each with a perk (from extra Forge Points and Awakening bonuses to a free Star Shard each long rest and double coin rewards). To keep the pace, every renown gain is 50% larger, and players also earn it for showing up each session, beating ghost smiths, helping save the forge from disasters and making the Anvil Gazette's front page. Each new rank pays coin, and a Star Shard from Master upwards.
 
 ## Owner's marks, mythic moments, ghosts, disasters and the draft
 
@@ -353,7 +353,7 @@ The DM's ⚖ Balance tool (Forge rules menu) keeps forged items in line with the
 
 ## Skill tree, Anvil Gazette, rival party and night market
 
-- **Skill tree.** One skill point per renown rank plus one per two Forging skill ranks, spent on the phone in three branches: Hammer (check bonuses), Flame (Awakening and Forge Points) and Trade (market discounts, coin and renown).
+- **Skill tree.** One skill point per renown rank plus one per two Forging skill ranks, spent on the phone in five branches of six skills each: Hammer (check bonuses, turning failures around), Flame (Awakening and Forge Points), Trade (market discounts, coin, renown, free materials), Arcane (free essences, ignored Instability, shards back) and Lore (faster Forging skill, more renown, an extra point). Learning everything costs about 50 points and a player can earn about 30, so each smith becomes different.
 - **The Anvil Gazette.** A weekly newspaper written from the week's items, moments, guild war, rival party and market, published to phones and the TV or saved as a page.
 - **Rival party.** Another adventuring party buys up market materials and claims bounties on market days. Challenge them with your best item.
 - **Night market.** When the DM opens it, players can strike dark bargains on their phones: Blood Iron, a Whispered Technique, Stolen Shards, the Devil's Ledger and Soul Coal, each with a price.
