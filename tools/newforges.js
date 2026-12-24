@@ -158,8 +158,10 @@ module.exports = function build(template, keywordsFor) {
     f.stages.push({ id: 'material', kind: 'material', name: 'Material', title: 'Material', rows: d.mat.map((m, i) => { const ess = m[2].split(','); return { roll: i + 1, name: m[0], passive: m[1], syn: '', risk: '', lore: '', ess, kw: keywordsFor(m[0], ess) }; }) });
     Object.keys(d.tech).forEach((stName, si) => {
       const n = si + 2;
-      f.stages.push({ id: 'm' + n, kind: 'method', name: stName, title: stName, rows: d.tech[stName].map(t => {
-        const ess = t[3].split(','), A = FX[ess[0]], B = FX[ess[1]] || A, o = {};
+      f.stages.push({ id: 'm' + n, kind: 'method', name: stName, title: stName, rows: d.tech[stName].map((t, ti) => {
+        const all = t[3].split(','), A = FX[all[0]], B = FX[all[1]] || A, o = {};
+        // Most techniques carry one essence (as in the original forges); about one in five keeps its second.
+        const ess = (ti + si * 2) % 5 === 0 ? all : all.slice(0, 1);
         QUAL.forEach((q, qi) => { o[q] = A[qi]; });
         o.legendary = A[4] + '; ' + B[3].charAt(0).toLowerCase() + B[3].slice(1);
         o.nat20 = A[5] + '; ' + B[4].charAt(0).toLowerCase() + B[4].slice(1);
@@ -167,6 +169,14 @@ module.exports = function build(template, keywordsFor) {
       }) });
       f.stages.push({ id: 'ev' + n, kind: 'event', name: stName + ' Event', title: stName + ' Event', parent: stName, rows: d.ev.map((e, i) => ({ roll: i + 1, name: e[0], eff: e[1], fm: e[2] })) });
     });
+    // Bonds: a material and a technique that share an essence work together (20 per forge, like the originals).
+    const mats = f.stages[0].rows, meth = f.stages.filter(s => s.kind === 'method');
+    for (let k = 0; k < mats.length && f.bonds.length < 20; k += 2) {
+      const m = mats[k], st = meth[k % meth.length], j = st.rows.findIndex(r => r.ess.some(e => m.ess.indexOf(e) >= 0));
+      if (j < 0) continue;
+      const e = st.rows[j].ess.find(x => m.ess.indexOf(x) >= 0), X = FX[e];
+      f.bonds.push({ t: 'syn', n: m.name.split(' ').slice(-1)[0] + ' ' + st.rows[j].name.split(' ').slice(-1)[0], e: X[4] + '.', lore: m.name + ' worked with ' + st.rows[j].name.toLowerCase() + ': their shared essence runs true.', a: ['material', k], b: [st.id, j] });
+    }
     f.stages.push(JSON.parse(JSON.stringify(chaos)));
     f.stages.push({ id: 'awaken', kind: 'awaken', name: 'Awaken', title: 'Awakening' });
     out[key] = f;

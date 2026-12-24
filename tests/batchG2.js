@@ -11,7 +11,7 @@ await pa.fill('#pName','Aria');await ph.fill('#pName','Pip');await dm.waitForTim
 const W=ms=>dm.waitForTimeout(ms);const r={};
 await dm.evaluate(()=>{SND.on=false;var a=armory();a.push({name:'Sunfang',date:'1700000000001',tier:'Legendary',owner:'Aria',forge:DATA.weapon.title,c:{flame:3},dom:'flame',xp:60,md:'## S',pw:[['Blaze','Deals fire damage.']]});localStorage.setItem(AK,JSON.stringify(a));itemsPush();netPush(true)});await W(1500);
 // G2: DM tools
-r.panels=await dm.evaluate(()=>['openTonight','openFind','openHide','openKeys','openQuick','openHealth','openHl'].map(f=>{try{window[f]();return document.getElementById('ebO').classList.contains('vi')?1:0}catch(e){return f+':'+e.message}}));
+r.panels=await dm.evaluate(()=>['openTonight','openFindLite','openHide','openKeys','openQStart','openHealth','openHl'].map(f=>{try{window[f]();return document.getElementById('ebO').classList.contains('vi')?1:0}catch(e){return f+':'+e.message}}));
 r.find=await dm.evaluate(()=>{fsIndex&&fsIndex();return FSI.length});
 r.undo=await dm.evaluate(()=>{var a=armory(),n=a.length;a.pop();armSave(a);var m=armory().length;armUndo();return[n,m,armory().length]});
 r.hide=await dm.evaluate(()=>{fsIndex();var k=FSI[3].t;hidSet(k,0);var hid=[...document.querySelectorAll('.mdrop button')].filter(b=>b.style.display==='none').length;hidSet(k,1);hidAll(false);var all=[...document.querySelectorAll('.mdrop button')].filter(b=>b.style.display==='none').length;hidAll(true);closeO('ebO');return[hid,all>50]});

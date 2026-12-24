@@ -10,9 +10,9 @@ await pa.fill('#pName','Aria');await dm.waitForTimeout(1500);
 const W=ms=>dm.waitForTimeout(ms);const r={};
 await dm.evaluate(()=>{SND.on=false;walletOf('Aria').coin=100;var a=armory();a.push({name:'Sunfang, Blade of Dawn',date:'1700000000001',tier:'Legendary',owner:'Aria',forge:DATA.weapon.title,c:{flame:3},dom:'flame',pw:[{t:'Dawnfire',e:'Deals 1d6 extra fire damage.'}],total:30});localStorage.setItem(AK,JSON.stringify(a));saveRen();itemsPush();walletPush();netPush(true)});await W(1500);
 // 19 prep
-r.prep=await dm.evaluate(()=>{openPrep();prepRun();const P=REN.prep;return[P.out.map(o=>o[0].split(' ')[0]),prepText().length>40,document.getElementById('ebT').textContent]});
+r.prep=await dm.evaluate(()=>{openAutoPrep();prepRun();const P=REN.prep;return[P.out.map(o=>o[0].split(' ')[0]),prepText().length>40,document.getElementById('ebT').textContent]});
 // 22 approvals
-r.appr=await dm.evaluate(()=>{NET.asks=[{id:'q1',who:'Aria',sku:'deed',item:'1700000000001',name:'Sunfang · “slew a troll”',k:0,t:'slew a troll'},{id:'q2',who:'Aria',sku:'deed',item:'1700000000001',name:'x',k:0,t:'y'}];renderNet();const b=document.getElementById('apprB');const shown=b&&b.style.display!=='none'&&b.textContent;openAppr();const n=document.querySelectorAll('#ebO .inc').length;apprAll(0);return[shown,n,(NET.asks||[]).length,document.getElementById('apprB').style.display]});
+r.appr=await dm.evaluate(()=>{NET.asks=[{id:'q1',who:'Aria',sku:'deed',item:'1700000000001',name:'Sunfang · “slew a troll”',k:0,t:'slew a troll'},{id:'q2',who:'Aria',sku:'deed',item:'1700000000001',name:'x',k:0,t:'y'}];renderNet();const b=document.getElementById('apprB');const shown=b&&b.style.display!=='none'&&b.textContent;openApprovals();const n=document.querySelectorAll('#ebO .inc').length;apprAll(0);return[shown,n,(NET.asks||[]).length,document.getElementById('apprB').style.display]});
 // 27 spoken reveal
 r.p1=await dm.evaluate(()=>{S=fresh('weapon');S.done={name:'Sunfang',date:'1700000000001',tier:{tier:'Legendary'},tFrac:.9};const o=tableState();S=fresh('weapon');return o.item&&o.item.p1});
 r.speak=await tv.evaluate(async()=>{let said=null;SITE.speak=function(t){said=t;return true};tvCut({name:'Sunfang, Blade of Dawn',tier:'Legendary',frac:.9,date:'1',p1:'Dawnfire: Deals 1d6 extra fire damage.'});await new Promise(r=>setTimeout(r,2600));return said});

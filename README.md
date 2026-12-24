@@ -296,7 +296,7 @@ The DM's ⚖ Balance tool (Forge rules menu) keeps forged items in line with the
 
 ## Prep, approvals, picture cards and spoken reveals
 
-- **🗒 Session prep** (Game night): before the session, prepare a new market day, bounties, a treasure hoard, a city event and more in one go, then copy or download the prep sheet.
+- **🗒 Auto-prep** (Game night): before the session, prepare a new market day, bounties, a treasure hoard, a city event and more in one go, then copy or download the prep sheet.
 - **✅ Approvals** (Game night): every player request in one list, with Approve all. A button in the corner shows how many are waiting.
 - **Picture cards**: a player's 🖼 Card picture now includes the item's drawing. On phones, **📤 Share card** sends it straight to Discord, WhatsApp and other apps.
 - **Spoken reveals**: when an item is finished, the TV reads its name, tier and first power aloud. Turn it off under Comfort (🔊 TV reads reveals).
