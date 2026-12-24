@@ -558,7 +558,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "418639385042", api: null };
+  var S = { build: "e8dc26b9633f", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -4220,7 +4220,7 @@ function shopHtml(){
   h+='<details'+(own.length?'':' open')+'><summary class="fl" style="cursor:pointer">The market ('+MARKET.length+' supplies)</summary>'+['check','any','now'].map(function(w){return'<div class="fl" style="margin-top:8px;color:#a5f3fc">'+WHEN_LABEL[w]+'</div><div class="mkt">'+MARKET.filter(function(m){return m.when===w&&plMktOk(m)}).map(function(m){return'<div><b>'+m.i+' '+esc(m.n)+'</b><small>'+esc(m.d)+'</small><button class="b sm" '+(live&&WAL.coin>=pPrice(m,prankOf(WAL.ren||0))?'':'disabled')+' onclick="plBuy(\''+m.id+'\')">Buy · '+(pPrice(m,prankOf(WAL.ren||0))<m.p?'<s style="opacity:.6">'+m.p+'</s> ':'')+pPrice(m,prankOf(WAL.ren||0))+' coin</button></div>'}).join('')+'</div>'}).join('')+'</details>';
   return h;
 }
-function plPresence(){if(document.body.classList.contains('tv'))return;if(NET.room)NET.room.presence({role:'player',pid:myPid(),name:PL.name||'',lvl:PL.char?PL.char.lvl:0,cls:PL.char?PL.char.cls:'',att:typeof attCount==='function'?attCount():0,chg:typeof chgList==='function'?chgList():[],atl:typeof ATT==='object'?Object.keys(ATT).filter(function(id){return ATT[id]&&MYI[id]}).slice(0,6):[],rolls:PL.rolls.slice(-10)}).catch(function(){})}
+function plPresence(){if(document.body.classList.contains('tv'))return;if(NET.room)NET.room.presence({role:'player',pid:myPid(),name:PL.name||'',lvl:PL.char?PL.char.lvl:0,cls:PL.char?PL.char.cls:'',att:typeof attCount==='function'?attCount():0,chg:typeof chgList==='function'?chgList():[],atl:typeof ATT==='object'?Object.keys(ATT).filter(function(id){return ATT[id]&&MYI[id]}).slice(0,6):[],rolls:PL.rolls.slice(-30)}).catch(function(){})}
 function plSet(){PL.count=num(document.getElementById('pCount').value,1,10);PL.mod=num(document.getElementById('pMod').value,-50,50);try{localStorage.setItem('grandforge.pmod',PL.mod)}catch(e){}}
 function plStep(k,d){plSet();if(k==='count')PL.count=clamp(PL.count+d,1,10);else PL.mod=clamp(PL.mod+d,-50,50);document.getElementById('pCount').value=PL.count;document.getElementById('pMod').value=PL.mod;plSet()}
 function plDie(n){PL.die=n;if(n!==20)PL.mode='';plRender()}
@@ -4238,7 +4238,7 @@ function plPayFee(gp,city){if(PL.ddb.paying||plFeeDone([gp,city,0]))return;PL.dd
   if(typeof askConfirm==='function')askConfirm('Take '+gp+' gp from this character\'s coins on D&D Beyond for the forge fee'+(city?' in '+city:'')+'?',go);else if(confirm('Take '+gp+' gp from your coins for the forge fee?'))go()}
 function plSend(r){
   r.id=rid();r.ts=Date.now();
-  PL.rolls.push(r);PL.rolls=PL.rolls.slice(-10);if(['buy','use','ask','mat','claim','help','chorus','react','guess','legend','ixp','ddbsync','feepaid','codm','gather','haggle','auc','ijn','lvote','awv','psm','rune','nvote','tchat','pmat','omark','dhelp','dpick','stree','nmkt','sig','grp','spec','rivl','cpack','sbuy','fvote','cvfund'].indexOf(r.kind)<0){PL.last=r;PL.hist.push(r)}
+  PL.rolls.push(r);PL.rolls=PL.rolls.slice(NET.room&&!NET.conn?-30:-10);if(['buy','use','ask','mat','claim','help','chorus','react','guess','legend','ixp','ddbsync','feepaid','codm','gather','haggle','auc','ijn','lvote','awv','psm','rune','nvote','tchat','pmat','omark','dhelp','dpick','stree','nmkt','sig','grp','spec','rivl','cpack','sbuy','fvote','cvfund'].indexOf(r.kind)<0){PL.last=r;PL.hist.push(r)}
   plPresence();
   if(!NET.room){var x=cleanRoll(r);x.who=PL.name||'You';x.mine=true;x.got=Date.now();NET.feed.unshift(x);NET.feed=NET.feed.slice(0,40)}
   plRender();
@@ -5086,6 +5086,17 @@ function cvGive(id){var v=prompt('How much coin do you put into the caravan? (up
   if(!tv&&PL.name){var bits=[];if(Array.isArray(st&&st.fest))bits.push('🎪 The <b>'+esc(str(st.fest[0],40))+'</b> is on in '+esc(str(st.fest[1],40))+': festival stalls in the market, a guest smith and a contest!');if(Array.isArray(st&&st.cvf)){var cf=st.cvf;bits.push('🐪 A caravan to <b>'+esc(str(cf[1],40))+'</b> is looking for funds'+(Array.isArray(cf[2])&&cf[2].length?' ('+cf[2].map(function(x){return esc(str(x[0],32))+' '+num(x[1],0,9999)}).join(', ')+')':'')+'. <button class="nb" onclick="cvGive(\''+str(cf[0],20).replace(/'/g,'')+'\')">Put in coin</button>')}if(Array.isArray(st&&st.cvs))st.cvs.forEach(function(c){c=Array.isArray(c)?c:[];bits.push('🐪 Caravan to '+esc(str(c[0],40))+' ('+num(c[1],0,99999)+' coin) back in '+num(c[2],0,99)+' market day(s)')});if(Array.isArray(st&&st.hst))bits.push('🐉 Heist on the hoard of <b>'+esc(str(st.hst[0],40))+'</b>: stage '+(num(st.hst[1],0,3)+1)+' of 3, alarm '+num(st.hst[2],0,3)+'/3');var W2=document.getElementById('k4N');if(bits.length){if(!W2){W2=document.createElement('div');W2.id='k4N';W2.style.cssText='margin:0 0 10px;padding:8px 10px;border:1px solid #0e7490;border-radius:12px;background:#082f49;font-size:.85rem';var h4=document.getElementById('pTabs');if(h4&&h4.parentNode)h4.parentNode.insertBefore(W2,h4);else document.body.prepend(W2)}var hx=bits.join('<br>');if(W2.dataset.h!==hx){W2.dataset.h=hx;W2.innerHTML=hx}}else if(W2)W2.remove()}
   }catch(e){}return r}})();
 
+// ======== L2.5 Phones show one clear next step ========
+var NXS_HIDE='';
+function nxsList(){var st=f3St(),k=String(PL.name||'').trim().toLowerCase(),L=[];if(!PL.name||!st)return L;
+  var pc=document.getElementById('pCall');if(pc&&pc.offsetParent&&pc.textContent.trim().length>3)L.push(['🎲','The DM is waiting for your roll','pCall']);
+  var gc=document.getElementById('grpC');if(gc&&gc.offsetParent&&/Roll/.test(gc.textContent))L.push(['🎲','Roll for the group','grpC']);
+  var fc=document.getElementById('finC');if(fc&&fc.offsetParent&&fc.querySelector('button')&&!/✓/.test(fc.textContent))L.push(['🗳','Vote in the season finale','finC']);
+  var pk=st.cpk?num(st.cpk[k],0,999):0;if(pk)L.push(['🃏','Open your card pack ('+pk+')','ren']);
+  var me=st.str?st.str[k]:null;if(Array.isArray(me)&&num(me[0],-99,99)>0)L.push(['🌳','You have '+num(me[0],-99,99)+' skill point'+(num(me[0],-99,99)>1?'s':'')+' to spend','ren']);
+  return L}
+function nxsGo(t){if(t==='ren'){try{ptab('ren')}catch(e){}plRender();return}var e=document.getElementById(t);if(e)e.scrollIntoView({behavior:'smooth',block:'center'})}
+(function(){var pr=plRender;plRender=function(){var r=pr.apply(this,arguments);try{if(f3Tv())return r;var L=nxsList(),B=document.getElementById('nxS');if(L.length&&L[0][1]!==NXS_HIDE){if(!B){B=document.createElement('div');B.id='nxS';B.style.cssText='position:sticky;top:0;z-index:70;margin:0 0 8px;padding:8px 10px;border-radius:12px;background:linear-gradient(90deg,#a16207,#78350f);color:#fff;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px #0008';var h=document.getElementById('pTabs');if(h&&h.parentNode)h.parentNode.insertBefore(B,h);else document.body.prepend(B)}var t=L[0],hx='<span style="font-size:1.3rem">'+t[0]+'</span><b style="flex:1">'+esc(t[1])+'</b><button class="nb" style="background:#fff;color:#78350f" onclick="nxsGo(\''+t[2]+'\')">Go</button><button class="nb" style="background:transparent;color:#fff;border-color:#fff8" title="Hide" onclick="NXS_HIDE=decodeURIComponent(\''+encodeURIComponent(t[1]).replace(/'/g,'%27')+'\');plRender()">✕</button>';if(B.dataset.h!==hx){B.dataset.h=hx;B.innerHTML=hx}}else if(B)B.remove()}catch(e){}return r}})();
 </script>
 <div class="ov" id="dispO" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center"><div class="pcard" style="max-width:460px;width:92%;margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Aa Display</h3><button class="nb" onclick="closeO('dispO')">Close</button></div><div class="mb" style="margin-top:10px"></div></div></div>
 <style>#dispO.vi{display:flex!important}</style>
