@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grand Forge</title>
 <style>
-:root{--bg:#09090b;--panel:#121215;--card:#1a1a1f;--card2:#24242a;--accent:#e11d48;--accent2:#be123c;--text:#f4f4f5;--muted:#a1a1aa;--dim:#71717a;--ok:#10b981;--bad:#ef4444;--myth:#8b5cf6;--bdr:#2e2e35;--gold:#fbbf24;--ora:#f97316;--glow:#e11d48}
+:root{--bg:#09090b;--panel:#121215;--card:#1a1a1f;--card2:#24242a;--accent:#e11d48;--accent2:#be123c;--text:#f4f4f5;--muted:#a1a1aa;--dim:#93939c;--ok:#10b981;--bad:#ef4444;--myth:#8b5cf6;--bdr:#2e2e35;--gold:#fbbf24;--ora:#f97316;--glow:#e11d48}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
@@ -502,7 +502,7 @@ body.simple .mcol:not(:has(>.nb:not(.adv))){display:none}
 </head>
 <body>
 <div id="rescue" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9999;background:#1c1917;border:2px solid #f87171;border-radius:12px;padding:14px 18px;max-width:460px;color:#fde68a;font:15px system-ui,sans-serif;box-shadow:0 10px 40px #000">⚠ <b>The forge did not finish loading.</b><div style="color:#d6d3d1;margin:6px 0 10px;font-size:13px">Reset clears only the forging in progress. Your Armory, renown, purses, finds and settings stay.</div><a href="?reset" style="display:inline-block;background:#f59e0b;color:#000;font-weight:800;padding:8px 14px;border-radius:8px;text-decoration:none">⟲ Reset the forging in progress</a> <a href="javascript:location.reload()" style="color:#a8a29e;margin-left:10px">Reload</a></div>
-<a href="?reset" title="Clears only the forging in progress if the forge gets stuck" style="position:fixed;right:10px;bottom:8px;z-index:9998;font:12px system-ui,sans-serif;color:#71717a;text-decoration:none;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:6px">⟲ Stuck? Reset</a>
+<a href="?reset" title="Clears only the forging in progress if the forge gets stuck" style="position:fixed;right:10px;bottom:8px;z-index:9998;font:12px system-ui,sans-serif;color:#93939c;text-decoration:none;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:6px">⟲ Stuck? Reset</a>
 <nav>
   <div class="brand">THE GRAND <span>FORGE</span></div>
   <div class="tabs" id="tabs"></div>
@@ -518,7 +518,7 @@ body.simple .mcol:not(:has(>.nb:not(.adv))){display:none}
   </div>
 </nav>
 <button id="lpJump" onclick="lpJump()" title="Jump between the table and the forge panel">⇅ Panel</button>
-<main id="main">
+<main id="main"><h1 class="sr-only">Grand Forge: DM page</h1>
   <div class="lp">
     <div id="bkN" style="display:none;padding:10px 12px 0"></div>
     <div id="benchB"></div>
@@ -2934,7 +2934,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "c9fbc7424c97", api: null };
+  var S = { build: "c0c92cd10c1a", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -5407,7 +5407,7 @@ var OMENS=[
  {n:'Wolf Moon',g:'☽',c:'#a3a3a3',d:'Life and Shadow gain +1 on every success. A natural 20 also leaves a Star Shard.',ess:['life','shadow'],n20Shard:true},
  {n:'Ashfall',g:'⁂',c:'#78716c',d:'Stone gains +1 on every success. Event rolls get −1, but you get a fourth reagent.',ess:['stone'],evBonus:-1,extraCat:1},
  {n:'Aurora',g:'❋',c:'#5eead4',d:'Frost and Radiant gain +1 on every success. A Great Success needs only DC + 3.',ess:['frost','radiant'],great:3},
- {n:'The Black Sun',g:'●',c:'#71717a',d:'Void gains +1 on every success, but the forge stops being Serene above 3 Instability.',ess:['void'],sereneMax:3},
+ {n:'The Black Sun',g:'●',c:'#93939c',d:'Void gains +1 on every success, but the forge stops being Serene above 3 Instability.',ess:['void'],sereneMax:3},
  {n:'Golden Hour',g:'☼',c:'#fbbf24',d:'The item earns double coin, and the Awakening gets +2.',coinX:2,awBonus:2},
  {n:'Shattered Sky',g:'✸',c:'#f43f5e',d:'Legendary needs only DC + 7, but natural 1s happen on a 1 or 2 and the forge starts at 1 Instability.',leg:7,natLow:2,startInst:1}
 ];
@@ -6195,7 +6195,7 @@ function askHelp(id,forWho){
       if(n===1)addInst(1);reqHelp(st,N,false,0);
       lg(N.n+' tries to help ('+n+' +'+sk+' = '+tot+' vs DC '+dc+'): '+N.fail+(n===1?' (+1 Instability)':''),'bd');
       S.hist.push({s:'Help: '+N.n,r:st.name+': no help'+(n===1?' (fumble)':''),t:'bd'});
-      splash(N.n,'#71717a',n===1?'Fumbles!':'No help this time');sfx('fail');
+      splash(N.n,'#93939c',n===1?'Fumbles!':'No help this time');sfx('fail');
     }
     render();
   });
@@ -6562,7 +6562,7 @@ function openCard(){
     '<text x="200" y="78" font-size="40" font-family="Georgia,serif" letter-spacing="4" fill="'+ts.c+'">'+xmlEsc(D.tier.tier.toUpperCase())+'</text>'+
     '<text x="200" y="116" font-size="21" font-style="italic" font-family="Georgia,serif" fill="#ffffff">'+xmlEsc(D.name.length>52?D.name.slice(0,50)+'…':D.name)+'</text>'+
     '<text x="200" y="146" font-size="13" letter-spacing="2" fill="rgba(255,255,255,.7)" font-family="Segoe UI,Arial,sans-serif">'+xmlEsc((F().title+' · '+selections()[0].row.name.replace(/\s*\(.*\)$/,'')+' · score '+D.total).toUpperCase())+'</text>'+body+
-    '<text x="40" y="'+(y+18)+'" font-size="12" fill="#71717a" font-family="Segoe UI,Arial,sans-serif">Forged at the Grand Forge</text></svg>';
+    '<text x="40" y="'+(y+18)+'" font-size="12" fill="#93939c" font-family="Segoe UI,Arial,sans-serif">Forged at the Grand Forge</text></svg>';
   var img=new Image(),B=document.getElementById('cardB');B.innerHTML='<p class="hint">Drawing the card…</p>';document.getElementById('cardO').classList.add('vi');
   img.onload=function(){var c=document.createElement('canvas');c.width=img.width*2;c.height=img.height*2;var g=c.getContext('2d');g.scale(2,2);g.drawImage(img,0,0);var url;try{url=c.toDataURL('image/png')}catch(e){url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
     var fname=(D.name.replace(/[^\w\- ]/g,'').trim()||'item')+'.png';CARD={url:url,name:fname,canvas:c};
@@ -6978,7 +6978,7 @@ function renderTable(){
     var re=S.res[st.id],pen=eventPenalty();
     h+='<div class="tw"><table><thead><tr><th>d10</th><th>Event</th><th>Effect</th><th>Points</th></tr></thead><tbody>';
     st.rows.forEach(function(r){
-      h+='<tr class="'+(re&&re.eff===r.roll?'hit':'')+'"><td>'+r.roll+'</td><td class="nm">'+esc(r.name)+'</td><td>'+esc(r.eff)+'</td><td class="fmv" style="color:'+(r.fm>0?'#34d399':r.fm<0?'#f87171':'#71717a')+'">'+(r.fm>0?'+':'')+r.fm+'</td></tr>';
+      h+='<tr class="'+(re&&re.eff===r.roll?'hit':'')+'"><td>'+r.roll+'</td><td class="nm">'+esc(r.name)+'</td><td>'+esc(r.eff)+'</td><td class="fmv" style="color:'+(r.fm>0?'#34d399':r.fm<0?'#f87171':'#93939c')+'">'+(r.fm>0?'+':'')+r.fm+'</td></tr>';
     });
     h+='</tbody></table></div>';
     if(pen&&!re)h+='<div class="sh"><p style="color:#fdba74">At Instability '+S.inst+', rolls are reduced by '+pen+'. Results '+(11-pen)+'-10 need a Fate Ember or a calmer forge.</p></div>';
@@ -7001,7 +7001,7 @@ function rngTxt(t){return t.min<=-999?'< '+(t.max+1):t.max>=999?t.min+'+':t.min+
    ===================================================================== */
 function tierStyle(fr,shattered){
   if(shattered||fr<0.12)return{bg:'linear-gradient(135deg,#450a0a,#1c1917)',c:'#ef4444',b:'#7f1d1d'};
-  var pal=[[0.25,'#3f3f46','#18181b','#e4e4e7','#71717a'],[0.4,'#064e3b','#0b1215','#34d399','#059669'],[0.55,'#1e3a5f','#0b1020','#60a5fa','#2563eb'],[0.7,'#4c1d95','#140828','#c4b5fd','#7c3aed'],[0.85,'#78350f','#1c1208','#fbbf24','#d97706'],[2,'#b45309','#4c1d95','#fff7d6','#fbbf24']];
+  var pal=[[0.25,'#3f3f46','#18181b','#e4e4e7','#93939c'],[0.4,'#064e3b','#0b1215','#34d399','#059669'],[0.55,'#1e3a5f','#0b1020','#60a5fa','#2563eb'],[0.7,'#4c1d95','#140828','#c4b5fd','#7c3aed'],[0.85,'#78350f','#1c1208','#fbbf24','#d97706'],[2,'#b45309','#4c1d95','#fff7d6','#fbbf24']];
   for(var i=0;i<pal.length;i++)if(fr<=pal[i][0])return{bg:'linear-gradient(135deg,'+pal[i][1]+','+pal[i][2]+')',c:pal[i][3],b:pal[i][4]};
 }
 function collect(){
@@ -7834,7 +7834,7 @@ function wtOf(fk,id){var L=WTYPES[fk];if(!L)return null;return L.find(function(w
 function curWt(){return WTYPES[S.forge]?wtOf(S.forge,S.wtype||WDEF[S.forge]):null}
 function setWt(id){if(!S||S.si>0)return;S.wtype=id;var w=curWt();lg('We are making: '+(w?w[1]:id),'au');render()}
 function wtHtml(){var L=WTYPES[S.forge];if(!L||S.si>0)return'';var c=curWt();
-  return'<div class="row" style="margin:0 0 8px;gap:6px;align-items:center;flex-wrap:wrap"><span class="fl" style="margin:0;color:#fde68a">What are we making?</span><select onchange="setWt(this.value)" style="width:auto">'+L.map(function(w){return'<option value="'+w[0]+'"'+(c&&c[0]===w[0]?' selected':'')+'>'+esc(w[1])+(S.forge==='armor'?' ('+esc(w[2])+')':' ('+esc(w[2])+' '+esc(w[3])+')')+'</option>'}).join('')+'</select></div>'}
+  return'<div class="row" style="margin:0 0 8px;gap:6px;align-items:center;flex-wrap:wrap"><span class="fl" style="margin:0;color:#fde68a">What are we making?</span><select onchange="setWt(this.value)" style="width:auto" aria-label="Weather">'+L.map(function(w){return'<option value="'+w[0]+'"'+(c&&c[0]===w[0]?' selected':'')+'>'+esc(w[1])+(S.forge==='armor'?' ('+esc(w[2])+')':' ('+esc(w[2])+' '+esc(w[3])+')')+'</option>'}).join('')+'</select></div>'}
 var DMG_T='acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder';
 function magicBonus(x){return{common:0,uncommon:1,rare:2,'very-rare':3,legendary:3,artifact:3}[rarityOf(x).r]||0}
 function statOf(x){var fk=Object.keys(DATA).find(function(k){return DATA[k].title===x.forge})||'weapon',w=WTYPES[fk]?wtOf(fk,x.wt):null,mb=magicBonus(x),txt=(x.pw||[]).map(function(p){return p.e||''}).join(' ');
@@ -8513,7 +8513,7 @@ var MG_GAMES={
  },
  // Balance the Blade: put the fulcrum under the hidden centre of mass.
  fulcrum:function(M,A){
-  A.innerHTML='<div class="mgcombo"></div><div class="fb" style="position:relative;height:130px;width:min(320px,94%);margin:0 auto"><div class="bl2" style="position:absolute;left:5%;width:90%;top:52px;height:12px;background:linear-gradient(90deg,#71717a,#e5e7eb,#a1a1aa);border-radius:6px;transform-origin:50% 50%"></div><div class="fu" style="position:absolute;top:66px;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:26px solid #fbbf24;margin-left:-14px"></div></div><input class="fs2" type="range" min="5" max="95" step="0.25" value="50" style="width:min(320px,94%);display:block;margin:0 auto"><div style="text-align:center;margin:8px 0"><button class="b gd fset">Set</button></div>'+'<div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(320px,92%);margin:6px auto"><i style="display:block;height:100%;background:#fbbf24;border-radius:4px;width:100%"></i></div>'+'<div class="rbeats"></div>';
+  A.innerHTML='<div class="mgcombo"></div><div class="fb" style="position:relative;height:130px;width:min(320px,94%);margin:0 auto"><div class="bl2" style="position:absolute;left:5%;width:90%;top:52px;height:12px;background:linear-gradient(90deg,#93939c,#e5e7eb,#a1a1aa);border-radius:6px;transform-origin:50% 50%"></div><div class="fu" style="position:absolute;top:66px;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:26px solid #fbbf24;margin-left:-14px"></div></div><input class="fs2" type="range" min="5" max="95" step="0.25" value="50" style="width:min(320px,94%);display:block;margin:0 auto"><div style="text-align:center;margin:8px 0"><button class="b gd fset">Set</button></div>'+'<div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(320px,92%);margin:6px auto"><i style="display:block;height:100%;background:#fbbf24;border-radius:4px;width:100%"></i></div>'+'<div class="rbeats"></div>';
   var Bl=A.querySelector('.bl2'),Fu=A.querySelector('.fu'),Sl=A.querySelector('.fs2'),Bt=A.querySelector('.fset'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=3,hits=[],sc=0,com=50,el=0,lim=0,live=false,ang=0;
   function round(){com=15+Math.random()*70;Sl.value=50;el=0;lim=5000/(M.hot?1.15:1);live=true}
   function res(){if(!live||M.done)return;live=false;var d=Math.abs(+Sl.value-com),q=d<=[3,2.2,1.6][M.h]?'perfect':d<=[8,6,4.5][M.h]?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;var p=centerOf(Bl);mgHit(q,p[0],p[1]-30,'#fbbf24');sfx(q==='miss'?'fail':'chime',q==='perfect'?1:.5);mgBeats(B,hits,N);if(hits.length<N)mgLater(round,600);else mgEnd(sc,N*2,[hits.filter(function(q){return q==='perfect'}).length+' level blades of '+N])}
@@ -8722,7 +8722,7 @@ var MG_GAMES={
   A.innerHTML='<div class="mgcombo"></div><div class="stk" style="position:relative;height:180px;width:min(320px,92%);margin:0 auto;border-bottom:3px solid #52525b;cursor:pointer;touch-action:manipulation"></div><div class="rbeats"></div>';
   var box=A.querySelector('.stk'),B=A.querySelector('.rbeats'),N=6,hits=[],sc=0,w=64,left=18,cur=null,x=0,dir=1,spd=(.05+M.h*.025)*(M.hot?1.2:1),H=24;
   function layer(l,wd,i,col){var d=document.createElement('div');d.style.cssText='position:absolute;height:'+(H-3)+'px;bottom:'+(i*H)+'px;left:'+l+'%;width:'+wd+'%;background:'+col+';border-radius:3px';box.appendChild(d);return d}
-  layer(left,w,0,'#71717a');
+  layer(left,w,0,'#93939c');
   function spawn(){x=Math.random()<.5?0:100-w;dir=x?-1:1;cur=layer(x,w,hits.length+1,'#f97316')}
   function drop(){if(M.done||!cur)return;var ov=Math.max(0,Math.min(x+w,left+w)-Math.max(x,left)),f=ov/w,q=f>=.92?'perfect':f>=.6?'good':'miss';hits.push(q);sc+=q==='perfect'?2:q==='good'?1:0;
     if(ov>0){var nl=Math.max(x,left);cur.style.left=nl+'%';cur.style.width=ov+'%';cur.style.background=q==='perfect'?'#fbbf24':'#fb923c';left=nl;w=Math.max(10,ov)}else cur.style.opacity=.2;
@@ -8762,7 +8762,7 @@ var MG_GAMES={
  },
  // Read the Wind: aim against the wind before loosing.
  wind:function(M,A){
-  A.innerHTML='<div class="mgcombo"></div><div style="width:min(320px,92%);margin:0 auto"><div class="fl" style="margin:0">Wind</div><div style="position:relative;height:16px;background:#27272a;border-radius:8px"><i style="position:absolute;left:50%;top:-3px;width:2px;height:22px;background:#71717a"></i><b class="wv" style="position:absolute;top:2px;height:12px;background:#a3e635;border-radius:6px"></b></div><div class="fl" style="margin:10px 0 0">Your aim</div><input class="aim" type="range" min="-100" max="100" value="0" style="width:100%"><div style="text-align:center;margin-top:8px"><button class="b gd lo">Loose</button></div></div>'+'<div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(320px,92%);margin:6px auto"><i style="display:block;height:100%;background:#fbbf24;border-radius:4px;width:100%"></i></div>'+'<div class="rbeats"></div>';
+  A.innerHTML='<div class="mgcombo"></div><div style="width:min(320px,92%);margin:0 auto"><div class="fl" style="margin:0">Wind</div><div style="position:relative;height:16px;background:#27272a;border-radius:8px"><i style="position:absolute;left:50%;top:-3px;width:2px;height:22px;background:#93939c"></i><b class="wv" style="position:absolute;top:2px;height:12px;background:#a3e635;border-radius:6px"></b></div><div class="fl" style="margin:10px 0 0">Your aim</div><input class="aim" type="range" min="-100" max="100" value="0" style="width:100%"><div style="text-align:center;margin-top:8px"><button class="b gd lo">Loose</button></div></div>'+'<div class="tmr" style="height:6px;background:#27272a;border-radius:4px;width:min(320px,92%);margin:6px auto"><i style="display:block;height:100%;background:#fbbf24;border-radius:4px;width:100%"></i></div>'+'<div class="rbeats"></div>';
   var W=A.querySelector('.wv'),S=A.querySelector('.aim'),L=A.querySelector('.lo'),Tm=A.querySelector('.tmr i'),B=A.querySelector('.rbeats'),N=4,hits=[],sc=0,wind=0,base=0,t=0,el=0,lim=0,live=false;
   function draw(){var a=Math.min(50,50+wind/2),b=Math.max(50,50+wind/2);W.style.left=a+'%';W.style.width=(b-a)+'%'}
   function round(){base=(Math.random()<.5?-1:1)*(20+Math.random()*75);wind=base;S.value=0;t=Math.random()*9;el=0;lim=5000/(M.hot?1.15:1);live=true;draw()}
@@ -8872,7 +8872,7 @@ var MG_GAMES={
  },
  // Hammer: five strikes on a moving spark; the blade heats with every good blow.
  hammer:function(M,A){
-  A.innerHTML='<div class="mgcombo"></div><svg class="anvs" viewBox="0 0 300 112"><path d="M60 74 h180 l-12 14 h-156z" fill="#3f3f46"/><path d="M110 88 h80 l-14 22 h-52z" fill="#27272a"/><path d="M240 74 q30 2 44 -8 l-44 22z" fill="#3f3f46"/><rect class="bl" x="72" y="62" width="156" height="12" rx="6" fill="#7c2d12"/><g class="ham"><line x1="150" y1="44" x2="262" y2="104" stroke="#92400e" stroke-width="7" stroke-linecap="round"/><rect x="122" y="30" width="54" height="26" rx="4" fill="#71717a" transform="rotate(28 149 43)"/></g></svg><div class="rbar"><div class="rz"></div><div class="rz2"></div><div class="rm"></div></div><div class="rbeats"></div>';
+  A.innerHTML='<div class="mgcombo"></div><svg class="anvs" viewBox="0 0 300 112"><path d="M60 74 h180 l-12 14 h-156z" fill="#3f3f46"/><path d="M110 88 h80 l-14 22 h-52z" fill="#27272a"/><path d="M240 74 q30 2 44 -8 l-44 22z" fill="#3f3f46"/><rect class="bl" x="72" y="62" width="156" height="12" rx="6" fill="#7c2d12"/><g class="ham"><line x1="150" y1="44" x2="262" y2="104" stroke="#92400e" stroke-width="7" stroke-linecap="round"/><rect x="122" y="30" width="54" height="26" rx="4" fill="#93939c" transform="rotate(28 149 43)"/></g></svg><div class="rbar"><div class="rz"></div><div class="rz2"></div><div class="rm"></div></div><div class="rbeats"></div>';
   var bar=A.querySelector('.rbar'),Z=A.querySelector('.rz'),Z2=A.querySelector('.rz2'),K=A.querySelector('.rm'),B=A.querySelector('.rbeats'),ham=A.querySelector('.ham'),bl=A.querySelector('.bl');
   var N=5,w=[18,13,9][M.h],spd=(.06+M.h*.016)*(M.hot?1.2:1),pos=0,dir=1,c=0,hits=[],sc=0,drift=M.h?(Math.random()<.5?-1:1)*.004*M.h:0,heat=0;
   function place(){c=w/2+4+Math.random()*(92-w);draw()}
@@ -9083,7 +9083,7 @@ var MG_GAMES={
  },
  // Fit the plates: a sliding plate must be set down over its outline.
  plate:function(M,A){
-  A.innerHTML='<div class="mgcombo"></div><div class="pb" style="position:relative;height:120px;border-radius:12px;background:#1c1917;border:1px solid #3f3f46;margin:10px 0;cursor:pointer;touch-action:manipulation;overflow:hidden"><div class="po" style="position:absolute;top:30px;height:60px;border:2px dashed #fbbf24;border-radius:6px"></div><div class="pp" style="position:absolute;top:30px;height:60px;border-radius:6px;background:linear-gradient(135deg,#e4e4e7,#71717a);box-shadow:0 4px 14px #000a"></div></div><div class="rbeats"></div>';
+  A.innerHTML='<div class="mgcombo"></div><div class="pb" style="position:relative;height:120px;border-radius:12px;background:#1c1917;border:1px solid #3f3f46;margin:10px 0;cursor:pointer;touch-action:manipulation;overflow:hidden"><div class="po" style="position:absolute;top:30px;height:60px;border:2px dashed #fbbf24;border-radius:6px"></div><div class="pp" style="position:absolute;top:30px;height:60px;border-radius:6px;background:linear-gradient(135deg,#e4e4e7,#93939c);box-shadow:0 4px 14px #000a"></div></div><div class="rbeats"></div>';
   var bx=A.querySelector('.pb'),O=A.querySelector('.po'),P=A.querySelector('.pp'),B=A.querySelector('.rbeats');
   var N=4,pw=22,tol=[9,6,4][M.h],tx=0,x=0,dir=1,spd=0,hits=[],sc=0,wait=false;
   function next(){tx=4+Math.random()*(92-pw);O.style.left=tx+'%';O.style.width=pw+'%';P.style.width=pw+'%';x=Math.random()<.5?0:100-pw;dir=x?-1:1;spd=(.05+M.h*.02)*(M.hot?1.2:1)*(1+hits.length*.12);P.style.top='30px';wait=false}
@@ -9272,7 +9272,7 @@ function askHtml(kind,row){
     else lh+='<button class="b sm" onclick="askRoll(\'awaken\')">Ask '+esc(lk)+' for the Awakening d20</button>';
     return lh+'</div></div>'}
   var ps=players(),nx=NET.relay&&kind==='check'?relayNext():'',opts='<option value="">Any player</option>'+ps.map(function(p){var n=str(p.presence.name,32);return n?'<option value="'+esc(n)+'"'+(n===nx?' selected':'')+'>'+esc(n)+'</option>':''}).join('');
-  var h='<div class="ask"><div class="fl">'+(kind==='mat'?'Let a player choose':'Call a player to roll')+(nx?' · group forging: <b style="color:#a5f3fc">'+esc(nx)+'\'s turn</b>':'')+'</div><div class="row"><select id="askTo">'+opts+'</select>';
+  var h='<div class="ask"><div class="fl">'+(kind==='mat'?'Let a player choose':'Call a player to roll')+(nx?' · group forging: <b style="color:#a5f3fc">'+esc(nx)+'\'s turn</b>':'')+'</div><div class="row"><select id="askTo" aria-label="Send to">'+opts+'</select>';
   if(kind==='check')h+='<button class="b sm" onclick="askRoll(\'check\')">Ask for the '+esc(row.check)+' check</button></div><div class="hint" style="margin:6px 0 0">They swing the hammer, then roll the d20.</div><div class="row" style="display:none">';
   else if(kind==='event')h+='<button class="b sm" onclick="askRoll(\'event\')">Ask for the d10</button>';
   else if(kind==='mat')h+='<button class="b sm" onclick="askRoll(\'mat\')">Let them choose the '+(st.kind==='material'?'material':'technique')+'</button>'+(st.kind==='material'&&WTYPES[S.forge]?'<button class="b sm" onclick="askRoll(\'wtype\')">Let them choose what we make</button>':'')+'</div><div class="hint" style="margin:6px 0 0">They see only the names, not what each one does.';
@@ -12560,6 +12560,33 @@ function plForgetAll(name,delItems){var k=pkey(name);if(!k)return null;var out={
 function openForget(){var names={};(players()||[]).forEach(function(p){if(p.presence&&p.presence.name)names[p.presence.name]=1});Object.keys(REN.wallet||{}).forEach(function(k){names[k]=names[k]||1});armory().forEach(function(x){if(x.owner)names[x.owner]=1});var L=Object.keys(names).filter(Boolean).sort();
  ebShow('🗑 Forget a player','<p class="hint" style="margin-top:0">Removes everything this forge keeps about one player: purse, renown, skills, Forging skill, trophies, story, rivalries and other records. History entries that name them say "a former smith" instead. Their phone keeps its own copy until they clear it. Make a backup first if you might want it back.</p><select id="fgN" style="width:100%">'+L.map(function(n){return'<option>'+esc(n)+'</option>'}).join('')+'</select><label class="tg" style="margin:8px 0"><input type="checkbox" id="fgI" style="width:auto"> Also delete the items they own (otherwise the items stay in the Armory with no owner)</label><button class="nb" style="background:#7f1d1d;color:#fff" onclick="forgetGo()">Forget this player</button>')}
 function forgetGo(){var n=document.getElementById('fgN').value,del=document.getElementById('fgI').checked;if(!n)return;askConfirm('Forget '+n+(del?' and delete their items':'')+'? This cannot be undone except from a backup.',function(){try{snapshot('Before forgetting '+n)}catch(e){}var r=plForgetAll(n,del);closeO('ebO');toast('Forgot '+n+': '+r.stores+' records, '+r.entries+' entries, '+r.items+' item'+(r.items===1?'':'s')+(del?' deleted':' now unowned'))})}
+// ======== M2.12 Sound channels: effects, music and soundscape, voices ========
+var SCH={fx:+(localStorage.getItem('grandforge.volfx')||100),mus:+(localStorage.getItem('grandforge.volmus')||70),voice:+(localStorage.getItem('grandforge.volvoice')||100),cur:'fx',bus:{}};
+function schBus(ctx,ch){var k=ch+'|',B=SCH.bus;if(!ctx.__sch){ctx.__sch={}}if(!ctx.__sch[ch]){var g=ctx.createGain();g.__schBus=1;AudioNode.prototype.__gfConnect.call(g,ctx.destination);ctx.__sch[ch]=g}ctx.__sch[ch].gain.value=Math.max(0,Math.min(1.5,SCH[ch]/100));return ctx.__sch[ch]}
+(function(){if(!window.AudioNode||AudioNode.prototype.__gfConnect)return;var c=AudioNode.prototype.connect;AudioNode.prototype.__gfConnect=c;AudioNode.prototype.connect=function(t){try{if(t&&this.context&&t===this.context.destination&&!this.__schBus)return c.call(this,schBus(this.context,this.__ch||SCH.cur),arguments[1],arguments[2]),t}catch(e){}return c.apply(this,arguments)}})();
+function schAs(ch,fn){return function(){var was=SCH.cur;SCH.cur=ch;var si=window.setInterval,st=window.setTimeout;window.setInterval=function(f,ms){return si(function(){var w=SCH.cur;SCH.cur=ch;try{f()}finally{SCH.cur=w}},ms)};window.setTimeout=function(f,ms){if(typeof f!=='function')return st(f,ms);return st(function(){var w=SCH.cur;SCH.cur=ch;try{f()}finally{SCH.cur=w}},ms)};try{return fn.apply(this,arguments)}finally{window.setInterval=si;window.setTimeout=st;SCH.cur=was}}}
+['musStart','musTick','ambStart','ambBuild','ambClink','ambTune','ambAccent','ambLevel'].forEach(function(n){if(typeof window[n]==='function')window[n]=schAs('mus',window[n])});
+if(typeof SND!=='undefined'&&document.getElementById('amb')==null&&typeof ambLoop==='function')ambLoop=schAs('mus',ambLoop);
+(function(){if(!window.speechSynthesis)return;var sp=speechSynthesis.speak.bind(speechSynthesis);try{speechSynthesis.speak=function(u){try{u.volume=Math.max(0,Math.min(1,(u.volume==null?1:u.volume)*SCH.voice/100))}catch(e){}if(SCH.voice<=0)return;return sp(u)}}catch(e){}})();
+function schSet(ch,v){SCH[ch]=Math.max(0,Math.min(150,+v||0));try{localStorage.setItem('grandforge.vol'+ch,String(SCH[ch]))}catch(e){}try{[window.SND&&SND.ctx,window.AMB&&AMB.ctx].forEach(function(cx){if(cx&&cx.__sch&&cx.__sch[ch])cx.__sch[ch].gain.value=SCH[ch]/100})}catch(e){}var l=document.getElementById('sch_'+ch);if(l)l.textContent=SCH[ch]+'%'}
+function schHtml(){return'<div class="fl">Sound channels</div>'+[['fx','🔨 Effects (dice, hammer, chimes)'],['mus','🎵 Music and soundscape'],['voice','🗣 Spoken voices']].map(function(c){return'<label style="display:block;margin:6px 0"><span>'+c[1]+': <b id="sch_'+c[0]+'">'+SCH[c[0]]+'%</b></span><input type="range" min="0" max="150" step="5" value="'+SCH[c[0]]+'" aria-label="'+c[1]+' volume" style="width:100%" oninput="schSet(\''+c[0]+'\',this.value)"'+(c[0]==='fx'?' onchange="try{sfx(\'chime\')}catch(e){}"':'')+'></label>'}).join('')+'<div class="hint">100% is the normal level; use up to 150% for a quiet room. 0% mutes that channel only.</div>'}
+// ======== M2.9 Accessibility ========
+(function(){var css=document.createElement('style');css.textContent='.sr-only{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:-1px!important;padding:0!important;border:0!important}:focus-visible{outline:3px solid #fbbf24!important;outline-offset:2px}[role=button]{cursor:pointer}';document.head.appendChild(css)})();
+var A11Y={last:{},busy:false};
+function a11yName(el){return((el.getAttribute('aria-label')||'')+(el.getAttribute('aria-labelledby')?'x':'')+el.textContent).trim()}
+function a11yFix(root){if(A11Y.busy)return;A11Y.busy=true;try{root=root&&root.querySelectorAll?root:document;
+ root.querySelectorAll('button:not([aria-label])').forEach(function(b){if(!a11yName(b)&&b.title)b.setAttribute('aria-label',b.title)});
+ root.querySelectorAll('input:not([type=hidden]):not([aria-label]):not([aria-labelledby]),select:not([aria-label]):not([aria-labelledby]),textarea:not([aria-label]):not([aria-labelledby])').forEach(function(i){if(i.closest('label'))return;if(i.id&&document.querySelector('label[for="'+i.id+'"]'))return;var p=i.previousElementSibling,t=i.placeholder||i.title||(p&&/\bfl\b/.test(p.className)&&p.textContent)||(i.type==='checkbox'&&i.parentNode&&i.parentNode.textContent);if(t)i.setAttribute('aria-label',String(t).trim().slice(0,80))});
+ root.querySelectorAll('[onclick]:not(button):not(a):not(input):not(select):not(textarea):not(label):not(summary):not(option):not([role]):not(.ov):not(body)').forEach(function(e){if(e.querySelector('button,a,input,select,textarea,[role=button]'))return;e.setAttribute('role','button');if(!e.hasAttribute('tabindex'))e.tabIndex=0});
+ root.querySelectorAll('canvas:not([aria-hidden]):not([role])').forEach(function(c){c.setAttribute('aria-hidden','true')});
+}catch(e){}A11Y.busy=false}
+function a11yOv(o){var vis=o.classList.contains('vi'),id=o.id;if(vis&&!A11Y.last[id]){o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');var t=o.querySelector('h2,h3,[id$="T"]');if(t){if(!t.id)t.id=id+'_t';o.setAttribute('aria-labelledby',t.id)}A11Y.last[id]=document.activeElement||document.body;setTimeout(function(){if(!o.classList.contains('vi')||o.contains(document.activeElement))return;if(!o.hasAttribute('tabindex'))o.tabIndex=-1;try{o.focus({preventScroll:true})}catch(e){}},60)}else if(!vis&&A11Y.last[id]){var back=A11Y.last[id];delete A11Y.last[id];if(back&&back.focus&&document.contains(back))try{back.focus({preventScroll:true})}catch(e){}}}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var L=[].slice.call(document.querySelectorAll('.ov.vi'));if(!L.length)return;L.sort(function(a,b){return(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0)});var top=L[L.length-1];try{closeO(top.id)}catch(x){top.classList.remove('vi')}e.preventDefault();return}
+ if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&!/^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(e.target.tagName)){e.preventDefault();e.target.click()}
+ if(e.key==='Tab'){var o=[].slice.call(document.querySelectorAll('.ov.vi')).pop();if(!o)return;var F=[].slice.call(o.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select,textarea,[tabindex="0"]')).filter(function(x){return x.offsetParent!==null});if(!F.length)return;var a=F[0],z=F[F.length-1];if(!o.contains(document.activeElement)){e.preventDefault();a.focus();return}if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},true);
+(function(){var q=null;function soon(){if(q)return;q=setTimeout(function(){q=null;a11yFix(document)},120)}try{new MutationObserver(function(M){var ov=false;M.forEach(function(m){if(m.type==='attributes'&&m.target.classList&&m.target.classList.contains('ov'))a11yOv(m.target);else if(m.type==='childList')ov=true});if(ov)soon()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})}catch(e){}setTimeout(function(){a11yFix(document)},300)})();
+(function(){if(typeof sndOut!=='function')return;sndOut=function(a){var ch=SCH.cur||'fx',k='m_'+ch,M=SNDX[k];if(!M||M.context!==a){M=a.createGain();M.__ch=ch;M.connect(a.destination);SNDX[k]=M}M.gain.value=Math.max(0,Math.min(1,SNDX.vol/100));SNDX.master=M;return M}})();
+(function(){var os=openSound;openSound=function(){var r=os.apply(this,arguments);try{document.getElementById('sndxB').insertAdjacentHTML('beforeend',schHtml())}catch(e){}return r}})();
 function openLoot(){var ps={};players().forEach(function(p){var n=str(p.presence.name,32);if(n)ps[pkey(n)]=n});Object.keys(REN.wallet||{}).forEach(function(k){var w=REN.wallet[k];if(w&&w.name&&!ps[k])ps[k]=w.name});
   var h='<p class="hint" style="margin-top:0">Treasure for the party, built from the forge\'s own materials: gold, rare materials they can forge with, gems for sockets, sometimes a legendary trophy. The kind of place decides which essences turn up.</p>';
   h+='<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span>Party level</span><input type="number" min="1" max="20" value="'+LOOT.lv+'" style="width:70px" onchange="LOOT.lv=+this.value"><div class="seg">'+Object.keys(LOOT_KINDS).map(function(k){return'<button class="'+(LOOT.k===k?'on s':'')+'" onclick="LOOT.k=\''+k+'\';openLoot()">'+LOOT_KINDS[k][0]+'</button>'}).join('')+'</div><button class="b pr" style="width:auto" onclick="lootRoll()">🎲 Roll the loot</button></div>';
