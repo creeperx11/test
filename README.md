@@ -169,6 +169,18 @@ DM menu, **😈 Villains**. Add a villain, then pick the forge (weapon, ranged, 
 
 **By challenge rating.** Pick a CR (0 to 30) instead of a strength, and choose either a villain or "⚔ Any foe of a challenge rating". The CR sets the Awakening tier (higher CR, stronger item; CR 22 and up gets the top tier) and the scaling (CR 0-2 Novice, 3-4 Apprentice, 5-8 Journeyman, 9-12 Veteran, 13-16 Master, 17+ Mythic). Items for any foe go into a stockpile per CR ("Any CR 5 foe"), ready to drop into an encounter, print or loot like any villain's.
 
+**Themes.** Instead of Dark, lean the essences toward a creature type: aberration, beast, celestial, construct, dragon, elemental, fey, fiend, giant, humanoid, monstrosity, ooze, plant or undead (undead leans to Doom, Shadow, Rot, Frost, Spirit, and so on).
+
+**⚔ Encounter loadout.** Name the encounter, pick the boss CR and up to 8 minions (and their CR, or auto = boss CR minus 4). The boss gets a weapon and armour, each minion a weapon (some ranged), all saved under "Encounter: name".
+
+**★ Signature weapons.** Star any villain item. Each time the villain wins or escapes, press **⬆ Grow**: a dormant echo awakens (or the item gains a stronger essence power), and every second growth raises its Awakening tier. The item's text records each growth.
+
+**🎯 Nemesis items.** Pick a player item from the Armory and forge a villain item that answers it: resistance to that item's damage types, advantage on saves against its powers, and once a day it turns that item's hit into a normal hit for half damage.
+
+**🎲 Dungeon loot tables.** Name a dungeon, pick its CR and a die (d6 to d12): the forge builds one item per number, from CR minus 3 up to the CR, in the chosen theme, with higher rolls better. **🎲 Roll** on the table's card picks one; print or copy the table like a villain card.
+
+**🃏 Power cards.** Any Armory item (🃏 Cards) or villain item prints a sheet of playing-card-sized cards, one per power, echo and curse, each with the codex rules for the keywords it uses.
+
 ## DM tools
 
 The **⚿ DM tools** button in the forge's top bar opens a panel locked by the DM's code. The pages keep only a SHA-256 fingerprint of the code, never the code itself. Once unlocked for the browser session, it lets the DM:

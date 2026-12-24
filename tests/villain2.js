@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');const fs=require('fs');const T=process.env.FORGE_ROOT||'/home/user/test/';const O=require('os').tmpdir()+'/';
+const html=fs.readFileSync(T+'GrandForge.html','utf8'),mock=fs.readFileSync('/home/user/test/tests/mockroom.js','utf8');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1280,height:900}});
+await ctx.route('http://forge.test/**',r=>r.fulfill({body:html,contentType:'text/html'}));await ctx.addInitScript(mock);
+const errs=[];const dm=await ctx.newPage();dm.on('pageerror',e=>errs.push(e.message));
+await dm.goto('http://forge.test/');await dm.waitForTimeout(1500);
+const out={};
+out.theme=await dm.evaluate(()=>{VF.theme='undead';let d=0;for(let i=0;i<20;i++){const x=vfForge();if(VTHEMES.undead[1].indexOf(x.dom)>=0)d++}VF.theme='dark';return d+'/20'});
+await dm.evaluate(()=>openVillains());await dm.waitForTimeout(200);
+await dm.click('text=⚔ Encounter loadout');await dm.fill('#veN','Crypt');await dm.selectOption('#veB','10');await dm.fill('#veM','2');await dm.click('text=Forge the loadout');await dm.waitForTimeout(400);
+out.enc=await dm.evaluate(()=>{const V=villains().find(v=>v.enc);return V.n+': '+V.items.map(x=>x.who+' '+x.forge+' '+x.tier).join(' | ')});
+await dm.click('text=🎲 Dungeon loot table');await dm.fill('#vtN','Sunken Vault');await dm.selectOption('#vtC','6');await dm.selectOption('#vtD','6');await dm.click('text=Build the table');await dm.waitForTimeout(400);
+out.tbl=await dm.evaluate(()=>{const V=villains().find(v=>v.tbl);return V.n+' '+V.items.map(x=>x.roll+':'+x.tier).join(' ')});
+await dm.click('text=🎲 Roll d6');await dm.waitForTimeout(200);
+out.grow=await dm.evaluate(()=>{const v=villains(),i=v.findIndex(z=>z.enc);villSig(i,0);const t0=villains()[i].items[0].tier,p0=villains()[i].items[0].pw.length;villGrow(i,0);villGrow(i,0);const x=villains()[i].items[0];return x.sig+' grown '+x.grow+' tier '+t0+'→'+x.tier+' powers '+p0+'→'+x.pw.length});
+// nemesis: put a fake player item in the armory from a villain item
+out.nem=await dm.evaluate(()=>{const x=JSON.parse(JSON.stringify(villains()[0].items[0]));x.owner='Kara';delete x.vil;localStorage.setItem(AK,JSON.stringify([x]));VF.vi=0;VF.cr=8;VF.fk='weapon';openVillains();return 1});
+await dm.click('text=🎯 Nemesis item');await dm.click('text=Forge the nemesis');await dm.waitForTimeout(300);
+out.nem=await dm.evaluate(()=>{const V=villains()[0],x=V.items[0];return (x.nem?'ok ':'NO ')+x.pw[0].t+' :: '+x.pw[0].e.slice(0,80)});
+const [pop]=await Promise.all([ctx.waitForEvent('page'),dm.evaluate(()=>villCards(0,0))]);await pop.waitForTimeout(300);
+out.cards=await pop.$$eval('.cd',e=>e.length+' cards, rules on '+e.filter(c=>c.querySelector('.rl')).length);
+await dm.screenshot({path:O+'villain2.png'});
+for(const k in out)console.log(k,out[k]);console.log('errs',errs);await b.close()})();
