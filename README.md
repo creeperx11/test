@@ -271,6 +271,36 @@ The DM's ⚖ Balance tool (Forge rules menu) keeps forged items in line with the
 - **📽 Highlights** (Game night menu) shows each player's best moment of the night on the TV as a reel and on their phone.
 - New sounds for coin, unlocks, wins and the drumroll.
 
+## Three new forges, companions and tattoos
+
+- **Jewelry forge** (💍): rings, amulets, circlets and bracelets. Steps: Setting, Cutting, Engraving and Enchanting, with 50 materials and 15 techniques per step.
+- **Instrument forge** (🎻): lutes, drums and horns. Steps: Carving, Stringing, Tuning and Voicing.
+- **Tattoo forge** (🖋): magic tattoos. Steps: Design, Ink, Needlework and Binding. A tattoo is part of its bearer: it can't be given, traded or auctioned.
+- **⚙ Companions** (Finished items): build a construct companion (hound, owl, golem, homunculus, sentinel, serpent, spider or wisp). Its quality comes from the roll; its core takes an essence power. Companions gain xp from long rests and level up. Players see theirs on their phones.
+
+## Changing items, runes, blueprints, the contest and tales
+
+- **⚗ Transmutation** (Finished items): turn one essence on a finished item into another. Forge roll against DC 14 (plus 2 for each earlier transmutation). The owner pays 50 gp plus 25 per tier.
+- **ᚱ Runes** (Finished items, and on phones under Items): inscribe three runes on an item, once. Neighbouring runes that form a word grant a power; a matching first and last rune echoes it.
+- **📐 Blueprints** (This forging): rare recipes that guarantee part of a forging: any material, a technique as a Great Success, +2 to both essences of a fusion, or skipping the next event. Hoards sometimes hold one. Players see theirs on their phones.
+- **🏆 Masterpiece contest** (Game night): pick a theme. Each player's best item forged from then on is entered. Three judges score them; prizes go to the top three, and the winner's item gains a Masterpiece power. The TV shows the contest.
+- **📜 Forging tale** (Finished items): any item's forging told as a short story, ready to copy or read aloud.
+
+## Prices, bounties, guilds, the vault and the stronghold
+
+- **📈 Market trends** (Out in the world): buying a material raises demand for its essences, selling lowers it. Prices follow demand each market day. Push a trend yourself (a war wants Iron).
+- **📜 Bounty board** (Out in the world): NPCs post bounties for monster parts. Players see the board on their phones (Renown tab).
+- **🏛 Guilds** (Out in the world): players join a smithing guild, earn standing by forging in its forges, and rise from Apprentice to Guildmaster. Rank adds to the Awakening. Dues are paid at long rests; guild news sometimes follows.
+- **🔐 Vault and insurance** (The party): items in the vault are safe from thieves but can't be used. Insured items pay their value if stolen.
+- **🏰 Stronghold** (The party): build and upgrade rooms with the party stash: forge hall (+1 Awakening), vault (free storage), barracks (harder for thieves), library, workshop (companion xp), herb garden (free potions), tavern (income) and watchtower (bounties). Upkeep is paid at each long rest.
+
+## Prep, approvals, picture cards and spoken reveals
+
+- **🗒 Session prep** (Game night): before the session, prepare a new market day, bounties, a treasure hoard, a city event and more in one go, then copy or download the prep sheet.
+- **✅ Approvals** (Game night): every player request in one list, with Approve all. A button in the corner shows how many are waiting.
+- **Picture cards**: a player's 🖼 Card picture now includes the item's drawing. On phones, **📤 Share card** sends it straight to Discord, WhatsApp and other apps.
+- **Spoken reveals**: when an item is finished, the TV reads its name, tier and first power aloud. Turn it off under Comfort (🔊 TV reads reveals).
+
 ## Hired smiths
 
 DM menu, Forge, **🧑‍🏭 Hired smiths**: eight NPC smiths (Journeyman, Master, Grandmaster) forge an item for a player while the party adventures. Type who it is for, pick the forge and press Hire; the party pays the smith's gold price. After the given number of long rests (taken from ⚔ Game night) the item is forged by itself at the smith's level and lands in the Armory and on the player's page. **Finish now** delivers at once.

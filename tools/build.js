@@ -586,6 +586,8 @@ Object.values(forges).forEach(f => (f.bonds || []).forEach(b => [b.a, b.b].forEa
   if (!ids.some(id => { const S0 = f.stages.find(x => x.id === id); return S0 && S0.rows.some(r => r.ess.includes(es)); })) console.log('  ! bond cannot form: ' + f.key + ' ' + b.n);
 })));
 console.log('Rows:', Object.values(forges).map(f => f.key + ' ' + f.stages[0].rows.length + ' materials, ' + f.stages.filter(s => s.kind === 'method').reduce((a, s) => a + s.rows.length, 0) + ' techniques').join('; '));
+// Newer forges (Jewelry, Instrument, Tattoo) built on the Arcane Focus template.
+Object.assign(forges, require('./newforges.js')(forges.arcane, keywordsFor));
 Object.values(forges).forEach(tune);
 console.log('Average DC I:', Object.values(forges).map(f => f.key + ' ' + f.dcAvg).join(', '));
 if (process.argv.includes('--report')) stats.unresolved.forEach(x => console.log('  ? ' + x));
@@ -622,7 +624,7 @@ Object.values(forges).forEach(f => f.stages.forEach(st => (st.rows || []).forEac
 console.log('Skill checks normalised:', skillFixes);
 
 Object.values(forges).forEach(f => f.stages.forEach(st => (st.rows || []).forEach(r => { delete r._exp; })));
-const tplSrc = fs.readFileSync(path.join(ROOT, 'src', 'app.html'), 'utf8');
+const tplSrc = fs.readFileSync(path.join(ROOT, 'src', 'app.html'), 'utf8').replace('/*__NEWFX__*/{}', () => JSON.stringify(require('./newforges.js').FX));
 /* Editions. The full edition is the owner's campaign forge (Eberron). The core edition is the
  * sellable forge: everything between the markers  /*@EB{*\/ ... /*}@EB*\/  is cut out, or replaced
  * by the text after a colon:  /*}@EB:[]*\/ . Then CORE_WORDS renames stray setting words, and the
