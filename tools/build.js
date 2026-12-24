@@ -632,6 +632,57 @@ Object.values(forges).forEach(f => f.stages.forEach(st => (st.rows || []).forEac
 })));
 console.log('Tool checks turned into skills:', toolFixes);
 
+// D&D 2024 wording: spell out shorthand and capitalise rules terms in the mechanical text.
+const AB = { Str: 'Strength', Dex: 'Dexterity', Con: 'Constitution', Int: 'Intelligence', Wis: 'Wisdom', Cha: 'Charisma' };
+const MECH = new Set(['passive', 'syn', 'risk', 'nat1', 'fail', 'basic', 'great', 'legendary', 'nat20', 'props', 'eff', 'e', 'a', 'b', 't']);
+const COND = ['Blinded', 'Charmed', 'Deafened', 'Frightened', 'Grappled', 'Incapacitated', 'Paralyzed', 'Petrified', 'Poisoned', 'Prone', 'Restrained', 'Stunned', 'Unconscious'];
+function rules2024(t) {
+  let x = t;
+  x = x.replace(/([+\-−]\d+) Atk\/Dmg\b/g, '$1 to attack and damage rolls')
+    .replace(/\bDisadv(?:antage)? on Atk\b/g, 'Disadvantage on attack rolls').replace(/\bAdv(?:antage)? on Atk\b/g, 'Advantage on attack rolls')
+    .replace(/([+\-−]\d+) Atk\b/g, '$1 to attack rolls').replace(/([+\-−]\d+) Dmg\b/g, '$1 to damage rolls')
+    .replace(/\bDisadv\b\.?/g, 'Disadvantage').replace(/\bAdv\b\.?(?= )/g, 'Advantage').replace(/\bAdv\b(?=[.,;)]|$)/g, 'Advantage')
+    .replace(/\b(Advantage|Disadvantage) (?:on )?Init\b/g, '$1 on Initiative').replace(/\bInit\b(?= ?[+\-−]\d)/g, 'Initiative')
+    .replace(/\bSpd\b/g, 'Speed').replace(/\bVuln\b(?: to\b)?/g, 'Vulnerability to').replace(/\bthat Ele\b\.?/g, 'that element.').replace(/\bto Type\b/g, 'to that damage type').replace(/\bIgnore All Res\b/g, 'Ignore all Resistances')
+    .replace(/\bIgnore Res\/Imm\b/g, 'Ignore Resistance and Immunity').replace(/\bIgnore Res\b/g, 'Ignore Resistance')
+    .replace(/\bImm (Force|Fire|Cold|Lightning|Thunder|Acid|Poison|Psychic|Radiant|Necrotic|Necro|Fear\/Charm)\b/g, (m, d) => 'Immunity to ' + (d === 'Necro' ? 'Necrotic' : d === 'Fear/Charm' ? 'the Frightened and Charmed conditions' : d))
+    .replace(/\btemp HP\b/gi, 'Temporary Hit Points')
+    .replace(/\b(Str|Dex|Con|Int|Wis|Cha) saves\b/g, (m, a) => AB[a] + ' saving throws').replace(/\b(Str|Dex|Con|Int|Wis|Cha) save\b/g, (m, a) => AB[a] + ' saving throw')
+    .replace(/\b(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saves\b/g, '$1 saving throws').replace(/\b(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) save\b/g, '$1 saving throw')
+    .replace(/\b(dis)?advantage\b/g, (m, d) => d ? 'Disadvantage' : 'Advantage')
+    .replace(/\bbonus action\b/gi, 'Bonus Action').replace(/\bshort rest\b/gi, 'Short Rest').replace(/\blong rest\b/gi, 'Long Rest').replace(/\bcritical hit\b/gi, 'Critical Hit')
+    .replace(/\b(as a|use a|your|their|its|Parry|Shield|one) reaction\b/gi, (m, w) => w + ' Reaction').replace(/\b1\/SR\b/g, '1/Short Rest').replace(/\bSR\b(?=[.,;)]|$)/g, 'Short Rest');
+  x = x.replace(/\b(Advantage|Disadvantage) 1st Atk\b/g, '$1 on the first attack roll').replace(/\b(Advantage|Disadvantage) Spell Atk\b/g, '$1 on spell attack rolls')
+    .replace(/\b(Advantage|Disadvantage) Atk\b/g, '$1 on attack rolls').replace(/Spell DC & Atk\b/g, 'spell save DC and spell attack rolls')
+    .replace(/\bReroll 1 Atk\/d\b/g, 'Reroll 1 attack roll per day').replace(/\b1d4 Fire Atk\b/g, '1d4 Fire damage on attacks').replace(/\(Atk You\)/g, '(attacks you)');
+  x = x.replace(/([+\-−]\d+) Init\b/g, '$1 to Initiative').replace(/\b(\d)\/d\b/g, '$1/day');
+  COND.forEach(c => { x = x.replace(new RegExp('\\b' + c.toLowerCase() + '\\b', 'g'), c); });
+  return x;
+}
+let rulesFixes = 0;
+(function walk(o, k) {
+  if (!o || typeof o !== 'object') return;
+  for (const kk of Object.keys(o)) {
+    const v = o[kk], key = isNaN(kk) ? kk : k;
+    if (typeof v === 'string') { if (MECH.has(key)) { const n = rules2024(v); if (n !== v) { o[kk] = n; rulesFixes++; } } }
+    else walk(v, key);
+  }
+})(forges, '');
+console.log('D&D 2024 wording fixes:', rulesFixes);
+// American spelling, as in the D&D books (ids and keys are left alone).
+const USP = [['unarmored','unarmored'],['armoury','armory'],['armour','armor'],['favour','favor'],['colour','color'],['honour','honor'],['centred','centered'],['centre','center'],['harbour','harbor'],['jeweller','jeweler'],['stabilise','stabilize'],['crystallised','crystallized'],['crystallise','crystallize'],['paralyse','paralyze'],['travelled','traveled'],['rumour','rumor'],['vigour','vigor'],['neighbour','neighbor'],['splendour','splendor'],['valour','valor'],['behaviour','behavior'],['labour','labor'],['organise','organize'],['realise','realize'],['recognise','recognize'],['defence','defense']];
+function usSpell(t) { let x = t; USP.forEach(([b, a]) => { x = x.replace(new RegExp('\\b(' + b + ')(s|ed|er|ers|ing|ite|ites|able|ly|y|ies|less|ful)?\\b', 'gi'), (m, w, suf) => (w === w.toLowerCase() ? a : w === w.toUpperCase() ? a.toUpperCase() : a[0].toUpperCase() + a.slice(1)) + (suf || '')); }); return x; }
+let usFixes = 0;
+(function walk(o, k) {
+  if (!o || typeof o !== 'object') return;
+  for (const kk of Object.keys(o)) {
+    const v = o[kk], key = isNaN(kk) ? kk : k;
+    if (typeof v === 'string') { if (!/^(id|key|kind|ess|icon|e?k)$/.test(key)) { const n = usSpell(v); if (n !== v) { o[kk] = n; usFixes++; } } }
+    else walk(v, key);
+  }
+})(forges, '');
+console.log('American spelling fixes:', usFixes);
+
 Object.values(forges).forEach(f => f.stages.forEach(st => (st.rows || []).forEach(r => { delete r._exp; })));
 const tplSrc = fs.readFileSync(path.join(ROOT, 'src', 'app.html'), 'utf8').replace('/*__NEWFX__*/{}', () => JSON.stringify(require('./newforges.js').FX));
 /* Editions. The full edition is the owner's campaign forge (Eberron). The core edition is the

@@ -7,7 +7,7 @@
 // [natural 1, fail, basic, great, legendary, natural 20]
 const FX = {
   flame: ['Scorch: 1d6 fire to you', 'Smoulders, no effect', 'Resist cold', '+1d4 fire on your spells', '+1d6 fire on spells; ignite on a crit', 'Fireball once per long rest'],
-  frost: ['Frostbite: -5 ft speed today', 'Rimes over, no effect', 'Resist fire', 'Slow a foe 10 ft on a hit (once per turn)', 'Ice armour: +2 AC for 1 min, 1/rest', 'Cone of Cold once per long rest'],
+  frost: ['Frostbite: -5 ft speed today', 'Rimes over, no effect', 'Resist fire', 'Slow a foe 10 ft on a hit (once per turn)', 'Ice armor: +2 AC for 1 min, 1/rest', 'Cone of Cold once per long rest'],
   radiant: ['Glare: blinded 1 round', 'Dims, no effect', 'Shed light 20 ft at will', '+1d4 radiant vs fiends and undead', 'Turn undead as a 5th-level cleric, 1/rest', 'Daylight and Sunbeam once per long rest'],
   shadow: ['Shade-bitten: disadvantage on Perception today', 'Fades, no effect', '+1 Stealth', 'Darkvision 60 ft', 'Invisible for 1 round after you are hit, 1/rest', 'Shadow step 60 ft as a bonus action, 3/day'],
   life: ['Sap: lose 1d4 hit points', 'Wilts, no effect', 'Heal 1 extra HP when healed', '+1d4 to healing you give', 'Revivify once per long rest', 'Regain 1d6 HP at the start of each turn while bloodied'],
@@ -42,12 +42,12 @@ const QUAL = ['nat1', 'fail', 'basic', 'great', 'legendary', 'nat20'];
 // [name, what it does as a passive, essences]
 const J_MAT = [
   ['Silver Band', '+1 save vs lycanthropes and fey', 'radiant,life'], ['Gold Band', '+1 Persuasion with merchants', 'crown,luck'], ['Electrum Wire', '+1 to Dex saves', 'storm,luck'],
-  ['Platinum Setting', 'Advantage on saves to keep hold of the item', 'order,crown'], ['Copper Coil', 'Resist lightning 1 hit per day', 'storm,iron'], ['Iron Ring', '+1 AC while unarmoured', 'iron,stone'],
+  ['Platinum Setting', 'Advantage on saves to keep hold of the item', 'order,crown'], ['Copper Coil', 'Resist lightning 1 hit per day', 'storm,iron'], ['Iron Ring', '+1 AC while unarmored', 'iron,stone'],
   ['Mithral Filigree', 'Weighs nothing; no attunement penalty', 'aether,order'], ['Adamantine Band', 'Cannot be broken', 'stone,iron'], ['Cold Iron Torc', 'Fey must save to touch you', 'iron,frost'],
   ['Ruby', '+1 fire spell damage', 'flame,crown'], ['Sapphire', '+1 cold spell damage', 'frost,tide'], ['Emerald', '+1 to healing', 'life,beast'], ['Diamond', '+1 spell save DC once per day', 'radiant,truth'],
   ['Onyx', '+1 Stealth in darkness', 'shadow,doom'], ['Opal', 'Shimmers to show nearby magic', 'dream,chaos'], ['Pearl', 'Breathe underwater 10 min a day', 'tide,balm'], ['Amethyst', 'Advantage vs being drunk or poisoned', 'balm,mind'],
   ['Topaz', '+1 to initiative', 'time,flame'], ['Garnet', '+1 Constitution saves', 'flesh,life'], ['Jade', '+1 Insight', 'order,spirit'], ['Jet', 'Speak with Dead once a week', 'spirit,rot'], ['Moonstone', 'Darkvision 30 ft', 'dream,shadow'],
-  ['Sunstone', 'Shed light at will', 'radiant,flame'], ['Bloodstone', 'Stabilise when dying once per day', 'life,flesh'], ['Lapis Lazuli', '+1 Arcana', 'truth,aether'], ['Obsidian Shard', '+1 necrotic spell damage', 'void,flame'],
+  ['Sunstone', 'Shed light at will', 'radiant,flame'], ['Bloodstone', 'Stabilize when dying once per day', 'life,flesh'], ['Lapis Lazuli', '+1 Arcana', 'truth,aether'], ['Obsidian Shard', '+1 necrotic spell damage', 'void,flame'],
   ['Amber', 'A trapped insect whispers warnings: +1 Perception', 'time,beast'], ['Coral', 'Swim speed 10 ft', 'tide,life'], ['Turquoise', 'Resist falling damage once a day', 'sand,luck'], ['Star Sapphire', '+1 to spell attacks at night', 'aether,dream'],
   ['Black Pearl', 'Hex once per long rest', 'doom,tide'], ['Fire Opal', 'Ignite small flames at will', 'flame,chaos'], ['Aquamarine', 'Calm water around you', 'tide,balm'], ['Tiger\'s Eye', '+1 Animal Handling', 'beast,luck'],
   ['Hematite', 'Advantage on grapples', 'chain,iron'], ['Quartz Crystal', 'Store one cantrip', 'aether,truth'], ['Dragon Scale Bezel', 'Resist one damage type of the dragon', 'beast,crown'], ['Ghost Glass', 'See invisible creatures within 5 ft', 'spirit,silence'],
@@ -74,7 +74,7 @@ const T_MAT = [
   ['Mind Flayer Ink', '+1 Int saves', 'mind,void'], ['Owlbear Pigment', '+1 Athletics', 'beast,flesh'], ['Dragon Blood', 'Resist one damage type', 'beast,crown'], ['Ghost Ink', 'See spirits within 10 ft', 'spirit,silence'],
   ['Starlight Ink', 'Darkvision 30 ft', 'aether,dream'], ['Nightshade Ink', 'Resist poison', 'venom,shadow'], ['Moonmilk', 'Need only 4 hours of sleep', 'dream,balm'], ['Clockwork Oil', '+1 initiative', 'time,order'],
   ['Desert Ochre', 'Ignore heat and thirst', 'sand,stone'], ['Grave Dirt', '+1 necrotic spell damage', 'rot,doom'], ['Truthwater', 'Know when someone lies, once a day', 'truth,order'], ['Chain Rust', 'Advantage on grapples', 'chain,iron'],
-  ['Iron Filings', '+1 AC while unarmoured', 'iron,stone'], ['Lucky Clover Juice', 'Reroll a 1 once per day', 'luck,life'], ['Void Ink', 'Resist force', 'void,silence'], ['Song Ink', '+1 Performance', 'song,mind'],
+  ['Iron Filings', '+1 AC while unarmored', 'iron,stone'], ['Lucky Clover Juice', 'Reroll a 1 once per day', 'luck,life'], ['Void Ink', 'Resist force', 'void,silence'], ['Song Ink', '+1 Performance', 'song,mind'],
   ['Balm Oil', 'Cure a minor ailment once a day', 'balm,life'], ['Chaos Ink', 'Changes design every dawn', 'chaos,dream'], ['Kraken Ink', 'Swim speed 10 ft', 'tide,beast'], ['Celestial Ink', '+1 radiant spell damage', 'radiant,order'],
   ['Demon Ichor', '+1 Intimidation; fiends sense it', 'doom,flame'], ['Fey Pollen', 'Advantage vs charm', 'dream,luck'], ['Spider Silk Ink', 'Spider Climb 1 min a day', 'chain,beast'], ['Hourglass Sand', 'Reroll initiative once per day', 'time,sand'],
   ['Crown Ink', 'Command once per day', 'crown,order'], ['Ink of Silence', 'Your footsteps make no sound', 'silence,shadow'], ['Ink of Mirrors', 'Your reflection warns you: +1 Perception', 'truth,dream'], ['Living Ink', 'The tattoo moves over your skin', 'life,chaos'],
