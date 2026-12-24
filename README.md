@@ -353,7 +353,7 @@ The DM's ⚖ Balance tool (Forge rules menu) keeps forged items in line with the
 
 ## Skill tree, Anvil Gazette, rival party and night market
 
-- **Skill tree.** One skill point per renown rank plus one per two Forging skill ranks, spent on the phone in five branches of six skills each: Hammer (check bonuses, turning failures around), Flame (Awakening and Forge Points), Trade (market discounts, coin, renown, free materials), Arcane (free essences, ignored Instability, shards back) and Lore (faster Forging skill, more renown, an extra point). Learning everything costs about 50 points and a player can earn about 30, so each smith becomes different.
+- **Skill tree.** One skill point per renown rank plus one per two Forging skill ranks, spent on the phone in seven branches of eight skills each: Hammer (check bonuses, turning failures around, up to Legendary Smith), Flame (Awakening and Forge Points), Trade (market discounts, coin, renown, free materials), Arcane (free essences, ignored Instability, shards back), Lore (faster Forging skill, more renown, extra points), Warding (protection from natural 1s, failures and disasters) and Leadership (helping others in group rolls and shared forgings). A player can earn only a fraction of the 56 skills, so each smith becomes different.
 - **The Anvil Gazette.** A weekly newspaper written from the week's items, moments, guild war, rival party and market, published to phones and the TV or saved as a page.
 - **Rival party.** Another adventuring party buys up market materials and claims bounties on market days. Challenge them with your best item.
 - **Night market.** When the DM opens it, players can strike dark bargains on their phones: Blood Iron, a Whispered Technique, Stolen Shards, the Devil's Ledger and Soul Coal, each with a price.
@@ -1090,3 +1090,37 @@ Download: https://grandforge.grandforge-dndforge.workers.dev/GrandForge-DDB.zip.
 ## Hosting it yourself (Docker + nginx)
 
 The `deploy/` folder runs the forge in a hardened nginx container: on your own computer with Docker Desktop, or on a Linux server with HTTPS from Let's Encrypt. See [deploy/DEPLOY.md](deploy/DEPLOY.md).
+
+## Signature techniques, trials, alloys and more (batch K)
+
+**Forging**
+- **Group rolls.** The DM starts a table-wide roll; everyone rolls on their phone before the timer ends, and enough successes carry it. Used by cleansing rituals and the dragon heist.
+- **Signature techniques.** After using one technique often enough, a player can make it their signature: +2 on it, and +1 Forge Point on a Great Success.
+- **Ascension trials.** Three escalating trials (DC 15, 18, 21) that raise a finished item to Ascended, with +30 renown.
+- **Alloy lab.** Combine two materials into a new named alloy that joins the material tables for good (+10 renown to its discoverer).
+- **Reforging from pieces.** Start a new forging from a shattered item's pieces; the new item remembers what it was.
+- **Cleansing ritual.** A group roll that lifts a curse.
+- **Divine trials.** Patrons set trials with deadlines; success blesses the next item, failure makes the patron hold a grudge.
+- **Secret villain commission.** A villain secretly commissions a player: deliver, sabotage or trace it back.
+- **Specializations.** At Forging skill rank 5 a player picks Weaponwright, Runesmith, Alchemist or Artificer, each with its own bonuses.
+- **Personal forge stories.** A three-chapter story for each smith, advanced by forging, with rewards at each chapter.
+- **Friendly rivalries.** Two players challenge each other for a session; points for great results, +15 renown for the winner.
+- **Collectible item cards.** A card pack for every finished item and every session; open them on the phone.
+- **Dream visions.** At the start of a session, each player may dream of a material (stocked in the market) or of a better forging (+1 Forge Point).
+
+**DM tools**
+- **Director mode.** Line up announcements, disasters, ghosts, dreams, markets and more, and fire them with one tap; a cue bar shows the next three.
+- **Smith shop.** One click makes a shop for the current city with an owner, a personality and stock; players buy or haggle (d20) on their phones.
+- **Items wake in combat.** During a fight, a player's item can surge, shield or speak; the DM confirms it and it plays on the TV and the bearer's phone.
+- **Printable forge cards.** Poker-size cards for every material and technique of a forge, with DCs for the current campaign stage.
+- **Campaign wiki.** One shareable page with the smiths, every item and its powers, retired legends, alloys and the full history.
+- **Pacing.** Every forging is timed; a note suggests ways to speed up when one runs well past the usual length.
+
+**TV and world**
+- **Soundscape and forge cam.** A live forge soundscape that grows wilder with Instability, and an animated anvil that throws sparks in the essence colour on every roll.
+- **Season finale.** An awards show on the TV (Item, Smith and Moment of the Season, Most Cursed) with votes on every phone; winners get +20 renown.
+- **Live ticker.** A scrolling news banner on the TV: market stock, rival news, headlines, streaks, festivals, caravans and history.
+- **Forge festivals.** Three market days with festival stalls, a guest smith (+3 on one check) and a contest for the best item (100 coin, 20 renown).
+- **Trade caravans.** Players fund a caravan; it returns days later with double or more, breaks even, or is raided.
+- **Dragon hoard heist.** A three-stage group-roll heist over as many sessions as you like; three alarms wake the dragon.
+- **Lost forges.** Ancient forge sites that teach a unique technique each. The full edition adds Khorvaire sites (Xen'drik, Cannith, Dhakaan, the Mournland, Thelanis).
