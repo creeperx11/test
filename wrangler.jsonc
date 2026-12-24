@@ -19,5 +19,9 @@
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Relay", "Vault"] }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Keep variables added in the Cloudflare dashboard (e.g. LICENSE_PROVIDER) when a push deploys.
+  "keep_vars": true,
+  // Error reports are filed as issues here; they stay off until the secret GH_REPORT_TOKEN is set.
+  "vars": { "REPORT_REPO": "creeperx11/grand-forge-reports" }
 }
