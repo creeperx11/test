@@ -1,0 +1,52 @@
+# Sends the D&D Beyond extension to the Chrome Web Store whenever its version
+# number in ddb-extension/manifest.json changes on main. Google reviews the
+# update, then Chrome updates every installed copy by itself.
+#
+# Needs four repository secrets (Settings > Secrets and variables > Actions):
+#   CWS_EXTENSION_ID   the extension's ID from the developer dashboard
+#   CWS_CLIENT_ID      OAuth client ID (Google Cloud, Chrome Web Store API on)
+#   CWS_CLIENT_SECRET  OAuth client secret
+#   CWS_REFRESH_TOKEN  refresh token for the account that owns the listing
+# Without them the job skips and nothing is sent.
+name: Publish extension
+on:
+  push:
+    branches: [main]
+    paths: ['ddb-extension/manifest.json']
+  workflow_dispatch:
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        id: s
+        env:
+          ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CI: ${{ secrets.CWS_CLIENT_ID }}
+          CS: ${{ secrets.CWS_CLIENT_SECRET }}
+          RT: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: |
+          if [ -n "$ID" ] && [ -n "$CI" ] && [ -n "$CS" ] && [ -n "$RT" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Chrome Web Store secrets are not set: skipping the upload."; fi
+      - name: Zip the extension
+        if: steps.s.outputs.ok == '1'
+        run: |
+          cd ddb-extension && zip -qr ../extension.zip . -x '*.md' && cd ..
+          echo "Version $(node -p "require('./ddb-extension/manifest.json').version")"
+      - name: Upload and publish
+        if: steps.s.outputs.ok == '1'
+        env:
+          ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CI: ${{ secrets.CWS_CLIENT_ID }}
+          CS: ${{ secrets.CWS_CLIENT_SECRET }}
+          RT: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: |
+          set -e
+          TOKEN=$(curl -fsS https://oauth2.googleapis.com/token --data-urlencode "client_id=$CI" --data-urlencode "client_secret=$CS" --data-urlencode "refresh_token=$RT" -d grant_type=refresh_token | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);if(!j.access_token){console.error(s);process.exit(1)}console.log(j.access_token)})")
+          echo "::add-mask::$TOKEN"
+          UP=$(curl -sS -X PUT -H "Authorization: Bearer $TOKEN" -H "x-goog-api-version: 2" -T extension.zip "https://www.googleapis.com/upload/chromewebstore/v1.1/items/$ID")
+          echo "Upload: $UP"
+          echo "$UP" | grep -q '"uploadState": *"SUCCESS"' || { echo "::error::Upload failed"; exit 1; }
+          PUB=$(curl -sS -X POST -H "Authorization: Bearer $TOKEN" -H "x-goog-api-version: 2" -H "Content-Length: 0" "https://www.googleapis.com/chromewebstore/v1.1/items/$ID/publish")
+          echo "Publish: $PUB"
+          echo "$PUB" | grep -q '"OK"\|ITEM_PENDING_REVIEW' || { echo "::error::Publish was not accepted"; exit 1; }

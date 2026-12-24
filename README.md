@@ -197,6 +197,60 @@ With the extension (1.19.0 or later) the forge panel on a character sheet reads 
 
 The sellable edition carries a store page at **/shop/** with screenshots, features, how a forging goes and a FAQ. Its buy button reads "Coming soon" until the product link is set: in `shop/index.html`, set `BUY_URL` to the Gumroad or Lemon Squeezy product link and `PRICE` to the price.
 
+## Hired smiths
+
+DM menu, Forge, **🧑‍🏭 Hired smiths**: eight NPC smiths (Journeyman, Master, Grandmaster) forge an item for a player while the party adventures. Type who it is for, pick the forge and press Hire; the party pays the smith's gold price. After the given number of long rests (taken from ⚔ Game night) the item is forged by itself at the smith's level and lands in the Armory and on the player's page. **Finish now** delivers at once.
+
+## Reputation locks
+
+Forge rules, **🔒 Reputation locks** (off until you tick it). With it on, the rarest choices open only with standing in the city where the forge is set up: materials 71-85 need Known, 86-95 and every gamble method need Respected, 96-100 need Renowned. Locked rows show a 🔒 badge. Trophies, legendary and mythic expedition materials are never locked, and with no city set nothing is locked.
+
+## Awakening odds
+
+At the Awakening step the DM sees **🔮 What the d20 can give**: the chance of each tier from the current score.
+
+## Crafting professions
+
+Every forging a player finishes and saves gives craft XP in that forge: Weaponsmith, Fletcher, Armorer or Enchanter. Levels: Novice, Apprentice (+1 at the Awakening), Journeyman (one reroll of a failed check per forging), Expert (+2), Master (+3). The bonus is added by itself to that player's bench. Players see their crafts on their Renown page; the DM sees everyone under **⚒ Crafting professions**.
+
+## Legendary quests
+
+Items at level 3 or higher can begin a three-step quest (**🏆 Legendary quests**): seek the source of its essence, prove it in battle, the rite of waking. The bearer sees the next step among the item's powers. The DM ticks each step; the third wakes the **Final Form**: +1 to hit and damage and a once-per-long-rest 8d6 cone of its essence.
+
+## Corruption
+
+A curse that is not lifted also feeds the item: after 2 long rests +1d4 necrotic on hits, after 4 +1d6 and crits on 19-20, after 6 +2d6, and the bearer must resist the item's whispers each dawn; its name becomes "Corrupted ...".
+
+## Party synergies and attunement
+
+**🔗 Party synergies** finds them by itself: two players' items whose dominant essences fuse (as in the fusion table) give both an extra 2d6 when their bearers hit the same creature in a round, and any essence carried by three or more players makes a Circle (+1 to saves near each other). Each item shows its synergy to the bearer. **💍 Attunement** shows how many items each player is attuned to and which of their items still sleep.
+
+## Item journals
+
+Under each item on the player page: **📝 Journal**. After a session the bearer writes one line about what the item did (one entry per item per day, +1 item XP). The last entries show on the item; the DM sees every line in the log and session summary.
+
+## Dream items
+
+The player's **📝 Ask the forge for an item** form now has a target rarity. The forge tracks the steps (own an item of that forge, carry the essence, reach resonance, reach the rarity) and shows progress on the player's page; when all are done the table sees "🌠 A dream comes true". The DM sees every dream under **🌠 Dream items**.
+
+## Loot vote
+
+Game night, **🗳 Loot vote**: tick up to six unclaimed Armory items. Every connected player votes on their page who should get each; **Close the vote** hands them out (a roll breaks ties).
+
+## Charges, turn timer and TV initiative
+
+- **🔋 Charges** shows what each player has left, as they tick it on their page.
+- **⏱ Turn timer** (30 s to 3 min): when you call a roll, the TV counts down "Waiting on Aria", and when time is up the player's phone buzzes with "Your roll!".
+- While the combat tracker has an initiative order, the TV shows it at the side with the current turn.
+
+## Phone buzz and the cinematic reveal
+
+Players' phones buzz on a natural 20 or 1 (turn it off with the 📳 box under the dice tray). On the TV, a finished item now arrives with a lead-in: the screen goes dark, "The forge falls silent…", then the item bursts in.
+
+## Extension updates
+
+When the extension changes I raise its version number and send a new zip. To have Chrome update everyone's copy by itself, the site repo has a **Publish extension** workflow: once four secrets are set (CWS_EXTENSION_ID, CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN, from the Chrome Web Store API in Google Cloud), every new version is uploaded to the Chrome Web Store and sent for review; after Google approves it, Chrome updates installed copies within a few hours.
+
 ## DM tools
 
 The **⚿ DM tools** button in the forge's top bar opens a panel locked by the DM's code. The pages keep only a SHA-256 fingerprint of the code, never the code itself. Once unlocked for the browser session, it lets the DM:
