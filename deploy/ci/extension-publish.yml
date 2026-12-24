@@ -7,6 +7,8 @@
 #   CWS_CLIENT_ID      OAuth client ID (Google Cloud, Chrome Web Store API on)
 #   CWS_CLIENT_SECRET  OAuth client secret
 #   CWS_REFRESH_TOKEN  refresh token for the account that owns the listing
+#   CWS_PUBLISHER_ID   publisher ID from the dashboard's Account page (optional:
+#                      without it the job tries "me")
 # Without them the job skips and nothing is sent.
 name: Publish extension
 on:
@@ -40,13 +42,25 @@ jobs:
           CI: ${{ secrets.CWS_CLIENT_ID }}
           CS: ${{ secrets.CWS_CLIENT_SECRET }}
           RT: ${{ secrets.CWS_REFRESH_TOKEN }}
+          PUBID: ${{ secrets.CWS_PUBLISHER_ID }}
         run: |
           set -e
+          PUB="${PUBID:-me}"
+          API="https://chromewebstore.googleapis.com"
+          ITEM="publishers/$PUB/items/$ID"
           TOKEN=$(curl -fsS https://oauth2.googleapis.com/token --data-urlencode "client_id=$CI" --data-urlencode "client_secret=$CS" --data-urlencode "refresh_token=$RT" -d grant_type=refresh_token | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);if(!j.access_token){console.error(s);process.exit(1)}console.log(j.access_token)})")
           echo "::add-mask::$TOKEN"
-          UP=$(curl -sS -X PUT -H "Authorization: Bearer $TOKEN" -H "x-goog-api-version: 2" -T extension.zip "https://www.googleapis.com/upload/chromewebstore/v1.1/items/$ID")
+          UP=$(curl -sS -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/zip" --data-binary @extension.zip "$API/upload/v2/$ITEM:upload")
           echo "Upload: $UP"
-          echo "$UP" | grep -q '"uploadState": *"SUCCESS"' || { echo "::error::Upload failed"; exit 1; }
-          PUB=$(curl -sS -X POST -H "Authorization: Bearer $TOKEN" -H "x-goog-api-version: 2" -H "Content-Length: 0" "https://www.googleapis.com/chromewebstore/v1.1/items/$ID/publish")
-          echo "Publish: $PUB"
-          echo "$PUB" | grep -q '"OK"\|ITEM_PENDING_REVIEW' || { echo "::error::Publish was not accepted"; exit 1; }
+          STATE=$(echo "$UP" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).uploadState||'')}catch(e){console.log('')}})")
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            [ "$STATE" = "IN_PROGRESS" ] || break
+            sleep 10
+            ST=$(curl -sS -H "Authorization: Bearer $TOKEN" "$API/v2/$ITEM:fetchStatus")
+            STATE=$(echo "$ST" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).lastAsyncUploadState||'')}catch(e){console.log('')}})")
+            echo "Upload state: $STATE"
+          done
+          [ "$STATE" = "SUCCEEDED" ] || { echo "::error::Upload failed ($STATE)"; exit 1; }
+          PUBR=$(curl -sS -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{}' "$API/v2/$ITEM:publish")
+          echo "Publish: $PUBR"
+          echo "$PUBR" | grep -q '"state": *"\(PENDING_REVIEW\|PUBLISHED\|STAGED\|PUBLISHED_TO_TESTERS\)"' || { echo "::error::Publish was not accepted"; exit 1; }

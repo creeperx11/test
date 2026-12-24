@@ -249,7 +249,7 @@ Players' phones buzz on a natural 20 or 1 (turn it off with the 📳 box under t
 
 ## Extension updates
 
-When the extension changes I raise its version number and send a new zip. To have Chrome update everyone's copy by itself, the site repo has a **Publish extension** workflow: once four secrets are set (CWS_EXTENSION_ID, CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN, from the Chrome Web Store API in Google Cloud), every new version is uploaded to the Chrome Web Store and sent for review; after Google approves it, Chrome updates installed copies within a few hours.
+When the extension changes I raise its version number and send a new zip. To have Chrome update everyone's copy by itself, the site repo has a **Publish extension** workflow: once four secrets are set (CWS_EXTENSION_ID, CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN, from the Chrome Web Store API v2 in Google Cloud, plus CWS_PUBLISHER_ID from the dashboard's Account page), every new version is uploaded to the Chrome Web Store and sent for review; after Google approves it, Chrome updates installed copies within a few hours.
 
 ## DM tools
 
