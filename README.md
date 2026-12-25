@@ -1247,3 +1247,11 @@ All of these can be turned off in ⚙ All settings.
 - **🧭 Session zero** (Before the night): six questions about each character and the forge, plus lines and veils. With *Send to phones* on, players answer privately on their phones. *Turn off every veiled feature* switches off the matching settings (price of power, forge disasters, ghost smiths, dream visions, rival party, cracked molds).
 - **📥 Import a D&D Beyond item** (Before the night): paste a magic item's text from D&D Beyond (name, type line, description). It joins the Armory as an Imported item with the right rarity and attunement, and can be given to players like a forged item. The forge's own D&D Beyond export text reads back in too.
 - **📤 Export**: Foundry VTT and Roll20 export was already there (batch M4). New: a Foundry VTT journal macro (one journal, a page per item, with lore) and a spreadsheet (CSV).
+
+## Quality (batch O5)
+
+- **⭐ Favorites bar**: pin up to 10 buttons (was 6), set their order, and the bar also shows the 3 menu buttons you used last (🕘). That can be turned off in ⚙ All settings.
+- **▶ Two-minute tour** (phones): six short cards on how the forge works, with a practice roll that sends nothing to the DM. New players are offered it in the ⚔ Items tab; it's always in Aa Display.
+- **Fix: tattoos.** A new tattoo couldn't be given to anyone, so it never reached a phone. It now goes to its first bearer; only moving it to someone else is blocked.
+- **Code cleanup**: 15 functions nothing used were removed (checked with a JavaScript parser, every test still passes).
+- **New tests**: `tests/sim20.js` plays a whole campaign (20 sessions, 4 players, 80 forgings, pairs, scrap, spirits, bounties, patina) and checks that nothing is lost after a reload. `tests/phoneshots.js` opens every phone tab at 320, 390 and 430 px wide and fails if anything sticks out sideways or a button is too small to tap; with `SHOTS_DIR` set it saves screenshots.

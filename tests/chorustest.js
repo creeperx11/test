@@ -9,7 +9,7 @@ const run=async(scores)=>{
   const ps=[];for(let i=0;i<scores.length;i++)ps.push(await mk(['Aria','Bram','Cass'][i],scores[i]));await dm.waitForTimeout(900);
   await dm.evaluate(()=>{SND.on=false;RM=true;BENCH={list:[null],cur:0};S=fresh('weapon');S.xrCount=2;pick(5);confirmMaterial();let g=0;while(cur().kind!=='awaken'&&g++<80){const st=cur();if(st.kind==='method'){if(S.picks[st.id]==null)S.picks[st.id]=2;if(!S.res[st.id])strike(15);else next()}else if(st.kind==='event'){if(!S.res[st.id])applyEvent(6);else next()}}render()});
   const aw0=await dm.evaluate(()=>S.awBonus||0);
-  await dm.evaluate(()=>{try{if(S.storm&&S.storm.ask)stormGo(0);closeO("stormO")}catch(e){}});
+  await dm.evaluate(()=>{try{if(S.storm&&S.storm.ask)stormGo(0);closeO("stormO")}catch(e){}try{closeO("ebO")}catch(e){}});
   await dm.click('#act button:has-text("Call the Awakening Chorus")');
   await dm.waitForTimeout(800);console.log("dm req:",await dm.evaluate(()=>JSON.stringify(NET.req)),"player sees:",await ps[0].evaluate(()=>{const d=dmPeer();return d?JSON.stringify(d.presence.req):"no dm"}),await ps[0].evaluate(()=>document.getElementById("pCall").textContent.slice(0,120)));
   for(const p of ps){await p.waitForSelector('#pCall button:has-text("Join the chorus")',{timeout:8000});await p.click('#pCall button:has-text("Join the chorus")')}

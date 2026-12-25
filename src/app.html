@@ -2581,7 +2581,7 @@ function ambStart(){
     AMBI.crk=setInterval(function(){if(!SND.on||!AMBI.on||document.hidden)return;var inst=S?S.inst:0;if(Math.random()<.12+Math.min(.5,inst*.03)){try{noise(a.currentTime,.03+Math.random()*.05,.02+Math.min(.06,inst*.004),2500+Math.random()*4000)}catch(e){}}},140);
   }catch(e){}
 }
-function ambStop(){try{AMBI.src&&AMBI.src.stop()}catch(e){}clearInterval(AMBI.crk);AMBI.src=null;AMBI.gain=null}
+
 function ambLevel(){if(!AMBI.gain||!SND.ctx)return;var inst=S?S.inst:0;AMBI.gain.gain.setTargetAtTime(SND.on&&AMBI.on?.025+Math.min(.07,inst*.005):0,SND.ctx.currentTime,.4)}
 function toggleAmb(){AMBI.on=!AMBI.on;try{localStorage.setItem('grandforge.amb',AMBI.on?'on':'off')}catch(e){}if(AMBI.on)ambStart();ambLevel();renderTabs()}
 document.addEventListener('pointerdown',function(){ambStart()},{once:true});
@@ -3212,7 +3212,7 @@ function pbCampaigns(){pbCall('list_campaigns',{query:''}).then(function(r){var 
   if(r&&typeof r==='object'){var arr=Array.isArray(r)?r:(r.campaigns||r.items||[]);arr.forEach(function(c){if(c&&(c.uuid||c.id))out.push({id:c.uuid||c.id,n:c.name||c.title||'Campaign'})})}
   if(!out.length)while((m=re.exec(t))){var before=t.slice(Math.max(0,m.index-80),m.index).split(/[\n"]/).filter(function(x){return x.trim()}).pop()||'Campaign';out.push({id:m[1],n:before.replace(/[*:\-\(\[]+\s*$/,'').trim().slice(0,40)})}
   PB.camps=out;openArmory()},function(e){toast('DndPlaybook: '+((e&&e.message)||'could not list campaigns'),true)})}
-function pbFrac(x){var k=Object.keys(DATA).find(function(f){return DATA[f].title===x.forge})||'weapon',aw=DATA[k].awaken,i=aw.findIndex(function(t){return t.tier===x.tier});return i<0?.3:i/(aw.length-1)}
+
 function pbSend(i){
   var a=armory(),x=a[i];if(!x||PB.busy[x.date])return;var R=rarityOf(x),ls=lsOf(x);PB.busy[x.date]=1;openArmory();
   var rar={'very-rare':'Very Rare'}[R.r]||(R.r.charAt(0).toUpperCase()+R.r.slice(1));
@@ -5223,7 +5223,7 @@ function players(){
   NET.peers.forEach(function(p){if(!p.presence||p.presence.role!=='player'||p.sameTab)return;var nm=str(p.presence.name,32),k=str(p.presence.pid,16)?str(p.presence.pid,16)+'|'+nm:(nm?'n:'+nm:p.peer);if(!first[k])first[k]=now;if(!best[k]||p.updatedAt>best[k].updatedAt)best[k]=p});
   return Object.keys(best).sort(function(a,b){return first[a]-first[b]}).map(function(k){return best[k]});
 }
-function dmPeer(){var d=NET.peers.filter(function(p){return p.presence&&p.presence.role==='dm'&&p.presence.st&&(NET.mode!=='p2p'||p.host)});d.sort(function(a,b){return b.updatedAt-a.updatedAt});return d[0]||null}
+
 function netPeers(ch){
   if(SOLO&&S.si===0&&!S.tierFromDm){var dp=NET.peers.filter(function(p){return p.presence&&p.presence.role==='dm'&&p.presence.st})[0];if(dp&&dp.presence.st.tier!=null){S.tier=num(dp.presence.st.tier,0,9);S.tierFromDm=1;render()}}
   NET.peers.forEach(function(p){
@@ -6119,7 +6119,6 @@ function foundryOf(x){var R=rarityOf(x),rar={common:'common',uncommon:'uncommon'
   if(isW){var m=/^(\d+d\d+)/.exec(st.dmg||'');o.system.damage={base:{number:m?+m[1].split('d')[0]:1,denomination:m?+m[1].split('d')[1]:8,types:[(/(slashing|piercing|bludgeoning)/.exec(st.dmg||'')||[])[1]||'slashing']}};o.system.magicalBonus=magicBonus(x)}
   if(isA){o.system.armor={value:parseInt(st.ac,10)||10,magicalBonus:magicBonus(x)}}
   return o}
-function armFoundry(i){var x=armory()[i];if(!x)return;lsDownload(foundryOf(x),(x.name.split(',')[0].replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'item')+'-foundry.json')}
 
 // ---- 10. Compare two items ----
 var CMP=[];
@@ -6242,7 +6241,7 @@ function cityFocus(id){var C=cityOf(id);if(!C)return{own:[],near:[],nat:[],house
   try{DHOUSES.forEach(function(H){var cs=H.cities||H[3]||[],es=H.ess||String(H[5]||'').split(',');if(cs.indexOf(id)>=0)es.forEach(function(e){if(ESS[e]&&house.indexOf(e)<0)house.push(e)})})}catch(e){}
   try{MZONES.forEach(function(z){var zc=z.city||z[0],ze=z.ess||[z[3],z[4]];if(zc===id)ze.forEach(function(e){if(ESS[e]&&zone.indexOf(e)<0)zone.push(e)})})}catch(e){}
   return{own:own,near:near,nat:nat,house:house,zone:zone}}
-function cityAff(id){var F=cityFocus(id),A=[];[F.own,F.zone,F.house,F.nat,F.near].forEach(function(L){L.forEach(function(e){if(A.indexOf(e)<0)A.push(e)})});return A}
+
 // Each city keeps materials and techniques that fit its story: its own essences count most, then its manifest zone,
 // its dragonmarked house enclaves, its nation, then what its trade routes bring. Big cities stock more; villages less.
 function cityStock(id){var C=cityOf(id);if(!C)return null;var F=cityFocus(id),sz=citySize(id),opp=F.own.map(function(e){return ESS[e].opp}).filter(Boolean),off={};
@@ -6664,7 +6663,7 @@ var LANDMARKS=[
  {id:'madness',n:'The Bay of Madness',i:'🌀',x:.060,y:.582,e:['mind','rot'],d:'A foul bay off the Shadow Marches where Daelkyr cults whisper.'},
  {id:'qbarra',n:'The Q\'barra Jungle',i:'🌴',x:.775,y:.737,e:['life','beast'],d:'Dense jungle of lizardfolk, dragon cults and Eberron dragonshards.'}
 ];
-function lmKnown(){return LANDMARKS.filter(function(l){return ESS[l.e[0]]})}
+
 function lmVisit(id){var L=LANDMARKS.find(function(x){return x.id===id});if(!L)return;REN.lmDay=REN.lmDay||{};var today=typeof eday==='function'?eday():0;if(REN.lmDay[id]===today){toast('The party has already explored '+L.n+' today');return}
   REN.lmDay[id]=today;saveRen();showDice(20,function(n){var t;
     if(n===1){REN.deepCost=(REN.deepCost||0)+2;t='Trouble at '+L.n+': the party comes back hurt and rattled (+2 Instability at the next forging).'}
@@ -7096,7 +7095,7 @@ function openFavs(){var L=allMenuBtns();ebShow('⭐ Favorites','<p class="hint">
 // 3. Keyboard shortcuts.
 var KEYS=[['M','Map (City)','openCity()'],['R','Quick roll','openQuick()'],['N','Next step, once this one is done','kNext()'],['V','Vault','openVault()'],['A','Armory','openArmory()'],['P','Session prep','openPrep()'],['F','Favorites','openFavs()'],['Ctrl+K','Find any tool',''],['?','This list','openKeys()'],['Esc','Close the window','']];
 function kNext(){if(!S||S.done)return;var s=cur();if((s.kind==='method'||s.kind==='event')&&!S.res[s.id]){toast('Finish this step first',true);return}if(s.kind==='awaken'||s.kind==='material')return;next()}
-function openKeysOld(){ebShow('⌨ Keyboard shortcuts','<table style="width:100%">'+KEYS.map(function(k){return'<tr><td style="width:60px"><kbd style="border:1px solid #555;border-radius:4px;padding:1px 6px">'+k[0]+'</kbd></td><td>'+k[1]+'</td></tr>'}).join('')+'</table><p class="hint">Ctrl+Z still undoes. Shortcuts are ignored while you type in a box.</p>')}
+
 document.addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;if(document.getElementById('mgO')&&document.getElementById('mgO').classList.contains('vi'))return;
   if(e.key==='Escape'){var o=document.querySelectorAll('.ov.vi');if(o.length){o[o.length-1].classList.remove('vi');e.preventDefault()}var eb=document.getElementById('ebO');if(eb&&eb.classList.contains('vi'))ebClose();return}
   var k=e.key.length===1?e.key.toUpperCase():'';var K=KEYS.find(function(x){return x[0]===k&&x[2]});if(!K)return;e.preventDefault();try{var fn=window[K[2].replace(/\(\)$/,'')];if(typeof fn==='function')fn()}catch(err){}});
@@ -7108,7 +7107,7 @@ function gotReact(r){var em=RX_OK.indexOf(r.e)>=0?r.e:null;if(!em)return;RX.push
 // 5. Tier predictions before the Awakening.
 var GUESS_T=['Shattered','Plain','Fine','Wondrous','Legendary'];
 function gotGuess(r){if(!S||S.done)return;var g=GUESS_T.indexOf(r.g)>=0?r.g:null;if(!g||!r.who)return;S.guess=S.guess||{};var k=pkey(r.who);if(S.guess[k])return;S.guess[k]={who:str(r.who,32),g:g};lg('🔮 '+S.guess[k].who+' predicts: '+g,'au');save();render()}
-function guessHtml(){var G=S&&S.guess?Object.keys(S.guess).map(function(k){return S.guess[k]}):[];if(!G.length)return'';return'<div class="hint" style="margin-top:6px">🔮 Predictions: '+G.map(function(g){return esc(g.who)+' → '+g.g}).join(', ')+'</div>'}
+
 (function(){var aw=awaken;awaken=function(){var had=!!S.done,G=S.guess,r=aw.apply(this,arguments);try{var D=S.done;if(D&&!had&&G){var w=cutStyle(D.tFrac||0,!!D.shattered).w;Object.keys(G).forEach(function(k){var g=G[k];if(g.g===w){addPRen(g.who,2,'Predicted a '+w+' Awakening');lg('🔮 '+g.who+' called it: '+w+' (+2 renown)','au')}})}}catch(e){}return r}})();
 // 7. Legend lines proposed by players.
 function legq(){REN.legq=REN.legq||[];return REN.legq}
@@ -8043,7 +8042,7 @@ var NEWF=['jewelry','instrument','tattoo'];
 function newfFill(){var n=0;try{Object.keys(window).forEach(function(k){try{if(/^(DATA|REN|S|NET|UI|SH|BENCH)$/.test(k))return;var T=window[k];if(!T||typeof T!=='object'||Array.isArray(T)||T.nodeType)return;if(!('weapon' in T&&'armor' in T&&'arcane' in T))return;NEWF.forEach(function(f){if(T[f]==null){T[f]=T.arcane;n++}})}catch(e){}})}catch(e){}return n}
 newfFill();window.addEventListener('load',function(){newfFill()});
 function isBound(x){return!!x&&(x.bound||x.forge==='Tattoo')}
-(function(){var ag=armGive;armGive=function(i,name){var x=armory()[i];if(isBound(x)){toast('A tattoo cannot be given away: it is part of its bearer',true);return}return ag.apply(this,arguments)}})();
+(function(){var ag=armGive;armGive=function(i,name){var x=armory()[i];if(isBound(x)&&x.owner&&String(name||'').trim().toLowerCase()!==String(x.owner).trim().toLowerCase()){toast('A tattoo cannot be given away: it is part of its bearer',true);return}return ag.apply(this,arguments)}})();
 (function(){var ap=aucPut;aucPut=function(i,who){var x=armory()[i];if(isBound(x)){toast('A tattoo cannot be sold',true);return}return ap.apply(this,arguments)}})();
 (function(){var ar=armRecord;armRecord=function(){var r=ar.apply(this,arguments);try{if(r&&S&&DATA[S.forge]&&DATA[S.forge].bound){r.bound=1;r.pw=r.pw||[];r.pw.push({t:'🖋 Part of you',e:'A tattoo cannot be stolen, sold or traded, and it cannot be disarmed. It does not count against carrying weight. It still needs attunement.'})}}catch(e){}return r}})();
 // ======== Construct companions: a golem, familiar or clockwork beast with its own stat block ========
@@ -8893,7 +8892,7 @@ function saveCheckRun(manual){var early=(manual?[]:SAVEFIX).map(function(f){retu
 saveCheckRun(0);
 // ======== M1.8 What's new ========
 var WHATSNEW=[
- [15,'December 2026',['🌩 48 legendary events (32 new), and they can now strike by chance, about 1 forging in 30.','⏳ 40 ancient methods: lost techniques that surface at a later step about 1 forging in 10 (This forging → Ancient methods).','💎 240 mythic expedition finds, three times as many as before.','🧠 Material memory: a material used three times reveals a hidden property.','🔨 Hammer duet: two players keep the rhythm on their phones for Forge Points.','💥 Cracked molds: an item sometimes tries to change shape mid-forging.','🏺 Forge relics: rare tools that change one forge rule while equipped.','🩸 Price of power (off by default, ⚙ All settings): the strongest results ask for a sacrifice.','🐉 Monster harvest: every SRD monster can now be harvested'/*@EB{*/+', plus the rest of the Monster Manual and the monsters of Eberron'/*}@EB*/,'🔭 Forge forecast, 🔦 item spotlight, ⚔ encounter tuner and 🗣 town reactions (Tonight menus)','⚒ Forge traditions, 📜 legendary recipe hunts and 🏛 the great work, a party artifact forged over several sessions (This forging)','✦ Essences now have 5 levels: I at 3, II at 5, III (Signature) at 8, IV (Ascendant) at 11, V (Apex) at 14. Legendary results add 3 essence and natural 20s add 4','💾 Big saves are packed when browser storage gets full, and a second copy is kept in the browser (🩺 Health check can restore it)','🔗 Paired items, 👁 essence spirits (This forging), 🗑 the scrap pile and 🔣 the rune cipher (Item life)','🕰 Items age with their owners and gain Patina powers at 5, 10 and 20 sessions; 🌳 item family tree (Item life)','📌 Player bounties and 👀 a spectator link (During play)','📱 On phones: holo shimmer on rare items, party bounties and an in-character journal (⚔ Items tab)','🗺 Campaign arc planner, 🧭 session zero (answered on phones) and 📥 D&D Beyond item import (Before the night)','📤 Export adds a Foundry VTT journal and a spreadsheet (CSV)'/*@EB{*/+'','🌕 The twelve moons and 💎 dragonshard grading (Khorvaire)'/*}@EB*/]],
+ [15,'December 2026',['🌩 48 legendary events (32 new), and they can now strike by chance, about 1 forging in 30.','⏳ 40 ancient methods: lost techniques that surface at a later step about 1 forging in 10 (This forging → Ancient methods).','💎 240 mythic expedition finds, three times as many as before.','🧠 Material memory: a material used three times reveals a hidden property.','🔨 Hammer duet: two players keep the rhythm on their phones for Forge Points.','💥 Cracked molds: an item sometimes tries to change shape mid-forging.','🏺 Forge relics: rare tools that change one forge rule while equipped.','🩸 Price of power (off by default, ⚙ All settings): the strongest results ask for a sacrifice.','🐉 Monster harvest: every SRD monster can now be harvested'/*@EB{*/+', plus the rest of the Monster Manual and the monsters of Eberron'/*}@EB*/,'🔭 Forge forecast, 🔦 item spotlight, ⚔ encounter tuner and 🗣 town reactions (Tonight menus)','⚒ Forge traditions, 📜 legendary recipe hunts and 🏛 the great work, a party artifact forged over several sessions (This forging)','✦ Essences now have 5 levels: I at 3, II at 5, III (Signature) at 8, IV (Ascendant) at 11, V (Apex) at 14. Legendary results add 3 essence and natural 20s add 4','💾 Big saves are packed when browser storage gets full, and a second copy is kept in the browser (🩺 Health check can restore it)','🔗 Paired items, 👁 essence spirits (This forging), 🗑 the scrap pile and 🔣 the rune cipher (Item life)','🕰 Items age with their owners and gain Patina powers at 5, 10 and 20 sessions; 🌳 item family tree (Item life)','📌 Player bounties and 👀 a spectator link (During play)','📱 On phones: holo shimmer on rare items, party bounties and an in-character journal (⚔ Items tab)','🗺 Campaign arc planner, 🧭 session zero (answered on phones) and 📥 D&D Beyond item import (Before the night)','📤 Export adds a Foundry VTT journal and a spreadsheet (CSV)','⭐ Favorites bar: up to 10 pins, your own order, and the 3 buttons you used last (🕘)','▶ Phones: a two-minute tour of how the forge works, with a practice roll','🖋 Fix: a new tattoo can now be given to its first bearer (only moving it to someone else is blocked)'/*@EB{*/+'','🌕 The twelve moons and 💎 dragonshard grading (Khorvaire)'/*}@EB*/]],
  [14,'December 2026',['🩺 The save is checked every time the forge opens, and damaged parts are repaired from your automatic backups.','🗑 Forget a player: remove everything about one player (The party → Players).','📤 Export items for D&D Beyond, Foundry VTT and Roll20 (Armory).','📄 A printable handout that explains the forge to your players (Learn).','🔊 Separate volume for music, effects and voices (🔊 Sound).','⚖ Rebalanced from a simulation of every campaign stage: one result upgrade per check, harder late-game checks, and a catch-up skill floor for players who join late.','📖 Rarity and attunement follow the 2024 rules, item text uses 2024 wording, and optional D&D rarity limits keep items within the DMG guidance (Forge rules).','♿ Clearer text, keyboard and screen-reader support throughout.']],
  [13,'December 2026',['🌱 Beginner view, 🧭 setup wizard and 🧪 demo campaign.','📊 Balance report and difficulty presets.','↶ Undo DM actions and nightly cloud backups.','🐞 Report a problem.']]
 ];
@@ -9044,7 +9043,7 @@ var MOLDF={"weapon": ["scythe", "spear", "whip", "greatsword", "flail", "trident
 function n1R(){REN.n1=REN.n1||{anc:{},mat:{},rel:[],relOn:''};return REN.n1}
 function relicOn(id){var N=n1R();return N.relOn===id&&N.rel.indexOf(id)>=0}
 function n1Rate(){return relicOn('apron')?2:1}
-function n1hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
+
 // ---- Settings ----
 try{SETS.push(['Forging','Legendary events and ancient methods appear by chance',function(){return!REN.lgdChanceOff},function(v){REN.lgdChanceOff=v?0:1}]);
 SETS.push(['Forging','Price of power: the strongest results ask for a sacrifice',function(){return!!REN.popOn},function(v){REN.popOn=v?1:0}]);
@@ -9361,6 +9360,18 @@ function openSessionZero(){var Z=o4R().sz,names=Object.keys(Z),c=szVeiled();
   (Object.keys(c).length?'<div class="row" style="margin:8px 0"><button class="nb" onclick="szApply()">Turn off every veiled feature</button></div>':'')+
   '<div class="fl">Answers</div>'+(names.length?names.map(function(n){var z=Z[n];return'<div class="inc" style="margin:6px 0"><b>'+esc(n)+'</b>'+SZQ.map(function(q,i){return z.a[i]?'<div style="font-size:.86rem;margin-top:3px"><span class="hint">'+esc(q)+'</span><br>'+esc(z.a[i])+'</div>':''}).join('')+(z.v&&z.v.length?'<div class="hint" style="margin-top:4px">Veils: '+z.v.map(function(i){return esc(SZV[i][0])}).join('; ')+'</div>':'')+'</div>'}).join(''):'<p class="hint">No answers yet.</p>'))}
 (function(){var ts=tableState;tableState=function(){var o=ts.apply(this,arguments);try{if(szOn())o.sz=[SZQ,SZV.map(function(v){return v[0]})]}catch(e){}return o}})();
+
+// ---- Batch O5: favorites bar with recently used buttons, 10 pins and ordering ----
+var FAVMAX=10;
+favToggle=function(f){REN.favs=REN.favs||[];var i=REN.favs.indexOf(f);if(i>=0)REN.favs.splice(i,1);else{if(REN.favs.length>=FAVMAX){toast('Up to '+FAVMAX+' favorites',true);openFavs();return}REN.favs.push(f)}saveRen();renderFavs();openFavs()};
+function favMove(i,d){var F=REN.favs||[],j=i+d;if(j<0||j>=F.length)return;var t=F[i];F[i]=F[j];F[j]=t;saveRen();renderFavs();openFavs()}
+function favRecentOn(){return REN.favRec!==0}
+document.addEventListener('click',function(e){try{var b=e.target&&e.target.closest&&e.target.closest('.mdrop button');if(!b)return;var f=b.getAttribute('onclick')||'';if(!f||/openFavs\(/.test(f))return;var R=(REN.recent||[]).filter(function(x){return x!==f});R.unshift(f);REN.recent=R.slice(0,8);saveRen();setTimeout(renderFavs,0)}catch(_){}},true);
+(function(){var o=renderFavs;renderFavs=function(){var r=o.apply(this,arguments);try{var bar=document.getElementById('favBar');if(!bar||!favRecentOn())return r;var L=allMenuBtns(),F=REN.favs||[],R=(REN.recent||[]).filter(function(f){return F.indexOf(f)<0&&L.some(function(x){return x.f===f})}).slice(0,3);
+ bar.insertAdjacentHTML('beforeend',R.map(function(f){var x=L.find(function(y){return y.f===f});return'<button class="nb favrec" style="opacity:.72" onclick="'+f.replace(/"/g,'&quot;')+'" title="Recently used">🕘 '+esc(x.t)+'</button>'}).join(''))}catch(e){}return r}})();
+(function(){var o=openFavs;openFavs=function(){var r=o.apply(this,arguments);try{var B=document.getElementById('ebB'),L=allMenuBtns(),F=(REN.favs||[]).filter(function(f){return L.some(function(x){return x.f===f})});if(!B)return r;B.innerHTML=B.innerHTML.replace(/Pin up to 6 buttons/,'Pin up to '+FAVMAX+' buttons');
+ B.insertAdjacentHTML('afterbegin',(F.length?'<div class="fl" style="margin-top:0">Order on the bar</div>'+F.map(function(f,i){var x=L.find(function(y){return y.f===f});return'<div class="row" style="gap:6px;align-items:center;margin:3px 0"><span style="flex:1">⭐ '+esc(x.t)+'</span><button class="nb" onclick="favMove('+i+',-1)"'+(i?'':' disabled')+'>↑</button><button class="nb" onclick="favMove('+i+',1)"'+(i<F.length-1?'':' disabled')+'>↓</button></div>'}).join(''):'')+'<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" style="width:auto" '+(favRecentOn()?'checked':'')+' onchange="REN.favRec=this.checked?1:0;saveRen();renderFavs()"> Also show the 3 buttons I used last (🕘)</label><div class="fl">All buttons</div>')}catch(e){}return r}})();
+SETS.push(['This computer','Favorites bar shows recently used buttons',function(){return favRecentOn()},function(v){REN.favRec=v?1:0;try{renderFavs()}catch(e){}}]);
 
 function openLoot(){var ps={};players().forEach(function(p){var n=str(p.presence.name,32);if(n)ps[pkey(n)]=n});Object.keys(REN.wallet||{}).forEach(function(k){var w=REN.wallet[k];if(w&&w.name&&!ps[k])ps[k]=w.name});
   var h='<p class="hint" style="margin-top:0">Treasure for the party, built from the forge\'s own materials: gold, rare materials they can forge with, gems for sockets, sometimes a legendary trophy. The kind of place decides which essences turn up.</p>';
