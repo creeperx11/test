@@ -1215,3 +1215,11 @@ All of these can be turned off in ⚙ All settings.
 - **⚒ Forge traditions** (This forging): Runecraft, Beastbound and Clockwork. A pledged player earns standing with each forging (more when they use the tradition's essences). Rank 1: its techniques are 1 easier. Rank 2: its three signature techniques join every technique step. Rank 3: every item carries the tradition's mark.
 - **📜 Legendary recipe hunts** (This forging): six lost recipes, each in five fragments. Fragments turn up in the slag (about 1 in 8 forgings) or as treasure. With all five, a forging can follow the recipe for its own technique and a unique power.
 - **🏛 The great work** (This forging): the whole party forges one artifact over several sessions. Six contributions (one check each), then it's finished at the anvil: +1 to its Awakening for each success (+2 for a Great Success) and a gift from every contributor.
+
+## Five essence levels, safer saves (batch O1)
+
+- **Essence levels I to V.** I at 3, II at 5, III (the forge's Signature power) at 8, IV (Ascendant) at 11, V (Apex) at 14. Every one of the 30 essences has new level IV and V powers. Each level's power is added on the way up, as before.
+- **Rebalanced essence gain.** A technique adds 1 on a Basic success, 2 on a Great, 3 on a Legendary (was 2), 4 on a natural 20 (was 3). In a simulation of a smith who aims every choice at one essence, before any bonuses: about 41% of items reach II, 28% III, 8% IV and 1.4% V.
+- **Packed saves.** When browser storage passes half of its roughly 5 MB limit, big saves are packed with lz-string (MIT license) to a few percent of their size. A save that doesn't fit is packed and retried at once.
+- **Second copy.** Every save is also copied to the browser's IndexedDB. 🩺 Health check shows it and can restore from it.
+- **Fixes.** Mythic finds added in batch N1 now appear at the material step (before, they went to the vault but couldn't be used). The sound engine starts at the first click instead of at load, and the ember animation draws at 30 frames a second.
