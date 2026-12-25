@@ -1205,3 +1205,13 @@ All of these can be turned off in ⚙ All settings.
 - The harvest list grows from 93 to 494 monsters in the full forge: every SRD 5.2.1 creature (beasts, dragons of every color and age, demons, devils, giants, NPCs), the rest of the Monster Manual (beholders, mind flayers, githyanki, slaadi, modrons and more) and the monsters of Eberron (quori, living spells, Valenar animals, warforged titans and more).
 - The sellable edition gets only the SRD creatures (322 in all), because the other Monster Manual creatures and Eberron's belong to Wizards of the Coast.
 - The 93 original monsters keep their hand-written parts. The new ones get three parts each, built from the creature's type, name and challenge rating: a small passive part, a part usable once per rest, and a strong part whose dice and save DC grow with challenge rating.
+
+## DM tools and long-running systems (batch N3)
+
+- **🔭 Forge forecast** (Before the night): the next session's weather, a lucky essence (its techniques are 1 easier), sometimes a legendary night (events twice as often) and a market price swing. Players can plan for it; it comes true when you start a new session.
+- **🔦 Item spotlight** (Before the night): each new session picks the item that has gone longest without attention and gives it a story hook for tonight.
+- **⚔ Encounter tuner** (Before the night): reads every item the players carry (damage types, AC, healing, flight, lockdown, teleports) and suggests how to adjust encounters, with example monsters.
+- **🗣 Town reactions** (During play): what townsfolk say and do about the party's items, ready to read aloud.
+- **⚒ Forge traditions** (This forging): Runecraft, Beastbound and Clockwork. A pledged player earns standing with each forging (more when they use the tradition's essences). Rank 1: its techniques are 1 easier. Rank 2: its three signature techniques join every technique step. Rank 3: every item carries the tradition's mark.
+- **📜 Legendary recipe hunts** (This forging): six lost recipes, each in five fragments. Fragments turn up in the slag (about 1 in 8 forgings) or as treasure. With all five, a forging can follow the recipe for its own technique and a unique power.
+- **🏛 The great work** (This forging): the whole party forges one artifact over several sessions. Six contributions (one check each), then it's finished at the anvil: +1 to its Awakening for each success (+2 for a Great Success) and a gift from every contributor.
