@@ -1223,3 +1223,11 @@ All of these can be turned off in ⚙ All settings.
 - **Packed saves.** When browser storage passes half of its roughly 5 MB limit, big saves are packed with lz-string (MIT license) to a few percent of their size. A save that doesn't fit is packed and retried at once.
 - **Second copy.** Every save is also copied to the browser's IndexedDB. 🩺 Health check shows it and can restore from it.
 - **Fixes.** Mythic finds added in batch N1 now appear at the material step (before, they went to the vault but couldn't be used). The sound engine starts at the first click instead of at load, and the ember animation draws at 30 frames a second.
+
+## New things at the anvil (batch O2)
+
+- **🔗 Paired items** (This forging): forge the next item as the pair of one already made. Both items get the same Pair power, which works when one creature carries both or the two owners fight within 30 ft.
+- **👁 Essence spirits** (This forging): bargain with one of the 30 spirits for +2 on the next check. The smith then owes it a favour suited to the essence (Flame: burn something you treasure). Each unpaid favour costs −2 at the Awakening.
+- **🗑 The scrap pile** (Item life): melt three items into one Scrap item. It keeps one power from each and gains a wild d6 power. The three are gone for good.
+- **🔣 The rune cipher** (Item life): every new item gets three of 20 old runes. The party learns a rune whenever a forging has three or more Great Successes, or the DM teaches one. When all of an item's runes are known, its hidden rune powers wake.
+- **Full forge only** (Khorvaire): 🌕 the twelve moons. Each moon has its own cycle, and while it is full its two essences add +1 per success; the moons move on each session. 💎 Dragonshard grading: an Investigation check grades a Siberys, Eberron or Khyber shard from Flawed to Prismatic and adds +1 to +4 of its essences.
