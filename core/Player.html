@@ -590,7 +590,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "5472613f4e4d", api: null };
+  var S = { build: "71325ec9e533", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -4282,7 +4282,7 @@ function plPayFee(gp,city){if(PL.ddb.paying||plFeeDone([gp,city,0]))return;PL.dd
   if(typeof askConfirm==='function')askConfirm('Take '+gp+' gp from this character\'s coins on D&D Beyond for the forge fee'+(city?' in '+city:'')+'?',go);else if(confirm('Take '+gp+' gp from your coins for the forge fee?'))go()}
 function plSend(r){
   r.id=rid();r.ts=Date.now();
-  PL.rolls.push(r);PL.rolls=PL.rolls.slice(NET.room&&!NET.conn?-30:-10);if(['buy','use','ask','mat','claim','help','chorus','react','guess','legend','ixp','ddbsync','feepaid','codm','gather','haggle','auc','ijn','lvote','awv','psm','rune','nvote','tchat','pmat','omark','dhelp','dpick','stree','nmkt','sig','grp','spec','rivl','cpack','sbuy','fvote','cvfund','pbty'].indexOf(r.kind)<0){PL.last=r;PL.hist.push(r)}
+  PL.rolls.push(r);PL.rolls=PL.rolls.slice(NET.room&&!NET.conn?-30:-10);if(['buy','use','ask','mat','claim','help','chorus','react','guess','legend','ixp','ddbsync','feepaid','codm','gather','haggle','auc','ijn','lvote','awv','psm','rune','nvote','tchat','pmat','omark','dhelp','dpick','stree','nmkt','sig','grp','spec','rivl','cpack','sbuy','fvote','cvfund','pbty','szq'].indexOf(r.kind)<0){PL.last=r;PL.hist.push(r)}
   plPresence();
   if(!NET.room){var x=cleanRoll(r);x.who=PL.name||'You';x.mine=true;x.got=Date.now();NET.feed.unshift(x);NET.feed=NET.feed.slice(0,40)}
   plRender();
@@ -5211,6 +5211,17 @@ if(WATCH){(function(){var p0=plPresence;plPresence=function(){var r=p0.apply(thi
  addEventListener('DOMContentLoaded',function(){var t=document.querySelector('.ptag');if(t)t.textContent='Watching';var b=document.createElement('div');b.id='wbar';b.innerHTML=['🔥','😱','👏','😂','💀','✨','🐉','💎','🤯','🍀'].map(function(e){return'<button onclick="watchReact(\''+e+'\')" aria-label="React '+e+'">'+e+'</button>'}).join('');document.body.appendChild(b)});
  setInterval(watchPres,15000)}
 (function(){var r0=plRender;plRender=function(){var r=r0.apply(this,arguments);try{if(document.body.classList.contains('tv')){var st=f3St(),n=st&&num(st.wch||0,0,999),el=document.getElementById('wcnt');if(n){if(!el){el=document.createElement('div');el.id='wcnt';document.body.appendChild(el)}el.textContent='👀 '+n+' watching'}else if(el)el.remove()}}catch(e){}return r}})();
+// ---- Batch O4 (phone): session zero questions ----
+function szKey(st){return'grandforge.sz.'+String((st.sz[0]||[]).join('|').length)+'.'+(PL.name||'')}
+function szSend(){var st=f3St();if(!st||!Array.isArray(st.sz))return;var Q=st.sz[0]||[],V=st.sz[1]||[],n=0;
+ Q.slice(0,8).forEach(function(q,i){var el=document.getElementById('szA'+i),v=el?str(el.value,90).trim():'';if(v){plSend({kind:'szq',sc:i,label:v,who:PL.name||''});n++}});
+ var vs=[];V.slice(0,10).forEach(function(v,i){var el=document.getElementById('szV'+i);if(el&&el.checked)vs.push(i)});plSend({kind:'szq',sc:99,label:vs.join(','),who:PL.name||''});
+ try{localStorage.setItem(szKey(st),'1')}catch(e){}toast('🧭 Sent to the DM. Thank you!');plRender()}
+(function(){var ih=itemsHtml;itemsHtml=function(){var h=ih.apply(this,arguments);try{var st=f3St();if(st&&Array.isArray(st.sz)&&PL.name){var done=localStorage.getItem(szKey(st));var Q=(st.sz[0]||[]).slice(0,8),V=(st.sz[1]||[]).slice(0,10);
+ var f='<details class="myi"'+(done?'':' open')+' style="margin-bottom:10px;border-color:#fbbf24"><summary><b>🧭 Session zero</b>'+(done?' <small style="color:var(--muted)">(sent)</small>':' <small style="color:#fde68a">(the DM asks)</small>')+'</summary><div class="hint" style="margin:6px 0">Short answers about '+esc(PL.name)+'. Only the DM sees them.</div>'+
+  Q.map(function(q,i){return'<div class="fl">'+esc(str(q,200))+'</div><input type="text" id="szA'+i+'" maxlength="90" style="text-align:left">'}).join('')+
+  '<div class="fl">Leave these out of our game (only the DM sees your choice)</div>'+V.map(function(v,i){return'<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-size:.88rem"><input type="checkbox" id="szV'+i+'" style="width:auto"> '+esc(str(v,120))+'</label>'}).join('')+
+  '<div class="callrow" style="margin:8px 0"><button class="b sm" onclick="szSend()">Send to the DM</button></div></details>';h=f+h}}catch(e){}return h}})();
 </script>
 <div class="ov" id="dispO" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center"><div class="pcard" style="max-width:460px;width:92%;margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Aa Display</h3><button class="nb" onclick="closeO('dispO')">Close</button></div><div class="mb" style="margin-top:10px"></div></div></div>
 <style>#dispO.vi{display:flex!important}</style>

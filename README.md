@@ -1240,3 +1240,10 @@ All of these can be turned off in ⚙ All settings.
 - **📌 Player bounties** (During play, and the phone's ⚔ Items tab): players post jobs for each other with a reward. The DM approves each one, it shows on every phone, and whoever finishes it earns 2 renown.
 - **Holo cards** (phones): rare, very rare, legendary and artifact items shimmer as the phone tilts. This is off when the phone asks for reduced motion.
 - **📔 In-character journal** (phones): written as the character and kept on that phone only. A line is added when an item arrives, there is a daily prompt, and Copy all copies the whole journal.
+
+## DM tools (batch O4)
+
+- **🗺 Campaign arc planner** (Before the night): plan the campaign in acts. Each act has a goal, the session it should end by, a campaign stage and the forge moment that crowns it. A bar shows the session count (from 🌙 New session), the current act, and how many sessions an act is running over. Start from a 5-act template or add your own acts.
+- **🧭 Session zero** (Before the night): six questions about each character and the forge, plus lines and veils. With *Send to phones* on, players answer privately on their phones. *Turn off every veiled feature* switches off the matching settings (price of power, forge disasters, ghost smiths, dream visions, rival party, cracked molds).
+- **📥 Import a D&D Beyond item** (Before the night): paste a magic item's text from D&D Beyond (name, type line, description). It joins the Armory as an Imported item with the right rarity and attunement, and can be given to players like a forged item. The forge's own D&D Beyond export text reads back in too.
+- **📤 Export**: Foundry VTT and Roll20 export was already there (batch M4). New: a Foundry VTT journal macro (one journal, a page per item, with lore) and a spreadsheet (CSV).
