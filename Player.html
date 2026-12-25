@@ -590,7 +590,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "96982d32616a", api: null };
+  var S = { build: "5472613f4e4d", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -4284,7 +4284,7 @@ function plPayFee(gp,city){if(PL.ddb.paying||plFeeDone([gp,city,0]))return;PL.dd
   if(typeof askConfirm==='function')askConfirm('Take '+gp+' gp from this character\'s coins on D&D Beyond for the forge fee'+(city?' in '+city:'')+'?',go);else if(confirm('Take '+gp+' gp from your coins for the forge fee?'))go()}
 function plSend(r){
   r.id=rid();r.ts=Date.now();
-  PL.rolls.push(r);PL.rolls=PL.rolls.slice(NET.room&&!NET.conn?-30:-10);if(['buy','use','ask','mat','claim','help','chorus','react','guess','legend','ixp','ddbsync','feepaid','codm','gather','haggle','auc','ijn','lvote','awv','psm','rune','nvote','tchat','pmat','omark','dhelp','dpick','stree','nmkt','sig','grp','spec','rivl','cpack','sbuy','fvote','cvfund'].indexOf(r.kind)<0){PL.last=r;PL.hist.push(r)}
+  PL.rolls.push(r);PL.rolls=PL.rolls.slice(NET.room&&!NET.conn?-30:-10);if(['buy','use','ask','mat','claim','help','chorus','react','guess','legend','ixp','ddbsync','feepaid','codm','gather','haggle','auc','ijn','lvote','awv','psm','rune','nvote','tchat','pmat','omark','dhelp','dpick','stree','nmkt','sig','grp','spec','rivl','cpack','sbuy','fvote','cvfund','pbty'].indexOf(r.kind)<0){PL.last=r;PL.hist.push(r)}
   plPresence();
   if(!NET.room){var x=cleanRoll(r);x.who=PL.name||'You';x.mine=true;x.got=Date.now();NET.feed.unshift(x);NET.feed=NET.feed.slice(0,40)}
   plRender();
@@ -5184,6 +5184,35 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var L=[].sl
 
 // ---- N1: hammer duet requests reach only the two chosen players ----
 (function(){var o=myReq;myReq=function(dm){var q=o.apply(this,arguments);try{if(q&&q.duet&&Array.isArray(q.pair)&&q.pair.map(function(n){return str(n,32)}).indexOf(PL.name)<0)return null}catch(e){}return q}})();
+// ---- Batch O3 (phone): holo cards, player bounties, in-character journal, spectator view ----
+// 13 Holo cards: rare and better items shimmer as the phone tilts (or the finger moves).
+var HOLOR=['rare','very-rare','legendary','artifact'];
+(function(){var st=document.createElement('style');st.textContent='.myi.holo>summary{position:relative;overflow:hidden;border-radius:10px}.myi.holo>summary:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(255,80,200,.22) 40%,rgba(80,255,255,.22) 50%,rgba(255,255,120,.22) 60%,transparent 75%);background-size:250% 250%;background-position:var(--hx,50%) var(--hy,50%);mix-blend-mode:screen}.myi.holo.h-legendary>summary:after,.myi.holo.h-artifact>summary:after{background-image:linear-gradient(115deg,transparent 20%,rgba(255,215,0,.32) 38%,rgba(255,80,200,.28) 50%,rgba(80,255,255,.3) 62%,transparent 80%)}#wbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:8px;background:rgba(10,10,12,.9);border-top:1px solid #333;z-index:50}#wbar button{font-size:1.5rem;background:none;border:0;cursor:pointer;padding:2px 6px}#wcnt{position:fixed;top:8px;right:10px;background:rgba(0,0,0,.6);border-radius:12px;padding:2px 10px;font-size:.85rem;z-index:50}';document.head.appendChild(st)})();
+function o3Holo(x,y){var r=document.documentElement;r.style.setProperty('--hx',Math.max(0,Math.min(100,x)).toFixed(0)+'%');r.style.setProperty('--hy',Math.max(0,Math.min(100,y)).toFixed(0)+'%')}
+if(!RM){addEventListener('deviceorientation',function(e){if(e.gamma==null)return;o3Holo(50+e.gamma*1.6,50+((e.beta||45)-45)*1.2)});addEventListener('pointermove',function(e){o3Holo(e.clientX/innerWidth*100,e.clientY/innerHeight*100)},{passive:true})}
+(function(){var r0=plRender;plRender=function(){var r=r0.apply(this,arguments);try{document.querySelectorAll('.myi[data-id]').forEach(function(el){var it=MYI[el.getAttribute('data-id')];if(it&&HOLOR.indexOf(it.rar)>=0){el.classList.add('holo','h-'+it.rar)}})}catch(e){}return r}})();
+// 14 Player bounties: post a job for the rest of the party.
+function pbtyPost(){var t=(document.getElementById('pbT')||{}).value||'',g=num((document.getElementById('pbG')||{}).value||0,0,1e5);t=str(t,90).trim();if(!t){toast('Write what you need first');return}plSend({kind:'pbty',label:t,gp:g,who:PL.name||''});toast('📌 Bounty sent to the DM');plRender()}
+// 15 In-character journal: kept on this phone only. A line is added when an item arrives.
+var CJRN=[];try{CJRN=JSON.parse(localStorage.getItem('grandforge.cjournal')||'[]');if(!Array.isArray(CJRN))CJRN=[]}catch(e){CJRN=[]}
+var JPROMPTS=['What did your character feel the first time they held it?','Who would your character never let touch it?','What does it smell like?','Which memory does it bring back?','What will your character do with it that no one else would?','What did the smith say, and did your character believe it?','Where does your character keep it at night?'];
+function jrnSave(){try{localStorage.setItem('grandforge.cjournal',JSON.stringify(CJRN.slice(0,300)))}catch(e){}}
+function jrnAdd(t,auto){t=str(t,1200).trim();if(!t)return;CJRN.unshift({t:t,ts:Date.now(),a:auto?1:0});jrnSave()}
+function jrnWrite(){var el=document.getElementById('jrnT');if(!el||!el.value.trim())return;jrnAdd(el.value,0);el.value='';toast('📔 Written in your journal');plRender()}
+function jrnCopy(){var t=CJRN.slice().reverse().map(function(e){return new Date(e.ts).toLocaleDateString()+': '+e.t}).join('\n\n');try{navigator.clipboard.writeText(t);toast('📔 Journal copied')}catch(e){toast('Could not copy')}}
+function jrnHtml(){var p=JPROMPTS[Math.floor(Date.now()/86400000)%JPROMPTS.length];return'<details class="myi" style="margin-top:10px"><summary><b>📔 '+esc(PL.name||'Your')+'\'s journal</b> <small style="color:var(--muted)">('+CJRN.length+')</small></summary><div class="hint" style="margin:6px 0">In character, on this phone only. Today\'s prompt: <i>'+esc(p)+'</i></div><textarea id="jrnT" rows="3" maxlength="1200" placeholder="Write as your character..." style="width:100%;background:#0b0b0d;color:inherit;border:1px solid var(--bdr);border-radius:8px;padding:8px;font:inherit;font-size:.88rem"></textarea><div class="callrow" style="margin:6px 0"><button class="b sm" onclick="jrnWrite()">Write it</button>'+(CJRN.length?'<button class="b sm" onclick="jrnCopy()">Copy all</button>':'')+'</div>'+CJRN.slice(0,30).map(function(e){return'<div style="border-left:2px solid '+(e.a?'#475569':'#fbbf24')+';padding:2px 8px;margin:6px 0;font-size:.86rem'+(e.a?';color:var(--muted)':'')+'"><small style="color:var(--muted)">'+new Date(e.ts).toLocaleDateString()+'</small><br>'+esc(e.t)+'</div>'}).join('')+'</details>'}
+(function(){var g=gotItem;gotItem=function(msg){var before=Object.keys(MYI).length,had={};Object.keys(MYI).forEach(function(k){had[k]=1});var r=g.apply(this,arguments);try{Object.keys(MYI).forEach(function(k){if(!had[k]&&before>=0){var it=MYI[k];if(it&&!CJRN.some(function(e){return e.id===k})){CJRN.unshift({t:'Received '+it.name+'.',ts:Date.now(),a:1,id:k});jrnSave()}}})}catch(e){}return r}})();
+(function(){var ih=itemsHtml;itemsHtml=function(){var h=ih.apply(this,arguments);try{var st=f3St(),B=st&&Array.isArray(st.pbt)?st.pbt:[];
+ h+='<details class="myi" style="margin-top:10px"><summary><b>📌 Party bounties</b>'+(B.filter(function(b){return!b[3]}).length?' <small style="color:#fde68a">('+B.filter(function(b){return!b[3]}).length+' open)</small>':'')+'</summary>'+B.map(function(b){return'<div style="margin:6px 0;font-size:.88rem'+(b[3]?';opacity:.6':'')+'"><b>'+esc(str(b[0],32))+'</b>: '+esc(str(b[1],90))+(num(b[2],0,1e5)?' · <b>'+num(b[2],0,1e5)+' gp</b>':'')+(b[3]?' ✓ '+esc(str(b[4],32)):'')+'</div>'}).join('')+'<div class="fl">Post a bounty</div><input type="text" id="pbT" maxlength="90" placeholder="e.g. Bring me a wyvern scale" style="text-align:left"><div class="callrow" style="margin:6px 0"><input type="number" id="pbG" min="0" max="100000" placeholder="Reward (gp)" style="width:9em"><button class="b sm" onclick="pbtyPost()">Post</button></div><div class="hint">The DM approves it first.</div></details>';
+ h+=jrnHtml()}catch(e){}return h}})();
+// 11 Spectator view: the table display with a reaction bar. It joins the table as a watcher, never as a player.
+var WATCH=/[?&#]watch\b/.test(location.search+location.hash)&&document.body.classList.contains('tv');var WRX=[];
+function watchPres(){if(!WATCH||!NET.room)return;NET.room.presence({role:'watch',pid:myPid(),name:'Spectator',rolls:WRX.slice(-10)}).catch(function(){})}
+function watchReact(e){if(!WATCH)return;if(Date.now()-(window.__wrt||0)<1200)return;window.__wrt=Date.now();WRX.push({id:rid(),ts:Date.now(),kind:'react',e:e,who:'Spectator'});WRX=WRX.slice(-10);floatEmoji(e);watchPres()}
+if(WATCH){(function(){var p0=plPresence;plPresence=function(){var r=p0.apply(this,arguments);watchPres();return r}})();
+ addEventListener('DOMContentLoaded',function(){var t=document.querySelector('.ptag');if(t)t.textContent='Watching';var b=document.createElement('div');b.id='wbar';b.innerHTML=['🔥','😱','👏','😂','💀','✨','🐉','💎','🤯','🍀'].map(function(e){return'<button onclick="watchReact(\''+e+'\')" aria-label="React '+e+'">'+e+'</button>'}).join('');document.body.appendChild(b)});
+ setInterval(watchPres,15000)}
+(function(){var r0=plRender;plRender=function(){var r=r0.apply(this,arguments);try{if(document.body.classList.contains('tv')){var st=f3St(),n=st&&num(st.wch||0,0,999),el=document.getElementById('wcnt');if(n){if(!el){el=document.createElement('div');el.id='wcnt';document.body.appendChild(el)}el.textContent='👀 '+n+' watching'}else if(el)el.remove()}}catch(e){}return r}})();
 </script>
 <div class="ov" id="dispO" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center"><div class="pcard" style="max-width:460px;width:92%;margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Aa Display</h3><button class="nb" onclick="closeO('dispO')">Close</button></div><div class="mb" style="margin-top:10px"></div></div></div>
 <style>#dispO.vi{display:flex!important}</style>

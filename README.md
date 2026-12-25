@@ -1231,3 +1231,12 @@ All of these can be turned off in ⚙ All settings.
 - **🗑 The scrap pile** (Item life): melt three items into one Scrap item. It keeps one power from each and gains a wild d6 power. The three are gone for good.
 - **🔣 The rune cipher** (Item life): every new item gets three of 20 old runes. The party learns a rune whenever a forging has three or more Great Successes, or the DM teaches one. When all of an item's runes are known, its hidden rune powers wake.
 - **Full forge only** (Khorvaire): 🌕 the twelve moons. Each moon has its own cycle, and while it is full its two essences add +1 per success; the moons move on each session. 💎 Dragonshard grading: an Investigation check grades a Siberys, Eberron or Khyber shard from Flawed to Prismatic and adds +1 to +4 of its essences.
+
+## Items and players (batch O3)
+
+- **🕰 Patina** (automatic): an item that stays with its owner ages one step each session (🌙 New session). At 5, 10 and 20 sessions it gains Patina I · Weathered, II · Storied and III · Ancient.
+- **🌳 Item family tree** (Item life): what an item was melted from, who carried it, its pair, what it was melted into, and its kin (same forge and main essence).
+- **👀 Spectator link** (During play): a watch-only table display for friends away from the table. They can send reactions but can't roll, buy or forge. The DM and the TV show how many are watching.
+- **📌 Player bounties** (During play, and the phone's ⚔ Items tab): players post jobs for each other with a reward. The DM approves each one, it shows on every phone, and whoever finishes it earns 2 renown.
+- **Holo cards** (phones): rare, very rare, legendary and artifact items shimmer as the phone tilts. This is off when the phone asks for reduced motion.
+- **📔 In-character journal** (phones): written as the character and kept on that phone only. A line is added when an item arrives, there is a daily prompt, and Copy all copies the whole journal.
