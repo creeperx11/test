@@ -1186,3 +1186,16 @@ The `deploy/` folder runs the forge in a hardened nginx container: on your own c
 **Testing**
 - **Real network test.** `bash tests/realnet-server.sh` runs the site's own server code (`cloudflare/worker.js`) locally with Cloudflare's runtime; then `FORGE_URL=http://127.0.0.1:8787 node tests/realnet.js` connects the DM, six phones and the TV in separate browsers through the forge's own relay over real WebSockets: joining, items reaching each phone, rolls reaching the DM, the TV, and a phone dropping out and coming back. Without a server the test is skipped.
 - **Nightly tests.** `.github/workflows/nightly-tests.yml` builds the forge every night, starts the server, runs every test (a failing test gets one retry) and the real network test, and opens an issue labelled *nightly* when something still fails. Run it by hand from the Actions tab.
+
+## Rarer wonders at the anvil (batch N1)
+
+- **Legendary events:** 48 in all (32 new), each with its own ancient technique and power. Besides being called down by the DM, one can strike on its own about once every 30 forgings.
+- **Ancient methods:** 40 lost techniques. About once every 10 forgings, one surfaces at a later technique step. The table's discoveries are listed under This forging → Ancient methods.
+- **Mythic expedition finds:** 24 per region, 240 in all.
+- **Material memory:** the third time a table uses the same material, it reveals a hidden property that the finished item carries.
+- **Hammer duet:** the DM picks two players; both play the hammer game on their phones, and if they keep the rhythm the forging gains up to 3 Forge Points.
+- **Cracked molds:** about once in 25 technique steps, the item tries to become another shape. Let it (+2 to the Awakening and a shape-shift power) or fight it.
+- **Forge relics:** 8 rare tools that change one rule while equipped. They turn up after legendary events or as DM treasure.
+- **Price of power:** optional (off by default). A Legendary result or natural 20 asks for a sacrifice, or falls back to a Great Success.
+
+All of these can be turned off in ⚙ All settings.
