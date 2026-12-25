@@ -1199,3 +1199,9 @@ The `deploy/` folder runs the forge in a hardened nginx container: on your own c
 - **Price of power:** optional (off by default). A Legendary result or natural 20 asks for a sacrifice, or falls back to a Great Success.
 
 All of these can be turned off in ⚙ All settings.
+
+## Every monster at the harvest (batch N2)
+
+- The harvest list grows from 93 to 494 monsters in the full forge: every SRD 5.2.1 creature (beasts, dragons of every color and age, demons, devils, giants, NPCs), the rest of the Monster Manual (beholders, mind flayers, githyanki, slaadi, modrons and more) and the monsters of Eberron (quori, living spells, Valenar animals, warforged titans and more).
+- The sellable edition gets only the SRD creatures (322 in all), because the other Monster Manual creatures and Eberron's belong to Wizards of the Coast.
+- The 93 original monsters keep their hand-written parts. The new ones get three parts each, built from the creature's type, name and challenge rating: a small passive part, a part usable once per rest, and a strong part whose dice and save DC grow with challenge rating.
