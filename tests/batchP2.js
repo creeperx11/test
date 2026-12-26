@@ -20,7 +20,7 @@ const r=await dm.evaluate(async()=>{SND.on=false;RM=true;const o={};
  o.leak=leak;o.fsp=fsp;
  // 5. DM card and codex
  const x=window.__X;if(x){localStorage.setItem(AK,JSON.stringify([x]))}o.card=x?/✦ Forge spells/.test(armPowers(x,0)):'no item';
- o.codex=kwFlat().filter(e=>e.g==='✦ Forge spells').length;
+ o.codex=kwFlat().filter(e=>e.g==='✦ Forge spells on your items').length;
  openCodex('kw');await new Promise(z=>setTimeout(z,300));o.codexDom=/✦ Forge spells/.test(document.body.innerText);
  window.__P=x?itemPayload(x):null;return o});
 console.log('result',JSON.stringify(r));
@@ -28,6 +28,6 @@ const bad=[];if(!r.l1ok)bad.push('l1');if(!r.l9ok)bad.push('l9');if(!r.blockOk)b
 // 6. Phone: card and codex show the forge spells
 const P=await dm.evaluate(()=>window.__P);
 const ph=await b.newPage();ph.on('pageerror',e=>errs.push('ph '+e.message));await ph.goto('file://'+ROOT+'Player.html');await ph.waitForTimeout(2000);
-const q=await ph.evaluate(P=>{const it=parseItem(P,'p2x');if(!it)return{err:'parse'};MYI['p2x']=it;KWX=null;const h=itemBody(it);return{fsp:(it.fsp||[]).length,card:/✦ Forge spells/.test(h),codex:kwFlat().filter(e=>e.g==='✦ Forge spells').length}},P);
+const q=await ph.evaluate(P=>{const it=parseItem(P,'p2x');if(!it)return{err:'parse'};MYI['p2x']=it;KWX=null;const h=itemBody(it);return{fsp:(it.fsp||[]).length,card:/✦ Forge spells/.test(h),codex:kwFlat().filter(e=>e.g==='✦ Forge spells on your items').length}},P);
 console.log('phone',JSON.stringify(q));if(!q.fsp)bad.push('phone fsp');if(!q.card)bad.push('phone card');if(!q.codex)bad.push('phone codex');
 console.log(bad.length?'FAIL '+bad.join(', '):'pass');console.log('errs',JSON.stringify(errs));await b.close()})();

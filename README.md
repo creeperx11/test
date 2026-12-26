@@ -1276,3 +1276,8 @@ Items no longer cast spells from the Player's Handbook. Whenever an item's power
 - **Level**: capped like a full caster: max spell level = 1st at levels 1–2, 2nd at 3–4 … 9th at 17+. A capped spell says where it grows ("4th at level 7"). The switch is in ⚙ All settings → Forging.
 
 Each spell has a stat block (level, school, casting time, range, effect) on the DM item card, on players' phones and in the codex under ✦ Forge spells. The engine is `tools/forgespells.js`, shared by both pages. Test: `tests/batchP2.js`.
+
+## Spell codex and menu layout (batch P3)
+
+- **Codex:** every forge spell (259) is listed in the codex under *✦ Forge spells: Fire, Frost, Storm…*, at full power, on the DM page and on the phones. Spells on the party's own items keep their own group (*✦ Forge spells on your items*). Every spell has its own unique name.
+- **Menus** (`MLAY` in `src/app.html`): 🛠 Forge (At the anvil · Techniques and recipes · Smiths · Forge rules), 🎒 Items (Finished items · Grow and change · Item world · Give and trade), 🎲 Session (Before the night · Plan ahead · At the table · Little extras · After the night), 👥 Party (The party · Home and safety · Groups and sharing · TV and screens), 🌍 World, ⚙ Settings, 📖 Help. A tool not listed in `MLAY` goes to a "More" section of its old menu, so nothing is lost. Test: `tests/batchP3.js`.
