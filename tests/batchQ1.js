@@ -18,7 +18,7 @@ const r=await p.evaluate(()=>{SND.on=false;RM=true;window.askConfirm=function(t,
  // 7 twins
  S=fresh('weapon');S.twinOf=0;const firstName=armory()[0].name;go();x=fin();o.twin=x.twin===firstName&&armory()[1].twin===x.name;
  // 8 prophecy
- S=fresh('weapon');S.proph2='Masterwork';go();awaken(1);const tier=S.done.tier.tier;S.proph2=tier;saveArmory();try{closeO('resO')}catch(e){}o.foretold=armory()[0].foretold===1;
+ S=fresh('weapon');S.proph2='Masterwork';go();awaken(1);const tier=S.done.tier.tier;S.proph2=tier;delete S.done.rec;saveArmory();try{closeO('resO')}catch(e){}o.foretold=armory()[0].foretold===1;o.fdbg=[tier,armory().length,armory()[0].n,(armory()[0].pw||[]).map(p=>p.t).join('|')];
  openSplit();closeO('ebO');openTwin();closeO('ebO');openSealProph();closeO('ebO');
  return o});
 console.log(JSON.stringify(r));const ck=(c,n)=>{if(!c)bad.push(n)};

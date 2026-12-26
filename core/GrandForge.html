@@ -2967,7 +2967,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "ba77dacf255e", api: null };
+  var S = { build: "af252c5516ee", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -13459,6 +13459,7 @@ function relEff(){try{var N=n1R();if(!N.relOn||N.rel.indexOf(N.relOn)<0)return n
 (function(){var dc=dcOf;dcOf=function(r,t){var v=dc.apply(this,arguments);try{var E=relEff();if(E&&E.dc&&S&&!S.done)v=Math.max(5,v-E.dc)}catch(e){}return v}})();
 (function(){var fr=fresh;fresh=function(fk){var o=fr.apply(this,arguments);try{var E=relEff();if(E){if(E.fp)o.fp=Math.max(0,(o.fp||0)+E.fp);if(E.mod)o.nextMod=(o.nextMod||0)+E.mod;if(E.ig<0)o.inst=(o.inst||0)-E.ig;if(E.ess){o.xess=o.xess||{};o.xess[E.ess[0]]=(o.xess[E.ess[0]]||0)+E.ess[1]}}}catch(e){}return o}})();
 (function(){var ai=addInst;addInst=function(v){try{var E=relEff();if(E&&E.ig>0&&v>0&&S){S.relIg=S.relIg||0;var take=Math.min(v,E.ig-S.relIg);if(take>0){S.relIg+=take;v-=take;if(!v){try{lg('🏺 The relic absorbs the Instability','my')}catch(e){}return}}}}catch(e){}return ai.call(this,v)}})();
+
 // ---- Menu layout: every tool has one clear home; one section per column ----
 // Keys are the tool's function name ("hub:k" for a merged panel). Tools missing from this edition are skipped; any tool not listed lands in "More" of its old menu.
 var MLAY=[
