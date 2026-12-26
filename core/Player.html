@@ -590,7 +590,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "088137cf02cc", api: null };
+  var S = { build: "3df6d4309b0a", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -2356,7 +2356,7 @@ function fsRange(f,L){if(f[2]==='burst')return(L<3?60:L<6?150:300)+' ft';return 
 function fsMake(orig,L0,ctx,st){var f=FSP[orig];if(!f)return null;L0=L0==null?f[0]:L0;var L=Math.min(L0,fsCap(st));if(f[0]===0)L=0;var nm=fsName(orig,ctx);return{o:orig,n:nm,L:L,L0:L0,b:(L?FSORD[L]+'-level ':'Cantrip, ')+FSFAM[f[1]].sc+' · '+fsTime(orig)+' · '+fsRange(f,L||0)+'. '+fsEffect(f,L||0)+(L<L0?' It grows into its '+FSORD[L0]+'-level form when the item is tempered at level '+(2*L0-1)+' or higher.':'')}}
 var FSRE=null;function fsRe(){if(FSRE)return FSRE;var ns=Object.keys(FSP).sort(function(a,b){return b.length-a.length}).map(function(n){return n.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')});FSRE=new RegExp("(?<![A-Za-z'])("+ns.join('|')+")(?![A-Za-z'])(\\s+at\\s+(\\d)(?:st|nd|rd|th)\\s+level|\\s*\\((\\d)(?:st|nd|rd|th)[- ]level\\))?(\\s*\\((DC [^)]{1,24})\\))?",'g');return FSRE}
 function fsScan(t,ctx,st,cb){var re=fsRe();re.lastIndex=0;return String(t).replace(re,function(m,name,g1,a1,a2,g3,dc,off,whole){
-  if(name.indexOf(' ')<0&&name.indexOf('/')<0){var pre=whole.slice(Math.max(0,off-40),off),post=whole.slice(off+name.length,off+name.length+28);var pw=/([A-Z][a-z']+)\s$/.exec(pre);if(pw&&!/^(Cast|Casts|Once|Or|And|As|Then)$/.test(pw[1]))return m;if(/^\s*(speed\b|HP\b)/.test(post))return m;if(/^\s*\d/.test(post)&&!/^\s*\d+\s*\/\s*(d|day|dawn|long|short|rest|week|turn|round|year)\b/.test(post))return m;if(/^\s*-\s*\w/.test(post)&&!/^-lite/.test(post))return m;
+  if(name.indexOf(' ')<0&&name.indexOf('/')<0){var pre=whole.slice(Math.max(0,off-40),off),post=whole.slice(off+name.length,off+name.length+28);var pw=/([A-Z][a-z']+)\s$/.exec(pre);if(pw&&!/^(Cast|Casts|Once|Or|And|As|Then)$/.test(pw[1]))return m;if(/^\s*(speed\b|HP\b|to\b|against\b|of\b|from\b|vs\.?\b|bonus\b|aura\b)/i.test(post))return m;if(/^\s*\d/.test(post)&&!/^\s*\d+\s*\/\s*(d|day|dawn|long|short|rest|week|turn|round|year)\b/.test(post))return m;if(/^\s*-\s*\w/.test(post)&&!/^-lite/.test(post))return m;
     var okPre=/(\bcasts?|\bcasting|\bas|\bor|\band|\bthen|rest,|day,|dawn,|turn,|:|^)\s*$/i.test(pre),okPost=/^\s*(\(|\d+\s*\/|once\b|twice\b|at will|on (yourself|itself|a |an |one|the |any)|through\b|without\b|for (\d|up to|one|an? )|centered|-lite|or [A-Z]|and [A-Z]|[.,;]\s*$)/i.test(post);if(!okPre&&!okPost)return m}
   var sp=fsMake(name,a1?+a1:a2?+a2:null,ctx,st);if(!sp)return m;cb&&cb(sp);if(/^-lite/.test(whole.slice(off+m.length,off+m.length+5)))return sp.n+(dc?' ('+dc+')':'');return sp.n+' ('+(sp.L?FSORD[sp.L]+' level':'cantrip')+(dc?', '+dc:'')+(sp.L<sp.L0?'; '+FSORD[sp.L0]+' at level '+(2*sp.L0-1):'')+')'})}
 
@@ -5309,6 +5309,17 @@ function howShow(){if(!HOW)return;var i=HOW.i,s=HOWTO[i],last=i===HOWTO.length-1
 (function(){var pi=parseItem;parseItem=function(o,id){var it=pi.apply(this,arguments);try{if(it&&o&&Array.isArray(o.fsp))it.fsp=o.fsp.slice(0,8).map(function(r){return[str(r&&r[0],60),str(r&&r[1],460)]}).filter(function(r){return r[0]&&r[1]})}catch(e){}return it}})();
 (function(){if(typeof kwFlat!=='function')return;var kf=kwFlat;kwFlat=function(){var a=kf.apply(this,arguments);try{if(typeof fsScan==='function')a=a.map(function(e){return e.t?{g:e.g,n:e.n,also:e.also,t:fsScan(e.t,'',9)}:e});var seen={};Object.keys(MYI||{}).forEach(function(k){var it=MYI[k];(it&&it.fsp||[]).forEach(function(s){if(!seen[s[0]]){seen[s[0]]=1;a.push({g:'✦ Forge spells on your items',n:s[0],also:'',t:s[1]+' (On '+it.name+'.)'})}})})}catch(e){}return a}})();
 (function(){var gi=gotItem;gotItem=function(){var r=gi.apply(this,arguments);try{KWX=null}catch(e){}return r}})();
+
+// ---- The party's collection, read-only (sent by the DM) ----
+var PCLG={loot:'🏆 Trophies',harv:'🦴 Monster parts',exp:'🧭 Expedition materials',myth:'✦ Mythic materials',gift:'🎁 Patron gifts'},PCLK={lt:'✦ Legendary techniques',mt:'📜 Master techniques',an:'⏳ Ancient methods',sg:'✍ Signature techniques',bp:'📐 Blueprints'};
+function colHtml(){var st=f3St();var C=st&&st.col;if(!C||typeof C!=='object')return'';var M=Array.isArray(C.m)?C.m:[],T=Array.isArray(C.t)?C.t:[];if(!M.length&&!T.length&&!C.f)return'';
+ var bm={},bt={};M.forEach(function(r){var g=PCLG[r&&r[1]]?r[1]:'loot';(bm[g]=bm[g]||[]).push(r)});T.forEach(function(r){var k=PCLK[r&&r[0]]?r[0]:'mt';(bt[k]=bt[k]||[]).push(r)});
+ var h='<details class="pcard" style="margin:8px 0;padding:10px"><summary><b>📦 The party\'s collection</b> <span class="hint">'+M.reduce(function(a,r){return a+num(r[2],0,999)},0)+' materials · '+T.length+' methods</span></summary>';
+ if(C.on)h+='<div style="color:#fde68a;margin-top:6px">✦ In this forging: '+esc(str(C.on,50))+'</div>';
+ Object.keys(PCLG).forEach(function(g){if(!bm[g])return;h+='<div class="fl" style="margin-top:8px">'+PCLG[g]+'</div>'+bm[g].map(function(r){return'<div style="font-size:.86rem;margin:3px 0"><b>'+esc(str(r[0],50))+'</b> ×'+num(r[2],0,999)+' '+esc(str(r[3],20))+(r[4]?'<div class="hint" style="margin:0">'+esc(str(r[4],140))+'</div>':'')+'</div>'}).join('')});
+ Object.keys(PCLK).forEach(function(k){if(!bt[k])return;h+='<div class="fl" style="margin-top:8px">'+PCLK[k]+'</div>'+bt[k].map(function(r){return'<div style="font-size:.86rem;margin:3px 0"><b>'+esc(str(r[1],50))+'</b><div class="hint" style="margin:0">'+esc(str(r[2],180))+'</div></div>'}).join('')});
+ h+='<div class="hint" style="margin-top:8px">Legendary fragments: '+num(C.f,0,3)+' of 3. Only the DM can use or hand out these.</div></details>';return h}
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{h+=colHtml()}catch(e){}return h}})();
 </script>
 <div class="ov" id="dispO" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center"><div class="pcard" style="max-width:460px;width:92%;margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Aa Display</h3><button class="nb" onclick="closeO('dispO')">Close</button></div><div class="mb" style="margin-top:10px"></div></div></div>
 <style>#dispO.vi{display:flex!important}</style>

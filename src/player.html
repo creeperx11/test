@@ -3516,6 +3516,17 @@ function howShow(){if(!HOW)return;var i=HOW.i,s=HOWTO[i],last=i===HOWTO.length-1
 (function(){var pi=parseItem;parseItem=function(o,id){var it=pi.apply(this,arguments);try{if(it&&o&&Array.isArray(o.fsp))it.fsp=o.fsp.slice(0,8).map(function(r){return[str(r&&r[0],60),str(r&&r[1],460)]}).filter(function(r){return r[0]&&r[1]})}catch(e){}return it}})();
 (function(){if(typeof kwFlat!=='function')return;var kf=kwFlat;kwFlat=function(){var a=kf.apply(this,arguments);try{if(typeof fsScan==='function')a=a.map(function(e){return e.t?{g:e.g,n:e.n,also:e.also,t:fsScan(e.t,'',9)}:e});var seen={};Object.keys(MYI||{}).forEach(function(k){var it=MYI[k];(it&&it.fsp||[]).forEach(function(s){if(!seen[s[0]]){seen[s[0]]=1;a.push({g:'✦ Forge spells on your items',n:s[0],also:'',t:s[1]+' (On '+it.name+'.)'})}})})}catch(e){}return a}})();
 (function(){var gi=gotItem;gotItem=function(){var r=gi.apply(this,arguments);try{KWX=null}catch(e){}return r}})();
+
+// ---- The party's collection, read-only (sent by the DM) ----
+var PCLG={loot:'🏆 Trophies',harv:'🦴 Monster parts',exp:'🧭 Expedition materials',myth:'✦ Mythic materials',gift:'🎁 Patron gifts'},PCLK={lt:'✦ Legendary techniques',mt:'📜 Master techniques',an:'⏳ Ancient methods',sg:'✍ Signature techniques',bp:'📐 Blueprints'};
+function colHtml(){var st=f3St();var C=st&&st.col;if(!C||typeof C!=='object')return'';var M=Array.isArray(C.m)?C.m:[],T=Array.isArray(C.t)?C.t:[];if(!M.length&&!T.length&&!C.f)return'';
+ var bm={},bt={};M.forEach(function(r){var g=PCLG[r&&r[1]]?r[1]:'loot';(bm[g]=bm[g]||[]).push(r)});T.forEach(function(r){var k=PCLK[r&&r[0]]?r[0]:'mt';(bt[k]=bt[k]||[]).push(r)});
+ var h='<details class="pcard" style="margin:8px 0;padding:10px"><summary><b>📦 The party\'s collection</b> <span class="hint">'+M.reduce(function(a,r){return a+num(r[2],0,999)},0)+' materials · '+T.length+' methods</span></summary>';
+ if(C.on)h+='<div style="color:#fde68a;margin-top:6px">✦ In this forging: '+esc(str(C.on,50))+'</div>';
+ Object.keys(PCLG).forEach(function(g){if(!bm[g])return;h+='<div class="fl" style="margin-top:8px">'+PCLG[g]+'</div>'+bm[g].map(function(r){return'<div style="font-size:.86rem;margin:3px 0"><b>'+esc(str(r[0],50))+'</b> ×'+num(r[2],0,999)+' '+esc(str(r[3],20))+(r[4]?'<div class="hint" style="margin:0">'+esc(str(r[4],140))+'</div>':'')+'</div>'}).join('')});
+ Object.keys(PCLK).forEach(function(k){if(!bt[k])return;h+='<div class="fl" style="margin-top:8px">'+PCLK[k]+'</div>'+bt[k].map(function(r){return'<div style="font-size:.86rem;margin:3px 0"><b>'+esc(str(r[1],50))+'</b><div class="hint" style="margin:0">'+esc(str(r[2],180))+'</div></div>'}).join('')});
+ h+='<div class="hint" style="margin-top:8px">Legendary fragments: '+num(C.f,0,3)+' of 3. Only the DM can use or hand out these.</div></details>';return h}
+(function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{h+=colHtml()}catch(e){}return h}})();
 </script>
 <div class="ov" id="dispO" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center"><div class="pcard" style="max-width:460px;width:92%;margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Aa Display</h3><button class="nb" onclick="closeO('dispO')">Close</button></div><div class="mb" style="margin-top:10px"></div></div></div>
 <style>#dispO.vi{display:flex!important}</style>

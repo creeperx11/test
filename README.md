@@ -1281,3 +1281,11 @@ Each spell has a stat block (level, school, casting time, range, effect) on the 
 
 - **Codex:** every forge spell (259) is listed in the codex under *✦ Forge spells: Fire, Frost, Storm…*, at full power, on the DM page and on the phones. Spells on the party's own items keep their own group (*✦ Forge spells on your items*). Every spell has its own unique name.
 - **Menus** (`MLAY` in `src/app.html`): 🛠 Forge (At the anvil · Techniques and recipes · Smiths · Forge rules), 🎒 Items (Finished items · Grow and change · Item world · Give and trade), 🎲 Session (Before the night · Plan ahead · At the table · Little extras · After the night), 👥 Party (The party · Home and safety · Groups and sharing · TV and screens), 🌍 World, ⚙ Settings, 📖 Help. A tool not listed in `MLAY` goes to a "More" section of its old menu, so nothing is lost. Test: `tests/batchP3.js`.
+
+## Legendary techniques and the Collection (batch P4)
+
+- **Legendary techniques** (📦 Collection → Methods): 30 secret methods above Master rank. One per forging: +3 at the Awakening, the rarity limit rises by one step, and the item gets a great power. Each has a price: Instability, every check 2 harder, a mythic expedition material used up (returned if set aside), or a drawback written onto the item. Learned when the DM teaches one, or from 3 fragments (a natural 20 at the Awakening, or finishing an item of Legendary rank or better).
+- **Master techniques**: 38 now (30 new). Each gives +2 at the Awakening instead of +1, and the original eight have stronger powers.
+- **📦 Collection menu**: Overview (one panel with Materials, Methods and Relics tabs, search, essence and source filters, and "use in this forging" buttons), Materials (vault, discovery book, relics, harvest, expeditions), Methods (legendary, master, ancient, signature, blueprints, recipe hunts). The 🧪 DM PC button moved to ⚙ Settings → Tools.
+- **Phones**: the Renown tab shows the party's collection, read-only.
+- Test: `tests/batchP4.js`.
