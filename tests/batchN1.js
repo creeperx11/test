@@ -13,7 +13,7 @@ await dm.evaluate(()=>{SND.on=false;REN.begin=0;saveRen()});
 r.counts=await dm.evaluate(()=>({lg:Object.keys(LEGENDS).length,my:Object.keys(MYTHIC).map(k=>MYTHIC[k].length),anc:ANCM.length,rel:FRELICS.length,mem:Object.keys(ESS).filter(e=>!MEMFX[e]).length,
  essOk:Object.values(LEGENDS).every(L=>L.ess.every(e=>ESS[e])&&L.tech.length===9)&&Object.values(MYTHIC).every(a=>a.every(m=>m[2].every(e=>ESS[e])))&&ANCM.every(a=>a.ess.every(e=>ESS[e])&&a.o.length===6),
  ids:(()=>{const s=new Set();let d=0;Object.values(MYTHIC).forEach(a=>a.forEach(m=>{if(s.has(m[0]))d++;s.add(m[0])}));return d})()}));
-if(r.counts.lg<48||r.counts.my.slice(0,10).some(n=>n<24)||r.counts.anc!==40||r.counts.rel!==8||r.counts.mem||!r.counts.essOk||r.counts.ids)bad.push('counts');
+if(r.counts.lg<48||r.counts.my.slice(0,10).some(n=>n<24)||r.counts.anc!==40||r.counts.rel!==60||r.counts.mem||!r.counts.essOk||r.counts.ids)bad.push('counts');
 const toMethod=`{let g=0;while(cur().kind!=='method'&&g++<10){const s=cur();if(s.kind==='material'){S.picks[s.id]=0;confirmMaterial()}else S.si++}}`;
 // ancient method planted, injected, and a new legend row works
 r.anc=await dm.evaluate(new Function(`REN.lgdChanceOff=1;S=fresh('weapon');S.tier=4;${toMethod};const ok=plantAncient('titanfold',1);const st=F().stages.find(x=>x.id===S.anc.sid);const row=st.rows.find(x=>x.ancient);

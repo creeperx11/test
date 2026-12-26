@@ -590,7 +590,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "3df6d4309b0a", api: null };
+  var S = { build: "ba77dacf255e", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -4118,7 +4118,7 @@ function itemBody(it){
     if(it.mn)h+='<div class="fl">📜 Deeds ('+it.mn+')</div><ul class="myl">'+it.mem.map(function(m){return'<li>'+esc(m)+'</li>'}).join('')+'</ul><div class="hint" style="margin:0 0 6px">'+(it.mn<3?(3-it.mn)+' more for a title':it.mn<6?(6-it.mn)+' more to wake an Echo':it.mn<9?(9-it.mn)+' more to become a Legend':'A Legend of the table')+'.</div>';
     if(it.kin)h+='<div class="fl" style="color:#67e8f9">🔗 Kindred '+esc(it.kin[0])+' · '+it.kin[1]+' bearers</div><div style="font-size:.88rem;line-height:1.45;margin-bottom:6px">Resonates with '+esc(it.kin[2])+'. '+esc(it.kin[3])+'</div>';
     if(it.pw.length)h+='<div class="fl">What it does</div><ul class="myl">'+it.pw.map(function(p){return'<li class="'+(p[2]?'bad':'')+'"><b>'+esc(p[0])+'.</b> '+esc(p[1])+'</li>'}).join('')+'</ul>';
-    if(it.fsp&&it.fsp.length)h+='<div class="fl">✦ Forge spells</div><ul class="myl">'+it.fsp.map(function(p){return'<li><b>'+esc(p[0])+'.</b> '+esc(p[1])+'</li>'}).join('')+'</ul>';
+    if(it.fame&&it.fame[0])h+='<div class="fl" style="color:#fbbf24">📣 '+esc(it.fame[0])+'</div><div style="font-size:.88rem;line-height:1.45;margin-bottom:6px">'+esc(it.fame[1])+'</div>';if(it.fsp&&it.fsp.length)h+='<div class="fl">✦ Forge spells</div><ul class="myl">'+it.fsp.map(function(p){return'<li><b>'+esc(p[0])+'.</b> '+esc(p[1])+'</li>'}).join('')+'</ul>';
     if(it.gr.length)h+='<div class="fl">Grown powers</div><ul class="myl">'+it.gr.map(function(g,k){return'<li><b>Level '+(k+2)+'.</b> '+esc(g)+'</li>'}).join('')+'</ul>';
     h+='<div class="sub" style="font-size:.8rem;margin:6px 0">'+(it.next!=null?it.xp+' / '+it.next+' xp to level '+(it.lv+1)+'. The DM awards xp when it does great things.':'Fully grown.')+'</div>';
     if(it.ech.length)h+='<div class="fl">Echoes</div><ul class="myl">'+it.ech.map(function(e){return'<li class="'+(e[3]?'':'dim')+'"><b>'+esc(e[0])+(e[3]?' (awakened)':' (dormant)')+'.</b> '+esc(e[1])+'<br><small>Trial: '+esc(e[2])+'</small></li>'}).join('')+'</ul>';
@@ -5306,6 +5306,7 @@ function howShow(){if(!HOW)return;var i=HOW.i,s=HOWTO[i],last=i===HOWTO.length-1
 (function(){var ih=itemsHtml;itemsHtml=function(){var h=ih.apply(this,arguments);try{if(!localStorage.getItem('grandforge.howSeen')&&!document.body.classList.contains('tv'))h='<div class="inc" style="margin-bottom:10px;display:flex;gap:8px;align-items:center;justify-content:space-between"><span>New to the forge? <b>Two minutes</b> and you know how it works.</span><span><button class="b sm" onclick="howStart()">▶ Show me</button> <button class="b sm" onclick="howEnd();plRender()" aria-label="Hide">✕</button></span></div>'+h}catch(e){}return h}})();
 
 // ---- Forge spells on phones: kept from the DM's item payload, listed on the card and in the codex ----
+(function(){var pi=parseItem;parseItem=function(o,id){var it=pi.apply(this,arguments);try{if(it&&o&&Array.isArray(o.fame))it.fame=[str(o.fame[0],30),str(o.fame[1],200)]}catch(e){}return it}})();
 (function(){var pi=parseItem;parseItem=function(o,id){var it=pi.apply(this,arguments);try{if(it&&o&&Array.isArray(o.fsp))it.fsp=o.fsp.slice(0,8).map(function(r){return[str(r&&r[0],60),str(r&&r[1],460)]}).filter(function(r){return r[0]&&r[1]})}catch(e){}return it}})();
 (function(){if(typeof kwFlat!=='function')return;var kf=kwFlat;kwFlat=function(){var a=kf.apply(this,arguments);try{if(typeof fsScan==='function')a=a.map(function(e){return e.t?{g:e.g,n:e.n,also:e.also,t:fsScan(e.t,'',9)}:e});var seen={};Object.keys(MYI||{}).forEach(function(k){var it=MYI[k];(it&&it.fsp||[]).forEach(function(s){if(!seen[s[0]]){seen[s[0]]=1;a.push({g:'✦ Forge spells on your items',n:s[0],also:'',t:s[1]+' (On '+it.name+'.)'})}})})}catch(e){}return a}})();
 (function(){var gi=gotItem;gotItem=function(){var r=gi.apply(this,arguments);try{KWX=null}catch(e){}return r}})();
@@ -5320,6 +5321,21 @@ function colHtml(){var st=f3St();var C=st&&st.col;if(!C||typeof C!=='object')ret
  Object.keys(PCLK).forEach(function(k){if(!bt[k])return;h+='<div class="fl" style="margin-top:8px">'+PCLK[k]+'</div>'+bt[k].map(function(r){return'<div style="font-size:.86rem;margin:3px 0"><b>'+esc(str(r[1],50))+'</b><div class="hint" style="margin:0">'+esc(str(r[2],180))+'</div></div>'}).join('')});
  h+='<div class="hint" style="margin-top:8px">Legendary fragments: '+num(C.f,0,3)+' of 3. Only the DM can use or hand out these.</div></details>';return h}
 (function(){var rh=renHtml;renHtml=function(){var h=rh.apply(this,arguments);try{h+=colHtml()}catch(e){}return h}})();
+
+// ---- Search boxes keep focus and the cursor when their panel redraws while you type ----
+(function(){function key(e){return e.id?'#'+e.id:(e.getAttribute('placeholder')||'')}
+ document.addEventListener('input',function(ev){var t=ev.target;if(!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||/^(checkbox|radio|range|color|file)$/.test(t.type))return;var k=key(t);if(!k)return;var pos=null;try{pos=t.selectionStart}catch(e){}
+  function back(){if(document.activeElement&&document.activeElement!==document.body&&document.activeElement!==t&&document.body.contains(document.activeElement))return;if(document.body.contains(t)&&document.activeElement===t)return;var n=null;if(k.charAt(0)==='#')n=document.getElementById(k.slice(1));else{var L=document.querySelectorAll('input,textarea');for(var i=0;i<L.length;i++)if(L[i].getAttribute('placeholder')===k&&L[i].offsetParent){n=L[i];break}}if(!n||n===t&&document.activeElement===t)return;try{n.focus();var p=pos==null?n.value.length:Math.min(pos,n.value.length);n.setSelectionRange(p,p)}catch(e){}}
+  setTimeout(back,0);setTimeout(back,400)},true)})();
+
+// ---- TV: cinematic replays, villain reveals, seasonal colours (sent by the DM) ----
+var Q3P={rpl:0,vrev:0,sea:''},SEALOOKP={spring:'--accent:#22c55e;--accent2:#15803d',summer:'--accent:#f59e0b;--accent2:#b45309',autumn:'--accent:#ea580c;--accent2:#9a3412',winter:'--accent:#38bdf8;--accent2:#0369a1'};
+function q3Over(id,html,ms){var o=document.getElementById(id);if(!o){o=document.createElement('div');o.id=id;o.style.cssText='position:fixed;inset:0;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#000d 0,#000 80%);color:#fef3c7;text-align:center;padding:24px;cursor:pointer;font-family:Georgia,serif';o.onclick=function(){o.remove()};document.body.appendChild(o)}o.innerHTML=html;clearTimeout(o.__t);o.__t=setTimeout(function(){try{o.remove()}catch(e){}},ms)}
+setInterval(function(){try{var st=f3St();if(!st)return;var tv=document.body.classList.contains('tv');
+ var sea=SEALOOKP[st.sea]?st.sea:'';if(sea!==Q3P.sea){Q3P.sea=sea;var e=document.getElementById('q3Sea');if(!e){e=document.createElement('style');e.id='q3Sea';document.head.appendChild(e)}e.textContent=sea?':root{'+SEALOOKP[sea]+'}':''}
+ var R=st.rpl;if(tv&&R&&typeof R==='object'&&+R.t&&+R.t!==Q3P.rpl){Q3P.rpl=+R.t;var L=(Array.isArray(R.L)?R.L:[]).slice(0,8),k=0;var show=function(){if(k>=L.length){q3Over('q3Rpl','<div style="font-size:4vh;color:#fde68a">'+esc(str(R.n,80))+'</div><div style="font-size:6vh;margin-top:2vh;color:#f59e0b">'+esc(str(R.tier,30))+'</div>',6000);return}var l=L[k++]||[];q3Over('q3Rpl','<div style="font-size:2.6vh;opacity:.7;letter-spacing:.2em;text-transform:uppercase">'+esc(str(l[0],40))+'</div><div style="font-size:4.4vh;margin-top:2vh;max-width:80vw">'+esc(str(l[1],120))+'</div>',4200);setTimeout(show,3200)};show()}
+ var V=st.vrev;if(tv&&V&&typeof V==='object'&&+V.t&&+V.t!==Q3P.vrev){Q3P.vrev=+V.t;q3Over('q3Vrev','<div style="font-size:2.6vh;letter-spacing:.3em;color:#f87171">THE RIVAL FORGE ANSWERS</div><div style="font-size:5.5vh;margin-top:2vh;color:#fecaca">'+esc(str(V.n,80))+'</div><div style="font-size:3vh;margin-top:1.5vh;opacity:.8">'+esc(str(V.tier,30))+' · made to break '+esc(str(V.a,60))+'</div>',9000)}
+}catch(e){}},1000);
 </script>
 <div class="ov" id="dispO" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center"><div class="pcard" style="max-width:460px;width:92%;margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Aa Display</h3><button class="nb" onclick="closeO('dispO')">Close</button></div><div class="mb" style="margin-top:10px"></div></div></div>
 <style>#dispO.vi{display:flex!important}</style>
