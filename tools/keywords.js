@@ -234,7 +234,7 @@ function kwListHtml(q) {
   return h;
 }
 function kwCodexHtml(inputId, listId) {
-  return '<p class="hint" style="margin-top:0">What the short ability words on forged items do at the table. Spell names (Fireball, Misty Step...) work as the spell in the Player\'s Handbook, once per day unless the item says otherwise.</p>' +
+  return '<p class="hint" style="margin-top:0">What the short ability words on forged items do at the table. Spells on items are forge spells, made from the method, essence or fusion that gave them; look each one up under ✦ Forge spells. They work once per day unless the item says otherwise.</p>' +
     '<input id="' + inputId + '" placeholder="Search: vorpal, keen, slow, rusts..." oninput="document.getElementById(\'' + listId + '\').innerHTML=kwListHtml(this.value)" style="width:100%;box-sizing:border-box;margin:0 0 6px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:inherit;font:inherit">' +
     '<div id="' + listId + '">' + kwListHtml('') + '</div>';
 }
@@ -473,7 +473,8 @@ var KW_SPELLS = {
 };
 (function () {
   var es = Object.keys(KW_SPELLS).sort().map(function (k) { return [k, '', KW_SPELLS[k]]; });
-  KW_GLOSS.push(['Spells cast by items', es]);
+  // Items now cast forge spells (tools/forgespells.js); the D&D spell glossary stays for lookups but is not listed.
+  if (typeof window !== 'undefined' && window.KW_DND_SPELLS) KW_GLOSS.push(['Spells cast by items', es]);
 })();
 
 // ---- Third pass: named powers that appear on items with no explanation ----

@@ -2012,7 +2012,7 @@ var OFFERS={};
 function parseItem(o,id){
   var rows=function(a,n){return Array.isArray(a)?a.slice(0,n):[]};
   var it={id:id,wt:str(o.wt||'',30),mt:str(o.mt||'',60),tx:Array.isArray(o.tx)?o.tx.slice(0,24).map(function(t){return str(t,70)}):[],name:str(o.name,90),tier:str(o.tier,30),forge:str(o.forge,20),work:str(o.work,30),lv:num(o.lv,1,5),xp:num(o.xp,0,9999),next:o.next==null?null:num(o.next,0,9999),c:null,
-    pw:rows(o.pw,40).map(function(r){return[str(r&&r[0],60),str(r&&r[1],160),r&&r[2]?1:0]}),gr:rows(o.gr,4).map(function(t){return str(t,160)}),
+    pw:rows(o.pw,40).map(function(r){return[str(r&&r[0],60),str(r&&r[1],260),r&&r[2]?1:0]}),gr:rows(o.gr,4).map(function(t){return str(t,160)}),
     ech:rows(o.ech,3).map(function(r){return[str(r&&r[0],40),str(r&&r[1],160),str(r&&r[2],160),r&&r[3]?1:0]}),
     rar:['common','uncommon','rare','very-rare','legendary','artifact','unknown'].indexOf(o.rar)>=0?o.rar:'unknown',att:!!o.att,
     kin:Array.isArray(o.kin)?[str(o.kin[0],20),num(o.kin[1],0,20),str(o.kin[2],300),str(o.kin[3],300)]:null,
@@ -2325,6 +2325,7 @@ function itemBody(it){
     if(it.mn)h+='<div class="fl">📜 Deeds ('+it.mn+')</div><ul class="myl">'+it.mem.map(function(m){return'<li>'+esc(m)+'</li>'}).join('')+'</ul><div class="hint" style="margin:0 0 6px">'+(it.mn<3?(3-it.mn)+' more for a title':it.mn<6?(6-it.mn)+' more to wake an Echo':it.mn<9?(9-it.mn)+' more to become a Legend':'A Legend of the table')+'.</div>';
     if(it.kin)h+='<div class="fl" style="color:#67e8f9">🔗 Kindred '+esc(it.kin[0])+' · '+it.kin[1]+' bearers</div><div style="font-size:.88rem;line-height:1.45;margin-bottom:6px">Resonates with '+esc(it.kin[2])+'. '+esc(it.kin[3])+'</div>';
     if(it.pw.length)h+='<div class="fl">What it does</div><ul class="myl">'+it.pw.map(function(p){return'<li class="'+(p[2]?'bad':'')+'"><b>'+esc(p[0])+'.</b> '+esc(p[1])+'</li>'}).join('')+'</ul>';
+    if(it.fsp&&it.fsp.length)h+='<div class="fl">✦ Forge spells</div><ul class="myl">'+it.fsp.map(function(p){return'<li><b>'+esc(p[0])+'.</b> '+esc(p[1])+'</li>'}).join('')+'</ul>';
     if(it.gr.length)h+='<div class="fl">Grown powers</div><ul class="myl">'+it.gr.map(function(g,k){return'<li><b>Level '+(k+2)+'.</b> '+esc(g)+'</li>'}).join('')+'</ul>';
     h+='<div class="sub" style="font-size:.8rem;margin:6px 0">'+(it.next!=null?it.xp+' / '+it.next+' xp to level '+(it.lv+1)+'. The DM awards xp when it does great things.':'Fully grown.')+'</div>';
     if(it.ech.length)h+='<div class="fl">Echoes</div><ul class="myl">'+it.ech.map(function(e){return'<li class="'+(e[3]?'':'dim')+'"><b>'+esc(e[0])+(e[3]?' (awakened)':' (dormant)')+'.</b> '+esc(e[1])+'<br><small>Trial: '+esc(e[2])+'</small></li>'}).join('')+'</ul>';
@@ -3510,6 +3511,11 @@ function howShow(){if(!HOW)return;var i=HOW.i,s=HOWTO[i],last=i===HOWTO.length-1
   '<div style="display:flex;gap:8px;justify-content:space-between"><button class="b sm" onclick="howEnd()">'+(last?'Close':'Skip')+'</button><span><span class="hint" style="margin-right:8px">'+(i+1)+' / '+HOWTO.length+'</span>'+(i?'<button class="b sm" onclick="HOW.i--;howShow()">Back</button> ':'')+(last?'<button class="b sm" onclick="howEnd()">Let\'s forge</button>':'<button class="b sm" onclick="HOW.i++;howShow()">Next</button>')+'</span></div></div>'}
 (function(){var dh=dispHtml;dispHtml=function(){var h=dh.apply(this,arguments);return h+'<div class="fl" style="margin-top:12px">How the forge works</div><button class="b sm" onclick="closeO(\'dispO\');howStart()">▶ The two-minute tour</button>'}})();
 (function(){var ih=itemsHtml;itemsHtml=function(){var h=ih.apply(this,arguments);try{if(!localStorage.getItem('grandforge.howSeen')&&!document.body.classList.contains('tv'))h='<div class="inc" style="margin-bottom:10px;display:flex;gap:8px;align-items:center;justify-content:space-between"><span>New to the forge? <b>Two minutes</b> and you know how it works.</span><span><button class="b sm" onclick="howStart()">▶ Show me</button> <button class="b sm" onclick="howEnd();plRender()" aria-label="Hide">✕</button></span></div>'+h}catch(e){}return h}})();
+
+// ---- Forge spells on phones: kept from the DM's item payload, listed on the card and in the codex ----
+(function(){var pi=parseItem;parseItem=function(o,id){var it=pi.apply(this,arguments);try{if(it&&o&&Array.isArray(o.fsp))it.fsp=o.fsp.slice(0,8).map(function(r){return[str(r&&r[0],60),str(r&&r[1],460)]}).filter(function(r){return r[0]&&r[1]})}catch(e){}return it}})();
+(function(){if(typeof kwFlat!=='function')return;var kf=kwFlat;kwFlat=function(){var a=kf.apply(this,arguments);try{if(typeof fsScan==='function')a=a.map(function(e){return e.t?{g:e.g,n:e.n,also:e.also,t:fsScan(e.t,'',9)}:e});var seen={};Object.keys(MYI||{}).forEach(function(k){var it=MYI[k];(it&&it.fsp||[]).forEach(function(s){if(!seen[s[0]]){seen[s[0]]=1;a.push({g:'✦ Forge spells',n:s[0],also:'',t:s[1]+' (On '+it.name+'.)'})}})})}catch(e){}return a}})();
+(function(){var gi=gotItem;gotItem=function(){var r=gi.apply(this,arguments);try{KWX=null}catch(e){}return r}})();
 </script>
 <div class="ov" id="dispO" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center"><div class="pcard" style="max-width:460px;width:92%;margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Aa Display</h3><button class="nb" onclick="closeO('dispO')">Close</button></div><div class="mb" style="margin-top:10px"></div></div></div>
 <style>#dispO.vi{display:flex!important}</style>

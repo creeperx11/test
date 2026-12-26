@@ -1265,3 +1265,14 @@ A simulation of 1,680 forgings (7 forges × 3 levels × 40 items with typical bo
 - **Uneven forges.** Armor's rarity ladder now matches ranged (Rare from tier 5, Very Rare 7, Legendary 9, Artifact 13) with D&D armor bonuses (+1/+2/+3). Ranged and armor, the 11-step forges, forgive their first failed step's flaw.
 - **Bug fixed:** the Awakening bonus table only had entries up to essence level III, so an item whose main essence reached IV or V got a score of NaN and woke at its forge's top tier. The bonus is now +5 at IV and +6 at V, a NaN score can never pick a tier again (it falls back to tier 2 and logs it), and on first load the DM is told once which saved items look affected (top tier, no recorded total).
 - Test: `tests/batchP1.js`.
+
+## Forge spells (batch P2)
+
+Items no longer cast spells from the Player's Handbook. Whenever an item's power names a D&D spell, the forge replaces it with a forge spell built from parts:
+
+- **Shape** comes from the spell's form: bolt, burst, zone, ward, heal, return, bind, step, sight, veil, craft, bane, unravel, blessing, glow, call, shift or wish.
+- **Element and save** come from its family (fire, cold, storm, nature, healing, radiant, mind, ward, travel, death, lore, shadow, arcane).
+- **Name**: the method, essence or fusion that gave the power, then a compound name ("Moonwell Kilnfield", "Stormglass Thundernova").
+- **Level**: capped like a full caster: max spell level = 1st at levels 1–2, 2nd at 3–4 … 9th at 17+. A capped spell says where it grows ("4th at level 7"). The switch is in ⚙ All settings → Forging.
+
+Each spell has a stat block (level, school, casting time, range, effect) on the DM item card, on players' phones and in the codex under ✦ Forge spells. The engine is `tools/forgespells.js`, shared by both pages. Test: `tests/batchP2.js`.
