@@ -25,6 +25,6 @@ console.log(JSON.stringify(r));
 if(JSON.stringify(r.pair)!=='[true,true,true,true]'||!r.ciph[0]||r.ciph[1]!==3||!r.pairUi)errs.push('pairs');
 if(JSON.stringify(r.scrap)!=='[2,"Scrap",3,true,true]')errs.push('scrap');
 if(JSON.stringify(r.spirit)!=='[2,2,0]')errs.push('spirits');
-if(!Array.isArray(r.cipher)||!r.cipher[0]||r.cipher[1]!==3||!r.cipher[2])errs.push('cipher');
+if(!Array.isArray(r.cipher)||!r.cipher[0]||r.cipher[1]!==1||!r.cipher[2])errs.push('cipher');
 if(CORE?JSON.stringify(r.moons)!=='["undefined","undefined"]':JSON.stringify(r.moons)!=='[2,3,true]')errs.push('moons/shards');
 console.log('errs',errs);await b.close()})();

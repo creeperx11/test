@@ -2966,7 +2966,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
  *   app install     web app manifest + offline service worker
  */
 var SITE = (function () {
-  var S = { build: "91409df2161e", api: null };
+  var S = { build: "be083716b47d", api: null };
   var web = /^https?:$/.test(location.protocol) && !(window.claude && typeof claude.use === 'function');
   var base = location.pathname.replace(/[^\/]*$/, '');
   S.web = web;
@@ -5400,7 +5400,7 @@ function renownForge(D){
   REN.count++;REN.xp+=Math.max(5,Math.min(120,D.total));REN.forges[S.forge]=1;REN.patrons[S.patron]=1;if(S.omen!=null)REN.omens[S.omen]=1;saveRen();
   unlock('first');if(REN.count>=10)unlock('ten');
   if(D.shattered)unlock('shatter');else if(D.tFrac>=.85)unlock('myth');
-  if(D.an.fus.length)unlock('fusion');if(D.an.par.length)unlock('paradox');if(D.an.res.some(function(r){return r.t===3}))unlock('sig');if(D.an.pure)unlock('pure');
+  if(D.an.fus.length)unlock('fusion');if(D.an.par.length)unlock('paradox');if(D.an.res.some(function(r){return r.t>=3}))unlock('sig');if(D.an.pure)unlock('pure');
   if(D.bo.live.filter(function(L){return L.b.t==='syn'&&L.s.st==='active'}).length>=3)unlock('bonds');
   if(D.state==='Critical'&&!D.shattered)unlock('critical');if(D.state==='Serene'&&D.tFrac>=.5)unlock('serene');
   if(Object.keys(REN.forges).length>=4)unlock('four');
@@ -5668,7 +5668,7 @@ function analyzeEss(sels){
   var pure=!!(dom&&dom.n>=5&&res.length===1);
   var o=omen(),pI=3,dI=2;
   if((o&&o.parFree)||(S&&S.parFree)){pI=0;dI=0}else if(S&&S.patron==='choir'){pI=1;dI=0}
-  var bonus=(dom?[0,1,2,4][dom.t]:0)+(pure?2:0)+fus.length*((o&&o.fusion||1)+(S&&PATRONS[S.patron]&&PATRONS[S.patron].fusionPlus||0));
+  var bonus=(dom?([0,1,2,4,5,6][dom.t]||0):0)+(pure?2:0)+fus.length*((o&&o.fusion||1)+(S&&PATRONS[S.patron]&&PATRONS[S.patron].fusionPlus||0));
   var instAdd=par.length*pI+dis.length*dI+(pI?par.filter(function(p){return p.g}).length*2+(par.length>=2?2:0):0);
   return{c:c,res:res,dom:dom,par:par,dis:dis,fus:fus,fusOver:fusOver,near:fusOver?[]:near.slice(0,4),pure:pure,bonus:bonus,instAdd:instAdd};
 }
@@ -6678,7 +6678,7 @@ function awaken(nat){
     else if(an.dom&&an.dom.t>=2)suf=' '+ESS[an.dom.e].suf;
     name=pre+matShort+' '+noun+suf;
   }
-  var sentient=/sentien|soul/i.test(tier.props+' '+tier.tier)||(an.dom&&an.dom.t===3)||(tFrac>=.85&&!shattered);
+  var sentient=/sentien|soul/i.test(tier.props+' '+tier.tier)||(an.dom&&an.dom.t>=3)||(tFrac>=.85&&!shattered);
   var echoes=[];
   if(!shattered&&tIdx>1){
     var ne=Math.min(5,(tFrac<.5?1:tFrac<.8?2:3)+(S.bell||S.starEcho?1:0)+(rk()>=5?1:0)+(tFrac>=.25&&PATRONS[S.patron]&&PATRONS[S.patron].echoPlus||0)),srcs=an.res.map(function(r){return r.e});if(!srcs.length)srcs=mat.ess.slice();
@@ -11129,7 +11129,7 @@ function vfForge(){
     else if(an.fus.length)suf=', the '+FUSION[an.fus[0].k][0];
     else if(an.res[1])suf=' '+ESS[an.res[1].e].suf;
     else if(an.dom&&an.dom.t>=2)suf=' '+ESS[an.dom.e].suf;
-    var sentient=/sentien|soul/i.test(tier.props+' '+tier.tier)||(an.dom&&an.dom.t===3)||fr>=.85,echoes=[];
+    var sentient=/sentien|soul/i.test(tier.props+' '+tier.tier)||(an.dom&&an.dom.t>=3)||fr>=.85,echoes=[];
     var ne=fr<.5?1:fr<.8?2:3,srcs=an.res.map(function(r){return r.e});if(!srcs.length)srcs=mat.ess.slice();
     for(var k=0;k<ne*2&&echoes.length<ne;k++){var e=srcs[k%srcs.length],EL=ECHOES[e];if(!EL)continue;var v=EL[(Math.floor(Math.random()*EL.length)+k)%EL.length];if(echoes.some(function(x){return x.n===v[1]}))continue;echoes.push({e:e,t:v[0],n:v[1],r:v[2],done:false,st:S.tier})}
     S.done={nat:nat,total:total,tier:tier,tIdx:tIdx,tFrac:fr,name:pre+matShort+' '+noun+suf,an:an,bo:bo,instFinal:fi,state:st.n,party:null,lgd:null,alloy:null,mythm:null,curse:null,credits:null,hired:[],gifts:[],scars:[],stage:S.tier,awb:0,wish:0,legend:false,
@@ -12583,6 +12583,7 @@ function saveCheckRun(manual){var early=(manual?[]:SAVEFIX).map(function(f){retu
 saveCheckRun(0);
 // ======== M1.8 What's new ========
 var WHATSNEW=[
+ [16,'December 2026',['⚖ Balance pass: items average about 6 powers again (they had crept up to 9).','🔣 Reading an item\'s runes now wakes one hidden power, not three.','🛡 Levels 1–4: items stay Uncommon; a natural 20 at the Awakening can still make a Rare (switch in ⚙ All settings).','🛡 Armor reaches Rare, Very Rare and Legendary as early as the other forges, with D&D armor bonuses (+1 Rare, +2 Very Rare, +3 Legendary).','🏹 Ranged and armor forges have 11 steps: their first failed step no longer leaves a flaw.','🐞 Fixed: an item whose main essence reached level IV or V jumped straight to its forge\'s top tier. Items it may have hit are listed once in the log.']],
  [15,'December 2026',['🌩 48 legendary events (32 new), and they can now strike by chance, about 1 forging in 30.','⏳ 40 ancient methods: lost techniques that surface at a later step about 1 forging in 10 (This forging → Ancient methods).','💎 240 mythic expedition finds, three times as many as before.','🧠 Material memory: a material used three times reveals a hidden property.','🔨 Hammer duet: two players keep the rhythm on their phones for Forge Points.','💥 Cracked molds: an item sometimes tries to change shape mid-forging.','🏺 Forge relics: rare tools that change one forge rule while equipped.','🩸 Price of power (off by default, ⚙ All settings): the strongest results ask for a sacrifice.','🐉 Monster harvest: every SRD monster can now be harvested','🔭 Forge forecast, 🔦 item spotlight, ⚔ encounter tuner and 🗣 town reactions (Tonight menus)','⚒ Forge traditions, 📜 legendary recipe hunts and 🏛 the great work, a party artifact forged over several sessions (This forging)','✦ Essences now have 5 levels: I at 3, II at 5, III (Signature) at 8, IV (Ascendant) at 11, V (Apex) at 14. Legendary results add 3 essence and natural 20s add 4','💾 Big saves are packed when browser storage gets full, and a second copy is kept in the browser (🩺 Health check can restore it)','🔗 Paired items, 👁 essence spirits (This forging), 🗑 the scrap pile and 🔣 the rune cipher (Item life)','🕰 Items age with their owners and gain Patina powers at 5, 10 and 20 sessions; 🌳 item family tree (Item life)','📌 Player bounties and 👀 a spectator link (During play)','📱 On phones: holo shimmer on rare items, party bounties and an in-character journal (⚔ Items tab)','🗺 Campaign arc planner, 🧭 session zero (answered on phones) and 📥 D&D Beyond item import (Before the night)','📤 Export adds a Foundry VTT journal and a spreadsheet (CSV)','⭐ Favorites bar: up to 10 pins, your own order, and the 3 buttons you used last (🕘)','▶ Phones: a two-minute tour of how the forge works, with a practice roll','🖋 Fix: a new tattoo can now be given to its first bearer (only moving it to someone else is blocked)']],
  [14,'December 2026',['🩺 The save is checked every time the forge opens, and damaged parts are repaired from your automatic backups.','🗑 Forget a player: remove everything about one player (The party → Players).','📤 Export items for D&D Beyond, Foundry VTT and Roll20 (Armory).','📄 A printable handout that explains the forge to your players (Learn).','🔊 Separate volume for music, effects and voices (🔊 Sound).','⚖ Rebalanced from a simulation of every campaign stage: one result upgrade per check, harder late-game checks, and a catch-up skill floor for players who join late.','📖 Rarity and attunement follow the 2024 rules, item text uses 2024 wording, and optional D&D rarity limits keep items within the DMG guidance (Forge rules).','♿ Clearer text, keyboard and screen-reader support throughout.']],
  [13,'December 2026',['🌱 Beginner view, 🧭 setup wizard and 🧪 demo campaign.','📊 Balance report and difficulty presets.','↶ Undo DM actions and nightly cloud backups.','🐞 Report a problem.']]
@@ -13045,6 +13046,29 @@ document.addEventListener('click',function(e){try{var b=e.target&&e.target.close
 (function(){var o=openFavs;openFavs=function(){var r=o.apply(this,arguments);try{var B=document.getElementById('ebB'),L=allMenuBtns(),F=(REN.favs||[]).filter(function(f){return L.some(function(x){return x.f===f})});if(!B)return r;B.innerHTML=B.innerHTML.replace(/Pin up to 6 buttons/,'Pin up to '+FAVMAX+' buttons');
  B.insertAdjacentHTML('afterbegin',(F.length?'<div class="fl" style="margin-top:0">Order on the bar</div>'+F.map(function(f,i){var x=L.find(function(y){return y.f===f});return'<div class="row" style="gap:6px;align-items:center;margin:3px 0"><span style="flex:1">⭐ '+esc(x.t)+'</span><button class="nb" onclick="favMove('+i+',-1)"'+(i?'':' disabled')+'>↑</button><button class="nb" onclick="favMove('+i+',1)"'+(i<F.length-1?'':' disabled')+'>↓</button></div>'}).join(''):'')+'<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" style="width:auto" '+(favRecentOn()?'checked':'')+' onchange="REN.favRec=this.checked?1:0;saveRen();renderFavs()"> Also show the 3 buttons I used last (🕘)</label><div class="fl">All buttons</div>')}catch(e){}return r}})();
 SETS.push(['This computer','Favorites bar shows recently used buttons',function(){return favRecentOn()},function(v){REN.favRec=v?1:0;try{renderFavs()}catch(e){}}]);
+
+// ---- Balance pass (batch P) ----
+// 1. Rune cipher: reading an item's runes wakes ONE hidden power (its first rune), not three.
+ciphCheckAll=function(){var got=[];o2Save(function(a){a.forEach(function(x){if(x.ciph&&!x.ciphDone&&x.ciph.every(ciphKnown)){x.ciphDone=1;var k=x.ciph[0];x.pw=(x.pw||[]).concat([{t:'Rune '+CIPHER[k][0]+' '+CIPHER[k][1],e:CIPHPW[CIPHER[k][1]]}]);got.push(x.name)}})});got.forEach(function(n){lg('🔣 The runes on '+n+' are read at last: a hidden power awakens','my');try{splash('🔣 '+n,'#a5b4fc','The runes are read')}catch(e){}})};
+function runeTrim(){try{if(REN.runeTrim)return;REN.runeTrim=1;saveRen();o2Save(function(a){a.forEach(function(x){if(!x.ciphDone||!x.pw)return;var seen=0;x.pw=x.pw.filter(function(q){if(!/^Rune /.test(q.t||''))return true;return seen++<1})})})}catch(e){}}
+setTimeout(runeTrim,1500);
+(function(){var oc=openCipher;openCipher=function(){var r=oc.apply(this,arguments);try{var b=document.getElementById('ebB'),p=b&&b.querySelector('p.hint');if(p)p.innerHTML=p.innerHTML.replace('its hidden powers wake.','its hidden power wakes: the power of its first rune.')}catch(e){}return r}})();
+// 2. Longer forges (11 steps: ranged, armor): the first failed step leaves no lasting flaw.
+var FORGIVE1={ranged:1,armor:1};
+(function(){var rp=rawPowers;rawPowers=function(D){var out=rp.apply(this,arguments);try{if(S&&FORGIVE1[S.forge]){var i=out.findIndex(function(q){return q.bad&&/\(Failure\)\s*$/.test(q.t||'')});if(i>=0)out.splice(i,1)}}catch(e){}return out}})();
+// 3. Armor's rarity ladder matches the other long forges (Rare from tier 5, like ranged).
+var ARMLAD=['common','common','common','uncommon','uncommon','rare','rare','very-rare','very-rare','legendary','legendary','legendary','legendary','artifact','artifact','artifact'];
+(function(){var dl=dndLadder,cache=null;dndLadder=function(k){if(k!=='armor'||DATA.armor.awaken.length!==ARMLAD.length)return dl.apply(this,arguments);if(cache)return cache;var L=ARMLAD.map(function(r,i){return{r:r,att:i>=5,bonus:r==='rare'?1:r==='very-rare'?2:(r==='legendary'||r==='artifact')?3:0}});L.n=ARMLAD.length;cache=L;return L}})();
+// 4. Levels 1-4: items stay Uncommon or lower; a natural 20 at the Awakening allows Rare.
+function lowCapOn(){return REN.lowCap!==0&&REN.rawRar!==1}
+(function(){var aw=awaken;awaken=function(nat){try{if(S)S.lowN20=nat===20?1:0}catch(e){}return aw.apply(this,arguments)}})();
+(function(){var sm=stageMax;stageMax=function(A){var v=sm.apply(this,arguments);try{if(lowCapOn()&&S&&S.forge&&DATA[S.forge]&&DATA[S.forge].awaken===A&&(S.tier||0)<=1){var L=dndLadder(S.forge),cap=RORD.indexOf(S.lowN20?'rare':'uncommon'),best=2;A.forEach(function(t,i){if(L[i]&&RORD.indexOf(L[i].r)<=cap)best=i});v=Math.min(v,Math.max(2,best))}}catch(e){}return v}})();
+SETS.push(['Forging','Levels 1–4: items stay Uncommon (Rare only on a natural 20 at the Awakening)',function(){return REN.lowCap!==0},function(v){REN.lowCap=v?1:0}]);
+
+// A score that is not a number never wakes an item at its forge's top tier.
+(function(){var sc=stageClamp;stageClamp=function(total,A){if(typeof total!=='number'||!isFinite(total)){try{lg('⚠ The Awakening score could not be read; the item wakes at '+A[Math.min(2,A.length-1)].tier,'my');if(typeof reportErr==='function')reportErr('Awakening total NaN on '+(S&&S.forge))}catch(e){}total=A[Math.min(2,A.length-1)].min}return sc.call(this,total,A)}})();
+function nanSuspects(){return armory().filter(function(x){if(x.imp||x.vil||x.total!==null)return false;var k=Object.keys(DATA).find(function(f){return DATA[f].title===x.forge});if(!k)return false;var A=DATA[k].awaken;return x.tier===A[A.length-1].tier})}
+setTimeout(function(){try{if(REN.nanWarn)return;var L=nanSuspects();REN.nanWarn=1;saveRen();if(!L.length)return;var names=L.slice(0,6).map(function(x){return x.name}).join(', ')+(L.length>6?' and '+(L.length-6)+' more':'');lg('⚠ A fixed bug may have woken '+L.length+' item'+(L.length>1?'s':'')+' at the very top tier by mistake: '+names+'. Check them in the Armory and lower them if they are too strong.','my');toast('⚠ '+L.length+' item'+(L.length>1?'s':'')+' may be too strong because of a fixed bug: see the log',true)}catch(e){}},2500);
 
 function openLoot(){var ps={};players().forEach(function(p){var n=str(p.presence.name,32);if(n)ps[pkey(n)]=n});Object.keys(REN.wallet||{}).forEach(function(k){var w=REN.wallet[k];if(w&&w.name&&!ps[k])ps[k]=w.name});
   var h='<p class="hint" style="margin-top:0">Treasure for the party, built from the forge\'s own materials: gold, rare materials they can forge with, gems for sockets, sometimes a legendary trophy. The kind of place decides which essences turn up.</p>';

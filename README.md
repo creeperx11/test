@@ -1255,3 +1255,13 @@ All of these can be turned off in ⚙ All settings.
 - **Fix: tattoos.** A new tattoo couldn't be given to anyone, so it never reached a phone. It now goes to its first bearer; only moving it to someone else is blocked.
 - **Code cleanup**: 15 functions nothing used were removed (checked with a JavaScript parser, every test still passes).
 - **New tests**: `tests/sim20.js` plays a whole campaign (20 sessions, 4 players, 80 forgings, pairs, scrap, spirits, bounties, patina) and checks that nothing is lost after a reload. `tests/phoneshots.js` opens every phone tab at 320, 390 and 430 px wide and fails if anything sticks out sideways or a button is too small to tap; with `SHOTS_DIR` set it saves screenshots.
+
+## Balance pass (batch P)
+
+A simulation of 1,680 forgings (7 forges × 3 levels × 40 items with typical bonuses, plus a second run that breaks powers down by source) found three problems; all are fixed and the numbers rechecked:
+
+- **Too many powers.** Mostly from the rune cipher: a fully read item gained three Rune powers. It now gains one (its first rune). Items already saved keep only their first Rune power. Average good powers per item went from 6–9.5 to 5–7.5.
+- **Low-level rarity.** At levels 1–4 an item now stays Uncommon or lower; a natural 20 at the Awakening allows Rare. Rare-or-better at levels 1–2 went from 22–32 in 40 to 1–4 in 40. Switch: *Levels 1–4: items stay Uncommon* in ⚙ All settings (off also when the stricter *D&D rarity limits* switch is on).
+- **Uneven forges.** Armor's rarity ladder now matches ranged (Rare from tier 5, Very Rare 7, Legendary 9, Artifact 13) with D&D armor bonuses (+1/+2/+3). Ranged and armor, the 11-step forges, forgive their first failed step's flaw.
+- **Bug fixed:** the Awakening bonus table only had entries up to essence level III, so an item whose main essence reached IV or V got a score of NaN and woke at its forge's top tier. The bonus is now +5 at IV and +6 at V, a NaN score can never pick a tier again (it falls back to tier 2 and logs it), and on first load the DM is told once which saved items look affected (top tier, no recorded total).
+- Test: `tests/batchP1.js`.
